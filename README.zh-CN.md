@@ -2,7 +2,7 @@
 
 **把任务交给组长，点开工位看进度，最后由你验收。**
 
-[English](README.md) · [模型与技能配置](docs/setup.md) · [排查指南](docs/help.md#中文排查指南) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[English](README.md) · [快速启动](#先跑一张真实工单) · [模型与技能配置](docs/setup.md) · [排查指南](docs/help.md#中文排查指南) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
@@ -13,11 +13,15 @@
 
 同一间办公室可以接入 Codex CLI、Claude Code 和兼容的 HTTP 模型。首次打开时，界面跟随浏览器语言。点击右上角的 **中文** 或 **EN** 切换，浏览器会记住你的选择。已交付的报告保留原文。
 
-**免安装工具** · [下载离线清单对比页](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)，用浏览器打开 HTML，选择两份 package.json 即可比较脚本和直接依赖。文件留在本机。要派发团队任务、保留验收记录，请按下方说明启动完整办公室。
+**没有 Node.js？** · [下载离线清单对比页](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)，用浏览器打开 HTML，选择两份 package.json 即可比较脚本和直接依赖。文件留在本机。要派发团队任务、保留验收记录，请按下方说明启动完整办公室。
 
 ## 先跑一张真实工单
 
-装好 **Node.js 24** 后，在终端运行这一条命令。第一张项目快照无需账号、模型或密钥。
+需要 **Node.js 24**。第一张项目快照无需账号、模型或密钥。以下两种方式任选一种，共用同一个办公室，切换前先按 Ctrl+C 停止旧服务。
+
+**[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
+
+**从终端启动** · 也可以直接运行
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew.tgz
@@ -25,7 +29,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew
 
 **Windows** · 在命令提示符或 PowerShell 里，把命令开头的 `npx` 换成 `npx.cmd`。在资源管理器地址栏输入 `%USERPROFILE%\.pixel-crew` 即可查看办公室数据。
 
-如果 npm 提示安装 Pixel Crew，确认后继续。运行时保持终端开启，按 Ctrl+C 停止。下次执行同一命令即可回到原来的办公室。设置和工单保存在 `~/.pixel-crew/`。命令末尾加 `--project .` 可读取当前目录的 package.json，加 `--port 4322` 可换端口。
+如果使用 npx 时提示安装 Pixel Crew，确认后继续。运行时保持终端开启，按 Ctrl+C 停止。下次执行同一命令即可回到原来的办公室。设置和工单保存在 `~/.pixel-crew/`。在 npx 或 node 命令末尾加 `--project .` 可读取当前目录的 package.json，加 `--port 4322` 可换端口。
 
 把终端显示的地址粘贴到浏览器地址栏（默认 `http://127.0.0.1:4321`），在办公室下方点「生成快照」→「生成工作单」。对照项目的 package.json 核对版本、依赖和脚本名称，点「批准完成」。生成快照只读取清单，不运行脚本。
 

@@ -17,7 +17,11 @@ Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel o
 
 ## Quick start
 
-With **Node.js 24** installed, run this command in a terminal. The first workflow needs no account, model or API key.
+Both options require **Node.js 24** and share the same office. Stop the first with Ctrl+C before switching. Your first snapshot needs no account, model or API key.
+
+**[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
+
+**Start from a terminal** · Alternatively, run
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew.tgz
@@ -25,7 +29,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew
 
 **Windows** · In Command Prompt or PowerShell, use `npx.cmd` in place of `npx`. Open `%USERPROFILE%\.pixel-crew` in File Explorer to find your office data.
 
-If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
+If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to the npx or node command to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
 
 Open the URL printed in your terminal, usually `http://127.0.0.1:4321`. Paste it directly into your browser address bar. Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
 
