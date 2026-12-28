@@ -13,7 +13,7 @@
 
 同一间办公室可以接入 Codex CLI、Claude Code 和兼容的 HTTP 模型。首次打开时，界面跟随浏览器语言。点击右上角的 **中文** 或 **EN** 切换，浏览器会记住你的选择。已交付的报告保留原文。
 
-**没有 Node.js？** · [下载离线清单对比页](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)，用浏览器打开 HTML，选择两份 package.json 即可比较脚本和直接依赖。文件留在本机。要派发团队任务、保留验收记录，请按下方说明启动完整办公室。
+**免安装工具** · [下载 GitHub Actions 像素看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew-actions.html)，用浏览器打开，输入公开仓库名，点「需关注」查看失败步骤。[实测截图](docs/actions.md#用像素办公室查看-github-actions) · [离线对比两份 package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
 
 ## 先跑一张真实工单
 

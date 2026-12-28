@@ -1,0 +1,23 @@
+import { readFileSync, writeFileSync } from "node:fs";
+const read = (name) =>
+  readFileSync(new URL(name, import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const bundle = [
+  "/*\n" + read("../../LICENSE") + "*/",
+  "const avatar=(()=>{" +
+    read("../../public/art.js").replace(
+      "export function avatar",
+      "function avatar",
+    ) +
+    ";return avatar})();",
+  "const {room,desk}=(()=>{" +
+    read("../../public/office.js")
+      .replace(/^import .*$/m, "")
+      .replaceAll("export function ", "function ") +
+    ";return {room,desk}})();",
+  read("board.js"),
+].join("\n");
+if (/<\/script/i.test(bundle)) throw Error("Unexpected script end");
+writeFileSync(
+  process.argv[2] || "pixel-crew-actions.html",
+  read("board.html").replace("/* bundle */", () => bundle),
+);

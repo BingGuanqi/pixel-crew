@@ -1,0 +1,410 @@
+const $ = (id) => document.getElementById(id);
+const make = (tag, cls = "", str = "") => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.textContent = str;
+  return e;
+};
+let zh = navigator.language.toLowerCase().startsWith("zh");
+const tr = (en, cn) => (zh ? cn : en);
+let data = null,
+  selected = -1,
+  problem = "",
+  busy = false;
+const colors = ["#d8edff", "#ffe2ce", "#d1f4e2", "#ebe8fa"];
+const labels = () => [
+  tr("In flight", "进行中"),
+  tr("Needs review", "需关注"),
+  tr("Passed", "通过"),
+  tr("Other", "其他"),
+];
+const indexOfRun = (r) =>
+  r.status !== "completed"
+    ? 0
+    : r.conclusion === "success"
+      ? 2
+      : ["failure", "timed_out", "startup_failure", "action_required"].includes(
+            r.conclusion,
+          )
+        ? 1
+        : 3;
+const labelsCN = {
+  queued: "排队中",
+  waiting: "等待中",
+  in_progress: "运行中",
+  requested: "已请求",
+  pending: "待处理",
+  success: "成功",
+  failure: "失败",
+  cancelled: "已取消",
+  skipped: "已跳过",
+  neutral: "中性",
+  action_required: "需操作",
+  timed_out: "超时",
+  startup_failure: "启动失败",
+  stale: "过期",
+};
+const fmt = (time) =>
+  new Date(time).toLocaleString(zh ? "zh-CN" : "en", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+const buttons = [0, 1, 2].map((i) => {
+  const btn = make("button", "room"),
+    label = make("span", "label"),
+    scene = make("span", "scene"),
+    bg = make("canvas");
+  btn.style.setProperty("--paper", colors[i]);
+  label.append(make("span"), make("span", "count"));
+  room(bg, [1, 2, 0][i]);
+  scene.append(bg);
+  for (let j = 0; j < 2; j++) {
+    const sprite = make("canvas", "person");
+    desk(
+      sprite,
+      [
+        [4, 5],
+        [2, 3],
+        [1, 7],
+      ][i][j],
+      false,
+      0,
+    );
+    scene.append(sprite);
+  }
+  btn.append(label, scene);
+  $("rooms").append(btn);
+  btn.onclick = () => {
+    selected = selected === i ? -1 : i;
+    paint();
+  };
+  return btn;
+});
+avatar($("logo"), 8);
+function paint() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  $("lang").textContent = zh ? "English" : "中文";
+  $("headline").textContent = tr(
+    "Which builds need you?",
+    "哪些构建需要你过目？",
+  );
+  $("repo").setAttribute(
+    "aria-label",
+    tr("Public GitHub repository", "GitHub 公开仓库"),
+  );
+  $("go").textContent = busy
+    ? tr("Checking…", "查询中…")
+    : tr("Check runs", "查询运行记录");
+  $("sample").textContent = tr("Check Pixel Crew", "查看 Pixel Crew");
+  $("go").disabled = $("sample").disabled = busy;
+  $("repo").readOnly = busy;
+  $("privacy").textContent = tr(
+    "Public repos only. Checks send the repo name and requested run IDs to GitHub’s API without credentials. No background refresh.",
+    "仅限公开仓库。点击查询会将仓库名及所选运行编号发送到 GitHub API，不带登录凭据，不在后台刷新。",
+  );
+  $("more").textContent = tr(
+    "Run the full Pixel Crew office ↗",
+    "启动完整的 Pixel Crew 办公室 ↗",
+  );
+  $("note").textContent = tr(
+    "Read-only · No AI calls",
+    "只读查看 · 不调用模型",
+  );
+  $("all").textContent = tr("All runs", "全部记录");
+  $("all").setAttribute("aria-pressed", selected === -1);
+  $("branch").setAttribute("aria-label", tr("Branch", "分支"));
+  if ($("branch").options.length)
+    $("branch").options[0].text = tr("All branches", "所有分支");
+  const rows = (data?.rows || []).filter(
+    (r) => !$("branch").value || r.head_branch === $("branch").value,
+  );
+  buttons.forEach((btn, i) => {
+    const matches = rows.filter((r) => indexOfRun(r) === i);
+    btn.querySelector(".label span").textContent = labels()[i];
+    btn.querySelector(".count").textContent = data ? matches.length : "—";
+    btn.disabled = !data;
+    btn.setAttribute("aria-pressed", selected === i);
+    if (i === 0)
+      btn
+        .querySelectorAll(".person")
+        .forEach((sprite, k) =>
+          desk(
+            sprite,
+            4 + k,
+            k < matches.filter((r) => r.status === "in_progress").length,
+            0,
+          ),
+        );
+  });
+  document.querySelector(".bar").hidden = !data?.rows.length;
+  $("list").replaceChildren();
+  const errors = {
+    input: tr(
+      "Enter owner/repo or a public github.com repository URL.",
+      "请输入 owner/repo 或公开 GitHub 仓库网址。",
+    ),
+    missing: tr(
+      "Repository unavailable. Check spelling and public access.",
+      "仓库不可用，请核对拼写及公开访问权限。",
+    ),
+    limit: tr(
+      "GitHub denied the request or reached its API limit. Try later.",
+      "GitHub 拒绝了请求或已达调用上限，请稍后再试。",
+    ),
+    network: tr(
+      "Could not load GitHub Actions. Check your network and retry.",
+      "未能读取 GitHub Actions，请检查网络后重试。",
+    ),
+  };
+  $("state").textContent = busy
+    ? tr("Checking GitHub…", "正在查询 GitHub…")
+    : errors[problem] ||
+      (data
+        ? data.repo + " · " + tr("Checked ", "查询于 ") + fmt(data.at)
+        : tr("Start with a public repository", "选择一个公开仓库开始"));
+  $("hint").textContent = data
+    ? tr(
+        "Latest " +
+          data.rows.length +
+          " runs across branches (up to 50). Pick a room to filter or open a run on GitHub. Cancelled and skipped runs appear under All runs.",
+        "最近 " +
+          data.rows.length +
+          " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。已取消和跳过的记录在「全部记录」中。",
+      )
+    : tr(
+        "Try the Pixel Crew repository or enter your own. Each room filters real workflow runs.",
+        "可查询 Pixel Crew 自身或你的公开仓库。每间办公室按真实运行状态筛选。",
+      );
+  if (!data) return;
+  for (const run of rows) {
+    const group = indexOfRun(run);
+    if (selected !== -1 && selected !== group) continue;
+    const a = make("a", "run");
+    a.href = "https://github.com/" + data.repo + "/actions/runs/" + run.id;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    const raw = run.conclusion || run.status;
+    const tag = make(
+      "span",
+      "badge",
+      zh && Object.hasOwn(labelsCN, raw)
+        ? labelsCN[raw]
+        : raw.replaceAll("_", " "),
+    );
+    tag.style.setProperty("--paper", colors[group]);
+    const copy = make("span", "copy");
+    copy.append(
+      make("b", "title line", run.display_title || run.name || String(run.id)),
+      make(
+        "span",
+        "meta line",
+        [run.name, run.head_branch, run.event, "#" + run.run_number]
+          .filter(Boolean)
+          .join(" · "),
+      ),
+    );
+    a.append(tag, copy, make("span", "meta", fmt(run.updated_at) + " ↗"));
+    $("list").append(a);
+    if (group === 1 && Number.isSafeInteger(run.run_attempt)) addDetails(run);
+  }
+  if (!$("list").children.length)
+    $("list").append(
+      make("div", "line run", tr("No matching runs", "没有匹配的运行记录")),
+    );
+}
+function request(path) {
+  return fetch("https://api.github.com/repos/" + path, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(18000),
+  });
+}
+function addDetails(run) {
+  const view = data,
+    box = make("section", "details");
+  $("list").append(box);
+  const button = make("button", "inspect");
+  const draw = () => {
+    box.replaceChildren(button);
+    const result = view.details.get(run.id);
+    button.disabled = result === "pending";
+    button.textContent =
+      result === "pending"
+        ? tr("Reading jobs…", "读取中…")
+        : result === "error"
+          ? tr("Retry job check", "重试查询")
+          : result
+            ? tr("Hide steps", "收起步骤")
+            : tr("Show failed steps", "查看失败步骤");
+    button.setAttribute("aria-expanded", !!result);
+    if (result === "error")
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "Jobs unavailable. Check GitHub or try later.",
+            "未能读取任务，请查看 GitHub 或稍后重试。",
+          ),
+        ),
+      );
+    if (!result?.jobs) return;
+    let shown = 0;
+    for (const job of result.jobs) {
+      if (indexOfRun(job) !== 1) continue;
+      const a = make("a", "line", job.name + " ↗");
+      a.href =
+        "https://github.com/" +
+        view.repo +
+        "/actions/runs/" +
+        run.id +
+        "/job/" +
+        job.id;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      box.append(a);
+      const steps = (job.steps || []).filter((step) => indexOfRun(step) === 1);
+      box.append(
+        make(
+          "span",
+          "line",
+          steps.length
+            ? steps.map((step) => step.number + ". " + step.name).join(" · ")
+            : job.conclusion,
+        ),
+      );
+      shown++;
+    }
+    if (!shown)
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "No failed job listed here. Check the run on GitHub.",
+            "返回结果中没有失败任务，请打开原始运行记录核对。",
+          ),
+        ),
+      );
+    if (result.total_count > result.jobs.length)
+      box.append(
+        make(
+          "span",
+          "line",
+          tr("Showing only the first 100 jobs.", "只检查前 100 个任务。"),
+        ),
+      );
+  };
+  draw();
+  button.onclick = async () => {
+    if (view.details.get(run.id)?.jobs) {
+      view.details.delete(run.id);
+      draw();
+      return;
+    }
+    view.details.set(run.id, "pending");
+    draw();
+    try {
+      const res = await request(
+        view.repo +
+          "/actions/runs/" +
+          run.id +
+          "/attempts/" +
+          run.run_attempt +
+          "/jobs?per_page=100",
+      );
+      if (!res.ok) throw Error();
+      const result = await res.json();
+      if (
+        !Array.isArray(result.jobs) ||
+        result.jobs.some(
+          (j) => !Number.isSafeInteger(j.id) || !Array.isArray(j.steps ?? []),
+        )
+      )
+        throw Error();
+      view.details.set(run.id, result);
+    } catch {
+      view.details.set(run.id, "error");
+    }
+    if (view === data) {
+      if (box.isConnected) draw();
+      else paint();
+    }
+  };
+}
+
+async function check() {
+  if (busy) return;
+  const repo = $("repo")
+    .value.trim()
+    .replace(/^https:\/\/github\.com\//i, "")
+    .replace(/\/$/, "");
+  data = null;
+  selected = -1;
+  problem = "";
+  $("branch").replaceChildren();
+  if (
+    !/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/i.test(repo) ||
+    /\/\.{1,2}$/.test(repo)
+  ) {
+    problem = "input";
+    paint();
+    return;
+  }
+  busy = true;
+  paint();
+  try {
+    const res = await request(repo + "/actions/runs?per_page=50");
+    if (!res.ok) {
+      problem =
+        res.status === 404
+          ? "missing"
+          : [403, 429].includes(res.status)
+            ? "limit"
+            : "network";
+      return;
+    }
+    const rows = (await res.json()).workflow_runs;
+    if (
+      !Array.isArray(rows) ||
+      rows.some(
+        (r) => !Number.isSafeInteger(r.id) || typeof r.status !== "string",
+      )
+    )
+      throw Error();
+    $("branch").add(new Option("", ""));
+    for (const branch of new Set(
+      rows.map((r) => r.head_branch).filter(Boolean),
+    ))
+      $("branch").add(new Option(branch, branch));
+    data = { repo, rows, at: Date.now(), details: new Map() };
+  } catch {
+    problem = "network";
+  } finally {
+    busy = false;
+    paint();
+  }
+}
+$("lang").onclick = () => {
+  zh = !zh;
+  paint();
+};
+$("all").onclick = () => {
+  selected = -1;
+  paint();
+};
+$("branch").onchange = paint;
+$("sample").onclick = () => {
+  $("repo").value = "BingGuanqi/pixel-crew";
+  check();
+};
+document.querySelector("form").onsubmit = (e) => {
+  e.preventDefault();
+  check();
+};
+paint();
