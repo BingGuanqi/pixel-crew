@@ -15,6 +15,7 @@ const bundle = [
       .replaceAll("export function ", "function ") +
     ";return {room,desk}})();",
   read("board.js"),
+  read("card.js"),
 ].join("\n");
 if (/<\/script/i.test(bundle)) throw Error("Unexpected script end");
 writeFileSync(

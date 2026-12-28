@@ -292,6 +292,39 @@
       .details a {
         margin-top: 8px;
       }
+      dialog {
+        padding: 20px;
+        width: min(800px, 96%);
+        border: 0;
+        color: inherit;
+        border-radius: 16px;
+      }
+      dialog::backdrop {
+        background: #241944a6;
+      }
+      #card {
+        width: 100%;
+        image-rendering: auto;
+        border-radius: 10px;
+      }
+      #save {
+        background: #6247de;
+        color: white;
+        margin-left: auto;
+      }
+      #preview {
+        color: #5633be;
+      }
+      #sheet h2 {
+        margin: 0 0 6px;
+      }
+      #explain {
+        margin: 0 0 16px;
+        color: #625e7c;
+      }
+      #hideName {
+        accent-color: #6247de;
+      }
     </style>
   </head>
   <body>
@@ -321,7 +354,7 @@
         <p id="hint"></p>
       </div>
       <div class="bar" hidden>
-        <button id="all"></button
+        <button id="all"></button><button id="preview"></button
         ><select id="branch"></select>
       </div>
       <div id="list"></div>
@@ -335,6 +368,17 @@
         ><span id="note"></span>
       </footer>
     </main>
+    <dialog id="sheet" aria-labelledby="heading">
+      <h2 id="heading"></h2>
+      <p id="explain"></p>
+      <canvas id="card" width="1200" height="630" role="img"></canvas>
+      <div class="bar">
+        <label
+          ><input type="checkbox" id="hideName" /><span id="hideLabel"></span
+        ></label>
+        <button id="save"></button><button id="dismiss"></button>
+      </div>
+    </dialog>
     <script>
       "use strict";
       /* bundle */

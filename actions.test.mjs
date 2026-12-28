@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 test("Actions board queries only on demand and keeps run and attempt identities", async (t) => {
@@ -62,6 +62,7 @@ test("Actions board queries only on demand and keeps run and attempt identities"
         : { workflow_runs: runs },
     });
   });
+  await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
   await page.goto(pathToFileURL(file).href);
   await page.fill("#repo", "https://example.com/foo/bar");
   await page.click("#go");
@@ -97,6 +98,37 @@ test("Actions board queries only on demand and keeps run and attempt identities"
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  // A filter must not skew the all-branch summary. Identifying text must
+  // have no effect on PNG bytes when the repository name is hidden.
+  await page.click("#preview");
+  const card = page.locator("#card");
+  assert.match(
+    await card.getAttribute("aria-label"),
+    /Org\/App.*进行中 1.*需关注 1.*通过 1.*其他 1/,
+  );
+  await page.check("#hideName");
+  assert.doesNotMatch(await card.getAttribute("aria-label"), /Org|App/);
+  const png = await card.evaluate((c) => c.toDataURL());
+  const download = page.waitForEvent("download");
+  await page.click("#save");
+  const bytes = readFileSync(await (await download).path());
+  assert.equal(bytes.readUInt32BE(16), 1200);
+  assert.equal(bytes.readUInt32BE(20), 630);
+  assert.equal(bytes.toString("base64"), png.split(",")[1]);
+  await page.click("#dismiss");
+  assert.equal(requests.length, 2);
+  runs.forEach((run) => {
+    run.display_title = "Another title";
+    run.head_branch = "changed";
+    run.name = "another job";
+  });
+  await page.fill("#repo", "Example/Other");
+  await page.click("#go");
+  await page.getByText(/Example\/Other/).waitFor();
+  await page.click("#preview");
+  assert.ok(await card.evaluate((c, prior) => c.toDataURL() === prior, png));
+  await page.click("#dismiss");
+  assert.equal(requests.length, 3);
   mode = 429;
   await page.click("#go");
   await page.getByText(/上限/).waitFor();

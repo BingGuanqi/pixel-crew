@@ -113,6 +113,15 @@ function paint() {
     "Read-only · No AI calls",
     "只读查看 · 不调用模型",
   );
+  $("preview").textContent = tr("Snapshot PNG", "生成状态图");
+  $("heading").textContent = tr("Preview snapshot", "预览状态图");
+  $("explain").textContent = tr(
+    "Includes all branches and outcomes from this check, regardless of filters. The image stays on your device.",
+    "汇总本次查询的全部分支和运行结果，不受筛选影响。图片只在本机生成。",
+  );
+  $("hideLabel").textContent = tr("Hide repository name", "隐藏仓库名");
+  $("save").textContent = tr("Download PNG", "下载 PNG");
+  $("dismiss").textContent = tr("Close", "关闭");
   $("all").textContent = tr("All runs", "全部记录");
   $("all").setAttribute("aria-pressed", selected === -1);
   $("branch").setAttribute("aria-label", tr("Branch", "分支"));
