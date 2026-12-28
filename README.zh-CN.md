@@ -13,18 +13,18 @@
 
 同一间办公室可以接入 Codex CLI、Claude Code 和兼容的 HTTP 模型。首次打开时，界面跟随浏览器语言。点击右上角的 **中文** 或 **EN** 切换，浏览器会记住你的选择。已交付的报告保留原文。
 
-**免安装工具** · [下载 GitHub Actions 像素看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.1.0/pixel-crew-actions.html)，用浏览器打开，输入公开仓库名，点「需关注」查看失败步骤，或[导出像素状态图](docs/actions.md#保存状态图)。[实测截图](docs/actions.md#用像素办公室查看-github-actions) · [离线对比两份 package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
+**免安装工具** · [下载 GitHub Actions 像素看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-actions.html)，用浏览器打开，输入公开仓库名，点「需关注」查看失败步骤，或[导出像素状态图](docs/actions.md#保存状态图)。[实测截图](docs/actions.md#用像素办公室查看-github-actions) · [离线对比两份 package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
 
 ## 先跑一张真实工单
 
 需要 **Node.js 24**。第一张项目快照无需账号、模型或密钥。以下两种方式任选一种，共用同一个办公室，切换前先按 Ctrl+C 停止旧服务。
 
-**[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
+**[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
 
 **从终端启动** · 也可以直接运行
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew.tgz
 ```
 
 **Windows** · 在命令提示符或 PowerShell 里，把命令开头的 `npx` 换成 `npx.cmd`。在资源管理器地址栏输入 `%USERPROFILE%\.pixel-crew` 即可查看办公室数据。
@@ -46,6 +46,16 @@ npm start
 在 Pixel Crew 目录运行 `node cli.mjs --data .data --project "../my project"`，把引号里的路径换成自己的 Node 项目目录。
 
 </details>
+
+## 让质量主管跟进 GitHub Actions
+
+装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+```
+
+打开终端打印的网址，点击「生成简报」→「生成工作单」→「批准完成」。失败记录会进入质量主管的待核对列表。默认每三分钟读取公开状态，不调用模型。每个仓库都有独立的数据目录。[查看实际工单及数据范围](docs/actions.md#交给质量主管)
 
 ## 上次验收后，项目改了什么？
 

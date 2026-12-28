@@ -1,12 +1,26 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.1.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 Select a branch, then **Needs review → Show failed steps**. Click the job name to see GitHub’s original record. The screenshot below shows [an actual Windows test failure](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700). Step 7 ran `npm test`. The [job record](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357) contains the installation timeout. The board identifies the step. Diagnosing the cause still requires the logs.
 
 ![A failed Windows run with step 7 highlighted in the Actions board](actions.png)
+
+## Hand off to the QA lead
+
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+
+1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
+2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
+3. Model reviews are optional. **Auto-review new runs** can send later completed results including successes to a provider and incur costs. It applies to the same workflow, source repository, branch and event. Confirm the provider, skills and tools first. GitHub executes the workflows. Pixel Crew does not post comments or rerun them.
+
+![The QA lead receives a Windows test failure in the local office](github-office.png)
+
+**Coverage.** An anonymous request reads up to 50 recent runs every three minutes while the office is open. Manual refreshes reuse this cache. Rate limits can delay updates. For each group the office keeps the most recently created completed run and the most recently created unfinished run in that sample. A pending build can coexist with a failure. Older runs and intermediate changes may be missed. The board lists individual runs, so its counts can differ. The office stores metadata such as workflow names, branch names, event, status, timestamps and links in local receipts. It does not fetch step logs or clone the repository.
+
+**Isolation.** With `--github`, data lives in `~/.pixel-crew-actions/repo-owner/repo-name/` using lowercase names. This mode replaces the plans feed, ignores CREW_DATA and CREW_PROJECT, and cannot be combined with `--data`. The optional project reader still reads the bundled manifest unless you explicitly pass `--project`. Ordinary launches keep the existing data path and do not poll GitHub.
 
 ## Save a snapshot
 
@@ -22,7 +36,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.1.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
@@ -40,3 +54,14 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 勾选「隐藏仓库名」可省略项目名称。图片始终不包含分支名、提交标题和日志。点击「下载 PNG」在本机保存 1200 × 630 图片，不会额外请求或自动发布。图片保留统计数字和 UTC 时间，需要最新状态时请重新查询。
 
 ![隐藏仓库名后的真实运行快照](actions-card-zh.png)
+
+
+### 交给质量主管
+
+成功查询后，展开「交给本地办公室的质量主管」，检查并复制命令，在已安装 Node.js 24 的终端里运行。已解压桌面 ZIP 的用户可以直接运行 `node office/cli.mjs --github OWNER/REPO`。看板只将公开仓库名放进命令，办公室独立查询。
+
+打开终端打印的网址（默认 `http://127.0.0.1:4322`），点「生成简报」→「生成工作单」→「批准完成」。进入计划页打开记录，可查看 GitHub 原始运行、转交或标记核对。回执代表已读取状态，不表示构建通过。按 Ctrl+C 停止。
+
+每三分钟匿名读取最近最多 50 条运行记录。按工作流、来源仓库、分支和事件分组，分别保留最新创建的已完成记录和未完成记录。手动刷新会复用缓存，限流时会延后更新。短时间内多次执行可能遗漏中间结果。默认不调用模型。开启自动跟进会把该组后续已完成的结果（包括成功记录）连同工具和技能信息发给模型，可能产生费用。不会重新运行工作流或向 GitHub 发评论。
+
+数据目录为 `~/.pixel-crew-actions/repo-所有者/repo-仓库名/`，名称使用小写。本模式不读取普通办公室的 plans.json、CREW_DATA 或 CREW_PROJECT，不能同时指定 `--data`。项目清单仍默认读取安装包自身，除非显式指定 `--project`。本地回执会保存工作流名、分支名、事件、状态、时间和原始链接，不克隆仓库、不读取日志。
