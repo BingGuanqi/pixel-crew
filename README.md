@@ -2,9 +2,9 @@
 
 **Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
-[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [29-second QA recording](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4) · [Connect a model](docs/setup.md) · [Troubleshooting](docs/help.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
-Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel office. A lead assigns work in parallel, reviews the results and hands you the final decision. Switch between English and Simplified Chinese in the top bar.
+Run Codex CLI, Claude Code and compatible HTTP models side by side. A department lead assigns the work and checks each delivery. You can approve it or send it back with instructions.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
@@ -13,7 +13,12 @@ Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel o
 
 **15-second replay** · One real job, condensed from 63 seconds. Reviewer A checked the startup script name. Reviewer B explained the approval steps. Four Codex CLI calls and three read-only receipts later, the lead submitted a two-line tip for approval. [Inspect the four calls](docs/handoff.md) · [Still image](docs/office-en.png)
 
-**Try it without Node.js** · [Download the GitHub Actions board](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.1/pixel-crew-actions.html), open it in a browser and enter a public repo. Click **Needs review → Inspect jobs** to distinguish failed steps from cancelled jobs or [save a pixel snapshot](docs/actions.md#save-a-snapshot). [See a real run](docs/actions.md) · [Compare two package.json files offline](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
+| What do you want to do? | Start here |
+| --- | --- |
+| Approve a local job | [Open the office](#quick-start) with Node.js 24. No model needed. |
+| Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
+| Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
+| Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) and open it in a browser. |
 
 ## Quick start
 
@@ -31,7 +36,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew
 
 If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to the npx or node command to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
 
-Open the URL printed in your terminal, usually `http://127.0.0.1:4321`. Paste it directly into your browser address bar. Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
+1. Open the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
+2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
+3. For the bundled project, check the report against the [v0.6.1 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.6.1/package.json). Look for `pixel-crew · 0.6.1` and the scripts `start` and `test`, then click **Approve**.
 
 <details>
 <summary>Run from source (separate .data/ directory)</summary>

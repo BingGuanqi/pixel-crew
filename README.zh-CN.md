@@ -2,7 +2,7 @@
 
 **把任务交给组长，点开工位看进度，最后由你验收。**
 
-[English](README.md) · [快速启动](#先跑一张真实工单) · [29 秒验收录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) · [模型与技能配置](docs/setup.md) · [排查指南](docs/help.md#中文排查指南) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[English](README.md) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
@@ -11,9 +11,12 @@
 
 **15 秒回放** · 这张真实工单耗时约 63 秒。A 核对启动脚本名，B 解释验收步骤。经过 4 次 Codex CLI 调用和 3 份只读工具回执，组长提交了两行新手提示，等待批准。[查看四次调用的时间线](docs/handoff.md#一张质量保障部工单) · [查看静态图](docs/office.png)
 
-同一间办公室可以接入 Codex CLI、Claude Code 和兼容的 HTTP 模型。首次打开时，界面跟随浏览器语言。点击右上角的 **中文** 或 **EN** 切换，浏览器会记住你的选择。已交付的报告保留原文。
-
-**免安装工具** · [下载 GitHub Actions 像素看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.1/pixel-crew-actions.html)，用浏览器打开，输入公开仓库名，点「需关注」→「查看任务明细」区分失败步骤与取消的任务，或[导出像素状态图](docs/actions.md#保存状态图)。[实测截图](docs/actions.md#用像素办公室查看-github-actions) · [离线对比两份 package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
+| 想先试什么 | 从这里开始 |
+| --- | --- |
+| 在本机验收一张工单 | [启动办公室](#先跑一张真实工单) · Node.js 24，无需模型 |
+| 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
+| 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
+| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) · 浏览器本地处理，无需联网 |
 
 ## 先跑一张真实工单
 
@@ -31,7 +34,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew
 
 如果使用 npx 时提示安装 Pixel Crew，确认后继续。运行时保持终端开启，按 Ctrl+C 停止。下次执行同一命令即可回到原来的办公室。设置和工单保存在 `~/.pixel-crew/`。在 npx 或 node 命令末尾加 `--project .` 可读取当前目录的 package.json，加 `--port 4322` 可换端口。
 
-把终端显示的地址粘贴到浏览器地址栏（默认 `http://127.0.0.1:4321`），在办公室下方点「生成快照」→「生成工作单」。对照项目的 package.json 核对版本、依赖和脚本名称，点「批准完成」。生成快照只读取清单，不运行脚本。
+1. 在浏览器打开终端打印的地址，默认是 `http://127.0.0.1:4321`。右上角可以切换中英文。
+2. 点击「生成快照」→「生成工作单」。只读取项目清单，不执行脚本。
+3. 未指定其他项目时，对照 [v0.6.1 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.6.1/package.json)核实报告列出了 `pixel-crew · 0.6.1`、`start` 和 `test`，再点「批准完成」。
 
 <details>
 <summary>从源码运行（独立使用仓库内的 .data/ 目录）</summary>
@@ -65,7 +70,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew
 
 ## 复现首页协作流程
 
-先为参与员工[配置模型](docs/setup.md)，再点击「派发任务」选择模板。可先修改目标、检查员工和通道，再确认派发。
+先为参与员工[配置模型](docs/setup.md#第一张模型工单)，再点击「派发任务」选择模板。可先修改目标、检查员工和通道，再确认派发。
 
 | 模板 | 默认分工 | 预计模型调用 | 自动返工一次另加 |
 | --- | --- | ---: | ---: |

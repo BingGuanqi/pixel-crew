@@ -1,5 +1,7 @@
 # Models, Skills and scheduled work
 
+[中文接入指南](#第一张模型工单) · [Quick start](../README.md#quick-start)
+
 ## Find your data
 
 The npx launcher stores jobs, settings and optional inputs in `~/.pixel-crew/`. For npx, replace every `.data/` below with `~/.pixel-crew/`. The source checkout uses `.data/` inside the repository. Set `CREW_DATA` to an absolute directory to override either default. Stop the current server and back up that directory before changing versions.
@@ -16,7 +18,13 @@ Projects are matched by resolved directory and package name. Moving or renaming 
 
 Open **Team**, choose an employee, then **Settings**. Choose a provider and a model. **Test model** sends a random challenge without your job or skills. A successful check means that model returned the expected code on that request. A CLI default can change, so repeat the check after changing profiles. Save with **Save**.
 
-Choose **New job → Assign to agents → Solo · one agent** to run a solo task. Ask for a specific result, such as “Write three release-note bullets from this changelog.” Check the prompt before sending. One solo dispatch uses one model call. A department of two reviewers plus one lead typically makes four calls and up to three extra calls for an automatic revision. Retries and manual returns can add costs.
+Choose **New job → Assign to agents → Solo · one agent**. Select the person you just configured. Leave tools off and clear any private skills. Here is a public task with a checkable answer.
+
+> Write two lines for the release manager. Windows and Ubuntu passed. The macOS job was cancelled without reporting any steps. First summarize what is known. Then say what you would check next. Do not speculate about the cause.
+
+Check the recipient and call estimate, then click **Dispatch**. Look for both passes and the cancellation. If the answer claims all tests passed or blames a particular cause without evidence, choose **Request changes**. Otherwise, check the proposed next step and **Approve**. A reasonable next step is to read the run annotations. [What happened in the original run](actions.md)
+
+One solo dispatch uses one model call. A department of two reviewers plus one lead typically makes four calls and up to three extra calls for an automatic revision. Tests, retries and manual returns can add costs.
 
 ## Provider options
 
@@ -61,3 +69,23 @@ The server reads the file every minute. Write the full file atomically. Invalid 
 ## Local state
 
 Use a dedicated, trusted desktop account. The local API has no authentication. Do not proxy or expose it. Stopping the server stops polling. On restart, overdue queued work may run and interrupted jobs are marked failed. Back up the data directory before upgrading. For a fresh start, use an empty CREW_DATA directory.
+
+## 第一张模型工单
+
+先[启动办公室](../README.zh-CN.md#先跑一张真实工单)。在「员工管理」中选择一名员工，点「配置」。每位员工可以单独选模型。
+
+- **Codex CLI 或 Claude Code** 需要事先在启动办公室的环境中安装并登录。可留空模型 ID 使用默认模型。
+- **HTTP 模型** 使用[上方的 JSON 配置示例](#provider-options)。npx 和离线 ZIP 默认读取 `~/.pixel-crew/providers.json`，源码版读取仓库里的 `.data/providers.json`。通过 `--github` 启动时请使用[该仓库的独立目录](actions.md#用像素办公室查看-github-actions)。把示例的模型 ID 换成实际名称，保存后点「重新采集」。通道未出现时，[按提示检查对应条目](help.md#中文排查指南)。
+
+`baseUrl` 填基础地址，不含最终接口路径。按服务选择 `chat`、`responses` 或 `messages`。远程服务请用 HTTPS，将 `keyEnv` 设为存放密钥的环境变量名称。密钥只在启动服务的环境中设置，不要写进仓库。修改环境变量后重启服务。
+
+1. 选好通道和模型，点「实测此模型」。实测发送随机校验码，不带工单或技能正文。通过后点「保存配置」。模型实测和派单均可能产生费用。
+2. 点击「派发任务」→「指派员工或协作小组」→「指定员工 · 独立交付」。选刚配置的员工，关闭工具，确保没有勾选私人技能。试着粘贴以下公开案例。
+
+> 给发布负责人写两行说明。Windows 和 Ubuntu 通过，macOS 任务被取消，没有步骤记录。第一行概括已知结果，第二行说明下一步应该检查什么。不要猜测取消原因。
+
+3. 核对员工和预计调用次数，点击「确认派发」。独立办理通常调用模型一次。点员工查看交付，核对两项通过和一项取消。如果写成全部通过，或断言了没有证据的原因，点「退回修改」。若事实准确，下一步也可操作，例如查看运行注释，就可以「批准完成」。[核对原始案例](actions.md#用像素办公室查看-github-actions)
+
+### 加入自己的技能
+
+在办公室数据目录下新建 `skills/release-check/SKILL.md`，写入一条规则，例如「分别列出已证实结果和待核查事项」。重新采集后在员工配置中勾选并保存。技能正文会随任务发给模型，不授予脚本执行权限。岗位说明、目标、启用的工具回执和协作中的上游结果也可能发送给模型。请在派发前核对这些内容。
