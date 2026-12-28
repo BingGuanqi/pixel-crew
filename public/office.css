@@ -1742,3 +1742,42 @@ html:lang(en) .slot > div:first-child b {
 .manifestDiff li small {
   margin: 0 0 0 auto;
 }
+.helpLinks {
+  display: flex;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  border-top: 1px solid #dce0ec;
+  padding-top: 12px;
+  margin-top: 16px;
+}
+.helpLinks a {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+.helpLinks small {
+  flex-basis: 100%;
+  line-height: 1.5;
+  color: #585a75;
+}
+.failureHelp,
+.draftNote {
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff6e5;
+  color: #79471f;
+  overflow-wrap: anywhere;
+}
+.failureHelp p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.failureHelp code {
+  font-size: 13px;
+}
+.failureHelp {
+  margin: 12px 0;
+}
+.draftNote {
+  font-size: 14px;
+}

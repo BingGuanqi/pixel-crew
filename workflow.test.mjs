@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { parsePlans } from "./personal.mjs";
-import { stageRows, orderedJobs } from "./public/planning.js";
+import { stageRows, orderedJobs, draftRoute } from "./public/planning.js";
 
 test("Reject partial or ambiguous plan imports", () => {
   const row = { id: "build", title: "Build", next: 1 };
@@ -46,7 +46,7 @@ test(
       cli,
       `#!/usr/bin/env node
  const fs=require("node:fs")
- fs.readFileSync(0)
+ if(fs.readFileSync(0,"utf8").includes("Private assignment")) process.exit(2)
  const keys=JSON.parse(fs.readFileSync("schema.json")).required
  fs.writeFileSync("answer.json",JSON.stringify(Object.fromEntries(keys.map(k=>[k,k==="pass"?true:"test output"]))))
  `,
@@ -204,6 +204,126 @@ test(
       submitted.evidence.map((r) => r.tool),
       ["project", "project", "project"],
     );
+    await click("close");
+    const solo = s.staff.find((a) => a.id === "review-b");
+    const failJob = async (fields) => {
+      const next = (
+        await api({
+          action: "add",
+          at: Date.now(),
+          language: "en",
+          goal: "Private assignment",
+          requestId: randomUUID(),
+          ...fields,
+        })
+      ).jobs.at(-1);
+      await p.goto(url + "/#job=" + next.id);
+      await p.waitForSelector("[data-a=retry]");
+      return next;
+    };
+    const failed = await failJob({ team: [solo], useTools: true });
+    const checkLinks = async () => {
+      assert.deepEqual(
+        await p
+          .locator(".helpLinks a")
+          .evaluateAll((links) => links.map((a) => [a.href, a.rel])),
+        [
+          [
+            "https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md",
+            "noreferrer noopener",
+          ],
+          [
+            "https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md",
+            "noreferrer noopener",
+          ],
+        ],
+      );
+    };
+    await checkLinks();
+    assert.match(await p.innerText(".failureHelp"), /Test the model/);
+    assert.equal(
+      await p.locator("dialog").evaluate((d) => d.scrollWidth <= d.clientWidth),
+      true,
+    );
+    assert.match(await p.innerText(".failureHelp"), /failed with exit code 2/);
+    await click("retry");
+    assert.equal(await p.inputValue("#strategy"), "solo");
+    assert.equal(await p.inputValue("#picks select"), solo.id);
+    assert.equal(await p.isChecked("#useTools"), true);
+    assert.equal((await api()).jobs.at(-1).id, failed.id);
+    await p.fill("#dispatch textarea", "Retry with a different goal");
+    await p.click("#dispatch .primary");
+    await p.waitForSelector("[data-a=accept]");
+    const retried = (await api()).jobs.at(-1);
+    assert.equal(retried.team.length, 1);
+    assert.equal(retried.team[0].id, solo.id);
+    assert.equal(retried.calls.length, 1);
+    assert.equal(retried.evidence.length, 1);
+    await click("close");
+    const subset = team.filter((a) => a.id !== "staff-5");
+    await failJob({ department: "qa", team: subset, useTools: false });
+    await click("retry");
+    assert.equal(await p.inputValue("#dept"), "qa");
+    assert.equal(await p.locator("#picks input:checked").count(), 1);
+    assert.equal(await p.inputValue("#picks input:checked"), solo.id);
+    assert.equal(await p.isChecked("#useTools"), false);
+    await click("close");
+    const five = s.staff.slice(0, 5).reverse();
+    await failJob({ team: five, useTools: false });
+    await click("retry");
+    assert.deepEqual(
+      await p
+        .locator("#picks select")
+        .evaluateAll((nodes) => nodes.map((n) => n.value)),
+      five.map((a) => a.id),
+    );
+    await click("close");
+    await click("settings");
+    await checkLinks();
+    await click("close");
     assert.deepEqual(errors, []);
   },
 );
+test("Reopening never substitutes a different lead, owner or employee", () => {
+  const lead = { id: "lead", revision: 1, department: "d" };
+  const member = { id: "b", revision: 1, department: "d" };
+  const state = {
+    staff: [lead, member],
+    departments: [{ id: "d", lead: "lead" }],
+    owners: { plan: "b" },
+  };
+  const job = {
+    team: [lead, member],
+    department: { id: "d" },
+    sourceId: "plan",
+    useTools: true,
+  };
+  const sources = [{ id: "plan" }];
+  assert.equal(draftRoute(job, state, sources).sourceId, "plan");
+  assert.equal(draftRoute(job, state, []), null);
+  assert.equal(draftRoute(job, { ...state, staff: [lead] }, sources), null);
+  assert.equal(
+    draftRoute(
+      job,
+      { ...state, departments: [{ id: "d", lead: "b" }] },
+      sources,
+    ),
+    null,
+  );
+  assert.equal(
+    draftRoute(
+      { ...job, team: [member], department: undefined },
+      { ...state, owners: { plan: "lead" } },
+      sources,
+    ),
+    null,
+  );
+  assert.equal(
+    draftRoute(
+      job,
+      { ...state, staff: [lead, { ...member, revision: 2 }] },
+      sources,
+    ).changed,
+    true,
+  );
+});

@@ -5,6 +5,25 @@ export const locale = english ? "en-US" : "zh-CN";
 document.documentElement.lang = locale;
 document.title = english ? "Pixel Crew · Office" : "Pixel Crew · 总经理办公室";
 const translations = {
+  排查指南: "Troubleshooting",
+  "在 GitHub 反馈": "Feedback on GitHub",
+  "只打开公开页面，不附加工单。提交前请移除私人信息。":
+    "Public links only. No job data attached. Remove private details before posting.",
+  排查这次失败: "What to check",
+  "检查项目清单或计划文件，在来源与设置中重新采集。":
+    "Check the manifest or plans file, then refresh your sources in Settings.",
+  "确认模型命令已安装，并在启动办公室的终端中可用。":
+    "Check that the model CLI is installed and available in the terminal that started Pixel Crew.",
+  "在员工管理中实测对应模型，检查登录状态、模型名称和网络。":
+    "Test the model in Team settings. Check sign-in, model ID and connectivity.",
+  "员工配置已更新。请核对当前模型、技能和工具后再派发。":
+    "Agent settings changed. Review the current models, skills and tools before sending.",
+  "沿用原分工。确认后将新建工单，启动时间需重新设置。":
+    "Original team selected. Confirm to create a new job. Set a new start time if needed.",
+  原分工不可用: "Original team unavailable",
+  "原员工、组长或来源已变化。请重新选择人员后再派发。":
+    "The original team, lead or source changed. Choose a new assignment before sending.",
+
   "项目清单 · 检查变更": "Check scripts and dependencies",
   上次验收于: "Last approved",
   对比快照: "Compare snapshot",
@@ -561,7 +580,16 @@ export function displayState(s) {
       const a = job.team?.[i];
       const name = a?.original?.name ?? a?.name;
       event.label = t(msg);
-      if (msg.startsWith("请求 "))
+      if (msg.startsWith("无法启动 "))
+        event.label = "Could not start " + msg.slice("无法启动 ".length);
+      else if (msg.includes(" 执行失败，退出码 "))
+        event.label = msg
+          .replace(" 执行失败，退出码 ", " failed with exit code ")
+          .replace(
+            "请核对登录、模型和网络",
+            "Check sign-in, model ID and network",
+          );
+      else if (msg.startsWith("请求 "))
         event.label =
           "Calling " +
           msg.slice(3).replace(/ \/ 默认模型$/, " / Default model");

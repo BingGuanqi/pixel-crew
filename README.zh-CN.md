@@ -2,7 +2,7 @@
 
 **把任务交给组长，点开工位看进度，最后由你验收。**
 
-[English](README.md) · [模型与技能配置](docs/setup.md) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues)
+[English](README.md) · [模型与技能配置](docs/setup.md) · [排查指南](docs/help.md#中文排查指南) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
@@ -20,7 +20,7 @@
 装好 **Node.js 24** 后，在终端运行这一条命令。第一张项目快照无需账号、模型或密钥。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.1/pixel-crew.tgz
 ```
 
 如果 npm 提示安装 Pixel Crew，确认后继续。运行时保持终端开启，按 Ctrl+C 停止。下次执行同一命令即可回到原来的办公室。设置和工单保存在 `~/.pixel-crew/`。命令末尾加 `--project .` 可读取当前目录的 package.json，加 `--port 4322` 可换端口。

@@ -1,4 +1,5 @@
 import {
+  draftRoute,
   inboxLane,
   reviewStamp,
   hasDelivery,
@@ -1398,6 +1399,39 @@ function changesPanel(j) {
     "</section>"
   );
 }
+function helpLinks() {
+  return (
+    '<div class="helpLinks"><a href="https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md" target="_blank" rel="noreferrer noopener">' +
+    tr("排查指南") +
+    ' ↗</a><a href="https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md" target="_blank" rel="noreferrer noopener">' +
+    tr("在 GitHub 反馈") +
+    " ↗</a><small>" +
+    tr("只打开公开页面，不附加工单。提交前请移除私人信息。") +
+    "</small></div>"
+  );
+}
+function failureHelp(job) {
+  if (job.status !== "failed") return "";
+  const event = job.events[0];
+  const msg = event?.msg || "";
+  const hint =
+    job.workflow || /来源|回读|源计划|执行失败，已停止交付/.test(msg)
+      ? tr("检查项目清单或计划文件，在来源与设置中重新采集。")
+      : msg.startsWith("无法启动 ")
+        ? tr("确认模型命令已安装，并在启动办公室的终端中可用。")
+        : tr("在员工管理中实测对应模型，检查登录状态、模型名称和网络。");
+  return (
+    '<section class="failureHelp"><strong>' +
+    tr("排查这次失败") +
+    "</strong><p>" +
+    hint +
+    "</p><code>" +
+    esc(event?.label ?? msg) +
+    "</code>" +
+    helpLinks() +
+    "</section>"
+  );
+}
 function showJob(id) {
   const j = list.find((j) => j.id === id);
   if (!j) return;
@@ -1448,6 +1482,7 @@ function showJob(id) {
       runInfo(j) +
       progress(j) +
       changesPanel(j) +
+      failureHelp(j) +
       (j.team?.length
         ? "<details><summary>" +
           tr("本次员工与模型 ·") +
@@ -2504,7 +2539,7 @@ function jobMenu() {
       "</small></div>",
   );
 }
-function newTask(goal = "", agent = null, sourceId, unit, recipe) {
+function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
   detail = null;
   if (!staff().length) {
     edit();
@@ -2519,7 +2554,15 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe) {
 
   show(
     tr("派发任务"),
-    '<form id="dispatch"><label>' +
+    '<form id="dispatch">' +
+      (draft
+        ? '<p class="draftNote">' +
+          (draft.changed
+            ? tr("员工配置已更新。请核对当前模型、技能和工具后再派发。")
+            : tr("沿用原分工。确认后将新建工单，启动时间需重新设置。")) +
+          "</p>"
+        : "") +
+      "<label>" +
       tr("交办目标") +
       '<textarea required maxlength="4000" placeholder="' +
       tr("说明要解决的问题和验收标准") +
@@ -2622,13 +2665,20 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe) {
           )
           .join("\n");
   }
-  function choose() {
+  function choose(restore) {
     if (isDept()) {
       const groupMembers = group(selected);
       const fixed = sourceId && state.owners[sourceId];
       const workers = groupMembers
         .slice(1)
         .sort((a, b) => Number(b.id === fixed) - Number(a.id === fixed));
+      if (restore) {
+        const order = new Map(restore.team.map((a, i) => [a.id, i]));
+        workers.sort(
+          (a, b) =>
+            (order.get(a.id) ?? order.size) - (order.get(b.id) ?? order.size),
+        );
+      }
       $("#picks").innerHTML =
         "<label>" +
         tr("承办部门") +
@@ -2647,7 +2697,11 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe) {
               '<label><input type=checkbox value="' +
               a.id +
               '" ' +
-              (i < (recipe?.unit === selected.id ? recipe.workers : 4)
+              ((
+                restore
+                  ? restore.team.some((member) => member.id === a.id)
+                  : i < (recipe?.unit === selected.id ? recipe.workers : 4)
+              )
                 ? "checked"
                 : "") +
               (a.id === fixed ? " disabled" : "") +
@@ -2673,15 +2727,27 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe) {
       };
       $("#picks").onchange = (e) => {
         if (e.target.id === "dept") {
-          if (recipe) $("#useTools").checked = false;
+          if (recipe || draft) $("#useTools").checked = false;
           selected = dept(e.target.value);
           choose();
-        } else update();
+        } else {
+          if (
+            draft &&
+            !sourceId &&
+            e.target.checked &&
+            !draft.team.some((a) => a.id === e.target.value)
+          )
+            $("#useTools").checked = false;
+          update();
+        }
       };
       update();
       return;
     }
-    $("#picks").onchange = routes;
+    $("#picks").onchange = () => {
+      if (draft && !sourceId) $("#useTools").checked = false;
+      routes();
+    };
 
     const solo = $("#strategy").value === "solo";
     $("#picks").innerHTML = (solo ? [tr("负责人")] : roles.slice(0, 5))
@@ -2695,7 +2761,9 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe) {
               option(
                 a.id,
                 a.name === a.role ? a.name : a.name + " · " + a.role,
-                a.id === (solo && agent ? agent.id : members[i].id),
+                a.id ===
+                  (restore?.team[i]?.id ??
+                    (solo && agent ? agent.id : members[i].id)),
               ),
             )
             .join("") +
@@ -2705,13 +2773,14 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe) {
     routes();
   }
   $("#strategy").onchange = () => {
-    if (recipe) $("#useTools").checked = false;
+    if (recipe || draft) $("#useTools").checked = false;
     choose();
   };
   $("#picks").onchange = routes;
-  $("#useTools").checked = !!sourceId || !!recipe;
+  $("#useTools").checked =
+    !!sourceId || !!recipe || (!!draft?.useTools && !draft.changed);
   if (recipe) $("#dispatch textarea").rows = 5;
-  choose();
+  choose(draft);
   $("#useTools").onchange = routes;
   if (sourceId)
     for (const q of ["#strategy", "#picks select", "#useTools"])
@@ -3092,7 +3161,8 @@ document.onclick = async (e) => {
           state.paused ? tr("恢复本地派发") : tr("暂停本地派发"),
           "primary",
         ) +
-        "</div>",
+        "</div>" +
+        helpLinks(),
     );
   if (a === "refresh") e.target.closest("button").classList.add("refreshing");
   if (a === "pause") await api({ action: a, paused: !state.paused });
@@ -3103,7 +3173,26 @@ document.onclick = async (e) => {
   }
   if (a === "retry") {
     detail = null;
-    newTask(j.goal, null, undefined, j.department?.id);
+    const draft = draftRoute(j, state, data.items);
+    if (!draft)
+      return show(
+        tr("原分工不可用"),
+        "<p>" +
+          tr("原员工、组长或来源已变化。请重新选择人员后再派发。") +
+          "</p>" +
+          "<pre>" +
+          esc(j.goal) +
+          "</pre>" +
+          btn("new", tr("派发任务"), "primary"),
+      );
+    newTask(
+      j.goal,
+      draft.team.length === 1 ? draft.team[0] : null,
+      draft.sourceId,
+      draft.unit,
+      null,
+      draft,
+    );
   }
   if (a === "accept" || a === "cancel") await api({ action: a, id: j.id });
   if (a === "download") {

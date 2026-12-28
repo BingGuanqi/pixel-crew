@@ -1,0 +1,37 @@
+# Get unstuck in Pixel Crew
+
+[中文排查指南](#中文排查指南) · [Setup](setup.md) · [Report a problem](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+
+**Start with a local snapshot.** In New job, choose Project snapshot and Run. A report containing your project name means the browser, server and manifest reader work together. This check does not call a model.
+
+| Symptom | Check first |
+| --- | --- |
+| The office won't open | Check `node --version` for Node.js 24. Leave the launch terminal running and paste its address directly into the browser. If the port is busy, append `--port 4322` to the npx command. |
+| Data directory in use | Stop the previous instance before restarting. To run an independent office, use both a different port and a separate `--data` directory. |
+| Jobs seem to be missing | The npx launcher uses `~/.pixel-crew/` while a source checkout uses `.data/`. Check the original launch command and [storage settings](setup.md#find-your-data). |
+| Wrong project or missing manifest | Launch with `--project .` from the folder containing package.json. Check that the file is valid JSON with string-valued scripts and dependency declarations. Open Sources and settings and click Refresh. |
+| A task stays queued | Check the start time, the pause control and any running job. Pixel Crew takes one job at a time. Parallel steps run inside a job. |
+| A model job fails | Open the failed job and its timeline. For a missing CLI, check that `codex --version` or `claude --version` works in the launch terminal. In Team, open the affected agent’s Settings and use Test model. A test can incur charges. |
+| A model test works but a task fails | A test checks a short response. A job may need structured output or longer context. Try one agent with a short public task, no skills and tools off. [Check protocol and model settings](setup.md#provider-options). |
+
+**Before sending again**, check the selected people, tools and planned calls. Editing and rerunning creates a new job. It does not resume the failed step. Use Request changes on a pending delivery to send feedback to its team.
+
+**Still stuck?** [Search issues](https://github.com/BingGuanqi/pixel-crew/issues) or [open a report](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md). Tell us which step failed, what you expected and whether the local snapshot worked. GitHub issues are public. Avoid private prompts, logs, file paths, employee names, model URLs and keys.
+
+## 中文排查指南
+
+**先跑一次本机快照。** 在「派发任务」中选择项目快照，点「生成工作单」。报告能显示项目名称，就说明浏览器、本机服务和清单读取流程已连通。这一步不调用模型。
+
+| 现象 | 优先检查 |
+| --- | --- |
+| 办公室打不开 | 用 `node --version` 核对 Node.js 24。保持启动终端运行，把终端地址直接粘贴到浏览器地址栏。端口占用时在 npx 命令末尾加 `--port 4322`。 |
+| 数据目录已占用 | 先停止原服务。要同时开两间办公室，分别指定不同的端口和 `--data` 目录。 |
+| 之前的工单不见了 | npx 默认使用 `~/.pixel-crew/`，源码启动默认使用仓库里的 `.data/`。核对上次的启动方式和数据目录。 |
+| 项目不对或清单缺失 | 在 package.json 所在目录给 npx 命令加上 `--project .`。检查 JSON 格式、脚本和依赖声明是否为字符串，再到「来源与设置」点「重新采集」。 |
+| 任务一直排队 | 核对启动时间、暂停状态和正在运行的任务。工单逐张处理，组员在同一张工单内并行。 |
+| 模型任务失败 | 打开任务和执行时间线。命令找不到时在启动终端核对 `codex --version` 或 `claude --version`。进入「员工管理」中对应员工的配置，点击「实测此模型」。测试可能产生费用。 |
+| 模型实测通过，任务仍失败 | 短回复测试不能覆盖结构化输出和长上下文。先用单名员工、公开短任务、无技能和关闭工具的组合排查，再核对[协议和模型配置](setup.md#provider-options)。 |
+
+**重新派发前**，核对员工、工具和预计调用次数。「重新编辑」确认后会创建新工单，从头执行。若要带着修改意见交回原团队，请在待验收的工单上点「退回修改」。
+
+**仍未解决时**，可以[搜索已有问题](https://github.com/BingGuanqi/pixel-crew/issues)或[填写反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。请写清失败步骤、预期结果，以及本机快照是否成功。GitHub 反馈公开可见，请勿粘贴私人提示词、原始日志、路径、员工姓名、模型地址或密钥。

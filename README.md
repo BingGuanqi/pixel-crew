@@ -2,7 +2,7 @@
 
 **Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
-[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [Connect a model](docs/setup.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues)
+[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [Connect a model](docs/setup.md) · [Troubleshooting](docs/help.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel office. A lead assigns work in parallel, reviews the results and hands you the final decision. Switch between English and Simplified Chinese in the top bar.
 
@@ -20,7 +20,7 @@ Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel o
 With **Node.js 24** installed, run this command in a terminal. The first workflow needs no account, model or API key.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.1/pixel-crew.tgz
 ```
 
 If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
@@ -79,6 +79,6 @@ The public build ships with two read-only tools. It does not edit repositories, 
 
 ## Help shape the next release
 
-Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new) with the step, expected outcome and what you saw. Please redact private data. [Contributions](CONTRIBUTING.md) are welcome.
+Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md) with the step, expected outcome and what you saw. Please redact private data. [Contributions](CONTRIBUTING.md) are welcome.
 
 [Project cover](docs/social-preview.png) · [MIT](LICENSE) · Icons from [Lucide](https://lucide.dev) are installed separately and retain their own license.

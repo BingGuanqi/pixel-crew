@@ -175,3 +175,36 @@ export function inboxLane(r) {
     return 0;
   return 2;
 }
+
+// Restore identities in their original order. Never pick a replacement for a
+// missing employee, lead or source owner from the current roster.
+export function draftRoute(job, state, sources) {
+  const team = job.team?.map((a) =>
+    state.staff.find((current) => current.id === a.id),
+  );
+  if (!team?.length || team.some((a) => !a)) return null;
+  const unit = job.department?.id;
+  if (unit) {
+    const dept = state.departments.find((d) => d.id === unit);
+    if (
+      dept?.lead !== team[0].id ||
+      team.length < 2 ||
+      team.length > 5 ||
+      team.some((a) => a.department !== unit)
+    )
+      return null;
+  } else if (![1, 5].includes(team.length)) return null;
+  if (
+    job.sourceId &&
+    (!sources.some((s) => s.id === job.sourceId) ||
+      !team.some((a) => a.id === state.owners[job.sourceId]))
+  )
+    return null;
+  return {
+    team,
+    unit,
+    sourceId: job.sourceId,
+    useTools: !!job.useTools,
+    changed: team.some((a, i) => a.revision !== job.team[i].revision),
+  };
+}
