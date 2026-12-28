@@ -1610,3 +1610,63 @@ html:lang(en) .slot > div:first-child b {
     font-size: 10px;
   }
 }
+.jobMenu {
+  margin-top: 20px;
+  display: grid;
+  gap: 10px;
+}
+.jobMenu h3 {
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+.localJobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  gap: 8px;
+}
+.localJobs button,
+.jobMenu .primary {
+  padding: 12px 8px;
+  white-space: normal;
+}
+.jobMenu .starter {
+  background: #f7f7fe;
+  border: 1px solid #e4e2fa;
+  border-radius: 13px;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 18px;
+  justify-content: start;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  white-space: normal;
+}
+.starter:hover {
+  border-color: #8777ed;
+}
+.starter .icon:first-child {
+  color: var(--purple);
+  height: 27px;
+  width: 27px;
+}
+.starter small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+  line-height: 1.4;
+  color: #555d7a;
+}
+.starter small:last-child {
+  color: #5644c9;
+  font-weight: 600;
+}
+#estimate:not(:empty) {
+  background: #eeeaff;
+  color: #493aab;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-top: 12px;
+}

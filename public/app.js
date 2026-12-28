@@ -2329,7 +2329,90 @@ function edit(a, unit, copy) {
     });
   };
 }
-function newTask(goal = "", agent = null, sourceId, unit) {
+const starters = [
+  {
+    id: "onboarding",
+    unit: "qa",
+    icon: "clipboard-check",
+    workers: 2,
+    title: tr("新手指引"),
+    description: tr("并行核对启动脚本与验收步骤，交付两行提示。"),
+    goal: tr(
+      "为当前项目写两行新手提示。一位组员根据 package.json 回执核对启动脚本名，另一位说明如何在 Pixel Crew 中生成快照、生成工作单并批准完成。若没有启动脚本请明确说明。不要声称已运行测试。",
+    ),
+  },
+  {
+    id: "handover",
+    unit: "dev",
+    icon: "package",
+    workers: 1,
+    title: tr("项目交接清单"),
+    description: tr("梳理项目依赖和可用脚本，标明待确认项。"),
+    goal: tr(
+      "根据 package.json 工具回执写一份项目交接清单。列出项目名、版本、运行依赖与开发依赖，按用途整理现有脚本名。将推测和待核实项单独列出，不推断脚本内容或执行结果。",
+    ),
+  },
+];
+function starterTeam(recipe) {
+  const unit = dept(recipe.unit);
+  if (!unit) return [];
+  const members = group(unit).slice(0, recipe.workers + 1);
+  return members.length === recipe.workers + 1 &&
+    members.every((a) => a.tools.length === 1 && a.tools[0] === "project")
+    ? members
+    : [];
+}
+function jobMenu() {
+  show(
+    tr("派发任务"),
+    '<div class="jobMenu">' +
+      btn("custom", icon("users") + tr("指派员工或协作小组"), "primary") +
+      "<h3>" +
+      tr("本机工作单 · 无需模型") +
+      '</h3><div class="localJobs">' +
+      actions() +
+      "</div>" +
+      "<h3>" +
+      tr("协作模板 · 先编辑再派发") +
+      "</h3>" +
+      starters
+        .map((recipe) => {
+          const team = starterTeam(recipe);
+          const available =
+            team.length &&
+            data.sources.some(([name, , ok]) => name === "package.json" && ok);
+          return (
+            '<button type="button" class="starter" data-a="start-' +
+            recipe.id +
+            '" ' +
+            (available ? "" : "disabled") +
+            ">" +
+            icon(recipe.icon) +
+            "<span><strong>" +
+            recipe.title +
+            "</strong><small>" +
+            recipe.description +
+            "</small><small>" +
+            (available
+              ? esc(dept(recipe.unit).name) +
+                " · " +
+                team.length +
+                " " +
+                tr("名员工") +
+                " · package.json"
+              : tr("请检查项目清单、部门人数及员工工具设置")) +
+            "</small></span>" +
+            arrow +
+            "</button>"
+          );
+        })
+        .join("") +
+      "<small>" +
+      tr("模板需要模型。确认派发前不会发送数据。") +
+      "</small></div>",
+  );
+}
+function newTask(goal = "", agent = null, sourceId, unit, recipe) {
   detail = null;
   if (!staff().length) {
     edit();
@@ -2364,7 +2447,7 @@ function newTask(goal = "", agent = null, sourceId, unit) {
       (teamEligible
         ? option("team", tr("五人协作 · 两路并行 + 独立复核"), !agent && !unit)
         : "") +
-      '</select></label><div id="picks"></div><p id="route"></p><label>' +
+      '</select></label><div id="picks"></div><div id="estimate" aria-live="polite"></div><p id="route"></p><label>' +
       tr("启动时间（留空立即排队）") +
       '<input type="datetime-local"></label><small>' +
       tr(
@@ -2399,6 +2482,20 @@ function newTask(goal = "", agent = null, sourceId, unit) {
           !channel(a.provider) ||
           a.skills.some((id) => !catalog.skills.some((s) => s.id === id)),
       );
+    const solo = $("#strategy").value === "solo";
+    const base = isDept() ? chosen.length + 1 : solo ? 1 : 5;
+    const extra = isDept() ? chosen.length : solo ? 0 : 3;
+    $("#estimate").textContent =
+      duplicate || (isDept() && (chosen.length < 2 || chosen.length > 5))
+        ? ""
+        : english
+          ? "Planned model calls · " +
+            base +
+            (extra ? "  /  +" + extra + " if revised" : "")
+          : "预计模型调用 " +
+            base +
+            " 次" +
+            (extra ? " · 自动返工另加 " + extra + " 次" : "");
     $("#route").textContent = duplicate
       ? tr("请为每个岗位安排不同的员工")
       : chosen
@@ -2458,7 +2555,9 @@ function newTask(goal = "", agent = null, sourceId, unit) {
               '<label><input type=checkbox value="' +
               a.id +
               '" ' +
-              (i < 4 ? "checked" : "") +
+              (i < (recipe?.unit === selected.id ? recipe.workers : 4)
+                ? "checked"
+                : "") +
               (a.id === fixed ? " disabled" : "") +
               ">" +
               esc(a.name + " · " + a.role) +
@@ -2482,6 +2581,7 @@ function newTask(goal = "", agent = null, sourceId, unit) {
       };
       $("#picks").onchange = (e) => {
         if (e.target.id === "dept") {
+          if (recipe) $("#useTools").checked = false;
           selected = dept(e.target.value);
           choose();
         } else update();
@@ -2512,9 +2612,13 @@ function newTask(goal = "", agent = null, sourceId, unit) {
       .join("");
     routes();
   }
-  $("#strategy").onchange = choose;
+  $("#strategy").onchange = () => {
+    if (recipe) $("#useTools").checked = false;
+    choose();
+  };
   $("#picks").onchange = routes;
-  $("#useTools").checked = !!sourceId;
+  $("#useTools").checked = !!sourceId || !!recipe;
+  if (recipe) $("#dispatch textarea").rows = 5;
   choose();
   $("#useTools").onchange = routes;
   if (sourceId)
@@ -2564,17 +2668,12 @@ document.onclick = async (e) => {
     detail = null;
     dialog.close();
   }
-  if (a === "new")
-    show(
-      tr("派发任务"),
-      "<p>" +
-        tr("选择员工办理，或直接生成一份无需模型的本地工作单。") +
-        "</p>" +
-        btn("custom", icon("users") + tr("指派员工或协作小组"), "primary") +
-        '<div class="group">' +
-        actions() +
-        "</div>",
-    );
+  if (a === "new") return jobMenu();
+  if (a.startsWith("start-")) {
+    const recipe = starters.find((item) => item.id === a.slice(6));
+    if (!recipe || !starterTeam(recipe).length) return jobMenu();
+    return newTask(recipe.goal, null, undefined, recipe.unit, recipe);
+  }
   if (a.startsWith("unit")) return showDept(dept(a.slice(4)));
   if (a.startsWith("lead")) {
     const agent = findAgent(a.slice(4));

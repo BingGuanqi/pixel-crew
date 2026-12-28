@@ -18,12 +18,12 @@ Pixel Crew is a local dashboard for delegating tasks to AI agents. Assign a lead
 With **Node.js 24** installed, run this command in a terminal. The first workflow needs no account, model or API key.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.3.1/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.4.0/pixel-crew.tgz
 ```
 
 If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
 
-Open [127.0.0.1:4321](http://127.0.0.1:4321). Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
+Open the URL printed in your terminal, usually `http://127.0.0.1:4321`. Paste it directly into your browser address bar. Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
 
 <details>
 <summary>Run from source (separate .data/ directory)</summary>
@@ -39,6 +39,17 @@ To inspect a different Node project, run `CREW_PROJECT=/absolute/project/path np
 
 </details>
 
+## Try the handoff from the replay
+
+[Connect a model](docs/setup.md) for each participant. In **New job**, pick a template to preview the goal, team and model routes. You can edit or cancel before sending.
+
+| Template | Default team | Planned model calls | One automatic revision |
+| --- | --- | ---: | ---: |
+| Onboarding tip | QA lead + two reviewers | 4 | +3 |
+| Project handover | Engineering lead + one engineer | 3 | +2 |
+
+Both templates send read-only manifest receipts to the selected models when you confirm. Check the skills and tools in the preview. Calls can incur costs. If a template is unavailable, check that the project has a readable package.json and that the lead and required teammates each have only the manifest tool enabled.
+
 ## One real run
 
 In a separate run, we asked the QA lead for a four-step checklist for the first-run experience. One reviewer proposed startup checks and the other outlined approval steps. The checklist describes tests to run, not completed tests. The lead reviewed both drafts. This run used Codex CLI, four model calls and three read-only project receipts. The lead submitted the checklist for human approval after 45 seconds. These screenshots come from that run.
@@ -48,9 +59,9 @@ In a separate run, we asked the QA lead for a four-step checklist for the first-
 | [![An agent's current assignment and elapsed time](docs/desk-en.png)](docs/desk-en.png) | [![The lead's review with receipts and a checklist](docs/review-en.png)](docs/review-en.png) |
 
 - **Pick a team.** Start with one agent, a department lead and up to four teammates, or a five-person workflow with separate planning and review.
-- **Follow the handoffs.** [Jobs](http://127.0.0.1:4321/#jobs) show active stages, evidence and timing. A failed automated review triggers one revision round. You make the final call.
+- **Follow the handoffs.** **Jobs** show active stages, evidence and timing. A failed automated review triggers one revision round. You make the final call.
 - **Bring your own models.** Choose Codex CLI, Claude Code or a compatible HTTP endpoint per agent. [Configure optional Skills and tools](docs/setup.md). Connected models can incur costs.
-- **Schedule work.** Queue a local task for later or import a read-only feed of external plans. The [calendar](http://127.0.0.1:4321/#calendar) shows the next known run of each enabled plan.
+- **Schedule work.** Queue a local task for later or import a read-only feed of external plans. The **Plans** calendar shows the next known run of each enabled plan.
 
 ## Boundaries
 

@@ -5,6 +5,24 @@ export const locale = english ? "en-US" : "zh-CN";
 document.documentElement.lang = locale;
 document.title = english ? "Pixel Crew · Office" : "Pixel Crew · 总经理办公室";
 const translations = {
+  新手指引: "Onboarding tip",
+  "并行核对启动脚本与验收步骤，交付两行提示。":
+    "Check startup and approval in parallel. Deliver a two-line tip.",
+  "为当前项目写两行新手提示。一位组员根据 package.json 回执核对启动脚本名，另一位说明如何在 Pixel Crew 中生成快照、生成工作单并批准完成。若没有启动脚本请明确说明。不要声称已运行测试。":
+    "Write a two-line onboarding tip for this project. One reviewer checks the startup script name using the package.json receipt. The other explains the Pixel Crew approval path (Create snapshot → Run → Approve). Say if no startup script is listed. Do not claim tests ran.",
+  项目交接清单: "Project handover",
+  "梳理项目依赖和可用脚本，标明待确认项。":
+    "List dependencies, scripts and open questions.",
+  "根据 package.json 工具回执写一份项目交接清单。列出项目名、版本、运行依赖与开发依赖，按用途整理现有脚本名。将推测和待核实项单独列出，不推断脚本内容或执行结果。":
+    "Write a handover checklist from the package.json receipt. List project name, version, runtime and development dependencies. Group script names by likely purpose. Separate assumptions and open questions. Do not infer script contents or execution results.",
+  "本机工作单 · 无需模型": "Local reports · no model",
+  "协作模板 · 先编辑再派发": "Team templates · edit before sending",
+  名员工: "agents",
+  "请检查项目清单、部门人数及员工工具设置":
+    "Check the manifest, team size and agent tools.",
+  "模板需要模型。确认派发前不会发送数据。":
+    "Templates use models. Nothing is sent until you confirm.",
+
   执行组长分工: "Assigned work",
   组长复核汇总: "Lead review",
   按组长意见修订: "Revision",

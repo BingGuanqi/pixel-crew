@@ -173,6 +173,37 @@ test(
       jobs[1].evidence[0].value,
     );
     assert.equal(jobs[1].review.pass, true);
+    await click("close");
+    await click("new");
+    await click("start-handover");
+    assert.equal(await p.inputValue("#dept"), "dev");
+    assert.match(await p.innerText("#estimate"), /3.*2/);
+    assert.equal(await p.isChecked("#useTools"), true);
+    await p.selectOption("#strategy", "solo");
+    assert.equal(await p.isChecked("#useTools"), false);
+    assert.match(await p.innerText("#estimate"), /1$/);
+    await click("close");
+    assert.equal((await api()).jobs.length, 2);
+    await click("new");
+    await click("start-onboarding");
+    assert.equal(await p.inputValue("#dept"), "qa");
+    assert.match(await p.inputValue("#dispatch textarea"), /two-line/);
+    assert.equal(await p.locator("#picks input:checked").count(), 2);
+    assert.match(await p.innerText("#estimate"), /4.*3/);
+    await p.locator("#picks input").last().uncheck();
+    assert.match(await p.innerText("#estimate"), /3.*2/);
+    await p.locator("#picks input").last().check();
+    assert.equal((await api()).jobs.length, 2);
+    await p.fill("#dispatch textarea", "Use this edited goal");
+    await p.click("#dispatch .primary");
+    await p.waitForSelector("[data-a=accept]");
+    const submitted = (await api()).jobs.at(-1);
+    assert.equal(submitted.goal, "Use this edited goal");
+    assert.equal(submitted.calls.length, 4);
+    assert.deepEqual(
+      submitted.evidence.map((r) => r.tool),
+      ["project", "project", "project"],
+    );
     assert.deepEqual(errors, []);
   },
 );
