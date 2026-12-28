@@ -6,14 +6,19 @@
 
 Pixel Crew is a local dashboard for delegating tasks to AI agents. Assign a lead, watch teammates work in parallel, inspect their tool receipts and decide whether to accept the delivery. The office opens in English or Simplified Chinese based on your browser. Use **中文** or **EN** in the top bar to switch languages.
 
-![Pixel Crew with two reviewers working in the QA department](docs/office-en.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
+  <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
+</picture>
+
+**15-second replay** · One real job, condensed from 63 seconds. Reviewer A checked the startup script name. Reviewer B explained the approval steps. Four Codex CLI calls and three read-only receipts later, the lead submitted a two-line tip for approval. [Still image](docs/office-en.png)
 
 ## Quick start
 
 With **Node.js 24** installed, run this command in a terminal. The first workflow needs no account, model or API key.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.3.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.3.1/pixel-crew.tgz
 ```
 
 If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
@@ -36,7 +41,7 @@ To inspect a different Node project, run `CREW_PROJECT=/absolute/project/path np
 
 ## One real run
 
-We asked the QA lead for a four-step checklist for the first-run experience. One reviewer proposed startup checks and the other outlined approval steps. The checklist describes tests to run, not completed tests. The lead reviewed both drafts. This run used Codex CLI, four model calls and three read-only project receipts. The lead submitted the checklist for human approval after 45 seconds. These screenshots come from that run.
+In a separate run, we asked the QA lead for a four-step checklist for the first-run experience. One reviewer proposed startup checks and the other outlined approval steps. The checklist describes tests to run, not completed tests. The lead reviewed both drafts. This run used Codex CLI, four model calls and three read-only project receipts. The lead submitted the checklist for human approval after 45 seconds. These screenshots come from that run.
 
 | Open a desk | Review the delivery |
 | --- | --- |

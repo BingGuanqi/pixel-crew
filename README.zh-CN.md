@@ -4,7 +4,12 @@
 
 [English](README.md) · [模型与技能配置](docs/setup.md) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues)
 
-![质量保障部两名员工正在并行处理任务](docs/office.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
+  <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
+</picture>
+
+**15 秒回放** · 这张真实工单耗时约 63 秒。A 核对启动脚本名，B 解释验收步骤。经过 4 次 Codex CLI 调用和 3 份只读工具回执，组长提交了两行新手提示，等待批准。[查看静态图](docs/office.png)
 
 首次打开时，界面跟随浏览器语言。点击右上角的 **中文** 或 **EN** 切换，浏览器会记住你的选择。已交付的报告保留原文。
 
@@ -13,7 +18,7 @@
 装好 **Node.js 24** 后，在终端运行这一条命令。第一张项目快照无需账号、模型或密钥。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.3.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.3.1/pixel-crew.tgz
 ```
 
 如果 npm 提示安装 Pixel Crew，确认后继续。运行时保持终端开启，按 Ctrl+C 停止。下次执行同一命令即可回到原来的办公室。设置和工单保存在 `~/.pixel-crew/`。命令末尾加 `--project .` 可读取当前目录的 package.json，加 `--port 4322` 可换端口。
@@ -41,7 +46,7 @@ npm start
 3. 点击人物查看本人的分工、时间线、工具回执和交付内容。电脑画面来自真实任务事件，不采集系统桌面。
 4. 在[任务记录](http://127.0.0.1:4321/#jobs)核对交付内容，批准完成或写明退回意见。原单和返工单可互相追溯。
 
-下面是一次真实的首次使用清单评审。两位员工分别检查启动说明和验收步骤，组长负责分工与复核，共调用 4 次 Codex CLI，留下 3 份项目工具回执。
+下面是另一张工单，目标是写一份首次使用验收清单。两位员工分别检查启动说明和验收步骤，组长负责分工与复核，共调用 4 次 Codex CLI，留下 3 份项目工具回执。
 
 | 员工电脑 | 组长交付 |
 | --- | --- |

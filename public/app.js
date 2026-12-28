@@ -301,7 +301,11 @@ const proof = (items) =>
                 .join(" · "),
             ) +
             "</h4><pre>" +
-            esc(JSON.stringify(x.value, null, 2)) +
+            esc(
+              typeof x.value === "string"
+                ? x.value
+                : JSON.stringify(x.value, null, 2),
+            ) +
             "</pre>",
         )
         .join("") +
@@ -3055,8 +3059,18 @@ function deepLink() {
 }
 let linked = false;
 window.addEventListener("hashchange", () => {
-  if (online) deepLink();
-  else linked = false;
+  // A job shared from another tab can arrive before our next refresh.
+  const missingJob =
+    location.hash.startsWith("#job=") &&
+    !list.some((job) => job.id === location.hash.slice(5));
+  if (online && !missingJob) {
+    linked = true;
+    deepLink();
+  } else {
+    linked = false;
+    clearTimeout(pollTimer);
+    poll();
+  }
 });
 let pollTimer;
 async function poll() {

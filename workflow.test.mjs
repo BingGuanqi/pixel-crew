@@ -143,6 +143,7 @@ test(
       department: "qa",
       team,
       goal: "Test",
+      language: "en",
       useTools: true,
       requestId: randomUUID(),
     };
@@ -158,6 +159,19 @@ test(
     assert.equal(jobs.at(-1).status, "review");
     assert.equal(jobs[1].calls.length, 4);
     assert.equal(jobs[1].evidence.length, 3);
+    for (const receipt of jobs[1].evidence)
+      assert.match(receipt.value, /^# Project snapshot/);
+    await p.goto(url + "/#job=" + jobs[1].id);
+    const receipts = p
+      .locator("dialog details")
+      .filter({ hasText: "Tool receipts" });
+    await receipts.locator("summary").first().click();
+    assert.match(await receipts.innerText(), /Review A/);
+    assert.match(await receipts.innerText(), /Review B/);
+    assert.equal(
+      await receipts.locator("pre").first().textContent(),
+      jobs[1].evidence[0].value,
+    );
     assert.equal(jobs[1].review.pass, true);
     assert.deepEqual(errors, []);
   },

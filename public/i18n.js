@@ -513,6 +513,11 @@ export function displayState(s) {
   for (const job of s.jobs) {
     if (job.department) job.department.name = t(job.department.name);
     if (job.team) job.team = job.team.map(agent);
+    for (const receipt of job.evidence ?? []) {
+      const owner = job.team?.[receipt.i];
+      if (owner?.original && owner.original.name === receipt.agent)
+        receipt.agent = owner.name;
+    }
     if (job.workflow) job.goal = s.workflows[job.workflow];
     if (job.workflow && job.review) job.review.notes = t(job.review.notes);
     for (const event of job.events) {

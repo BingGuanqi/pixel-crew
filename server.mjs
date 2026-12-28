@@ -203,7 +203,7 @@ async function run(j) {
           let value, data;
           try {
             if (usesCollection(tool)) data = await collection();
-            value = await execute(tool, ctl.signal, data);
+            value = await execute(tool, ctl.signal, data, j.language);
           } catch {
             throw Error(toolNames[tool] + " 执行失败，已停止交付");
           }
