@@ -90,6 +90,7 @@ test(
     const browser = await chromium.launch();
     t.after(() => browser.close());
     const page = await browser.newPage({
+      locale: "zh-CN",
       viewport: { width: 390, height: 800 },
     });
     const errors = [];

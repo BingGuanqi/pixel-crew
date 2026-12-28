@@ -4,9 +4,9 @@
 
 [中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [Connect a model](docs/setup.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues)
 
-Pixel Crew is a local dashboard for delegating tasks to AI agents. Assign a lead, watch teammates work in parallel, inspect their tool receipts and decide whether to accept the delivery. The current interface is in **Simplified Chinese**.
+Pixel Crew is a local dashboard for delegating tasks to AI agents. Assign a lead, watch teammates work in parallel, inspect their tool receipts and decide whether to accept the delivery. The office opens in English or Simplified Chinese based on your browser. Use **中文** or **EN** in the top bar to switch languages.
 
-![Pixel Crew with two reviewers working in the QA department](docs/office.png)
+![Pixel Crew with two reviewers working in the QA department](docs/office-en.png)
 
 ## Quick start
 
@@ -19,17 +19,17 @@ npm ci
 npm start
 ```
 
-Open [127.0.0.1:4321](http://127.0.0.1:4321). Under the office, click **生成快照** (Project snapshot), then **生成工作单** (Run). The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **批准完成** (Approve). This workflow does not execute scripts or call a model.
+Open [127.0.0.1:4321](http://127.0.0.1:4321). Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
 
 To inspect a different Node project, run `CREW_PROJECT=/absolute/project/path npm start` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
 
 ## One real run
 
-We asked the QA lead for a four-step checklist for the first-run experience. One reviewer checked the startup instructions and the other focused on acceptance. The lead reviewed both drafts. This run used Codex CLI, four model calls and three read-only project receipts. These are screenshots from the same run.
+We asked the QA lead for a four-step checklist for the first-run experience. One reviewer proposed startup checks and the other outlined approval steps. The checklist describes tests to run, not completed tests. The lead reviewed both drafts. This run used Codex CLI, four model calls and three read-only project receipts. The lead submitted the checklist for human approval after 45 seconds. These screenshots come from that run.
 
 | Open a desk | Review the delivery |
 | --- | --- |
-| [![An agent's current assignment and elapsed time](docs/desk.png)](docs/desk.png) | [![The lead's review with receipts and a checklist](docs/review.png)](docs/review.png) |
+| [![An agent's current assignment and elapsed time](docs/desk-en.png)](docs/desk-en.png) | [![The lead's review with receipts and a checklist](docs/review-en.png)](docs/review-en.png) |
 
 - **Pick a team.** Start with one agent, a department lead and up to four teammates, or a five-person workflow with separate planning and review.
 - **Follow the handoffs.** [Jobs](http://127.0.0.1:4321/#jobs) show active stages, evidence and timing. A failed automated review triggers one revision round. You make the final call.

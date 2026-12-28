@@ -2,9 +2,9 @@
 
 ## Start with a single agent
 
-Open 员工管理 (Team), choose an employee, then 配置 (Configure). Choose a provider and a model. 实测此模型 sends a random challenge without your job or skills. A successful check means that model returned the expected code on that request. A CLI default can change, so repeat the check after changing profiles. Save with 保存配置.
+Open **Team**, choose an employee, then **Settings**. Choose a provider and a model. **Test model** sends a random challenge without your job or skills. A successful check means that model returned the expected code on that request. A CLI default can change, so repeat the check after changing profiles. Save with **Save**.
 
-Choose 派发任务 → 指派员工或协作小组 → 指定员工 to run a solo task. Ask for a specific result, such as “Write three release-note bullets from this changelog.” Check the prompt before sending. One solo dispatch uses one model call. A department of two reviewers plus one lead typically makes four calls and up to three extra calls for an automatic revision. Retries and manual returns can add costs.
+Choose **New job → Assign to agents → Solo · one agent** to run a solo task. Ask for a specific result, such as “Write three release-note bullets from this changelog.” Check the prompt before sending. One solo dispatch uses one model call. A department of two reviewers plus one lead typically makes four calls and up to three extra calls for an automatic revision. Retries and manual returns can add costs.
 
 ## Provider options
 
@@ -42,7 +42,7 @@ An external scheduler can write an array to `.data/plans.json`. Each entry needs
 ]
 ```
 
-The server reads the file every minute. Write the full file atomically. Invalid rows invalidate the batch. A missing file means no feed is connected. The calendar shows one next run per enabled plan. To trigger a model review when a later result arrives, explicitly enable 新记录自动派单 for that plan. Update time only for a new result. Disabled or in-progress entries do not trigger model reviews. The original scheduler remains responsible for execution.
+The server reads the file every minute. Write the full file atomically. Invalid rows invalidate the batch. A missing file means no feed is connected. The calendar shows one next run per enabled plan. To trigger a model review when a later result arrives, explicitly enable **Auto-review new runs…** for that plan. Update time only for a new result. Disabled or in-progress entries do not trigger model reviews. The original scheduler remains responsible for execution.
 
 ## Local state
 

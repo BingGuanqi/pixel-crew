@@ -285,7 +285,7 @@ async function run(j) {
       j.done = [0, 1];
       j.busy = [];
       log(j, 1, "已分类，正在核对执行和回执");
-      const result = report(data, j.workflow);
+      const result = report(data, j.workflow, j.language);
       const missing = missingSources(data, j.workflow);
       j.review = {
         pass: !missing.length,
@@ -468,6 +468,7 @@ http
           [
             "/index.html",
             "/app.js",
+            "/i18n.js",
             "/planning.js",
             "/art.js",
             "/office.js",
@@ -507,6 +508,7 @@ http
         provider,
         model,
         requestId,
+        language,
         paused,
         priorOwner,
         seenStamp,
@@ -623,6 +625,11 @@ http
               }
             }
           }
+          if (prior && (prior.revision === 1 || prior.customFields))
+            agent.customFields = ["name", "role", "instructions"].filter(
+              (key) =>
+                prior.customFields?.includes(key) || prior[key] !== agent[key],
+            );
           const tools = employee.tools ?? prior?.tools ?? [];
           if (
             !Array.isArray(tools) ||
@@ -762,6 +769,7 @@ http
         )
           return send(409, { error: "原任务或员工配置已变更，请重新派单" });
         const task = {
+          language: language === "en" ? "en" : "zh",
           requestId,
           department: dept ? { ...dept } : undefined,
           useTools: !!useTools && !workflow,

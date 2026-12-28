@@ -119,6 +119,21 @@ async function read() {
       time: 0,
       summary,
       detail,
+      detailEn: [
+        "Scripts",
+        ...scripts,
+        "Dependencies",
+        ...deps,
+        "Dev dependencies",
+        ...dev,
+      ].join("\n"),
+      summaryEn:
+        "Dependencies " +
+        deps.length +
+        " · Dev dependencies " +
+        dev.length +
+        " · Scripts " +
+        scripts.length,
     });
     facts.push(title + " · " + summary);
     work.push([title, summary]);
@@ -151,7 +166,41 @@ export function missingSources(s, key) {
     )
     .map(([name]) => name);
 }
-export function report(data, key) {
+export function report(data, key, language = "zh") {
+  if (language === "en") {
+    const local = key === "daily";
+    const lines = [
+      local ? "# Project snapshot" : "# Schedule report",
+      new Date(data.time).toISOString(),
+    ];
+    const missing = missingSources(data, key);
+    if (missing.length)
+      return [...lines, "Unavailable: " + missing.join(", ")].join("\n\n");
+    for (const r of data.items.filter(
+      (x) => x.source === (local ? "package.json" : source),
+    )) {
+      lines.push("## " + r.title);
+      if (local) lines.push(r.summaryEn, r.detailEn);
+      else
+        lines.push(
+          !r.enabled
+            ? "Paused"
+            : r.inProgress
+              ? "Running"
+              : r.overdue
+                ? "Overdue"
+                : r.status === "待触发"
+                  ? "Pending"
+                  : r.status,
+          r.summary,
+        );
+    }
+    if (lines.length === 2)
+      lines.push(
+        "No plans connected. Add plans.json in your data directory and refresh.",
+      );
+    return lines.join("\n\n");
+  }
   const lines = ["# " + workflows[key], new Date(data.time).toISOString()];
   const missing = missingSources(data, key);
   if (missing.length)

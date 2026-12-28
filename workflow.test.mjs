@@ -89,13 +89,20 @@ test(
     };
     const b = await chromium.launch();
     t.after(() => b.close());
-    const p = await b.newPage({ viewport: { width: 390, height: 830 } });
+    const p = await b.newPage({
+      locale: "en-US",
+      viewport: { width: 390, height: 830 },
+    });
     p.setDefaultTimeout(10000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     const click = (a) => p.click('[data-a="' + a + '"]');
     await p.goto(url);
     await p.waitForSelector(".s3");
+    assert.equal(
+      await p.textContent("#current [data-a=flowdaily]").then((s) => s.trim()),
+      "Create snapshot",
+    );
     await p.click("#current [data-a=flowdaily]");
     await click("rundaily");
     await p.waitForSelector("[data-a=accept]");
@@ -104,9 +111,26 @@ test(
     assert.equal(s.staff.length, 9);
     assert.match(s.jobs[0].review.result, /pixel-crew/);
     assert.equal(s.jobs[0].calls, undefined);
+    assert.equal(s.jobs[0].language, "en");
+    assert.match(s.jobs[0].review.result, /^# Project snapshot/);
     await click("accept");
     await p.waitForSelector("dialog", { state: "hidden" });
     assert.equal((await api()).jobs[0].status, "complete");
+    const approved = await api();
+    await click("language");
+    await p.waitForFunction(() => document.documentElement.lang === "zh-CN");
+    await p.reload();
+    assert.match(await p.textContent("nav [data-a=view5]"), /员工管理/);
+    assert.deepEqual((await api()).staff, approved.staff);
+    assert.deepEqual((await api()).jobs, approved.jobs);
+    await click("language");
+    await p.waitForFunction(() => document.documentElement.lang === "en-US");
+    await click("view2");
+    await click("filter研发工作区");
+    await p.locator("#columns .row").first().click();
+    await p.locator("dialog [data-a^=seen]").click();
+    await p.waitForSelector("dialog", { state: "hidden" });
+    assert.equal(Object.keys((await api()).seen).length, 1);
     await click("view1");
     await p.locator("#columns .row").first().click();
     await p.locator('[data-a^="audit"]').click();
