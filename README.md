@@ -1,17 +1,17 @@
 # Pixel Crew
 
-**Give AI agents a pixel office. Click a desk to see the work behind it.**
+**Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
 [中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [Connect a model](docs/setup.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues)
 
-Pixel Crew is a local dashboard for delegating tasks to AI agents. Assign a lead, watch teammates work in parallel, inspect their tool receipts and decide whether to accept the delivery. The office opens in English or Simplified Chinese based on your browser. Use **中文** or **EN** in the top bar to switch languages.
+Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel office. A lead assigns work in parallel, reviews the results and hands you the final decision. Switch between English and Simplified Chinese in the top bar.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
   <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
 </picture>
 
-**15-second replay** · One real job, condensed from 63 seconds. Reviewer A checked the startup script name. Reviewer B explained the approval steps. Four Codex CLI calls and three read-only receipts later, the lead submitted a two-line tip for approval. [Still image](docs/office-en.png)
+**15-second replay** · One real job, condensed from 63 seconds. Reviewer A checked the startup script name. Reviewer B explained the approval steps. Four Codex CLI calls and three read-only receipts later, the lead submitted a two-line tip for approval. [Inspect the four calls](docs/handoff.md) · [Still image](docs/office-en.png)
 
 ## Quick start
 
@@ -73,4 +73,4 @@ The public build ships with two read-only tools. It does not edit repositories, 
 
 Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new) with the step, expected outcome and what you saw. Please redact private data. [Contributions](CONTRIBUTING.md) are welcome.
 
-[MIT](LICENSE) · Icons from [Lucide](https://lucide.dev) are installed separately and retain their own license.
+[Project cover](docs/social-preview.png) · [MIT](LICENSE) · Icons from [Lucide](https://lucide.dev) are installed separately and retain their own license.
