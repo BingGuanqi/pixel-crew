@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
+import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { parsePlans } from "./personal.mjs";
@@ -38,19 +39,26 @@ test(
   { timeout: 60000 },
   async (t) => {
     const dir = mkdtempSync(join(tmpdir(), "pixel-office-"));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    let stopService;
+    t.after(async () => {
+      // Windows holds the SQLite file open until the service exits.
+      await stopService?.();
+      rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    });
     const port = 21000 + (process.pid % 8000);
     const url = "http://127.0.0.1:" + port;
-    const cli = join(dir, "worker");
+    // Run Node as the test worker on all platforms, including Windows where
+    // spawning an extensionless script with a shebang is unsupported.
+    const cli = join(dir, "worker.cjs");
     writeFileSync(
       cli,
-      `#!/usr/bin/env node
+      `if (require("node:path").basename(process.argv[1]) === "exec") {
  const fs=require("node:fs")
  if(fs.readFileSync(0,"utf8").includes("Private assignment")) process.exit(2)
  const keys=JSON.parse(fs.readFileSync("schema.json")).required
  fs.writeFileSync("answer.json",JSON.stringify(Object.fromEntries(keys.map(k=>[k,k==="pass"?true:"test output"]))))
- `,
-      { mode: 0o700 },
+ process.exit(0)
+ }`,
     );
     writeFileSync(
       join(dir, "plans.json"),
@@ -60,18 +68,21 @@ test(
       env: {
         HOME: dir,
         PATH: process.env.PATH,
-        CREW_CLI: cli,
+        CREW_CLI: process.execPath,
+        NODE_OPTIONS: "--import=" + pathToFileURL(cli).href,
+        USERPROFILE: dir,
         CREW_DATA: dir,
         PORT: String(port),
       },
       stdio: ["ignore", "pipe", "inherit"],
     });
-    t.after(async () => {
-      if (child.exitCode === null) {
+    stopService = async () => {
+      if (child.exitCode === null && !child.signalCode) {
+        const done = once(child, "exit");
         child.kill();
-        await once(child, "exit");
+        await done;
       }
-    });
+    };
     await once(child.stdout, "data");
     const api = async (body) => {
       const r = await fetch(

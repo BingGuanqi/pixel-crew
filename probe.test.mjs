@@ -12,7 +12,12 @@ test(
   { timeout: 140000 },
   async (t) => {
     const store = mkdtempSync(tmpdir() + "/crew-probes-");
-    t.after(() => rmSync(store, { recursive: true, force: true }));
+    let stopService;
+    t.after(async () => {
+      // Windows holds the SQLite file open until the service exits.
+      await stopService?.();
+      rmSync(store, { recursive: true, force: true, maxRetries: 3 });
+    });
     const seen = [];
     const mock = createServer(async (req, res) => {
       let raw = "";
@@ -72,15 +77,19 @@ test(
         HOME: store,
         CREW_DATA: store,
         PORT: String(port),
-        CREW_CLI: "/usr/bin/false",
+        USERPROFILE: store,
+        CREW_CLI: store + "/unavailable-cli",
       },
       stdio: ["ignore", "pipe", "inherit"],
     });
     await once(service.stdout, "data");
-    t.after(async () => {
-      service.kill();
-      await once(service, "exit");
-    });
+    stopService = async () => {
+      if (service.exitCode === null && !service.signalCode) {
+        const done = once(service, "exit");
+        service.kill();
+        await done;
+      }
+    };
     const url = "http://127.0.0.1:" + port;
     const catalog = await (await fetch(url + "/catalog")).json();
     const channels = catalog.providers.filter((p) =>

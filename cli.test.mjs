@@ -19,7 +19,12 @@ test(
   { timeout: 60000 },
   async (t) => {
     const home = mkdtempSync(join(tmpdir(), "crew install "));
-    t.after(() => rmSync(home, { recursive: true, force: true }));
+    let stopService;
+    t.after(async () => {
+      // Windows holds the SQLite file open until the service exits.
+      await stopService?.();
+      rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+    });
     const npm = (...args) =>
       execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
         encoding: "utf8",
@@ -68,7 +73,7 @@ test(
           await done;
         }
       };
-      t.after(stop);
+      stopService = stop;
       const [line] = await once(child.stdout, "data");
       assert(line.toString().includes(url));
       return stop;
