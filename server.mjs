@@ -492,6 +492,7 @@ http
             "/app.js",
             "/i18n.js",
             "/planning.js",
+            "/timing.js",
             "/art.js",
             "/office.js",
             "/monitor.js",

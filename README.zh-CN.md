@@ -15,19 +15,19 @@
 | --- | --- |
 | 在本机验收一张工单 | [启动办公室](#先跑一张真实工单) · Node.js 24，无需模型 |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
-| 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
+| 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) · 浏览器本地处理，无需联网 |
 
 ## 先跑一张真实工单
 
 需要 **Node.js 24**。第一张项目快照无需账号、模型或密钥。以下两种方式任选一种，共用同一个办公室，切换前先按 Ctrl+C 停止旧服务。
 
-**[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
+**[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
 
 **从终端启动** · 也可以直接运行
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew.tgz
 ```
 
 **Windows** · 在命令提示符或 PowerShell 里，把命令开头的 `npx` 换成 `npx.cmd`。在资源管理器地址栏输入 `%USERPROFILE%\.pixel-crew` 即可查看办公室数据。
@@ -36,7 +36,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew
 
 1. 在浏览器打开终端打印的地址，默认是 `http://127.0.0.1:4321`。右上角可以切换中英文。
 2. 点击「生成快照」→「生成工作单」。只读取项目清单，不执行脚本。
-3. 未指定其他项目时，对照 [v0.6.1 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.6.1/package.json)核实报告列出了 `pixel-crew · 0.6.1`、`start` 和 `test`，再点「批准完成」。
+3. 未指定其他项目时，对照 [v0.7.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.7.0/package.json)核实报告列出了 `pixel-crew · 0.7.0`、`start` 和 `test`，再点「批准完成」。
 
 <details>
 <summary>从源码运行（独立使用仓库内的 .data/ 目录）</summary>
@@ -57,7 +57,7 @@ npm start
 装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 打开终端打印的网址，点击「生成简报」→「生成工作单」→「批准完成」。失败记录会进入质量主管的待核对列表。默认每三分钟读取公开状态，不调用模型。每个仓库都有独立的数据目录。[查看实际工单及数据范围](docs/actions.md#交给质量主管)
@@ -78,6 +78,14 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew
 | 项目交接清单 | 研发组长和一名工程师 | 3 次 | 2 次 |
 
 确认后，模型会收到项目清单回执，调用可能产生费用。请先核对已选技能和工具。若模板不可用，请检查项目的 package.json 是否可读，以及组长和所需组员是否都只开启了项目清单工具。
+
+## 哪些工作是同时进行的？
+
+打开一张已交付的模型工单，展开「协作时间图」。每行是一名参与者的模型调用。首页回放中的两名审查员有 33.677 秒同时工作。三人以上同时调用时，重叠时段也只计一次。这个数字不能直接折算为节省的时间。
+
+[![三人四次调用，并行 33.677 秒](docs/timing-zh.png)](docs/handoff.md#一张质量保障部工单)
+
+点击「下载时间图 PNG」保存到本机。图片用固定角色和字母代替真实员工，保留人数、调用次数和相对耗时，不含员工姓名、任务原文、模型信息、交付内容或具体日期。分享前请检查预览。
 
 ## 让员工协作
 

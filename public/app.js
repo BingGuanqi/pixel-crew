@@ -10,6 +10,7 @@ import {
   duration as formatTime,
   typicalRun,
 } from "./planning.js";
+import { timing, drawTiming } from "./timing.js";
 import { station } from "./monitor.js";
 import { room, desk } from "./office.js";
 import { avatar } from "./art.js";
@@ -1506,6 +1507,7 @@ function failureHelp(job) {
 function showJob(id) {
   const j = list.find((j) => j.id === id);
   if (!j) return;
+  const trace = hasDelivery(j) ? timing(j) : null;
   const same = detail === id && dialog.open;
   const scroll = same ? dialog.scrollTop : 0;
   const key = (d) => d.querySelector("summary").textContent.split(" · ")[0];
@@ -1596,6 +1598,17 @@ function showJob(id) {
         : "") +
       (j.parent ? btn("job" + j.parent, tr("追溯上次交付"), "secondary") : "") +
       (j.rework ? btn("job" + j.rework, tr("查看返工单"), "secondary") : "") +
+      (trace
+        ? '<details class="callTiming"><summary>' +
+          tr("协作时间图") +
+          '</summary><canvas role="img"></canvas><small>' +
+          tr(
+            "仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，下载不会自动发布。",
+          ) +
+          "</small>" +
+          btn("saveTiming", tr("下载时间图 PNG"), "secondary") +
+          "</details>"
+        : "") +
       proof(j.evidence) +
       (j.calls?.length
         ? "<details><summary>" +
@@ -1680,6 +1693,16 @@ function showJob(id) {
   dialog
     .querySelectorAll("details")
     .forEach((d) => (d.open = open.has(key(d))));
+  if (trace) {
+    const panel = dialog.querySelector(".callTiming");
+    const canvas = panel.querySelector("canvas");
+    const preview = () => {
+      if (panel.open && !canvas.hasAttribute("aria-label"))
+        drawTiming(canvas, trace, english);
+    };
+    panel.ontoggle = preview;
+    preview();
+  }
   dialog.scrollTop = scroll;
 }
 function roster() {
@@ -3269,6 +3292,15 @@ document.onclick = async (e) => {
     );
   }
   if (a === "accept" || a === "cancel") await api({ action: a, id: j.id });
+  if (a === "saveTiming") {
+    const canvas = dialog.querySelector(".callTiming[open] canvas[aria-label]");
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = "pixel-crew-timeline.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    return;
+  }
   if (a === "download") {
     let el = document.createElement("a");
     el.href = URL.createObjectURL(new Blob([j.review.result]));

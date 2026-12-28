@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { parsePlans } from "./personal.mjs";
 import { stageRows, orderedJobs, draftRoute } from "./public/planning.js";
 
@@ -122,6 +122,7 @@ test(
     assert.equal(s.staff.length, 9);
     assert.match(s.jobs[0].review.result, /pixel-crew/);
     assert.equal(s.jobs[0].calls, undefined);
+    assert.equal(await p.locator(".callTiming").count(), 0);
     assert.equal(s.jobs[0].language, "en");
     assert.match(s.jobs[0].review.result, /^# Project snapshot/);
     await click("accept");
@@ -173,6 +174,34 @@ test(
     for (const receipt of jobs[1].evidence)
       assert.match(receipt.value, /^# Project snapshot/);
     await p.goto(url + "/#job=" + jobs[1].id);
+    await p.click(".callTiming summary");
+    const preview = p.locator(".callTiming canvas[aria-label]");
+    await preview.waitFor();
+    assert.match(await preview.getAttribute("aria-label"), /Model calls 4/);
+    const png = await preview.evaluate((el) => el.toDataURL().split(",")[1]);
+    const download = p.waitForEvent("download");
+    await click("saveTiming");
+    const file = await download;
+    assert.equal(file.suggestedFilename(), "pixel-crew-timeline.png");
+    assert.equal(readFileSync(await file.path()).toString("base64"), png);
+    assert.ok(
+      await p
+        .locator("dialog")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    );
+    const samePixels = await preview.evaluate(async (canvas, job) => {
+      const { timing, drawTiming } = await import("./timing.js");
+      const before = canvas.toDataURL();
+      job.id = job.goal = job.review.result = "private";
+      for (const a of job.team) {
+        a.name = "private";
+        a.avatar = 7;
+      }
+      for (const c of job.calls) c.channel = c.model = "private";
+      drawTiming(canvas, timing(job), true);
+      return before === canvas.toDataURL();
+    }, jobs[1]);
+    assert.ok(samePixels);
     const receipts = p
       .locator("dialog details")
       .filter({ hasText: "Tool receipts" });

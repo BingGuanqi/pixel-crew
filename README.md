@@ -17,19 +17,19 @@ Run Codex CLI, Claude Code and compatible HTTP models side by side. A department
 | --- | --- |
 | Approve a local job | [Open the office](#quick-start) with Node.js 24. No model needed. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
-| Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
+| Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) and open it in a browser. |
 
 ## Quick start
 
 Both options require **Node.js 24** and share the same office. Stop the first with Ctrl+C before switching. Your first snapshot needs no account, model or API key.
 
-**[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
+**[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
 
 **Start from a terminal** · Alternatively, run
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew.tgz
 ```
 
 **Windows** · In Command Prompt or PowerShell, use `npx.cmd` in place of `npx`. Open `%USERPROFILE%\.pixel-crew` in File Explorer to find your office data.
@@ -38,7 +38,7 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 1. Open the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
 2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
-3. For the bundled project, check the report against the [v0.6.1 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.6.1/package.json). Look for `pixel-crew · 0.6.1` and the scripts `start` and `test`, then click **Approve**.
+3. For the bundled project, check the report against the [v0.7.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.7.0/package.json). Look for `pixel-crew · 0.7.0` and the scripts `start` and `test`, then click **Approve**.
 
 <details>
 <summary>Run from source (separate .data/ directory)</summary>
@@ -59,7 +59,7 @@ To inspect a different Node project, run `node cli.mjs --data .data --project ".
 With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)
@@ -80,6 +80,14 @@ For example, comparing Pixel Crew [v0.2.0 and v0.4.0](https://github.com/BingGua
 | Project handover | Engineering lead + one engineer | 3 | +2 |
 
 Both templates send read-only manifest receipts to the selected models when you confirm. Check the skills and tools in the preview. Calls can incur costs. If a template is unavailable, check that the project has a readable package.json and that the lead and required teammates each have only the manifest tool enabled.
+
+## How much work actually overlapped?
+
+Open a delivered model job and expand **Call timeline**. Each row shows one participant’s recorded calls. The two reviewers in the replay overlapped for 33.677 seconds. Time with three or more simultaneous calls still counts once. This measures concurrency, not time saved.
+
+[![Four calls, three participants and 33.677 seconds of overlap](docs/timing-en.png)](docs/handoff.md)
+
+**Download timeline PNG** saves the preview locally. The image uses fixed characters and letters. It includes relative timing, participant and call counts. Names, task text, model details, output and clock times stay out of the image. Check the preview before sharing.
 
 ## One real run
 

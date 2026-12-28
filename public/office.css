@@ -1781,3 +1781,14 @@ html:lang(en) .slot > div:first-child b {
 .draftNote {
   font-size: 14px;
 }
+.callTiming canvas {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.callTiming small {
+  display: block;
+  line-height: 1.5;
+  margin: 8px 0;
+}

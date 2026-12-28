@@ -31,6 +31,10 @@ const translations = {
   部分配置未加载: "Some settings were skipped",
   "修正文件后，请在来源与设置中重新采集。":
     "After editing the file, refresh in Sources and settings.",
+  协作时间图: "Call timeline",
+  "下载时间图 PNG": "Download timeline PNG",
+  "仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，下载不会自动发布。":
+    "Only anonymous labels, call counts and relative times. Delivery time excludes queueing and human review. Preview before downloading. Nothing is posted.",
   排查指南: "Troubleshooting",
   "在 GitHub 反馈": "Feedback on GitHub",
   "只打开公开页面，不附加工单。提交前请移除私人信息。":
