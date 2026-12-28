@@ -37,7 +37,9 @@ Run `node tools/desktop/check.mjs` without arguments to check a fresh pack of th
 
 ## Verify a published office
 
-Branch pushes and pull requests test Linux, Windows and Intel macOS. Publishing an office release (tag starting with `v`) runs the suite on Apple silicon and checks the uploaded assets against the tagged checkout. Tag pushes alone do not repeat the branch suite. Publish the three assets together, after the matching branch checks pass. The release check runs **after publication**. Run it locally on the staged files first.
+Branch pushes and pull requests test Linux, Windows and Intel macOS. Publishing an office release (tag starting with `v`) runs the suite on Apple silicon and checks the uploaded assets against the tagged checkout. An independent Linux workflow also downloads and launches the published ZIP, so its result is available even when Apple silicon runners are busy. Tag pushes alone do not repeat the branch suite. Publish the three assets together, after the matching branch checks pass. The release check runs **after publication**. Run it locally on the staged files first.
+
+To verify a published office again without republishing it, open **Actions → Verify published office → Run workflow** on main and supply the exact tag, for example `v0.7.0`. The job checks out that tag, so later changes to the main branch do not affect the comparison. Tags before v0.7.0 lack the verification script.
 
 With Node 24, Python 3.9+ and Playwright Chromium installed, put `pixel-crew.tgz`, `pixel-crew-desktop.zip` and `pixel-crew-actions.html` in a directory outside the checkout. From the matching source revision with dependencies installed, run on macOS or Linux
 
