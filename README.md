@@ -13,6 +13,8 @@ Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel o
 
 **15-second replay** · One real job, condensed from 63 seconds. Reviewer A checked the startup script name. Reviewer B explained the approval steps. Four Codex CLI calls and three read-only receipts later, the lead submitted a two-line tip for approval. [Inspect the four calls](docs/handoff.md) · [Still image](docs/office-en.png)
 
+**No Node.js?** [Download the offline manifest comparison](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html). Open the HTML file in a browser and choose two package.json files. This standalone tool compares scripts and direct dependencies locally. For team jobs and saved approvals, start the full office below.
+
 ## Quick start
 
 With **Node.js 24** installed, run this command in a terminal. The first workflow needs no account, model or API key.
