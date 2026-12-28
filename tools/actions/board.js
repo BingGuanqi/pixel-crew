@@ -10,6 +10,8 @@ const tr = (en, cn) => (zh ? cn : en);
 let data = null,
   selected = -1,
   problem = "",
+  checkedRepo = "",
+  retryAt = 0,
   busy = false;
 const colors = ["#d8edff", "#ffe2ce", "#d1f4e2", "#ebe8fa"];
 const labels = () => [
@@ -101,6 +103,7 @@ function paint() {
   $("sample").textContent = tr("Check Pixel Crew", "查看 Pixel Crew");
   $("go").disabled = $("sample").disabled = busy;
   $("repo").readOnly = busy;
+  $("branch").disabled = busy;
   $("privacy").textContent = tr(
     "Public repos only. Checks send the repo name and requested run IDs to GitHub’s API without credentials. No background refresh.",
     "仅限公开仓库。点击查询会将仓库名及所选运行编号发送到 GitHub API，不带登录凭据，不在后台刷新。",
@@ -189,12 +192,38 @@ function paint() {
       "未能读取 GitHub Actions，请检查网络后重试。",
     ),
   };
-  $("state").textContent = busy
+  const state = $("state");
+  state.classList.toggle("warning", Boolean(problem));
+  state.textContent = busy
     ? tr("Checking GitHub…", "正在查询 GitHub…")
     : errors[problem] ||
       (data
-        ? data.repo + " · " + tr("Checked ", "查询于 ") + fmt(data.at)
+        ? ""
         : tr("Start with a public repository", "选择一个公开仓库开始"));
+  if (problem && problem !== "input") {
+    if (retryAt > Date.now())
+      state.append(tr(" Retry after ", " 建议重试时间 ") + fmt(retryAt));
+    const link = make(
+      "a",
+      "",
+      tr("Open Actions on GitHub ↗", "在 GitHub 查看运行记录 ↗"),
+    );
+    link.href = "https://github.com/" + checkedRepo + "/actions";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    state.append(" ", link);
+  }
+  if (data) {
+    const label =
+      busy || problem ? tr("Previous results · ", "上次结果 · ") : "";
+    state.append(
+      make(
+        "div",
+        "",
+        label + data.repo + " · " + tr("Checked ", "查询于 ") + fmt(data.at),
+      ),
+    );
+  }
   $("hint").textContent = data
     ? tr(
         "Latest " +
@@ -272,7 +301,7 @@ function addDetails(run) {
   const button = make("button", "inspect");
   const draw = () => {
     box.replaceChildren(button);
-    const result = view.details.get(run.id);
+    const result = view.hidden.has(run.id) ? null : view.details.get(run.id);
     button.disabled = result === "pending";
     button.textContent =
       result === "pending"
@@ -392,7 +421,7 @@ function addDetails(run) {
   draw();
   button.onclick = async () => {
     if (view.details.get(run.id)?.jobs) {
-      view.details.delete(run.id);
+      if (!view.hidden.delete(run.id)) view.hidden.add(run.id);
       draw();
       return;
     }
@@ -433,10 +462,16 @@ async function check() {
     .value.trim()
     .replace(/^https:\/\/github\.com\//i, "")
     .replace(/\/$/, "");
-  data = null;
-  selected = -1;
+  const same = data?.repo.toLowerCase() === repo.toLowerCase();
+  const branch = same ? $("branch").value : "";
+  const clear = () => {
+    data = null;
+    selected = -1;
+    $("branch").replaceChildren();
+  };
+  if (!same) clear();
   problem = "";
-  $("branch").replaceChildren();
+  retryAt = 0;
   if (
     !/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i.test(repo) ||
     /\/\.{1,2}$/.test(repo)
@@ -445,11 +480,20 @@ async function check() {
     paint();
     return;
   }
+  checkedRepo = repo;
   busy = true;
   paint();
   try {
     const res = await request(repo + "/actions/runs?per_page=50");
     if (!res.ok) {
+      if (res.status === 404) clear();
+      if (res.status === 403 || res.status === 429) {
+        const seconds = Number(res.headers.get("retry-after"));
+        if (seconds > 0 && Number.isSafeInteger(seconds))
+          retryAt = Date.now() + seconds * 1000;
+        else if (res.headers.get("x-ratelimit-remaining") === "0")
+          retryAt = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+      }
       problem =
         res.status === 404
           ? "missing"
@@ -466,12 +510,20 @@ async function check() {
       )
     )
       throw Error();
-    $("branch").add(new Option("", ""));
+    $("branch").replaceChildren(new Option("", ""));
     for (const branch of new Set(
       rows.map((r) => r.head_branch).filter(Boolean),
     ))
       $("branch").add(new Option(branch, branch));
-    data = { repo, rows, at: Date.now(), details: new Map() };
+    if (branch && rows.some((r) => r.head_branch === branch))
+      $("branch").value = branch;
+    data = {
+      repo,
+      rows,
+      at: Date.now(),
+      details: new Map(),
+      hidden: new Set(),
+    };
   } catch {
     problem = "network";
   } finally {

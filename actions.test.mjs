@@ -16,6 +16,7 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   t.after(() => browser.close());
   const page = await browser.newPage({
     locale: "en-US",
+    timezoneId: "UTC",
     viewport: { width: 320, height: 700 },
   });
   page.setDefaultTimeout(5000);
@@ -39,7 +40,24 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   let cancelledOnly = false;
   await page.route("https://**/*", (route) => {
     requests.push(route.request().url());
-    if (mode !== 200) return route.fulfill({ status: mode, body: "" });
+    if (mode === 503) return route.abort();
+    if (mode !== 200)
+      return route.fulfill({
+        status: mode,
+        headers:
+          mode === 429
+            ? {
+                "retry-after": "60",
+                "Access-Control-Expose-Headers": "Retry-After",
+              }
+            : {
+                "Access-Control-Expose-Headers":
+                  "X-RateLimit-Remaining, X-RateLimit-Reset",
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": "1767268920",
+              },
+        body: "",
+      });
     return route.fulfill({
       json: route.request().url().includes("/jobs?")
         ? {
@@ -176,9 +194,56 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   await page.getByText("cancelled · No steps reported").waitFor();
   assert.equal(requests.length, 4);
   await page.click("#lang");
+  await page.click(".inspect");
+  await page.click(".inspect");
+  await page.getByText("已取消 · 无步骤记录").waitFor();
+  assert.equal(requests.length, 4);
+  await page.selectOption("#branch", "changed");
+  await page.clock.setFixedTime(new Date("2026-01-01T12:00:30Z"));
+  await page.fill("#repo", "https://github.com/example/other/");
   mode = 429;
   await page.click("#go");
   await page.getByText(/上限/).waitFor();
+  await page.getByText(/上次结果 · Example/).waitFor();
+  assert.match(await page.innerText("#state"), /建议重试时间.*:01:30/);
+  assert.match(await page.innerText("#state"), /查询于.*:00:00/);
+  assert.equal(await page.locator("a.run").count(), 1);
+  assert.equal(await page.inputValue("#branch"), "changed");
+  assert.match(await box.innerText(), /取消 1/);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.click("#lang");
+  mode = 503;
+  await page.click("#go");
+  await page.getByText(/Check your network/).waitFor();
+  assert.match(await page.innerText("#state"), /Previous results/);
+  assert.doesNotMatch(await page.innerText("#state"), /Retry after/);
+  mode = 200;
+  await page.click("#go");
+  await page.getByText(/example\/other · Checked/).waitFor();
+  assert.equal(await page.locator(".details a").count(), 0);
+  assert.equal(await page.inputValue("#branch"), "changed");
+  assert.equal(await page.locator("#branch option").count(), 2);
+  mode = 404;
+  await page.click("#go");
+  await page.getByText(/Repository unavailable/).waitFor();
+  assert.equal(await page.locator(".run").count(), 0);
+  assert.equal(await page.inputValue("#command"), "");
+  mode = 200;
+  await page.click("#go");
+  await page.waitForSelector("a.run");
+  mode = 403;
+  await page.fill("#repo", "New/Project");
+  await page.click("#go");
+  await page.getByText(/API limit/).waitFor();
+  assert.match(await page.innerText("#state"), /Retry after.*:02:00/);
+  assert.equal(
+    await page.getAttribute("#state a", "href"),
+    "https://github.com/New/Project/actions",
+  );
   assert.equal(await page.locator(".run").count(), 0);
   assert.equal(await page.inputValue("#command"), "");
   assert.deepEqual(errors, []);
