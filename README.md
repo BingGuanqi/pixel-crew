@@ -10,7 +10,18 @@ Pixel Crew is a local dashboard for delegating tasks to AI agents. Assign a lead
 
 ## Quick start
 
-Use Node.js 24 and npm. The first workflow needs no model, API key or account.
+With **Node.js 24** installed, run this command in a terminal. The first workflow needs no account, model or API key.
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.3.0/pixel-crew.tgz
+```
+
+If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
+
+Open [127.0.0.1:4321](http://127.0.0.1:4321). Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
+
+<details>
+<summary>Run from source (separate .data/ directory)</summary>
 
 ```sh
 git clone https://github.com/BingGuanqi/pixel-crew.git
@@ -19,9 +30,9 @@ npm ci
 npm start
 ```
 
-Open [127.0.0.1:4321](http://127.0.0.1:4321). Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
-
 To inspect a different Node project, run `CREW_PROJECT=/absolute/project/path npm start` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
+
+</details>
 
 ## One real run
 
@@ -38,7 +49,7 @@ We asked the QA lead for a four-step checklist for the first-run experience. One
 
 ## Boundaries
 
-The server listens on loopback and has no sign-in. Keep the port private. Jobs, results and settings are stored in plaintext in `.data/`. An agent's screen shows task events and outputs. No desktop capture is involved. Requests to configured models can leave the machine, including selected skill text and tool receipts. Review [data flow and setup](docs/setup.md) before connecting private projects.
+The server listens on loopback and has no sign-in. Keep the port private. Jobs, results and settings are stored in plaintext in `~/.pixel-crew/` (npx) or `.data/` (source). An agent's screen shows task events and outputs. No desktop capture is involved. Requests to configured models can leave the machine, including selected skill text and tool receipts. Review [data flow and setup](docs/setup.md) before connecting private projects.
 
 The public build ships with two read-only tools. It does not edit repositories, run arbitrary skill scripts or launch imported schedules. The local queue runs one job at a time with parallel steps inside a job. Keep the server running for scheduled work.
 

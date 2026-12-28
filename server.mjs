@@ -29,7 +29,11 @@ import {
   writeFileSync,
   renameSync,
 } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+const icons = dirname(
+  fileURLToPath(import.meta.resolve("lucide-static/package.json")),
+);
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT || 4321),
   host = "127.0.0.1:" + port;
@@ -42,7 +46,9 @@ try {
   instance.exec("BEGIN IMMEDIATE");
 } catch (e) {
   if (e.errcode !== 5) throw e;
-  console.error("该数据目录已有调度服务运行，请先退出原服务。");
+  console.error(
+    "Data directory in use. Stop the other office or choose another data directory. / 该数据目录已有调度服务运行，请先退出原服务。",
+  );
   process.exit(1);
 }
 process.once("exit", () => instance.close());
@@ -479,9 +485,7 @@ http
         )
           return send(
             200,
-            readFileSync(
-              (icon ? "node_modules/lucide-static" : "public") + name,
-            ),
+            readFileSync((icon ? icons : "public") + name),
             icon
               ? "image/svg+xml"
               : name.endsWith("js")
@@ -839,5 +843,14 @@ http
     } catch {
       send(400, { error: "操作无效，请刷新后重试" });
     }
+  })
+  .on("error", (error) => {
+    if (error.code !== "EADDRINUSE") throw error;
+    console.error(
+      "Port " +
+        port +
+        " is busy. Set PORT to another number. / 端口已占用，请修改 PORT。",
+    );
+    process.exit(1);
   })
   .listen(port, "127.0.0.1", () => console.log("Pixel Crew http://" + host));

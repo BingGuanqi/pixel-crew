@@ -1,5 +1,11 @@
 # Models, Skills and scheduled work
 
+## Find your data
+
+The npx launcher stores jobs, settings and optional inputs in `~/.pixel-crew/`. For npx, replace every `.data/` below with `~/.pixel-crew/`. The source checkout uses `.data/` inside the repository. Set `CREW_DATA` to an absolute directory to override either default. Stop the current server and back up that directory before changing versions.
+
+Append `--project .` to the npx command to read your current Node project. Without it, the first snapshot reads Pixel Crew’s own manifest. Use `--data DIR` for a separate office or `--port 4322` to change the listening port. Run with `--help` to see the options.
+
 ## Start with a single agent
 
 Open **Team**, choose an employee, then **Settings**. Choose a provider and a model. **Test model** sends a random challenge without your job or skills. A successful check means that model returned the expected code on that request. A CLI default can change, so repeat the check after changing profiles. Save with **Save**.
