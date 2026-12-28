@@ -1,0 +1,49 @@
+# Pixel Crew
+
+**Give AI agents a pixel office. Click a desk to see the work behind it.**
+
+[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [Connect a model](docs/setup.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues)
+
+Pixel Crew is a local dashboard for delegating tasks to AI agents. Assign a lead, watch teammates work in parallel, inspect their tool receipts and decide whether to accept the delivery. The current interface is in **Simplified Chinese**.
+
+![Pixel Crew with two reviewers working in the QA department](docs/office.png)
+
+## Quick start
+
+Use Node.js 24 and npm. The first workflow needs no model, API key or account.
+
+```sh
+git clone https://github.com/BingGuanqi/pixel-crew.git
+cd pixel-crew
+npm ci
+npm start
+```
+
+Open [127.0.0.1:4321](http://127.0.0.1:4321). Under the office, click **生成快照** (Project snapshot), then **生成工作单** (Run). The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **批准完成** (Approve). This workflow does not execute scripts or call a model.
+
+To inspect a different Node project, run `CREW_PROJECT=/absolute/project/path npm start` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
+
+## One real run
+
+We asked the QA lead for a four-step checklist for the first-run experience. One reviewer checked the startup instructions and the other focused on acceptance. The lead reviewed both drafts. This run used Codex CLI, four model calls and three read-only project receipts. These are screenshots from the same run.
+
+| Open a desk | Review the delivery |
+| --- | --- |
+| [![An agent's current assignment and elapsed time](docs/desk.png)](docs/desk.png) | [![The lead's review with receipts and a checklist](docs/review.png)](docs/review.png) |
+
+- **Pick a team.** Start with one agent, a department lead and up to four teammates, or a five-person workflow with separate planning and review.
+- **Follow the handoffs.** [Jobs](http://127.0.0.1:4321/#jobs) show active stages, evidence and timing. A failed automated review triggers one revision round. You make the final call.
+- **Bring your own models.** Choose Codex CLI, Claude Code or a compatible HTTP endpoint per agent. [Configure optional Skills and tools](docs/setup.md). Connected models can incur costs.
+- **Schedule work.** Queue a local task for later or import a read-only feed of external plans. The [calendar](http://127.0.0.1:4321/#calendar) shows the next known run of each enabled plan.
+
+## Boundaries
+
+The server listens on loopback and has no sign-in. Keep the port private. Jobs, results and settings are stored in plaintext in `.data/`. An agent's screen shows task events and outputs. No desktop capture is involved. Requests to configured models can leave the machine, including selected skill text and tool receipts. Review [data flow and setup](docs/setup.md) before connecting private projects.
+
+The public build ships with two read-only tools. It does not edit repositories, run arbitrary skill scripts or launch imported schedules. The local queue runs one job at a time with parallel steps inside a job. Keep the server running for scheduled work.
+
+## Help shape the next release
+
+Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new) with the step, expected outcome and what you saw. Please redact private data. [Contributions](CONTRIBUTING.md) are welcome.
+
+[MIT](LICENSE) · Icons from [Lucide](https://lucide.dev) are installed separately and retain their own license.

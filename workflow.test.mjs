@@ -1,0 +1,140 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { parsePlans } from "./personal.mjs";
+import { stageRows, orderedJobs } from "./public/planning.js";
+
+test("Reject partial or ambiguous plan imports", () => {
+  const row = { id: "build", title: "Build", next: 1 };
+  assert.throws(() => parsePlans([row, {}], 1000000));
+  assert.throws(() => parsePlans([row, row], 1000000));
+  assert.equal(parsePlans([row], 1000000)[0].overdue, true);
+  assert.equal(parsePlans([{ ...row, enabled: false }], 1000000)[0].next, 0);
+});
+test("Future priorities stay scheduled and delegation is not approval", () => {
+  const job = { status: "queued", at: 300, urgent: true };
+  assert.deepEqual(orderedJobs([job], 200).ready, []);
+  const phases = stageRows({
+    department: {},
+    team: [{}, {}],
+    division: { part1: "work" },
+    done: [0],
+    busy: [1],
+    status: "running",
+  });
+  assert.deepEqual(
+    phases.map((p) => p.people[0].state),
+    ["done", "busy", "wait"],
+  );
+});
+test(
+  "Empty home to local receipt, approval and isolated department dispatch",
+  { timeout: 60000 },
+  async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "pixel-office-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const port = 21000 + (process.pid % 8000);
+    const url = "http://127.0.0.1:" + port;
+    const cli = join(dir, "worker");
+    writeFileSync(
+      cli,
+      `#!/usr/bin/env node
+ const fs=require("node:fs")
+ fs.readFileSync(0)
+ const keys=JSON.parse(fs.readFileSync("schema.json")).required
+ fs.writeFileSync("answer.json",JSON.stringify(Object.fromEntries(keys.map(k=>[k,k==="pass"?true:"test output"]))))
+ `,
+      { mode: 0o700 },
+    );
+    writeFileSync(
+      join(dir, "plans.json"),
+      JSON.stringify([{ id: "ci", title: "Build", time: 1000, status: "ok" }]),
+    );
+    const child = spawn(process.execPath, ["server.mjs"], {
+      env: {
+        HOME: dir,
+        PATH: process.env.PATH,
+        CREW_CLI: cli,
+        CREW_DATA: dir,
+        PORT: String(port),
+      },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    t.after(async () => {
+      if (child.exitCode === null) {
+        child.kill();
+        await once(child, "exit");
+      }
+    });
+    await once(child.stdout, "data");
+    const api = async (body) => {
+      const r = await fetch(
+        url + "/api",
+        body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      assert.equal(r.status, 200);
+      return r.json();
+    };
+    const b = await chromium.launch();
+    t.after(() => b.close());
+    const p = await b.newPage({ viewport: { width: 390, height: 830 } });
+    p.setDefaultTimeout(10000);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    const click = (a) => p.click('[data-a="' + a + '"]');
+    await p.goto(url);
+    await p.waitForSelector(".s3");
+    await p.click("#current [data-a=flowdaily]");
+    await click("rundaily");
+    await p.waitForSelector("[data-a=accept]");
+    const s = await api();
+    assert.equal(s.jobs.length, 1);
+    assert.equal(s.staff.length, 9);
+    assert.match(s.jobs[0].review.result, /pixel-crew/);
+    assert.equal(s.jobs[0].calls, undefined);
+    await click("accept");
+    await p.waitForSelector("dialog", { state: "hidden" });
+    assert.equal((await api()).jobs[0].status, "complete");
+    await click("view1");
+    await p.locator("#columns .row").first().click();
+    await p.locator('[data-a^="audit"]').click();
+    assert(await p.isChecked("#useTools"));
+    await click("close");
+    const team = s.staff.filter((a) => a.department === "qa");
+    const order = {
+      action: "add",
+      at: Date.now(),
+      department: "qa",
+      team,
+      goal: "Test",
+      useTools: true,
+      requestId: randomUUID(),
+    };
+    await api(order);
+    await api(order);
+    let jobs;
+    for (let i = 0; i < 120; i++) {
+      jobs = (await api()).jobs;
+      if (["review", "failed"].includes(jobs.at(-1).status)) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert.equal(jobs.length, 2);
+    assert.equal(jobs.at(-1).status, "review");
+    assert.equal(jobs[1].calls.length, 4);
+    assert.equal(jobs[1].evidence.length, 3);
+    assert.equal(jobs[1].review.pass, true);
+    assert.deepEqual(errors, []);
+  },
+);

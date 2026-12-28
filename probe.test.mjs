@@ -1,0 +1,158 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
+
+test(
+  "模型实测区分模型与协议、校验随机码、超时与部分回复",
+  { timeout: 140000 },
+  async (t) => {
+    const store = mkdtempSync(tmpdir() + "/crew-probes-");
+    t.after(() => rmSync(store, { recursive: true, force: true }));
+    const seen = [];
+    const mock = createServer(async (req, res) => {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      const payload = JSON.parse(raw),
+        txt = payload.input || payload.messages[0].content;
+      const nonce = txt.match(/PC-[a-f0-9]{10}/)?.[0];
+      seen.push({ model: payload.model, nonce, txt });
+      if (payload.model === "slow") return;
+      if (payload.model === "bad") {
+        res.writeHead(429);
+        return res.end();
+      }
+      const output = JSON.stringify({
+        text: payload.model === "wrong" ? "incorrect" : nonce,
+      });
+      const blocks = [output.slice(0, 6), output.slice(6)].map((text) => ({
+        type: payload.input ? "output_text" : "text",
+        text,
+      }));
+      if (req.url.endsWith("messages"))
+        res.end(JSON.stringify({ content: blocks }));
+      else if (req.url.endsWith("responses"))
+        res.end(
+          JSON.stringify({
+            output: [{ content: blocks }],
+            status: payload.model === "short" ? "incomplete" : "completed",
+          }),
+        );
+      else
+        res.end(
+          JSON.stringify({ choices: [{ message: { content: blocks } }] }),
+        );
+    });
+    mock.listen(0, "127.0.0.1");
+    await once(mock, "listening");
+    t.after(() => {
+      mock.closeAllConnections();
+      mock.close();
+    });
+    const baseUrl = "http://127.0.0.1:" + mock.address().port + "/v1";
+    writeFileSync(
+      store + "/providers.json",
+      JSON.stringify({
+        providers: ["chat", "messages", "responses"].map((wire) => ({
+          name: "线下测试",
+          wire,
+          baseUrl,
+          models: ["one", "two", "wrong", "bad", "slow"],
+        })),
+      }),
+    );
+    const port = 16500 + (process.pid % 3000);
+    const service = spawn(process.execPath, ["server.mjs"], {
+      env: {
+        PATH: process.env.PATH,
+        HOME: store,
+        CREW_DATA: store,
+        PORT: String(port),
+        CREW_CLI: "/usr/bin/false",
+      },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    await once(service.stdout, "data");
+    t.after(async () => {
+      service.kill();
+      await once(service, "exit");
+    });
+    const url = "http://127.0.0.1:" + port;
+    const catalog = await (await fetch(url + "/catalog")).json();
+    const channels = catalog.providers.filter((p) =>
+      p.label.includes("线下测试"),
+    );
+    assert.equal(channels.length, 3);
+    const browser = await chromium.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 800 },
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.name));
+    page.setDefaultTimeout(7000);
+    await page.goto(url);
+    await page.click("[data-a=personstaff-0]");
+    await page.click("[data-a=editstaff-0]");
+    await page.fill("[name=instructions]", "不得放入实测的岗位说明");
+    const target = channels.find((c) => c.wire === "chat");
+    await page.selectOption("[name=provider]", target.id);
+    await page.click("#probe");
+    await page.waitForSelector("#routeState.ok");
+    await page.fill("[name=model]", "wrong");
+    assert.match(await page.innerText("#routeState"), /尚未实测/);
+    await page.click("#probe");
+    await page.waitForSelector("#routeState.no");
+    assert.match(await page.innerText("#routeState"), /返回值不符/);
+    await page.fill("[name=model]", "one");
+    assert.match(await page.innerText("#routeState"), /通过/);
+    assert.equal(
+      await page.inputValue("[name=instructions]"),
+      "不得放入实测的岗位说明",
+    );
+    const probe = (provider, model) =>
+      fetch(url + "/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "probe", model, provider }),
+      });
+    for (const c of channels) {
+      const check = await (await probe(c.id, "two")).json();
+      assert.equal(check.latest.ok, true);
+    }
+    const short = await (
+      await probe(channels.find((c) => c.wire === "responses").id, "short")
+    ).json();
+    assert.equal(short.latest.ok, false);
+    assert.match(short.latest.info, /截断/);
+    assert.equal(
+      (await (await probe(target.id, "bad")).json()).latest.info,
+      "HTTP 429",
+    );
+    if (process.env.CREW_LONG_TEST) {
+      const stalled = probe(target.id, "slow");
+      await new Promise((r) => setTimeout(r, 1000));
+      assert.equal((await probe(target.id, "two")).status, 409);
+      assert.equal((await (await stalled).json()).latest.info, "75 秒超时");
+      assert((await (await probe(target.id, "two")).json()).latest.ok);
+    }
+    const state = await (await fetch(url + "/api")).json();
+    assert.equal(state.jobs.length, 0);
+    assert(
+      state.checks[target.id].history.some((r) => r.model === "one" && r.ok),
+    );
+    assert.equal(new Set(seen.map((x) => x.nonce)).size, seen.length);
+    const records = readFileSync(store + "/checks.json", "utf8");
+    assert(
+      seen.every(
+        (v) =>
+          v.nonce && !v.txt.includes("岗位说明") && !records.includes(v.nonce),
+      ),
+    );
+    assert.deepEqual(errors, []);
+  },
+);

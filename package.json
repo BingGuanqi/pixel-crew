@@ -1,0 +1,24 @@
+{
+  "name": "pixel-crew",
+  "version": "0.1.0",
+  "description": "A pixel office for local AI agents. Delegate, watch, review and approve.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "lucide-static": "^1.96.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}
