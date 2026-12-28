@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { spawn, execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { once } from "node:events";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { chromium } from "playwright";
+
+const win = process.platform === "win32";
+const python = win ? "python" : "python3";
+const root = mkdtempSync(join(tmpdir(), "像素 office "));
+const zip = join(root, "desktop.zip");
+const dir = join(root, "Pixel Crew");
+const port = String(35000 + (process.pid % 4000));
+const url = "http://127.0.0.1:" + port;
+const hash = (path) =>
+  createHash("sha256").update(readFileSync(path)).digest("hex");
+let browser;
+try {
+  if (process.argv[2]) {
+    const source = resolve(process.argv[2]);
+    execFileSync(
+      python,
+      ["tools/desktop/build.py", source, zip, process.argv[3]],
+      { stdio: "inherit" },
+    );
+  } else {
+    const file = execFileSync(
+      win ? "cmd.exe" : "npm",
+      win
+        ? ["/d", "/c", "npm pack --silent --ignore-scripts"]
+        : ["pack", "--silent", "--ignore-scripts"],
+      {
+        encoding: "utf8",
+        env: { ...process.env, npm_config_pack_destination: root },
+      },
+    ).trim();
+    const source = join(root, file);
+    execFileSync(
+      python,
+      ["tools/desktop/build.py", source, zip, hash(source)],
+      { stdio: "inherit" },
+    );
+  }
+  if (win) execFileSync(python, ["-m", "zipfile", "-e", zip, root]);
+  else execFileSync("unzip", ["-q", zip, "-d", root]);
+  const pkg = JSON.parse(readFileSync(join(dir, "office/package.json")));
+  browser = await chromium.launch();
+  let approved;
+  for (const locale of ["zh-CN", "en-US"]) {
+    const [cmd, ...args] = win
+      ? ["cmd.exe", "/d", "/c", "Start.cmd"]
+      : process.platform === "darwin"
+        ? [join(dir, "Start.command")]
+        : ["sh", "Start.command"];
+    const child = spawn(cmd, args, {
+      cwd: dir,
+      env: {
+        HOME: root,
+        USERPROFILE: root,
+        PATH: process.env.PATH,
+        PORT: port,
+      },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    try {
+      await new Promise((ok, fail) => {
+        const timer = setTimeout(
+          () => fail(Error("Launcher timed out")),
+          12000,
+        );
+        timer.unref();
+        let log = "";
+        child.stdout.on("data", (data) => {
+          log += data;
+          if (log.includes(url)) {
+            clearTimeout(timer);
+            ok();
+          }
+        });
+        child.on("error", fail);
+        child.on("exit", (code) => fail(Error("Exited " + code + " " + log)));
+      });
+      const page = await browser.newPage({ locale });
+      const external = [];
+      await page.route("**/*", (route) => {
+        const address = new URL(route.request().url());
+        if (address.origin === url) return route.continue();
+        external.push(address.origin);
+        return route.abort();
+      });
+      await page.goto(url);
+      await page.waitForSelector("nav [data-a=view5]");
+      if (!approved) {
+        await page.click("#current [data-a=flowdaily]");
+        await page.click("[data-a=rundaily]");
+        await page.click("[data-a=accept]");
+        await page.waitForSelector("dialog", { state: "hidden" });
+      }
+      const { jobs } = await (await fetch(url + "/api")).json();
+      assert.equal(jobs.length, 1);
+      const [job] = jobs;
+      assert.equal(job.status, "complete");
+      assert.ok(job.review.result.includes(pkg.version));
+      assert.equal(job.calls, undefined);
+      if (approved) assert.equal(job.id, approved);
+      approved = job.id;
+      await page.close();
+      assert.deepEqual(external, []);
+      console.log(process.platform, locale, pkg.version, job.status, job.id);
+    } finally {
+      if (child.pid && child.exitCode === null && !child.signalCode) {
+        const done = once(child, "exit");
+        if (win)
+          execFileSync("taskkill.exe", ["/pid", String(child.pid), "/t", "/f"]);
+        else child.kill();
+        await done;
+      }
+    }
+  }
+} finally {
+  await browser?.close();
+  rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+}
