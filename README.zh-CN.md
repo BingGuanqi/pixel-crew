@@ -23,6 +23,8 @@
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.1/pixel-crew.tgz
 ```
 
+**Windows** · 在命令提示符或 PowerShell 里，把命令开头的 `npx` 换成 `npx.cmd`。在资源管理器地址栏输入 `%USERPROFILE%\.pixel-crew` 即可查看办公室数据。
+
 如果 npm 提示安装 Pixel Crew，确认后继续。运行时保持终端开启，按 Ctrl+C 停止。下次执行同一命令即可回到原来的办公室。设置和工单保存在 `~/.pixel-crew/`。命令末尾加 `--project .` 可读取当前目录的 package.json，加 `--port 4322` 可换端口。
 
 把终端显示的地址粘贴到浏览器地址栏（默认 `http://127.0.0.1:4321`），在办公室下方点「生成快照」→「生成工作单」。对照项目的 package.json 核对版本、依赖和脚本名称，点「批准完成」。生成快照只读取清单，不运行脚本。
@@ -37,7 +39,7 @@ npm ci
 npm start
 ```
 
-在 Pixel Crew 目录运行 `CREW_PROJECT=/你的项目绝对路径 npm start` 可以换成自己的 Node 项目。
+在 Pixel Crew 目录运行 `node cli.mjs --data .data --project "../my project"`，把引号里的路径换成自己的 Node 项目目录。
 
 </details>
 

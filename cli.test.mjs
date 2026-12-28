@@ -48,6 +48,12 @@ test(
       "--prefer-offline",
       join(home, pkg.filename),
     );
+    // Exercise npm's generated launcher (including the .cmd shim on Windows).
+    // Run offline so a missing local binary cannot fetch a registry namesake.
+    assert.match(
+      npm("exec", "--offline", "--prefix", home, "--", "pixel-crew", "--help"),
+      /--project/,
+    );
     const bin = join(home, "node_modules", "pixel-crew", "cli.mjs");
     const options = {
       cwd: home,

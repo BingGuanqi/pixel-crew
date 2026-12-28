@@ -23,6 +23,8 @@ With **Node.js 24** installed, run this command in a terminal. The first workflo
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.1/pixel-crew.tgz
 ```
 
+**Windows** · In Command Prompt or PowerShell, use `npx.cmd` in place of `npx`. Open `%USERPROFILE%\.pixel-crew` in File Explorer to find your office data.
+
 If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
 
 Open the URL printed in your terminal, usually `http://127.0.0.1:4321`. Paste it directly into your browser address bar. Under the office, click **Create snapshot**, then **Run**. The local reader lists package metadata, dependency names and script names. Check the report against [package.json](package.json), then click **Approve**. This workflow does not execute scripts or call a model.
@@ -37,7 +39,7 @@ npm ci
 npm start
 ```
 
-To inspect a different Node project, run `CREW_PROJECT=/absolute/project/path npm start` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
+To inspect a different Node project, run `node cli.mjs --data .data --project "../my project"` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
 
 </details>
 
