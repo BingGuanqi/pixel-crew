@@ -2,7 +2,7 @@
 
 **Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
-[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [Connect a model](docs/setup.md) · [Troubleshooting](docs/help.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [29-second QA recording](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4) · [Connect a model](docs/setup.md) · [Troubleshooting](docs/help.md) · [Report an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel office. A lead assigns work in parallel, reviews the results and hands you the final decision. Switch between English and Simplified Chinese in the top bar.
 
@@ -13,7 +13,7 @@ Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel o
 
 **15-second replay** · One real job, condensed from 63 seconds. Reviewer A checked the startup script name. Reviewer B explained the approval steps. Four Codex CLI calls and three read-only receipts later, the lead submitted a two-line tip for approval. [Inspect the four calls](docs/handoff.md) · [Still image](docs/office-en.png)
 
-**Try it without Node.js** · [Download the GitHub Actions board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-actions.html), open it in a browser and enter a public repo. Click **Needs review** to find failed steps or [save a pixel snapshot](docs/actions.md#save-a-snapshot). [See a real run](docs/actions.md) · [Compare two package.json files offline](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
+**Try it without Node.js** · [Download the GitHub Actions board](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.0/pixel-crew-actions.html), open it in a browser and enter a public repo. Click **Needs review → Inspect jobs** to distinguish failed steps from cancelled jobs or [save a pixel snapshot](docs/actions.md#save-a-snapshot). [See a real run](docs/actions.md) · [Compare two package.json files offline](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
 
 ## Quick start
 

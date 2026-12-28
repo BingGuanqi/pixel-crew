@@ -1,12 +1,20 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
-Select a branch, then **Needs review → Show failed steps**. Click the job name to see GitHub’s original record. The screenshot below shows [an actual Windows test failure](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700). Step 7 ran `npm test`. The [job record](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357) contains the installation timeout. The board identifies the step. Diagnosing the cause still requires the logs.
+Select a branch, then **Needs review → Inspect jobs**. Click the job name to see GitHub’s original record. The screenshot below shows [an actual Windows test failure](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700). Step 7 ran `npm test`. The [job record](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357) contains the installation timeout. The board identifies the step. Diagnosing the cause still requires the logs.
 
 ![A failed Windows run with step 7 highlighted in the Actions board](actions.png)
+
+## A failed run with no failed test step
+
+[Run #23, attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52270927023/attempts/1) finished with a failure. Windows and Ubuntu passed. GitHub reported the macOS job as cancelled with no steps. The run annotation explains that GitHub could not allocate a hosted runner. A cancellation alone does not establish the reason. Open the original attempt before deciding what to fix.
+
+![Two jobs passed and one was cancelled without any reported steps](actions-cancelled.png)
+
+[29-second QA recording](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4) · In this Playwright recording, open the QA lead’s desk, select the run, expand the local receipt and approve the report. The recording uses a temporary, empty office and a visible pointer. No model was called. Approval records a local decision and leaves the GitHub result unchanged.
 
 ## Hand off to the QA lead
 
@@ -36,11 +44,11 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
-选择分支，点「需关注」→「查看失败步骤」，再点击任务名打开 GitHub 原始记录。上图来自[一次真实的 Windows 测试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700)。看板定位到第 7 步 `Run npm test`，结合原始日志才能确认包安装超时。
+选择分支，点「需关注」→「查看任务明细」，再点击任务名打开 GitHub 原始记录。上图来自[一次真实的 Windows 测试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700)。看板定位到第 7 步 `Run npm test`，结合原始日志才能确认包安装超时。
 
 每次读取最近最多 50 条跨分支记录，分支筛选仅作用于这批结果。进行中包含排队记录，需关注包含失败、超时、启动失败和需要操作的记录。取消、中立和跳过的记录在「全部记录」中。历史失败会保留，即便后续构建已经通过。
 
@@ -55,6 +63,12 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ![隐藏仓库名后的真实运行快照](actions-card-zh.png)
 
+
+### 整次运行失败，哪一步出了错？
+
+[第 23 次运行的首次尝试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52270927023/attempts/1)显示失败。Windows 和 Ubuntu 都通过了，macOS 任务被取消，没有步骤记录。进一步查看 GitHub 运行注释才确认当时未分配到托管执行机。只看取消状态无法判断原因。
+
+[29 秒验收录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) · Playwright 在隔离的空办公室中打开质量主管的电脑，选中该次运行，展开本机回执，生成并批准简报。录像中用圆点标示鼠标位置。整个过程没有调用模型。批准简报只记录本地决定，不改变 GitHub 运行结果。
 
 ### 交给质量主管
 

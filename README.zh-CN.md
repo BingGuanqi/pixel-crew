@@ -2,7 +2,7 @@
 
 **把任务交给组长，点开工位看进度，最后由你验收。**
 
-[English](README.md) · [快速启动](#先跑一张真实工单) · [模型与技能配置](docs/setup.md) · [排查指南](docs/help.md#中文排查指南) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[English](README.md) · [快速启动](#先跑一张真实工单) · [29 秒验收录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) · [模型与技能配置](docs/setup.md) · [排查指南](docs/help.md#中文排查指南) · [反馈问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
@@ -13,7 +13,7 @@
 
 同一间办公室可以接入 Codex CLI、Claude Code 和兼容的 HTTP 模型。首次打开时，界面跟随浏览器语言。点击右上角的 **中文** 或 **EN** 切换，浏览器会记住你的选择。已交付的报告保留原文。
 
-**免安装工具** · [下载 GitHub Actions 像素看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-actions.html)，用浏览器打开，输入公开仓库名，点「需关注」查看失败步骤，或[导出像素状态图](docs/actions.md#保存状态图)。[实测截图](docs/actions.md#用像素办公室查看-github-actions) · [离线对比两份 package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
+**免安装工具** · [下载 GitHub Actions 像素看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.0/pixel-crew-actions.html)，用浏览器打开，输入公开仓库名，点「需关注」→「查看任务明细」区分失败步骤与取消的任务，或[导出像素状态图](docs/actions.md#保存状态图)。[实测截图](docs/actions.md#用像素办公室查看-github-actions) · [离线对比两份 package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html)
 
 ## 先跑一张真实工单
 
