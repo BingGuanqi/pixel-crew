@@ -26,7 +26,7 @@ Both options require **Node.js 24** and share the same office. Stop the first wi
 
 **[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
 
-**Start from a terminal** · Alternatively, run
+**Start from a terminal with internet access** · The URL may need a connection again on restart. For offline use, download the ZIP above while connected. Both launchers use the same default data directory.
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew.tgz

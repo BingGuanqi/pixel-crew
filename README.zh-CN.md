@@ -24,7 +24,7 @@
 
 **[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
 
-**从终端启动** · 也可以直接运行
+**联网从终端启动** · 下次用这个网址重启时，npm 可能仍需联网。需要离线使用时，请提前下载上面的 ZIP。两种启动方式默认读取同一个数据目录。
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew.tgz

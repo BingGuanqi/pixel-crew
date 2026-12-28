@@ -7,6 +7,7 @@
 | Symptom | Check first |
 | --- | --- |
 | The office won't open | Check `node --version` for Node.js 24. Leave the launch terminal running and paste its address directly into the browser. If the port is busy, append `--port 4322` to the npx command. |
+| npx reports ENOTCACHED in offline mode | Even after a successful launch, npm may need the release URL again. While connected, download the ZIP for the same version from [Releases](https://github.com/BingGuanqi/pixel-crew/releases). Extract it, stop the old process, then run `node office/cli.mjs` from the extracted folder. Keep the same user and any original flags, including `--github` or `--data`. Use an absolute path for a custom data folder or project. |
 | Data directory in use | Stop the previous instance before restarting. To run an independent office, use both a different port and a separate `--data` directory. |
 | Jobs seem to be missing | The npx launcher uses `~/.pixel-crew/` while a source checkout uses `.data/`. Check the original launch command and [storage settings](setup.md#find-your-data). |
 | Wrong project or missing manifest | Launch with `--project .` from the folder containing package.json. Check that the file is valid JSON with string-valued scripts and dependency declarations. Open Sources and settings and click Refresh. |
@@ -26,6 +27,7 @@
 | 现象 | 优先检查 |
 | --- | --- |
 | 办公室打不开 | 用 `node --version` 核对 Node.js 24。保持启动终端运行，把终端地址直接粘贴到浏览器地址栏。端口占用时在 npx 命令末尾加 `--port 4322`。 |
+| npx 离线启动报 ENOTCACHED | 即使之前启动过，npm 仍可能需要访问下载网址。联网时从[发布页](https://github.com/BingGuanqi/pixel-crew/releases)下载相同版本的 ZIP 并完整解压。停止旧进程，在解压目录运行 `node office/cli.mjs`。使用同一系统账号，保留原来的启动选项，例如 `--github` 或 `--data`。自定义数据目录或项目时请用原目录的绝对路径。 |
 | 数据目录已占用 | 先停止原服务。要同时开两间办公室，分别指定不同的端口和 `--data` 目录。 |
 | 之前的工单不见了 | npx 默认使用 `~/.pixel-crew/`，源码启动默认使用仓库里的 `.data/`。核对上次的启动方式和数据目录。 |
 | 项目不对或清单缺失 | 在 package.json 所在目录给 npx 命令加上 `--project .`。检查 JSON 格式、脚本和依赖声明是否为字符串，再到「来源与设置」点「重新采集」。 |
