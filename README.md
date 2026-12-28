@@ -19,12 +19,12 @@ Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel o
 
 Both options require **Node.js 24** and share the same office. Stop the first with Ctrl+C before switching. Your first snapshot needs no account, model or API key.
 
-**[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
+**[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
 
 **Start from a terminal** · Alternatively, run
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz
 ```
 
 **Windows** · In Command Prompt or PowerShell, use `npx.cmd` in place of `npx`. Open `%USERPROFILE%\.pixel-crew` in File Explorer to find your office data.
@@ -52,7 +52,7 @@ To inspect a different Node project, run `node cli.mjs --data .data --project ".
 With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)

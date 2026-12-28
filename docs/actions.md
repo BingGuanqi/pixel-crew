@@ -18,7 +18,7 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.

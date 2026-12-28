@@ -36,6 +36,8 @@ Choose **New job → Assign to agents → Solo · one agent** to run a solo task
 }
 ```
 
+Give each entry a non-empty name, a baseUrl without credentials, query or fragment, and a supported wire. The optional models list takes non-empty strings under 160 characters. If one entry is invalid, the other providers stay available. Malformed JSON disables the whole file until you fix it. Employee settings show the reason and entry number. An absent file is normal.
+
 The base URL excludes the final method path. The supported wire formats are `chat` (chat/completions), `responses` (responses) and `messages` (messages). For a remote provider use HTTPS and include `"keyEnv": "CREW_PROVIDER_KEY"`. Set that environment variable in the server process. Only loopback endpoints may omit it. Never put keys into a tracked file. A provider that cannot return the requested JSON may fail a task.
 
 ## Data flow

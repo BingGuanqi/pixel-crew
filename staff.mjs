@@ -8,13 +8,48 @@ import {
 
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-const json = (p) => {
+function providerEntries(dir, warnings) {
   try {
-    return JSON.parse(readFileSync(p, "utf8"));
-  } catch {
-    return {};
+    const text = readFileSync(join(dir, "providers.json"), "utf8");
+    const config = JSON.parse(text.replace(/^\uFEFF/, ""));
+    if (Array.isArray(config?.providers)) return config.providers;
+    warnings.push({ code: "list" });
+  } catch (e) {
+    if (e.code !== "ENOENT")
+      warnings.push({ code: e instanceof SyntaxError ? "json" : "read" });
   }
-};
+  return [];
+}
+
+function providerProblem(e) {
+  if (!e || typeof e !== "object" || Array.isArray(e)) return "entry";
+  if (typeof e.name !== "string" || !e.name.trim()) return "name";
+  if (!["responses", "messages", "chat"].includes(e.wire)) return "wire";
+  if (
+    e.models !== undefined &&
+    (!Array.isArray(e.models) ||
+      e.models.some(
+        (m) => typeof m !== "string" || !m.trim() || m.length >= 160,
+      ))
+  )
+    return "models";
+  if (
+    typeof e.baseUrl !== "string" ||
+    !/^https?:\/\//.test(e.baseUrl) ||
+    !URL.canParse(e.baseUrl)
+  )
+    return "url";
+  const url = new URL(e.baseUrl);
+  if (url.username || url.password || url.search || url.hash) return "url";
+  const local = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(
+    e.baseUrl,
+  );
+  if (
+    (!local || e.keyEnv) &&
+    (typeof e.keyEnv !== "string" || !process.env[e.keyEnv])
+  )
+    return "key";
+}
 const digest = (s) => createHash("sha256").update(s).digest("hex").slice(0, 20);
 export const initial = [
   ["经营助理", "提炼总经理目标，汇总经营简报，区分事实、判断和待决定事项。", 0],
@@ -79,14 +114,14 @@ export function discover(dir) {
       });
     }
   }
-  for (const e of json(join(dir, "providers.json")).providers || []) {
-    const key = e.keyEnv ? process.env[e.keyEnv] : null;
-    if (e.keyEnv && !key) continue;
-    if (
-      !key &&
-      !/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(e.baseUrl)
-    )
+  const warnings = [];
+  for (const [index, e] of providerEntries(dir, warnings).entries()) {
+    const code = providerProblem(e);
+    if (code) {
+      warnings.push({ index: index + 1, code });
       continue;
+    }
+    const key = e.keyEnv ? process.env[e.keyEnv] : null;
     endpoint("自定义", e.name, e.baseUrl, key, e.models || [], [e.wire]);
   }
   const found = new Set();
@@ -104,10 +139,11 @@ export function discover(dir) {
       } catch {}
     }
   }
-  return { providers, skills };
+  return { providers, skills, warnings };
 }
-export function publicCatalog({ providers, skills }) {
+export function publicCatalog({ providers, skills, warnings = [] }) {
   return {
+    warnings,
     providers: Array.from(
       providers.values(),
       ({ id, label, wire, models }) => ({ id, label, wire, models }),

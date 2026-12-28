@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { discover, publicCatalog } from "./staff.mjs";
 import { spawn } from "node:child_process";
 
 test(
@@ -62,12 +63,21 @@ test(
     writeFileSync(
       store + "/providers.json",
       JSON.stringify({
-        providers: ["chat", "messages", "responses"].map((wire) => ({
-          name: "线下测试",
-          wire,
-          baseUrl,
-          models: ["one", "two", "wrong", "bad", "slow"],
-        })),
+        providers: [
+          null,
+          {
+            name: "private-example",
+            wire: "chat",
+            baseUrl,
+            models: "secret-example",
+          },
+          ...["chat", "messages", "responses"].map((wire) => ({
+            name: "线下测试",
+            wire,
+            baseUrl,
+            models: ["one", "two", "wrong", "bad", "slow"],
+          })),
+        ],
       }),
     );
     const port = 16500 + (process.pid % 3000);
@@ -108,6 +118,11 @@ test(
     await page.goto(url);
     await page.click("[data-a=personstaff-0]");
     await page.click("[data-a=editstaff-0]");
+    assert.match(await page.innerText(".providerWarnings"), /#2 · models/);
+    assert.doesNotMatch(
+      JSON.stringify(catalog),
+      /private-example|secret-example|127\.0\.0\.1/,
+    );
     await page.fill("[name=instructions]", "不得放入实测的岗位说明");
     const target = channels.find((c) => c.wire === "chat");
     await page.selectOption("[name=provider]", target.id);
@@ -163,6 +178,72 @@ test(
           v.nonce && !v.txt.includes("岗位说明") && !records.includes(v.nonce),
       ),
     );
+    const en = await browser.newPage({ locale: "en-US" });
+    await en.goto(url);
+    await en.click("[data-a=settings]");
+    assert.match(await en.innerText(".providerWarnings"), /#2 · Use an array/);
+    const config = JSON.parse(readFileSync(store + "/providers.json", "utf8"));
+    config.providers.splice(0, 2);
+    writeFileSync(store + "/providers.json", JSON.stringify(config));
+    const refreshed = en.waitForResponse((r) => r.url() === url + "/catalog");
+    await en.click("dialog [data-a=refresh]");
+    assert.deepEqual((await (await refreshed).json()).warnings, []);
+    await en.waitForSelector("dialog", { state: "hidden" });
+    await en.click("[data-a=settings]");
+    assert.equal(await en.locator(".providerWarnings").count(), 0);
     assert.deepEqual(errors, []);
   },
 );
+
+test("Bad provider entries stay local and do not disable other channels", (t) => {
+  const dir = mkdtempSync(tmpdir() + "/provider-check-");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const inspect = () => publicCatalog(discover(dir));
+  assert.deepEqual(inspect().warnings, []);
+  for (const [text, code] of [
+    ["{private-value", "json"],
+    ["null", "list"],
+    ['{"providers":{}}', "list"],
+  ]) {
+    writeFileSync(dir + "/providers.json", text);
+    const catalog = inspect();
+    assert.equal(catalog.providers.length, 2);
+    assert.deepEqual(catalog.warnings, [{ code }]);
+  }
+  const good = {
+    name: "ok",
+    wire: "chat",
+    baseUrl: "http://localhost:11434/v1",
+    models: ["ok"],
+  };
+  const providers = [
+    null,
+    { ...good, name: 3 },
+    { ...good, wire: "other" },
+    { ...good, models: "private-value" },
+    { ...good, baseUrl: "invalid" },
+    {
+      ...good,
+      baseUrl: "https://private-value.invalid",
+      keyEnv: "PC_MISSING_ENV_634324",
+    },
+    good,
+  ];
+  writeFileSync(
+    dir + "/providers.json",
+    "\uFEFF" + JSON.stringify({ providers }),
+  );
+  const catalog = inspect();
+  assert.deepEqual(
+    catalog.warnings,
+    ["entry", "name", "wire", "models", "url", "key"].map((code, i) => ({
+      code,
+      index: i + 1,
+    })),
+  );
+  assert.equal(catalog.providers.length, 3);
+  assert.doesNotMatch(
+    JSON.stringify(catalog),
+    /private-value|PC_MISSING|localhost/,
+  );
+});

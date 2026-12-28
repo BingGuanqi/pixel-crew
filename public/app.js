@@ -1439,6 +1439,37 @@ function changesPanel(j) {
     "</section>"
   );
 }
+function providerWarnings() {
+  if (!catalog.warnings?.length) return "";
+  const hints = {
+    read: tr("文件读取失败，请检查权限。"),
+    json: tr("JSON 格式错误，请检查引号和逗号。"),
+    list: tr("providers 应为数组。"),
+    entry: tr("每条通道配置应为对象。"),
+    name: tr("请填写通道名称 name。"),
+    wire: tr("wire 请选择 chat、responses 或 messages。"),
+    models: tr('models 应为字符串数组，例如 ["model-id"]。'),
+    url: tr("请检查 baseUrl，移除账号、查询参数和片段。"),
+    key: tr("请核对 keyEnv 和对应环境变量。修改环境变量后重启服务。"),
+  };
+  return (
+    '<div class="probeBox providerWarnings" role="status"><b class="no">providers.json · ' +
+    tr("部分配置未加载") +
+    "</b>" +
+    catalog.warnings
+      .map(
+        ({ index, code }) =>
+          "<small>" +
+          (index ? "#" + index + " · " : "") +
+          esc(hints[code]) +
+          "</small>",
+      )
+      .join("") +
+    "<small>" +
+    tr("修正文件后，请在来源与设置中重新采集。") +
+    "</small></div>"
+  );
+}
 function helpLinks() {
   return (
     '<div class="helpLinks"><a href="https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md" target="_blank" rel="noreferrer noopener">' +
@@ -2241,7 +2272,9 @@ function edit(a, unit, copy) {
       tr("负责哪些工作，交付时需要满足什么要求？") +
       '">' +
       esc((a || copy)?.instructions) +
-      '</textarea></label><div class="pair"><label>' +
+      "</textarea></label>" +
+      providerWarnings() +
+      '<div class="pair"><label>' +
       tr("Provider · 模型通道") +
       '<select name="provider" required>' +
       (a && !channel(a.provider)
@@ -3192,6 +3225,7 @@ document.onclick = async (e) => {
             tr("每分钟只读采集。暂停只影响这里创建的任务，原调度器独立运行。"),
         ) +
         "</p>" +
+        providerWarnings() +
         checkButton() +
         sourceList() +
         '<div class="group">' +

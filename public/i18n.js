@@ -15,6 +15,22 @@ const translations = {
     "GitHub unavailable. Check public access, network and rate limits.",
   "以最近 50 次公开运行生成简报，按工作流、来源仓库、分支和事件分别保留最新完成记录与未完成记录。每三分钟更新一次，不调用模型。":
     "Summarize up to 50 recent public runs. Keep the latest completed and unfinished run per workflow, origin, branch and event. Refreshes every three minutes without a model call.",
+  "文件读取失败，请检查权限。": "Cannot read the file. Check permissions.",
+  "JSON 格式错误，请检查引号和逗号。": "Invalid JSON. Check quotes and commas.",
+  "providers 应为数组。": "Expected an array under providers.",
+  "每条通道配置应为对象。": "Each provider must be an object.",
+  "请填写通道名称 name。": "Provide a non-empty name.",
+  "wire 请选择 chat、responses 或 messages。":
+    "Set wire to chat, responses or messages.",
+  'models 应为字符串数组，例如 ["model-id"]。':
+    'Use an array of strings for models, e.g. ["model-id"].',
+  "请检查 baseUrl，移除账号、查询参数和片段。":
+    "Check baseUrl. Remove credentials, query strings and fragments.",
+  "请核对 keyEnv 和对应环境变量。修改环境变量后重启服务。":
+    "Check keyEnv and its environment variable. Restart after changing the environment.",
+  部分配置未加载: "Some settings were skipped",
+  "修正文件后，请在来源与设置中重新采集。":
+    "After editing the file, refresh in Sources and settings.",
   排查指南: "Troubleshooting",
   "在 GitHub 反馈": "Feedback on GitHub",
   "只打开公开页面，不附加工单。提交前请移除私人信息。":

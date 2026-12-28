@@ -11,6 +11,7 @@
 | Jobs seem to be missing | The npx launcher uses `~/.pixel-crew/` while a source checkout uses `.data/`. Check the original launch command and [storage settings](setup.md#find-your-data). |
 | Wrong project or missing manifest | Launch with `--project .` from the folder containing package.json. Check that the file is valid JSON with string-valued scripts and dependency declarations. Open Sources and settings and click Refresh. |
 | A task stays queued | Check the start time, the pause control and any running job. Pixel Crew takes one job at a time. Parallel steps run inside a job. |
+| A provider is missing | Open employee Settings and look for a providers.json warning. #2 means the second entry. Check that models is an array such as `["model-id"]`. Refresh after saving. Restart from the updated terminal if you changed an environment variable. [Configuration example](setup.md#provider-options) |
 | A model job fails | Open the failed job and its timeline. For a missing CLI, check that `codex --version` or `claude --version` works in the launch terminal. In Team, open the affected agent’s Settings and use Test model. A test can incur charges. |
 | A model test works but a task fails | A test checks a short response. A job may need structured output or longer context. Try one agent with a short public task, no skills and tools off. [Check protocol and model settings](setup.md#provider-options). |
 
@@ -29,6 +30,7 @@
 | 之前的工单不见了 | npx 默认使用 `~/.pixel-crew/`，源码启动默认使用仓库里的 `.data/`。核对上次的启动方式和数据目录。 |
 | 项目不对或清单缺失 | 在 package.json 所在目录给 npx 命令加上 `--project .`。检查 JSON 格式、脚本和依赖声明是否为字符串，再到「来源与设置」点「重新采集」。 |
 | 任务一直排队 | 核对启动时间、暂停状态和正在运行的任务。工单逐张处理，组员在同一张工单内并行。 |
+| 找不到模型通道 | 打开员工配置，查看 providers.json 提示。#2 指数组中第二条。models 要写成 `["model-id"]` 这样的数组。修正后点「重新采集」。若修改了环境变量，请在已更新变量的终端重启。[配置示例](setup.md#provider-options) |
 | 模型任务失败 | 打开任务和执行时间线。命令找不到时在启动终端核对 `codex --version` 或 `claude --version`。进入「员工管理」中对应员工的配置，点击「实测此模型」。测试可能产生费用。 |
 | 模型实测通过，任务仍失败 | 短回复测试不能覆盖结构化输出和长上下文。先用单名员工、公开短任务、无技能和关闭工具的组合排查，再核对[协议和模型配置](setup.md#provider-options)。 |
 

@@ -19,12 +19,12 @@
 
 需要 **Node.js 24**。第一张项目快照无需账号、模型或密钥。以下两种方式任选一种，共用同一个办公室，切换前先按 Ctrl+C 停止旧服务。
 
-**[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
+**[下载离线 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew-desktop.zip)** · 完整解压后，在 Windows 双击 `Start.cmd`，在 macOS 双击 `Start.command`，在 Linux 运行 `sh Start.command`。脚本未签名。如果系统阻止启动，请先检查文件，确认可信后在解压目录运行 `node office/cli.mjs`。无需 npm。
 
 **从终端启动** · 也可以直接运行
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz
 ```
 
 **Windows** · 在命令提示符或 PowerShell 里，把命令开头的 `npx` 换成 `npx.cmd`。在资源管理器地址栏输入 `%USERPROFILE%\.pixel-crew` 即可查看办公室数据。
@@ -52,7 +52,7 @@ npm start
 装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.1/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 打开终端打印的网址，点击「生成简报」→「生成工作单」→「批准完成」。失败记录会进入质量主管的待核对列表。默认每三分钟读取公开状态，不调用模型。每个仓库都有独立的数据目录。[查看实际工单及数据范围](docs/actions.md#交给质量主管)
