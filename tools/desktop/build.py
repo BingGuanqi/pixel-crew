@@ -39,7 +39,7 @@ def build(source, output, digest):
             item.create_system = 3
             item.external_attr = (0o100755 if name == 'Start.command' else 0o100644) << 16
             bundle.writestr(item, data, compress_type=ZIP_DEFLATED)
-    print(pkg['version'], hashlib.sha256(output.read_bytes()).hexdigest(), output)
+    print(pkg['version'], hashlib.sha256(output.read_bytes()).hexdigest())
 
 
 if __name__ == '__main__':
