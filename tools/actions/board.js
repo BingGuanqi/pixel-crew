@@ -213,7 +213,14 @@ function paint() {
     const group = indexOfRun(run);
     if (selected !== -1 && selected !== group) continue;
     const a = make("a", "run");
-    a.href = "https://github.com/" + data.repo + "/actions/runs/" + run.id;
+    a.href =
+      "https://github.com/" +
+      data.repo +
+      "/actions/runs/" +
+      run.id +
+      (Number.isSafeInteger(run.run_attempt)
+        ? "/attempts/" + run.run_attempt
+        : "");
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     const raw = run.conclusion || run.status;
@@ -238,7 +245,11 @@ function paint() {
     );
     a.append(tag, copy, make("span", "meta", fmt(run.updated_at) + " ↗"));
     $("list").append(a);
-    if (group === 1 && Number.isSafeInteger(run.run_attempt)) addDetails(run);
+    if (
+      (group === 1 || run.conclusion === "cancelled") &&
+      Number.isSafeInteger(run.run_attempt)
+    )
+      addDetails(run);
   }
   if (!$("list").children.length)
     $("list").append(
@@ -269,8 +280,8 @@ function addDetails(run) {
         : result === "error"
           ? tr("Retry job check", "重试查询")
           : result
-            ? tr("Hide steps", "收起步骤")
-            : tr("Show failed steps", "查看失败步骤");
+            ? tr("Hide jobs", "收起任务")
+            : tr("Inspect jobs", "查看任务明细");
     button.setAttribute("aria-expanded", !!result);
     if (result === "error")
       box.append(
@@ -284,9 +295,56 @@ function addDetails(run) {
         ),
       );
     if (!result?.jobs) return;
-    let shown = 0;
-    for (const job of result.jobs) {
-      if (indexOfRun(job) !== 1) continue;
+    const jobs = result.jobs;
+    const passed = jobs.filter((j) => j.conclusion === "success");
+    const failed = jobs.filter((j) => indexOfRun(j) === 1);
+    const cancelled = jobs.filter((j) => j.conclusion === "cancelled");
+    const other =
+      jobs.length - passed.length - failed.length - cancelled.length;
+    const counts = tr(
+      "Attempt " +
+        run.run_attempt +
+        " · " +
+        passed.length +
+        " passed · " +
+        failed.length +
+        " need review · " +
+        cancelled.length +
+        " cancelled",
+      "第 " +
+        run.run_attempt +
+        " 次 · 通过 " +
+        passed.length +
+        " · 需关注 " +
+        failed.length +
+        " · 取消 " +
+        cancelled.length,
+    );
+    box.append(
+      make(
+        "strong",
+        "line",
+        counts + (other ? tr(" · Other ", " · 其他 ") + other : ""),
+      ),
+    );
+    if (!failed.length && run.conclusion !== "cancelled")
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "No failed job in these results. Check GitHub’s run annotations for the cause.",
+            "这些任务中未见失败项，请打开 GitHub 运行页面核对原因。",
+          ),
+        ),
+      );
+    const rest = make("details");
+    if (jobs.length > failed.length + cancelled.length) {
+      rest.append(make("summary", "", tr("Other jobs", "其余任务")));
+    }
+    for (const job of jobs) {
+      const target =
+        indexOfRun(job) === 1 || job.conclusion === "cancelled" ? box : rest;
       const a = make("a", "line", job.name + " ↗");
       a.href =
         "https://github.com/" +
@@ -297,30 +355,31 @@ function addDetails(run) {
         job.id;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      box.append(a);
-      const steps = (job.steps || []).filter((step) => indexOfRun(step) === 1);
-      box.append(
-        make(
-          "span",
-          "line",
-          steps.length
-            ? steps.map((step) => step.number + ". " + step.name).join(" · ")
-            : job.conclusion,
-        ),
-      );
-      shown++;
+      const status = job.conclusion || job.status;
+      const state =
+        zh && Object.hasOwn(labelsCN, status) ? labelsCN[status] : status;
+      const note =
+        job.conclusion === "cancelled" && !job.steps?.length
+          ? tr(" · No steps reported", " · 无步骤记录")
+          : "";
+      target.append(a, make("span", "line", state + note));
+      for (const step of job.steps || []) {
+        if (indexOfRun(step) === 1 || step.conclusion === "cancelled") {
+          const label =
+            zh && Object.hasOwn(labelsCN, step.conclusion)
+              ? labelsCN[step.conclusion]
+              : step.conclusion;
+          target.append(
+            make(
+              "span",
+              "line",
+              label + " · " + step.number + ". " + step.name,
+            ),
+          );
+        }
+      }
     }
-    if (!shown)
-      box.append(
-        make(
-          "span",
-          "line",
-          tr(
-            "No failed job listed here. Check the run on GitHub.",
-            "返回结果中没有失败任务，请打开原始运行记录核对。",
-          ),
-        ),
-      );
+    if (rest.children.length) box.append(rest);
     if (result.total_count > result.jobs.length)
       box.append(
         make(

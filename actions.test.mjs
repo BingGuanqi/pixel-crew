@@ -36,28 +36,51 @@ test("Actions board queries only on demand and keeps run and attempt identities"
     }),
   );
   let mode = 200;
+  let cancelledOnly = false;
   await page.route("https://**/*", (route) => {
     requests.push(route.request().url());
     if (mode !== 200) return route.fulfill({ status: mode, body: "" });
     return route.fulfill({
       json: route.request().url().includes("/jobs?")
         ? {
-            jobs: [
-              {
-                id: 5,
-                status: "completed",
-                conclusion: "failure",
-                name: "test (windows)",
-                steps: [
+            jobs: cancelledOnly
+              ? [
                   {
-                    number: 2,
+                    id: 13,
+                    name: "Windows",
+                    status: "completed",
+                    conclusion: "success",
+                  },
+                  {
+                    id: 14,
+                    name: "Linux",
+                    status: "completed",
+                    conclusion: "success",
+                  },
+                  {
+                    id: 15,
+                    name: "macOS",
+                    status: "completed",
+                    conclusion: "cancelled",
+                    steps: [],
+                  },
+                ]
+              : [
+                  {
+                    id: 5,
                     status: "completed",
                     conclusion: "failure",
-                    name: "npm test",
+                    name: "test (windows)",
+                    steps: [
+                      {
+                        number: 2,
+                        status: "completed",
+                        conclusion: "failure",
+                        name: "npm test",
+                      },
+                    ],
                   },
                 ],
-              },
-            ],
           }
         : { workflow_runs: runs },
     });
@@ -136,6 +159,23 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   assert.ok(await card.evaluate((c, prior) => c.toDataURL() === prior, png));
   await page.click("#dismiss");
   assert.equal(requests.length, 3);
+  cancelledOnly = true;
+  await page.click(".room:nth-child(2)");
+  await page.click(".inspect");
+  await page.getByText("已取消 · 无步骤记录").waitFor();
+  const box = page.locator(".details");
+  assert.match(await box.innerText(), /通过 2 · 需关注 0 · 取消 1/);
+  assert.match(await box.innerText(), /未见失败项/);
+  assert.equal(
+    await box.locator("a").first().getAttribute("href"),
+    "https://github.com/Example/Other/actions/runs/100/job/15",
+  );
+  await page.click(".details summary");
+  assert.match(await box.innerText(), /Windows/);
+  await page.click("#lang");
+  await page.getByText("cancelled · No steps reported").waitFor();
+  assert.equal(requests.length, 4);
+  await page.click("#lang");
   mode = 429;
   await page.click("#go");
   await page.getByText(/上限/).waitFor();
