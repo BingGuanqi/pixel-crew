@@ -10,6 +10,8 @@ import { chromium } from "playwright";
 const win = process.platform === "win32";
 const python = win ? "python" : "python3";
 const root = mkdtempSync(join(tmpdir(), "像素 office "));
+const release =
+  process.argv[2] === "--release" ? resolve(process.argv[3]) : null;
 const zip = join(root, "desktop.zip");
 const dir = join(root, "Pixel Crew");
 const port = String(35000 + (process.pid % 4000));
@@ -18,7 +20,7 @@ const hash = (path) =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
 let browser;
 try {
-  if (process.argv[2]) {
+  if (process.argv[2] && !release) {
     const source = resolve(process.argv[2]);
     execFileSync(
       python,
@@ -42,9 +44,23 @@ try {
       ["tools/desktop/build.py", source, zip, hash(source)],
       { stdio: "inherit" },
     );
+    if (release) {
+      execFileSync(python, ["tools/desktop/compare.py", source, zip, release], {
+        stdio: "inherit",
+      });
+      const board = join(root, "board.html");
+      execFileSync(process.execPath, ["tools/actions/build.mjs", board]);
+      assert.equal(
+        hash(join(release, "pixel-crew-actions.html")),
+        hash(board),
+        "Actions board differs from build",
+      );
+      console.log("pixel-crew-actions.html matched");
+    }
   }
-  if (win) execFileSync(python, ["-m", "zipfile", "-e", zip, root]);
-  else execFileSync("unzip", ["-q", zip, "-d", root]);
+  const launchZip = release ? join(release, "pixel-crew-desktop.zip") : zip;
+  if (win) execFileSync(python, ["-m", "zipfile", "-e", launchZip, root]);
+  else execFileSync("unzip", ["-q", launchZip, "-d", root]);
   const pkg = JSON.parse(readFileSync(join(dir, "office/package.json")));
   browser = await chromium.launch();
   let approved;

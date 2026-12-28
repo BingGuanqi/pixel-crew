@@ -34,3 +34,15 @@ node tools/desktop/check.mjs ../pixel-crew.tgz 0a4476b1a3970a64faf3131cad9fc608f
 ```
 
 Run `node tools/desktop/check.mjs` without arguments to check a fresh pack of the working tree. The test launches the native script in an isolated home directory, approves a local snapshot in Chromium, restarts the office and verifies the same approval. The test uses the system unzip tool on macOS and Linux. It does not cover OS-specific download warnings or code signing.
+
+## Verify a published office
+
+Branch pushes and pull requests test Linux, Windows and Intel macOS. Publishing an office release (tag starting with `v`) runs the suite on Apple silicon and checks the uploaded assets against the tagged checkout. Tag pushes alone do not repeat the branch suite. Publish the three assets together, after the matching branch checks pass. The release check runs **after publication**. Run it locally on the staged files first.
+
+With Node 24, Python 3.9+ and Playwright Chromium installed, put `pixel-crew.tgz`, `pixel-crew-desktop.zip` and `pixel-crew-actions.html` in a directory outside the checkout. From the matching source revision with dependencies installed, run on macOS or Linux
+
+```sh
+node tools/desktop/check.mjs --release ../release-assets
+```
+
+The check compares archive paths, file bytes and executable bits with local builds. It ignores compression and timestamps. It also compares the standalone board byte for byte. Only after all three match does it start the supplied ZIP in a temporary home, approve a local snapshot in Chinese and reopen the same job in English. This check requires the same source revision, including the README files packaged by npm.
