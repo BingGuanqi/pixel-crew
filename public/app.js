@@ -514,11 +514,21 @@ function map() {
         tr("读取 package.json，无需模型或密钥") +
         "</small></div>" +
         btn("flowdaily", tr("生成快照") + arrow, "link")
-      : tile("coffee") +
-        '<div class="txt">' +
-        tr("暂无待审批任务") +
-        "</div>" +
-        btn("new", tr("派发任务") + arrow, "link");
+      : state.lastProjectApproval
+        ? tile("git-compare") +
+          '<div class="txt"><strong>' +
+          tr("项目清单 · 检查变更") +
+          "</strong><small>" +
+          tr("上次验收于") +
+          " " +
+          esc(date(state.lastProjectApproval)) +
+          "</small></div>" +
+          btn("flowdaily", tr("对比快照") + arrow, "link")
+        : tile("coffee") +
+          '<div class="txt">' +
+          tr("暂无待审批任务") +
+          "</div>" +
+          btn("new", tr("派发任务") + arrow, "link");
 }
 const tag = (j) =>
   (j.urgent && ["queued", "running"].includes(j.status)
@@ -1286,7 +1296,15 @@ function workflow(k) {
       tr(
         "执行时重新读取本机记录，按来源生成可下载的 Markdown 工作单。无需模型额度，不外发或修改原任务。",
       ) +
-      "</p><label>" +
+      "</p>" +
+      (k === "daily"
+        ? "<p>" +
+          tr(
+            "自动对比同一项目最近验收的快照。仅保存脚本和依赖的名称及内容指纹，不执行脚本。",
+          ) +
+          "</p>"
+        : "") +
+      "<label>" +
       tr("启动时间（留空立即执行）") +
       '<input type="datetime-local"></label><div class="group">' +
       btn("close", tr("取消"), "secondary") +
@@ -1309,6 +1327,76 @@ function show(title, html) {
     html;
   faces();
   if (!dialog.open) dialog.showModal();
+}
+function changesPanel(j) {
+  const diff = j.comparison;
+  if (!diff) return "";
+  if (!diff.baseline)
+    return (
+      '<section class="manifestDiff"><strong>' +
+      icon("bookmark") +
+      tr("首次可比快照") +
+      "</strong><small>" +
+      (j.status === "complete"
+        ? tr("这份已验收快照可用于后续对比。")
+        : tr("批准后，下次生成快照时会自动对比脚本和依赖声明。")) +
+      "</small></section>"
+    );
+  const sections = [
+    ["added", tr("新增条目"), "+"],
+    ["changed", tr("修改条目"), "~"],
+    ["removed", tr("移除条目"), "−"],
+  ];
+  const count = sections.reduce((n, [key]) => n + diff.changes[key].length, 0);
+  return (
+    '<section class="manifestDiff"><strong>' +
+    icon("git-compare") +
+    tr("与已验收快照对比") +
+    "</strong>" +
+    btn(
+      "job" + diff.baseline,
+      esc(date(diff.acceptedAt)) + " " + tr("查看基准") + arrow,
+      "link",
+    ) +
+    (count
+      ? '<div class="diffStats">' +
+        sections
+          .map(
+            ([key, label]) =>
+              '<span class="' +
+              key +
+              '">' +
+              label +
+              " " +
+              diff.changes[key].length +
+              "</span>",
+          )
+          .join("") +
+        "</div><ul>" +
+        sections
+          .map(([key, label, sign]) =>
+            diff.changes[key]
+              .map(
+                ([field, name]) =>
+                  '<li><b class="' +
+                  key +
+                  '" aria-label="' +
+                  label +
+                  '">' +
+                  sign +
+                  "</b><code>" +
+                  esc(name) +
+                  "</code><small>" +
+                  esc(field) +
+                  "</small></li>",
+              )
+              .join(""),
+          )
+          .join("") +
+        "</ul>"
+      : "<small>" + tr("脚本和依赖声明均无变化。") + "</small>") +
+    "</section>"
+  );
 }
 function showJob(id) {
   const j = list.find((j) => j.id === id);
@@ -1359,6 +1447,7 @@ function showJob(id) {
       tag(j) +
       runInfo(j) +
       progress(j) +
+      changesPanel(j) +
       (j.team?.length
         ? "<details><summary>" +
           tr("本次员工与模型 ·") +
@@ -1432,11 +1521,14 @@ function showJob(id) {
             ? "<h3>" + tr("复核未通过 · 请检查") + "</h3><p>"
             : "<h3>" + tr("复核意见") + "</h3><p>") +
           esc(j.review.notes) +
-          "</p><h3>" +
-          tr("交付内容") +
-          "</h3><pre>" +
+          "</p>" +
+          (j.comparison?.baseline
+            ? "<details><summary>" + tr("完整快照与变更明细") + "</summary>"
+            : "<h3>" + tr("交付内容") + "</h3>") +
+          "<pre>" +
           esc(j.review.result) +
-          "</pre>"
+          "</pre>" +
+          (j.comparison?.baseline ? "</details>" : "")
         : j.review
           ? "<h3>" +
             tr("上轮复核意见 · 尚未交付") +

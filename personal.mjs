@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { captureManifest, localManifest } from "./manifest.mjs";
+import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 
@@ -87,8 +88,14 @@ async function read() {
       sources.push([name, "读取失败，请检查文件和字段", false, Date.now() - t]);
     }
   }
+  let manifest;
   await collect("package.json", async () => {
     const p = await json(join(root, "package.json"));
+    const directory =
+      !process.env.CREW_PROJECT && process.env.CREW_BUNDLED_PROJECT === "1"
+        ? "pixel-crew:bundled"
+        : await realpath(root);
+    manifest = captureManifest(p, directory);
     const title =
       String(p.name || "Project") + " · " + String(p.version || "—");
     const scripts = Object.keys(p.scripts || {}),
@@ -151,7 +158,15 @@ async function read() {
     items.push(...plans);
     return plans.length + " 项计划";
   });
-  snapshot = { time: now, items, sources, facts, work, lastSuccess };
+  snapshot = {
+    time: now,
+    items,
+    sources,
+    facts,
+    work,
+    lastSuccess,
+    [localManifest]: manifest,
+  };
   return snapshot;
 }
 let pending;

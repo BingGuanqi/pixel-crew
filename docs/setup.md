@@ -6,6 +6,12 @@ The npx launcher stores jobs, settings and optional inputs in `~/.pixel-crew/`. 
 
 Append `--project .` to the npx command to read your current Node project. Without it, the first snapshot reads Pixel Crew’s own manifest. Use `--data DIR` for a separate office or `--port 4322` to change the listening port. Run with `--help` to see the options.
 
+## Snapshot comparisons
+
+The reference is the most recently approved successful project snapshot with comparable data at collection time. Pending jobs, failed reads and snapshots from before v0.5.0 cannot become the reference. Approving an older comparable job later makes it the new reference. Existing reports retain their original comparison.
+
+Projects are matched by resolved directory and package name. Moving or renaming a project starts a new history. The launcher's own bundled manifest uses a stable identity across npm caches. The local job store includes project and package metadata, entry names and SHA-256 fingerprints of script commands and dependency declarations. Keep it private. Raw commands and dependency values are omitted from snapshots. Only `scripts`, `dependencies` and `devDependencies` are compared. This does not inspect lockfiles, installed versions or source changes.
+
 ## Start with a single agent
 
 Open **Team**, choose an employee, then **Settings**. Choose a provider and a model. **Test model** sends a random challenge without your job or skills. A successful check means that model returned the expected code on that request. A CLI default can change, so repeat the check after changing profiles. Save with **Save**.

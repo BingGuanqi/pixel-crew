@@ -1,3 +1,9 @@
+import {
+  localManifest,
+  compareApproved,
+  changeReport,
+  latestApproval,
+} from "./manifest.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { probe, recordProbe } from "./probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
@@ -147,6 +153,10 @@ function checks() {
 function payload() {
   return {
     ...state,
+    jobs: jobs.map(({ manifest, ...job }) => job),
+    lastProjectApproval:
+      snapshot[localManifest] &&
+      latestApproval(snapshot[localManifest], jobs)?.acceptedAt,
     workflows,
     toolNames,
     checks: checks(),
@@ -291,8 +301,13 @@ async function run(j) {
       j.done = [0, 1];
       j.busy = [];
       log(j, 1, "已分类，正在核对执行和回执");
-      const result = report(data, j.workflow, j.language);
+      let result = report(data, j.workflow, j.language);
       const missing = missingSources(data, j.workflow);
+      if (j.workflow === "daily" && !missing.length && data[localManifest]) {
+        j.manifest = data[localManifest];
+        j.comparison = compareApproved(j.manifest, jobs);
+        result += "\n\n" + changeReport(j.comparison, j.language);
+      }
       j.review = {
         pass: !missing.length,
         notes: missing.length

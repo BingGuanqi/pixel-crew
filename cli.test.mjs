@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   rmSync,
   existsSync,
+  readFileSync,
   writeFileSync,
   mkdirSync,
 } from "node:fs";
@@ -91,7 +92,7 @@ test(
       join(home, "my project", "package.json"),
       JSON.stringify({ name: "another-project", version: "2.1.0" }),
     );
-    await start("--project", "my project");
+    const stopProject = await start("--project", "my project");
     const { jobs } = await (await fetch(url + "/api")).json();
     assert.equal(jobs.length, 1);
     assert.equal(jobs[0].status, "complete");
@@ -103,5 +104,65 @@ test(
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     assert.match(snapshot.items[0].title, /another-project/);
+    const project = join(home, "my project", "package.json");
+    const load = async () => {
+      const page = await b.newPage({
+        locale: "en-US",
+        viewport: { width: 390, height: 800 },
+      });
+      page.setDefaultTimeout(7000);
+      await page.goto(url);
+      await page.waitForSelector(".s3");
+      return page;
+    };
+    const run = async (page) => {
+      await page.click("[data-a=new]");
+      await page.click("dialog [data-a=flowdaily]");
+      await page.click("[data-a=rundaily]");
+      await page.waitForSelector("[data-a=accept]");
+      return (await (await fetch(url + "/api")).json()).jobs.at(-1);
+    };
+    const first = await load();
+    const before = await run(first);
+    assert.equal(before.comparison.baseline, null);
+    await first.click("[data-a=accept]");
+    await first.waitForSelector("dialog", { state: "hidden" });
+    await first.close();
+    await stopProject();
+    writeFileSync(
+      project,
+      JSON.stringify({
+        name: "another-project",
+        version: "2.2.0",
+        scripts: { lint: "private-script-content" },
+        dependencies: { helper: "file:private-location" },
+      }),
+    );
+    await start("--project", "my project");
+    const second = await load();
+    const after = await run(second);
+    assert.equal(after.comparison.baseline, before.id);
+    assert.equal(after.comparison.changes.added.length, 2);
+    assert.equal(after.calls, undefined);
+    assert.match(await second.innerText(".manifestDiff"), /Added 2/);
+    assert.equal(await second.locator(".manifestDiff li").count(), 2);
+    assert.match(after.review.result, /added · scripts · "lint"/);
+    for (const endpoint of ["/api", "/snapshot"]) {
+      assert.doesNotMatch(
+        await (await fetch(url + endpoint)).text(),
+        /private-script-content|private-location|"manifest":|"fields":/,
+      );
+    }
+    assert.doesNotMatch(
+      readFileSync(join(data, "jobs.json"), "utf8"),
+      /private-script-content|private-location/,
+    );
+    await second.click(".manifestDiff .link");
+    await second.waitForSelector("dialog .manifestDiff strong");
+    assert.match(
+      await second.innerText(".manifestDiff"),
+      /First comparable snapshot/,
+    );
+    await second.close();
   },
 );

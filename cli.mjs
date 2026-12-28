@@ -40,6 +40,7 @@ process.env.PORT = String(Number(port));
 // Resolve CLI inputs before the server changes to the installed package.
 const project = options.project ?? process.env.CREW_PROJECT;
 if (project) process.env.CREW_PROJECT = resolve(project);
+else process.env.CREW_BUNDLED_PROJECT = "1";
 process.env.CREW_DATA = resolve(
   options.data || process.env.CREW_DATA || join(homedir(), ".pixel-crew"),
 );

@@ -5,6 +5,24 @@ export const locale = english ? "en-US" : "zh-CN";
 document.documentElement.lang = locale;
 document.title = english ? "Pixel Crew · Office" : "Pixel Crew · 总经理办公室";
 const translations = {
+  "项目清单 · 检查变更": "Check scripts and dependencies",
+  上次验收于: "Last approved",
+  对比快照: "Compare snapshot",
+  首次可比快照: "First comparable snapshot",
+  "批准后，下次生成快照时会自动对比脚本和依赖声明。":
+    "Approve this report to compare scripts and dependencies on your next run.",
+  "这份已验收快照可用于后续对比。":
+    "This approved snapshot can serve as a baseline.",
+  与已验收快照对比: "Since the last approved snapshot",
+  新增条目: "Added",
+  修改条目: "Changed",
+  移除条目: "Removed",
+  查看基准: "View baseline",
+  "脚本和依赖声明均无变化。": "No changes to scripts or dependencies.",
+  完整快照与变更明细: "Full snapshot and changes",
+  "自动对比同一项目最近验收的快照。仅保存脚本和依赖的名称及内容指纹，不执行脚本。":
+    "Compare with this project’s last approved snapshot. Scripts and dependencies are tracked by name and content fingerprint. Scripts never run.",
+
   新手指引: "Onboarding tip",
   "并行核对启动脚本与验收步骤，交付两行提示。":
     "Check startup and approval in parallel. Deliver a two-line tip.",

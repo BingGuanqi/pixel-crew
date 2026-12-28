@@ -1670,3 +1670,75 @@ html:lang(en) .slot > div:first-child b {
   font-size: 13px;
   margin-top: 12px;
 }
+.manifestDiff {
+  background: #f7f7fe;
+  border: 1px solid #e1def9;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 14px 0;
+}
+.manifestDiff strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.manifestDiff strong .icon {
+  color: var(--purple);
+}
+.manifestDiff .link {
+  margin-top: 7px;
+  white-space: normal;
+  text-align: left;
+}
+.manifestDiff small {
+  display: block;
+  margin-top: 5px;
+  color: #585d7a;
+}
+.diffStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.diffStats span,
+.manifestDiff li b {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 650;
+}
+.manifestDiff .added {
+  background: #ddf6ea;
+  color: #146141;
+}
+.manifestDiff .changed {
+  background: #fff0cd;
+  color: #875303;
+}
+.manifestDiff .removed {
+  background: #ffe3e7;
+  color: #9d344e;
+}
+.manifestDiff ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  max-height: 230px;
+  overflow: auto;
+}
+.manifestDiff li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 7px 0;
+  border-top: 1px solid #e6e5f4;
+}
+.manifestDiff li code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.manifestDiff li small {
+  margin: 0 0 0 auto;
+}

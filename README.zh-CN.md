@@ -18,7 +18,7 @@
 装好 **Node.js 24** 后，在终端运行这一条命令。第一张项目快照无需账号、模型或密钥。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.4.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew.tgz
 ```
 
 如果 npm 提示安装 Pixel Crew，确认后继续。运行时保持终端开启，按 Ctrl+C 停止。下次执行同一命令即可回到原来的办公室。设置和工单保存在 `~/.pixel-crew/`。命令末尾加 `--project .` 可读取当前目录的 package.json，加 `--port 4322` 可换端口。
@@ -38,6 +38,12 @@ npm start
 在 Pixel Crew 目录运行 `CREW_PROJECT=/你的项目绝对路径 npm start` 可以换成自己的 Node 项目。
 
 </details>
+
+## 上次验收后，项目改了什么？
+
+在 Node 项目目录给启动命令加上 `--project .`，生成并批准第一张快照。修改项目后，在总经理室点「对比快照」，或从「派发任务」再次生成项目快照。可以看新增、修改、移除的脚本和依赖，回看基准，或下载 Markdown 报告。全程无需模型。
+
+例如对比 Pixel Crew [v0.2.0 与 v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)，会发现依赖名没变，但 `lucide-static` 从 `^1.96.0` 改为了 `1.96.0`。对比只覆盖 scripts、dependencies、devDependencies 的直接声明，不检查锁文件或实际安装版本。旧版快照缺少指纹，升级后需重新生成并验收一次。
 
 ## 复现首页协作流程
 

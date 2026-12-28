@@ -18,7 +18,7 @@ Pixel Crew puts Codex CLI, Claude Code and compatible HTTP models in one pixel o
 With **Node.js 24** installed, run this command in a terminal. The first workflow needs no account, model or API key.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.4.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew.tgz
 ```
 
 If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open. Press Ctrl+C to stop. Run the same command again to reopen your office. Settings and jobs live in `~/.pixel-crew/`. Append `--project .` to read the current folder’s package.json instead of Pixel Crew’s, or `--port 4322` to change ports.
@@ -38,6 +38,12 @@ npm start
 To inspect a different Node project, run `CREW_PROJECT=/absolute/project/path npm start` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
 
 </details>
+
+## What changed since you approved the project?
+
+Run the launcher with `--project .` in your Node project. Approve a snapshot. After a change, choose **Compare snapshot** in the office or run **New job → Project snapshot** again. Check added, changed and removed scripts or dependencies, open the baseline, or download the Markdown report. No model is involved.
+
+For example, comparing Pixel Crew [v0.2.0 and v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0) flags one changed dependency. The name `lucide-static` stayed the same while its declaration changed from `^1.96.0` to `1.96.0`. [Scope and storage](docs/setup.md#snapshot-comparisons)
 
 ## Try the handoff from the replay
 
