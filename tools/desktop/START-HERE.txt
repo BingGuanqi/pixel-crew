@@ -34,3 +34,9 @@ Data is stored in plain text. Keep the data folder private.
 Connecting an external model may send task content and incur charges.
 接入外部模型可能发送任务内容并产生费用。
 https://github.com/BingGuanqi/pixel-crew
+
+Optional public GitHub Actions office (network required, separate data
+folder per repository). Replace OWNER/REPO with a public repository.
+可选的公开仓库办公室需要联网，每个仓库使用独立数据目录。将 OWNER/REPO
+替换为公开仓库，打开终端打印的网址后点击「生成简报」。
+  node office/cli.mjs --github OWNER/REPO

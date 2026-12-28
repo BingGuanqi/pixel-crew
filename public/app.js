@@ -351,8 +351,7 @@ function duty(r) {
         (c.checked ? tr("已回读") : tr("工具未齐")) +
         " · " +
         esc(c.status) +
-        " / " +
-        esc(c.delivery) +
+        (r.runId ? "" : " / " + esc(c.delivery)) +
         "</p>" +
         proof(c.results)
       : "") +
@@ -507,29 +506,51 @@ function map() {
         (j.status === "review" ? tr("审阅成果") : tr("查看进度")) + arrow,
         "link",
       )
-    : !list.length
-      ? tile("file-text") +
-        '<div class="txt"><strong>' +
-        tr("第一张工单 · Project snapshot") +
-        "</strong><small>" +
-        tr("读取 package.json，无需模型或密钥") +
-        "</small></div>" +
-        btn("flowdaily", tr("生成快照") + arrow, "link")
-      : state.lastProjectApproval
-        ? tile("git-compare") +
-          '<div class="txt"><strong>' +
-          tr("项目清单 · 检查变更") +
+    : data.github && !data.time
+      ? tile("git-branch") +
+        '<div class="txt">GitHub Actions · ' +
+        tr("读取中") +
+        "</div>"
+      : data.github
+        ? tile("git-branch") +
+          '<div class="txt"><strong class="cut">' +
+          esc(data.github) +
           "</strong><small>" +
-          tr("上次验收于") +
-          " " +
-          esc(date(state.lastProjectApproval)) +
+          (data.checked
+            ? "GitHub Actions · " +
+              clock(data.checked) +
+              " · " +
+              tr("需关注") +
+              " " +
+              issues().length
+            : tr("GitHub 暂不可用")) +
           "</small></div>" +
-          btn("flowdaily", tr("对比快照") + arrow, "link")
-        : tile("coffee") +
-          '<div class="txt">' +
-          tr("暂无待审批任务") +
-          "</div>" +
-          btn("new", tr("派发任务") + arrow, "link");
+          (data.checked
+            ? btn("flowops", tr("生成简报") + arrow, "link")
+            : btn("settings", tr("检查来源"), "link"))
+        : !list.length
+          ? tile("file-text") +
+            '<div class="txt"><strong>' +
+            tr("第一张工单 · Project snapshot") +
+            "</strong><small>" +
+            tr("读取 package.json，无需模型或密钥") +
+            "</small></div>" +
+            btn("flowdaily", tr("生成快照") + arrow, "link")
+          : state.lastProjectApproval
+            ? tile("git-compare") +
+              '<div class="txt"><strong>' +
+              tr("项目清单 · 检查变更") +
+              "</strong><small>" +
+              tr("上次验收于") +
+              " " +
+              esc(date(state.lastProjectApproval)) +
+              "</small></div>" +
+              btn("flowdaily", tr("对比快照") + arrow, "link")
+            : tile("coffee") +
+              '<div class="txt">' +
+              tr("暂无待审批任务") +
+              "</div>" +
+              btn("new", tr("派发任务") + arrow, "link");
 }
 const tag = (j) =>
   (j.urgent && ["queued", "running"].includes(j.status)
@@ -583,6 +604,7 @@ const palette = {
 };
 function entry(r, future = false) {
   const error =
+    (r.runId && r.attention) ||
     /异常|失败|过期|超时|failed|error/i.test(r.status) ||
     r.delivery === "failed";
   const info = future
@@ -1007,7 +1029,11 @@ function browser() {
       .join("") || empty(tr("没有匹配的记录"));
   return panel(
     "list-filter",
-    view === 1 ? tr("外部计划 · plans.json") : tr("本机工作记录"),
+    view === 1
+      ? data.github
+        ? "GitHub Actions · " + esc(data.github)
+        : tr("外部计划 · plans.json")
+      : tr("本机工作记录"),
     '<div class="filters">' +
       options
         .map((v, i) =>
@@ -1137,7 +1163,12 @@ function render() {
   const stats = [
     [tr("在职员工"), staff().length, "view5", "users"],
     [tr("工作中"), staff().filter(running).length, "view5", "monitor-dot"],
-    [tr("启用计划"), enabled.length, "go启用", "calendar-clock"],
+    [
+      data.github ? tr("构建记录") : tr("启用计划"),
+      enabled.length,
+      "go启用",
+      "calendar-clock",
+    ],
     [tr("待核对"), pending.length, "go待核对", "clipboard-list"],
     [
       tr("等我审批"),
@@ -1268,13 +1299,18 @@ function showItem(id) {
       " · " +
       when(r.time) +
       "</span><p>" +
-      esc(r.summary) +
+      esc(r.runId ? r.summary.split(" · https://github.com/")[0] : r.summary) +
       (r.next ? tr("\n计划时间") + " " + date(r.next) : "") +
       "</p>" +
+      (r.runId
+        ? '<a target="_blank" rel="noopener noreferrer" href="' +
+          esc(r.url) +
+          '">' +
+          tr("在 GitHub 打开运行记录") +
+          " ↗</a>"
+        : "") +
       duty(r) +
-      "<pre>" +
-      esc(r.detail) +
-      "</pre>" +
+      (r.runId ? "" : "<pre>" + esc(r.detail) + "</pre>") +
       '<small class="cut">' +
       tr("仅在本地核对，不修改原任务或投递状态。") +
       '</small><div class="group">' +
@@ -1294,9 +1330,13 @@ function workflow(k) {
   show(
     esc(title),
     "<p>" +
-      tr(
-        "执行时重新读取本机记录，按来源生成可下载的 Markdown 工作单。无需模型额度，不外发或修改原任务。",
-      ) +
+      (data.github && k === "ops"
+        ? tr(
+            "以最近 50 次公开运行生成简报，按工作流、来源仓库、分支和事件分别保留最新完成记录与未完成记录。每三分钟更新一次，不调用模型。",
+          )
+        : tr(
+            "执行时重新读取本机记录，按来源生成可下载的 Markdown 工作单。无需模型额度，不外发或修改原任务。",
+          )) +
       "</p>" +
       (k === "daily"
         ? "<p>" +

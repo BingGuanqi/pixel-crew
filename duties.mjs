@@ -2,6 +2,7 @@ import { execute, usesCollection } from "./skills/crew-audit/tools.mjs";
 export const assignable = (r) =>
   ["自动化", "后台服务", "项目监听"].includes(r.group);
 function owner(r) {
+  if (r.runId) return 4;
   const t = r.title;
   if (/video|content|创作|视频/i.test(t)) return 3;
   if (/review|评审/i.test(t)) return 5;
@@ -39,6 +40,7 @@ export async function reconcile(state, data, save, dispatch) {
     if (!agent) continue;
     const key = [
       r.time,
+      ...(r.runId ? [r.url] : []),
       r.status,
       r.delivery || "",
       r.next || 0,

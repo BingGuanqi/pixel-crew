@@ -5,6 +5,16 @@ export const locale = english ? "en-US" : "zh-CN";
 document.documentElement.lang = locale;
 document.title = english ? "Pixel Crew · Office" : "Pixel Crew · 总经理办公室";
 const translations = {
+  "GitHub Actions 简报": "GitHub Actions report",
+  "在 GitHub 打开运行记录": "Open run on GitHub",
+  生成简报: "Create report",
+  "GitHub 暂不可用": "GitHub unavailable",
+  需关注: "Needs review",
+  构建记录: "CI records",
+  "GitHub 读取失败，请检查公开访问权限、网络或限流":
+    "GitHub unavailable. Check public access, network and rate limits.",
+  "以最近 50 次公开运行生成简报，按工作流、来源仓库、分支和事件分别保留最新完成记录与未完成记录。每三分钟更新一次，不调用模型。":
+    "Summarize up to 50 recent public runs. Keep the latest completed and unfinished run per workflow, origin, branch and event. Refreshes every three minutes without a model call.",
   排查指南: "Troubleshooting",
   "在 GitHub 反馈": "Feedback on GitHub",
   "只打开公开页面，不附加工单。提交前请移除私人信息。":

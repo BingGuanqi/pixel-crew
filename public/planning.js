@@ -158,7 +158,11 @@ export function hasDelivery(j) {
 // Notification delivery can change after a run finishes, independently of
 // its status. A previously acknowledged run must not hide a new failure.
 export function reviewStamp(row) {
-  const stamp = row.time + "|" + row.status;
+  const stamp =
+    row.time +
+    "|" +
+    row.status +
+    (row.runId ? "|" + row.runId + "|" + row.attempt : "");
   return row.delivery ? stamp + "|" + row.delivery : stamp;
 }
 
@@ -168,6 +172,7 @@ export function inboxLane(r) {
   if (r.group === "内容创作") return 1;
   if (
     r.group === "后台服务" ||
+    (r.runId && r.attention) ||
     r.delivery === "failed" ||
     r.overdue ||
     /过期|超时|异常|失败|skipped|failed|error/i.test(r.status)

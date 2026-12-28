@@ -14,6 +14,9 @@ const bundle = [
       .replace(/^import .*$/m, "")
       .replaceAll("export function ", "function ") +
     ";return {room,desk}})();",
+  "const officeVersion=" +
+    JSON.stringify(JSON.parse(read("../../package.json")).version) +
+    ";",
   read("board.js"),
   read("card.js"),
 ].join("\n");

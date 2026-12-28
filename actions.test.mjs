@@ -76,6 +76,13 @@ test("Actions board queries only on demand and keeps run and attempt identities"
     "1",
   ]);
   assert.equal(await page.locator("a.run").count(), 4);
+  await page.click("#officeTitle");
+  assert.match(
+    await page.inputValue("#command"),
+    /^npx https:\/\/github\.com\/BingGuanqi\/pixel-crew\/releases\/download\/v[0-9.]+\/pixel-crew\.tgz --github Org\/App$/,
+  );
+  await page.fill("#repo", "Other/Unsubmitted");
+  assert.ok((await page.inputValue("#command")).endsWith("--github Org/App"));
   await page.selectOption("#branch", "main");
   assert.equal(await page.locator("a.run").count(), 3);
   await page.click(".room:nth-child(2)");
@@ -133,5 +140,6 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   await page.click("#go");
   await page.getByText(/上限/).waitFor();
   assert.equal(await page.locator(".run").count(), 0);
+  assert.equal(await page.inputValue("#command"), "");
   assert.deepEqual(errors, []);
 });

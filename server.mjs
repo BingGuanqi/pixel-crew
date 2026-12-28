@@ -19,6 +19,7 @@ import { ask } from "./inference.mjs";
 import { initial, discover, publicCatalog, validateAgent } from "./staff.mjs";
 import {
   snapshot,
+  github,
   refresh,
   report,
   workflows,
@@ -128,7 +129,10 @@ function dispatch(agent, r, receipt) {
   });
 }
 for (const a of state.staff)
-  a.tools ??= defaults[initial.findIndex((x) => x.id === a.id)] || [];
+  a.tools ??=
+    github && a.id === "staff-4"
+      ? []
+      : defaults[initial.findIndex((x) => x.id === a.id)] || [];
 if (organize(state)) save();
 let synchronizing;
 function sync() {

@@ -1,3 +1,4 @@
+import { githubFeed } from "./github.mjs";
 import { captureManifest, localManifest } from "./manifest.mjs";
 import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
@@ -6,12 +7,21 @@ import { createHash } from "node:crypto";
 const dir = process.env.CREW_DATA || ".data";
 const root = process.env.CREW_PROJECT || ".";
 const digest = (s) => createHash("sha256").update(s).digest("hex").slice(0, 24);
+export const github = process.env.PIXEL_CREW_GITHUB;
+const feed = github && githubFeed(github);
 export const workflows = {
   daily: "项目快照 · 无需模型",
-  ops: "自动化运行简报",
+  ops: github ? "GitHub Actions 简报" : "自动化运行简报",
 };
-export let snapshot = { time: 0, sources: [], facts: [], work: [], items: [] };
-const source = "plans.json";
+export let snapshot = {
+  github,
+  time: 0,
+  sources: [],
+  facts: [],
+  work: [],
+  items: [],
+};
+const source = github ? "GitHub Actions" : "plans.json";
 export function parsePlans(rows, now) {
   if (!Array.isArray(rows)) throw Error();
   const ids = new Set();
@@ -85,7 +95,14 @@ async function read() {
       sources.push([name, info, true, Date.now() - t]);
       lastSuccess[name] = now;
     } catch {
-      sources.push([name, "读取失败，请检查文件和字段", false, Date.now() - t]);
+      sources.push([
+        name,
+        name === "GitHub Actions"
+          ? "GitHub 读取失败，请检查公开访问权限、网络或限流"
+          : "读取失败，请检查文件和字段",
+        false,
+        Date.now() - t,
+      ]);
     }
   }
   let manifest;
@@ -146,7 +163,14 @@ async function read() {
     work.push([title, summary]);
     return title;
   });
+  let checked;
   await collect(source, async () => {
+    if (feed) {
+      const result = await feed();
+      checked = result.checked;
+      items.push(...result.rows);
+      return github + " · " + new Date(checked).toISOString();
+    }
     let rows;
     try {
       rows = await json(join(dir, source));
@@ -158,7 +182,10 @@ async function read() {
     items.push(...plans);
     return plans.length + " 项计划";
   });
+  if (checked) lastSuccess[source] = checked;
   snapshot = {
+    github,
+    checked,
     time: now,
     items,
     sources,
@@ -182,6 +209,27 @@ export function missingSources(s, key) {
     .map(([name]) => name);
 }
 export function report(data, key, language = "zh") {
+  if (github && key === "ops") {
+    if (missingSources(data, key).length || !data.checked)
+      return language === "en"
+        ? "GitHub Actions unavailable"
+        : "GitHub Actions 读取失败";
+    const rows = data.items.filter((r) => r.source === source);
+    const lines = [
+      "# GitHub Actions · " + github,
+      new Date(data.checked).toISOString(),
+      language === "en"
+        ? "Up to 50 recent runs. Latest completed and unfinished run per workflow, origin, branch and event."
+        : "最近最多 50 次运行，按工作流、来源仓库、分支和事件分别列出最新完成记录与未完成记录。",
+    ];
+    if (!rows.length)
+      lines.push(
+        language === "en" ? "No runs returned." : "没有返回运行记录。",
+      );
+    for (const r of rows)
+      lines.push("    " + r.status + " · " + r.title + " · " + r.summary);
+    return lines.join("\n\n");
+  }
   if (language === "en") {
     const local = key === "daily";
     const lines = [

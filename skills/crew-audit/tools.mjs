@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { report, missingSources } from "../../personal.mjs";
+import { github, report, missingSources } from "../../personal.mjs";
 export const toolNames = {
   project: "项目清单 · package.json",
-  plans: "调度摘要 · plans.json",
+  plans: github ? "GitHub Actions" : "调度摘要 · plans.json",
 };
 export const defaults = [
   ["project"],

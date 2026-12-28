@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { publicRepo } from "./github.mjs";
 import { homedir } from "node:os";
 import { resolve, join } from "node:path";
 import { parseArgs } from "node:util";
@@ -6,14 +7,16 @@ import { parseArgs } from "node:util";
 function usage(error) {
   if (error) console.error(error);
   console.log(`Pixel Crew · local agent office
-  pixel-crew [--project DIR] [--data DIR] [--port PORT]
+  pixel-crew [--project DIR] [--data DIR] [--port PORT] [--github OWNER/REPO]
 
   --project  Read package.json here (default: installed Pixel Crew)
   --data     Store settings and jobs here (default: ~/.pixel-crew)
   --port     Listen on 127.0.0.1 (default: 4321)
+  --github   Read public Actions runs in a separate office (default port 4322)
   --help     Show this help without starting the server
 
-Options override CREW_PROJECT, CREW_DATA and PORT. Press Ctrl+C to stop.`);
+--github ignores CREW_PROJECT and CREW_DATA. Use --project to opt in.
+Press Ctrl+C to stop.`);
   process.exit(error ? 1 : 0);
 }
 
@@ -24,6 +27,7 @@ try {
       project: { type: "string" },
       data: { type: "string" },
       port: { type: "string" },
+      github: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
   }).values;
@@ -33,15 +37,37 @@ try {
 if (options.help) usage();
 if (Number(process.versions.node.split(".")[0]) < 24)
   usage("Please install Node.js 24 or newer.");
-const port = options.port ?? process.env.PORT ?? "4321";
+delete process.env.PIXEL_CREW_GITHUB;
+let repo;
+if (options.github !== undefined) {
+  try {
+    repo = publicRepo(options.github);
+  } catch (e) {
+    usage(e.message);
+  }
+  if (options.data !== undefined)
+    usage(
+      "--github uses a dedicated office and cannot be combined with --data.",
+    );
+  process.env.PIXEL_CREW_GITHUB = repo;
+}
+const port = options.port ?? process.env.PORT ?? (repo ? "4322" : "4321");
 if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)
   usage("Port must be an integer from 1 to 65535.");
 process.env.PORT = String(Number(port));
 // Resolve CLI inputs before the server changes to the installed package.
-const project = options.project ?? process.env.CREW_PROJECT;
+const project =
+  options.project ?? (repo ? undefined : process.env.CREW_PROJECT);
+if (!project) delete process.env.CREW_PROJECT;
 if (project) process.env.CREW_PROJECT = resolve(project);
 else process.env.CREW_BUNDLED_PROJECT = "1";
-process.env.CREW_DATA = resolve(
-  options.data || process.env.CREW_DATA || join(homedir(), ".pixel-crew"),
-);
+process.env.CREW_DATA = repo
+  ? join(
+      homedir(),
+      ".pixel-crew-actions",
+      ...repo.split("/").map((s) => "repo-" + s),
+    )
+  : resolve(
+      options.data || process.env.CREW_DATA || join(homedir(), ".pixel-crew"),
+    );
 await import("./server.mjs");

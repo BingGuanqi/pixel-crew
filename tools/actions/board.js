@@ -113,6 +113,27 @@ function paint() {
     "Read-only · No AI calls",
     "只读查看 · 不调用模型",
   );
+  $("office").hidden = !data;
+  if (!data) $("office").open = false;
+  $("officeTitle").textContent = tr(
+    "Assign this repository to the QA lead",
+    "交给本地办公室的质量主管",
+  );
+  $("officeNote").textContent = tr(
+    "Run in a Node.js 24 terminal. A separate local office checks public runs every three minutes. Open its printed URL, then select Create report. No model required. Stop with Ctrl+C.",
+    "在装有 Node.js 24 的终端运行下方命令。独立办公室每三分钟查询公开运行记录。打开终端打印的网址，点「生成简报」。无需模型，按 Ctrl+C 停止。",
+  );
+  $("command").setAttribute(
+    "aria-label",
+    tr("Local launch command", "本地启动命令"),
+  );
+  $("command").value = data
+    ? "npx https://github.com/BingGuanqi/pixel-crew/releases/download/v" +
+      officeVersion +
+      "/pixel-crew.tgz --github " +
+      data.repo
+    : "";
+  $("copyCommand").textContent = tr("Copy command", "复制命令");
   $("preview").textContent = tr("Snapshot PNG", "生成状态图");
   $("heading").textContent = tr("Preview snapshot", "预览状态图");
   $("explain").textContent = tr(
@@ -358,7 +379,7 @@ async function check() {
   problem = "";
   $("branch").replaceChildren();
   if (
-    !/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/i.test(repo) ||
+    !/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i.test(repo) ||
     /\/\.{1,2}$/.test(repo)
   ) {
     problem = "input";
@@ -399,6 +420,21 @@ async function check() {
     paint();
   }
 }
+$("copyCommand").onclick = async () => {
+  const cmd = $("command").value;
+  if (!cmd) return;
+  try {
+    await navigator.clipboard.writeText(cmd);
+    if (cmd === $("command").value)
+      $("copyCommand").textContent = tr("Copied", "已复制");
+  } catch {
+    $("command").select();
+    $("copyCommand").textContent = tr(
+      "Selected · copy manually",
+      "已选中，请手动复制",
+    );
+  }
+};
 $("lang").onclick = () => {
   zh = !zh;
   paint();
