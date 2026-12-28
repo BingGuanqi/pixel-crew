@@ -35,11 +35,8 @@ import {
   writeFileSync,
   renameSync,
 } from "node:fs";
-import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-const icons = dirname(
-  fileURLToPath(import.meta.resolve("lucide-static/package.json")),
-);
+import icons from "./icons.json" with { type: "json" };
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT || 4321),
   host = "127.0.0.1:" + port;
@@ -482,10 +479,10 @@ http
         }
         if (path === "/snapshot") return send(200, snapshot);
 
-        const icon = /^\/icons\/[a-z0-9-]+\.svg$/.test(path);
+        if (Object.hasOwn(icons, path))
+          return send(200, icons[path], "image/svg+xml");
         const name = path === "/" ? "/index.html" : path;
         if (
-          icon ||
           [
             "/index.html",
             "/app.js",
@@ -500,14 +497,12 @@ http
         )
           return send(
             200,
-            readFileSync((icon ? icons : "public") + name),
-            icon
-              ? "image/svg+xml"
-              : name.endsWith("js")
-                ? "text/javascript"
-                : name.endsWith("css")
-                  ? "text/css"
-                  : "text/html",
+            readFileSync("public" + name),
+            name.endsWith("js")
+              ? "text/javascript"
+              : name.endsWith("css")
+                ? "text/css"
+                : "text/html",
           );
       }
       if (

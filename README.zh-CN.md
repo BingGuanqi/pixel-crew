@@ -20,7 +20,7 @@
 装好 **Node.js 24** 后，在终端运行这一条命令。第一张项目快照无需账号、模型或密钥。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.1/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.2/pixel-crew.tgz
 ```
 
 **Windows** · 在命令提示符或 PowerShell 里，把命令开头的 `npx` 换成 `npx.cmd`。在资源管理器地址栏输入 `%USERPROFILE%\.pixel-crew` 即可查看办公室数据。
@@ -77,4 +77,4 @@ npm start
 
 默认只监听本机，未设置登录鉴权，请勿转发端口。数据以明文保存在本机。使用模型时，目标、岗位说明、选中的技能正文、协作材料和启用的工具回执可能发往相应服务并产生费用。开源版内置两种只读工具，不会替你运行导入的外部计划、任意技能脚本或修改代码。定时任务需要服务保持运行。
 
-[项目封面](docs/social-preview.png) · [MIT 许可](LICENSE) · [参与贡献](CONTRIBUTING.md)
+[项目封面](docs/social-preview.png) · [MIT 许可](LICENSE) · [Lucide 图标许可](LUCIDE-LICENSE.txt) · [参与贡献](CONTRIBUTING.md)

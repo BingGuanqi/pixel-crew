@@ -36,7 +36,7 @@ test(
     for (const { path } of pkg.files)
       assert.match(
         path,
-        /^(LICENSE|README(\.zh-CN)?\.md|package\.json|[a-z]+\.mjs|public\/[\w.-]+\.(css|html|js)|skills\/crew-audit\/(SKILL.md|tools.mjs))$/,
+        /^(LICENSE|LUCIDE-LICENSE\.txt|icons\.json|README(\.zh-CN)?\.md|package\.json|[a-z]+\.mjs|public\/[\w.-]+\.(css|html|js)|skills\/crew-audit\/(SKILL.md|tools.mjs))$/,
       );
     npm(
       "install",
@@ -45,9 +45,10 @@ test(
       "--ignore-scripts",
       "--no-audit",
       "--no-fund",
-      "--prefer-offline",
+      "--offline",
       join(home, pkg.filename),
     );
+    assert(!existsSync(join(home, "node_modules", "lucide-static")));
     // Exercise npm's generated launcher (including the .cmd shim on Windows).
     // Run offline so a missing local binary cannot fetch a registry namesake.
     assert.match(

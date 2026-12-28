@@ -1,10 +1,10 @@
 {
   "name": "pixel-crew",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "A pixel office for local AI agents. Delegate, watch, review and approve.",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test *.test.mjs"
+    "test": "node tools/build-icons.mjs --check && node --test *.test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -12,9 +12,7 @@
   "type": "module",
   "devDependencies": {
     "playwright": "^1.66.1",
-    "prettier": "^3.10.3"
-  },
-  "dependencies": {
+    "prettier": "^3.10.3",
     "lucide-static": "1.96.0"
   },
   "private": true,
@@ -36,6 +34,8 @@
     "staff.mjs",
     "verify.mjs",
     "skills/crew-audit",
-    "public"
+    "public",
+    "icons.json",
+    "LUCIDE-LICENSE.txt"
   ]
 }
