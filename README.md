@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
 **Run an AI team in a local pixel office.** Mix Codex CLI, Claude Code and HTTP models. Check the work and approve or send it back.
 
@@ -89,12 +89,14 @@ The recording stops before human approval.
 
 [Run a local job](#quick-start) · [Try this handoff](#try-the-handoff-from-the-replay)
 
+**Put your desks in a README.** Open the [offline player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) and choose **README ↓**. Try this recording or load your anonymous report. [Get the animation, still and embed code](docs/handoff.md#make-a-desk-animation)
+
 <details>
 <summary>Open the offline player and inspect individual calls</summary>
 
 **15-second recap** · [Still image](docs/office-en.png) · The two reviewers ran Codex in parallel for 33.677 seconds.
 
-[Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) and open the HTML file offline. Select **Review B** to see both desks light up at 14.147 s. Select **QA lead** twice to jump from planning to delivery. No install, model or API key required. [Use your own report](docs/handoff.md#offline-player)
+[Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) and open the HTML file offline. Select **Review B** to see both desks light up at 14.147 s. Select **QA lead** twice to jump from planning to delivery. No install, model or API key required. [Use your own report](docs/handoff.md#offline-player)
 
 ![The second reviewer is checking the approval steps while the first checks the script name.](docs/replay-desks-en.png)
 

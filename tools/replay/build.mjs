@@ -54,6 +54,8 @@ const script =
     "mountReplay, timingMarkdown, callsAt, replayPlan, replayStops",
   ) +
   bundle("report.js", "readReport, maxBytes, occupancy, pairs") +
+  bundle("card.js", "deskArt, deskCover, stillCover") +
+  bundle("share.js", "deskFiles, deskZip") +
   read("desks.js") +
   "\n" +
   read("viewer.js");

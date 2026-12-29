@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { timing } from "../public/timing.js";
 import { timingMarkdown } from "../public/replay.js";
@@ -341,4 +341,111 @@ test("The two GitHub covers follow the recorded calls and offer a still frame", 
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   }
   assert.deepEqual(requests, []);
+});
+
+test("README ZIP follows the imported trace, including gaps and instantaneous calls", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-readme-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "player.html");
+  execFileSync(process.execPath, ["tools/replay/build.mjs", path]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    offline: true,
+    reducedMotion: "reduce",
+    locale: "en-US",
+    viewport: { width: 320, height: 700 },
+  });
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("request", (req) => {
+    if (/^https?:/.test(req.url())) errors.push(req.url());
+  });
+  await page.goto(pathToFileURL(path).href);
+  await page.locator("#showKit").press("Enter");
+  await page.locator("#cover").evaluate((img) => img.decode());
+  assert(await page.isChecked("#freeze"));
+  assert.match(await page.inputValue("#embed"), /33\.677/);
+  await page.setInputFiles("#file", {
+    name: "sensitive-report.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from(timingMarkdown(sample, true)),
+  });
+  await page.waitForSelector("#reset");
+  await page.click("#lang");
+  const md = await page.inputValue("#embed");
+  assert.match(md, /5 次调用 · 0\.011 秒交付 · 0\.005 秒并行/);
+  await page.uncheck("#freeze");
+  const download = page.waitForEvent("download");
+  await page.click("#downloadKit");
+  const zip = await download;
+  assert.equal(zip.suggestedFilename(), "pixel-crew-desks.zip");
+  const bytes = readFileSync(await zip.path());
+  assert.equal(bytes.readUInt32LE(bytes.length - 22), 0x06054b50);
+  assert.equal(bytes.readUInt16LE(bytes.length - 12), 3);
+  const members = [];
+  let pos = bytes.readUInt32LE(bytes.length - 6);
+  for (const name of ["pixel-crew.svg", "pixel-crew-still.svg", "embed.md"]) {
+    assert.equal(bytes.readUInt32LE(pos), 0x02014b50);
+    const offset = bytes.readUInt32LE(pos + 42);
+    assert.equal(bytes.readUInt32LE(offset), 0x04034b50);
+    assert.equal(
+      bytes.toString("utf8", pos + 46, pos + 46 + name.length),
+      name,
+    );
+    assert.equal(
+      bytes.toString("utf8", offset + 30, offset + 30 + name.length),
+      name,
+    );
+    const begin = offset + 30 + name.length;
+    members.push(
+      bytes.toString("utf8", begin, begin + bytes.readUInt32LE(pos + 24)),
+    );
+    pos += 46 + name.length;
+  }
+  const [animated, still, embed] = members;
+  assert.equal(embed, md);
+  assert.equal(still, animated.replace(/<style>[^]*?<\/style>/, ""));
+  assert.doesNotMatch(
+    animated,
+    /<script|href=|sensitive|33\.677|质量主管|Review A/,
+  );
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  const frames = await browser.newPage({
+    offline: true,
+    reducedMotion: "no-preference",
+  });
+  const file = join(dir, "desks.svg");
+  writeFileSync(file, animated);
+  await frames.goto(pathToFileURL(file).href);
+  const seats = (ms) =>
+    frames.evaluate(
+      (at) => {
+        for (const a of document.getAnimations()) {
+          a.pause();
+          a.currentTime = at;
+        }
+        return [...document.querySelectorAll("rect[class^=work]")].map((r) =>
+          Number(getComputedStyle(r).opacity),
+        );
+      },
+      (15000 * ms) / sample.elapsed,
+    );
+  for (const time of [0.5, 1.5, 2.5, 3.5, 4.5, 7.5, 9.5, 10.5, 11.5]) {
+    assert.deepEqual(
+      await seats(time),
+      sample.rows.map((row) =>
+        Number(row.some(([a, b]) => a <= time && time < b)),
+      ),
+    );
+  }
+  await frames.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await seats(0), [1, 1, 1]);
+  await page.click("#reset");
+  assert.match(await page.inputValue("#embed"), /33\.677/);
+  assert.deepEqual(errors, []);
 });

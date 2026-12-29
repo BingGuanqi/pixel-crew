@@ -122,6 +122,10 @@ function deskSprite(canvas, i, active) {
   }
 }
 
+// Use the README portraits for the recorded QA handoff only.
+function portrait(i, original) {
+  return original ? [4, 5, 6][i] : i;
+}
 function desks(trace, people, original, selected) {
   const board = byId("desks");
   board.replaceChildren();
@@ -195,7 +199,7 @@ function desks(trace, people, original, selected) {
       const state = live ? String(live.index + 1) : "";
       if (el.dataset.call !== state) {
         el.dataset.call = state;
-        deskSprite(canvas, i, !!live);
+        deskSprite(canvas, portrait(i, original), !!live);
         el.setAttribute(
           "aria-label",
           name(i) +

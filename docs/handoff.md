@@ -19,7 +19,7 @@ The three read-only tool receipts came from **one shared snapshot**. It listed t
 
 ## Offline player
 
-[Download the player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) and open the HTML file in a browser. Try **Two or more active → ›** to catch the last millisecond of B1. The three rows divide the whole delivery into time with zero, one or multiple active calls. A gap only means no model call was recorded then.
+[Download the player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) and open the HTML file in a browser. Try **Two or more active → ›** to catch the last millisecond of B1. The three rows divide the whole delivery into time with zero, one or multiple active calls. A gap only means no model call was recorded then.
 
 **Pick a desk.** Select Review B to jump to 14.147 s. The two lit monitors show simultaneous model calls. The yellow label marks the call you're inspecting. Select the lead twice to compare the two assignments. The notes summarize this recording. They are not a screen capture or a verdict on the work.
 
@@ -28,6 +28,16 @@ The three read-only tool receipts came from **one shared snapshot**. It listed t
 To inspect another run, open a delivered job in Pixel Crew and choose **Call timeline → Preview anonymous Markdown for GitHub → Download .md**. In the player, open that file or paste the complete Markdown source. Use a single unedited report, up to 64 KiB and 256 calls. A rendered table or an entire README won't work. If the report doesn't match, the previous replay stays open.
 
 The player checks that the numbers agree with the table and chart. It cannot confirm who generated a report or whether the job succeeded. Imported jobs show timing only. Switch languages to export Markdown, animated SVG or a still PNG with the same relative times. Check the file before you share it.
+
+### Make a desk animation
+
+1. Open the [offline player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) in a browser. Try the bundled job or load one anonymous Markdown report. If an import fails, the previous job stays loaded. Check its source, call count and duration.
+2. Select **README ↓**. A through E match the report. The number after × counts calls. A desk lights up only during a model call. The still shows the first instant with the most active agents. A zero-duration call counts but never lights a desk.
+3. Download the ZIP and inspect it locally. Place `pixel-crew.svg` and `pixel-crew-still.svg` beside your README. Paste the contents of `embed.md` into the README. If those filenames are taken, use a subfolder and update both paths. The project link is optional.
+
+![Export panel with three anonymous desks at peak activity](desk-kit-en.png)
+
+The animation plays the job in 15 seconds and holds for two seconds. Very short calls may fall between frames. Step through them in the player. GitHub selects the separate still for readers who prefer reduced motion. The files omit prompts, model names, original filenames and absolute times. Team size, activity patterns and durations can still be distinctive. Review the files before sharing. The tool never uploads them or edits a repository.
 
 ## Replay a handoff
 
@@ -81,7 +91,6 @@ An employee used Codex CLI to draft a two-line onboarding note from the names `s
 
 Browsing and comparing stored text in v0.14.0 costs no model calls. **Request changes** starts another paid or quota-consuming round when you confirm. [See the two requests in Chinese](history-zh.png).
 
-
 ## 一张质量保障部工单
 
 [返回中文首页](../README.zh-CN.md) · [查看回放](tour-zh.gif)
@@ -103,7 +112,7 @@ Browsing and comparing stored text in v0.14.0 costs no model calls. **Request ch
 
 ## 离线回放器
 
-[下载回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html)，直接用浏览器打开 HTML 文件。点「多人并行」，再点「›」，就能看到 B1 最后 1 毫秒。三行统计按同时调用模型的人数划分整段交付时间。没有调用记录的时段也可能在执行其他工作。
+[下载回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html)，直接用浏览器打开 HTML 文件。点「多人并行」，再点「›」，就能看到 B1 最后 1 毫秒。三行统计按同时调用模型的人数划分整段交付时间。没有调用记录的时段也可能在执行其他工作。
 
 **点开工位。** 点「代码审查 B」跳到第 14.147 秒。两台显示器同时点亮，表示两个模型调用发生了重叠。黄色名牌标出当前查看的调用。点两次主管，比较拆单和汇总。下方文字概括这次实录的工作内容，不能据此判断任务是否通过验收。
 
@@ -112,6 +121,16 @@ Browsing and comparing stored text in v0.14.0 costs no model calls. **Request ch
 要看自己的工单，在 Pixel Crew 的已交付工单里依次点「协作时间图 → 预览匿名 Markdown → 下载 .md」。在回放器选择该文件，或粘贴完整 Markdown 源码。每次导入一张原样导出的回执，上限 64 KiB、256 次调用。请勿粘贴渲染后的表格或整份 README。导入失败会保留原回放。
 
 回放器核对时间表、合计和图表是否一致，无法确认回执来源和工单质量。导入的工单只显示时间数据。切换语言后可以重新导出 Markdown、SVG 动画或 PNG 静态图，分享前请检查文件。
+
+### 制作工位动画
+
+1. 用浏览器打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html)。先用首页实录试一次，或载入自己的匿名 Markdown。导入失败会保留上一张工单，请先核对来源、次数和用时。
+2. 点 **README ↓**。A 到 E 与回执中的员工代号一一对应，× 后面是调用次数。工位只在模型调用期间亮起。静态图截取并行人数首次最多的时刻。零时长调用计入次数，工位不会因此亮起。
+3. 下载 ZIP，在本地检查内容。把 `pixel-crew.svg` 和 `pixel-crew-still.svg` 放在 README 旁边，将 `embed.md` 的内容粘贴进 README。目标目录若已有同名文件，可换子目录并修改两处路径。项目链接可自行删去。
+
+![匿名三人工单的工位动画导出面板](desk-kit-zh.png)
+
+动画用 15 秒回放整张工单，最后停留 2 秒。非常短的调用可能一帧都看不到，可在播放器里按步查看。开启「减少动态效果」时，GitHub 会选择单独的静态图。导出不包含工单正文、模型名、原始文件名或绝对时间，但团队人数、任务节奏和耗时仍可能有辨识度。请核对后再决定是否分享。工具不会上传文件或修改仓库。
 
 ## 回放一次交接
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     />
     <title>Pixel Crew · Replay</title>
     <style>
@@ -492,6 +492,85 @@
           font-size: 13px;
         }
       }
+      #showKit {
+        margin-left: auto;
+        color: #513ac3;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 8px 0;
+      }
+      @media (max-width: 560px) {
+        .brand .tag {
+          display: none;
+        }
+      }
+      @media (max-width: 380px) {
+        .brand {
+          font-size: 17px;
+          gap: 4px;
+        }
+        .brand canvas {
+          width: 27px;
+        }
+        #showKit {
+          font-size: 13px;
+        }
+        #lang {
+          padding: 7px 8px;
+        }
+      }
+      #kit {
+        border-top: 1px solid #e4e2f6;
+        margin-top: 16px;
+        padding-top: 12px;
+      }
+      #kit summary {
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 720;
+        color: #5039bc;
+        padding: 4px 0;
+      }
+      #kit[open] summary {
+        margin-bottom: 8px;
+      }
+      #cover {
+        display: block;
+        width: 100%;
+        border-radius: 12px;
+        aspect-ratio: 1024 / 436;
+        background: #221d3e;
+      }
+      #caption {
+        font-size: 14px;
+        color: #252142;
+        font-weight: 650;
+      }
+      #kit label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 14px;
+        margin-top: 8px;
+        cursor: pointer;
+      }
+      #freeze {
+        accent-color: #5942cb;
+        margin: 0;
+        height: 18px;
+        width: 18px;
+      }
+      #downloadKit {
+        width: 100%;
+        margin: 12px 0 0;
+      }
+      #how {
+        font-size: 14px;
+      }
+      #embed {
+        background: #f8f7ff;
+        min-height: 80px;
+      }
       /* player styles */
     </style>
   </head>
@@ -502,6 +581,7 @@
           <canvas id="mark" aria-hidden="true"></canvas>Pixel Crew
           <span class="tag" id="brand"></span>
         </div>
+        <button id="showKit" type="button" aria-controls="kit">README ↓</button>
         <button id="lang" type="button"></button>
       </header>
       <div class="grid">
@@ -533,6 +613,29 @@
               <button class="action" id="png">PNG</button>
             </div>
             <p id="notice"></p>
+            <details id="kit">
+              <summary id="kitTitle"></summary>
+              <img id="cover" alt="" />
+              <p id="caption"></p>
+              <label
+                ><input type="checkbox" id="freeze" /><span
+                  id="freezeLabel"
+                ></span
+              ></label>
+              <button
+                id="downloadKit"
+                type="button"
+                class="action primary"
+              ></button>
+              <p id="how"></p>
+              <label for="embed" id="snippet"></label>
+              <textarea
+                id="embed"
+                rows="5"
+                readonly
+                spellcheck="false"
+              ></textarea>
+            </details>
           </section>
         </div>
         <div class="stack">

@@ -115,7 +115,7 @@ function render(position = 0, selection) {
         tr("质量主管", "QA lead"),
         tr("代码审查 A", "Review A"),
         tr("代码审查 B", "Review B"),
-      ].map((name) => ({ name }))
+      ].map((name, i) => ({ name, avatar: portrait(i, true) }))
     : [];
   set("deskHint", tr("点工位切换调用", "Select a desk"));
   room = desks(current, people, original, selection);
@@ -163,7 +163,7 @@ function render(position = 0, selection) {
     for (const i of [left, right]) {
       const face = document.createElement("canvas");
       face.setAttribute("aria-hidden", "true");
-      avatar(face, i);
+      avatar(face, portrait(i, original));
       labels.append(face);
     }
     labels.append(display(left) + " + " + display(right));
@@ -188,6 +188,40 @@ function render(position = 0, selection) {
           "Select the pair to jump to their first overlap.",
         ),
   );
+  set(
+    "kitTitle",
+    tr("制作 GitHub README 工位动画", "Make a GitHub README animation"),
+  );
+  set(
+    "freezeLabel",
+    tr("预览并发峰值静态图", "Preview still at peak activity"),
+  );
+  set(
+    "downloadKit",
+    tr(
+      "下载两张 SVG 和嵌入代码 · ZIP",
+      "Download both SVGs and Markdown · ZIP",
+    ),
+  );
+  set(
+    "how",
+    tr(
+      "字母代表员工，× 后是调用次数。解压后把两个 SVG 放在 README 旁，复制 embed.md 里的内容。仅下载到本机，不会发布。",
+      "Letters identify agents. The number after × counts calls. Unzip both SVGs beside your README and paste the contents of embed.md. Nothing is posted.",
+    ),
+  );
+  set(
+    "snippet",
+    tr(
+      "嵌入代码 · 含项目链接，可删去",
+      "Markdown · Remove the project link if you like",
+    ),
+  );
+  byId("showKit").setAttribute(
+    "aria-label",
+    tr("制作 README 动画", "Make a README animation"),
+  );
+  showKit();
   set("share", tr("导出这张回执", "Export this replay"));
   set(
     "notice",
@@ -290,6 +324,53 @@ byId("png").onclick = () => {
   // Start the download within the click, as in the office.
   save("png", canvas.toDataURL("image/png"));
 };
+const kit = byId("kit");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let files;
+function preview() {
+  const image = byId("cover");
+  image.alt = files.alt;
+  image.src =
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(byId("freeze").checked ? files.still : files.animation);
+}
+function showKit() {
+  files = null;
+  byId("cover").removeAttribute("src");
+  byId("embed").value = "";
+  if (!kit.open) return;
+  files = deskFiles(
+    current,
+    english,
+    current.rows.map((_, i) => portrait(i, current === recording)),
+  );
+  set("caption", files.caption);
+  byId("embed").value = files.markdown;
+  preview();
+}
+byId("freeze").checked = motion.matches;
+motion.onchange = () => {
+  byId("freeze").checked = motion.matches;
+  if (files) preview();
+};
+byId("freeze").onchange = preview;
+kit.ontoggle = showKit;
+byId("showKit").onclick = () => {
+  kit.open = true;
+  byId("kitTitle").focus({ preventScroll: true });
+  kit.scrollIntoView({ block: "start" });
+};
+byId("downloadKit").onclick = () => {
+  if (!files) return;
+  const url = URL.createObjectURL(deskZip(files));
+  const link = document.createElement("a");
+  link.download = "pixel-crew-desks.zip";
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+byId("embed").onfocus = () => byId("embed").select();
+
 skyline(byId("skyline"));
 avatar(byId("mark"), 5);
 render();

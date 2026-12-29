@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
 **在本地像素办公室当总经理。** 让 Codex CLI、Claude Code 或 HTTP 模型分工协作，点开工位看回执，决定验收还是退回。
 
@@ -89,12 +89,14 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-cre
 
 [先跑一张本地工单](#先跑一张真实工单) · [复现这次协作](#复现首页协作流程)
 
+**把你的工位动画放进 README。** 打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html)，点 **README ↓**。可直接试用上面的实录，也可以载入自己的匿名回执。[下载动画、静态图和嵌入代码](docs/handoff.md#制作工位动画)
+
 <details>
 <summary>下载离线回放器，查看每次调用</summary>
 
 **15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
 
-[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「代码审查 B」，第 14.147 秒两台电脑同时亮起。点两次「质量主管」，从拆解任务跳到汇总交付。离线可用，免安装，无需模型或密钥。[导入自己的回执](docs/handoff.md#离线回放器)
+[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「代码审查 B」，第 14.147 秒两台电脑同时亮起。点两次「质量主管」，从拆解任务跳到汇总交付。离线可用，免安装，无需模型或密钥。[导入自己的回执](docs/handoff.md#离线回放器)
 
 ![审查员 B 核对验收步骤时，审查员 A 还在检查脚本名。](docs/replay-desks-zh.png)
 
