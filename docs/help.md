@@ -1,6 +1,6 @@
 # Get unstuck in Pixel Crew
 
-[中文排查指南](#中文排查指南) · [Setup](setup.md) · [Report a problem](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[中文排查指南](#中文排查指南) · [Setup](setup.md) · [Report a problem](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
 **Start with a local snapshot.** In New job, choose Project snapshot and Run. A report containing your project name means the browser, server and manifest reader work together. This check does not call a model.
 
@@ -19,7 +19,7 @@
 
 **Before sending again**, check the selected people, tools and planned calls. Editing and rerunning creates a new job. It does not resume the failed step. Use Request changes on a pending delivery to send feedback to its team.
 
-**Still stuck?** [Search issues](https://github.com/BingGuanqi/pixel-crew/issues) or [open a report](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md). Tell us which step failed, what you expected and whether the local snapshot worked. GitHub issues are public. Avoid private prompts, logs, file paths, employee names, model URLs and keys.
+**Still stuck?** [Search issues](https://github.com/BingGuanqi/pixel-crew/issues) or [open a report](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml). Tell us which step failed, what you expected and whether the local snapshot worked. GitHub issues are public. Avoid private prompts, logs, file paths, employee names, model URLs and keys.
 
 ## 中文排查指南
 
@@ -40,4 +40,4 @@
 
 **重新派发前**，核对员工、工具和预计调用次数。「重新编辑」确认后会创建新工单，从头执行。若要带着修改意见交回原团队，请在待验收的工单上点「退回修改」。
 
-**仍未解决时**，可以[搜索已有问题](https://github.com/BingGuanqi/pixel-crew/issues)或[填写反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。请写清失败步骤、预期结果，以及本机快照是否成功。GitHub 反馈公开可见，请勿粘贴私人提示词、原始日志、路径、员工姓名、模型地址或密钥。
+**仍未解决时**，可以[搜索已有问题](https://github.com/BingGuanqi/pixel-crew/issues)或[填写反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)。请写清失败步骤、预期结果，以及本机快照是否成功。GitHub 反馈公开可见，请勿粘贴私人提示词、原始日志、路径、员工姓名、模型地址或密钥。

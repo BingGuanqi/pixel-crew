@@ -1,0 +1,46 @@
+name: 反馈使用问题
+description: 告诉我们哪一步没成功，或哪里看不懂。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        反馈将公开显示，请使用自带项目或公开仓库举例。
+        请勿粘贴日志、提示词、文件路径、员工姓名、模型地址或密钥。
+        [排查指南](https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md#中文排查指南) · [English form](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+  - type: dropdown
+    id: step
+    attributes:
+      label: 哪一步遇到了问题？
+      options:
+        - 下载、启动或重新打开
+        - 生成或对比快照
+        - 配置员工、模型或技能
+        - 派单或定时调度
+        - 查看交付、退回或验收
+        - GitHub Actions 简报或离线看板
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 你做了什么，实际发生了什么？
+      description: 写明预期结果。如果能用公开数据复现，请附上操作步骤。
+      placeholder: 我批准了自带项目的快照，重新打开办公室后，预期能在任务记录里找到它，但列表是空的。
+    validations:
+      required: true
+  - type: dropdown
+    id: snapshot
+    attributes:
+      label: 自带项目能生成快照吗？
+      options:
+        - 成功
+        - 失败
+        - 办公室无法启动
+        - 未尝试或不适用
+  - type: input
+    id: environment
+    attributes:
+      label: 使用的版本和环境
+      description: v0.7.1 起，可在顶栏齿轮面板底部查看办公室版本。不确定的项目可以略过。
+      placeholder: Pixel Crew 0.7.1，ZIP，Windows，Node 24，Chrome

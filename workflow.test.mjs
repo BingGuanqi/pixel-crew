@@ -135,6 +135,17 @@ test(
     assert.match(await p.textContent("nav [data-a=view5]"), /员工管理/);
     assert.deepEqual((await api()).staff, approved.staff);
     assert.deepEqual((await api()).jobs, approved.jobs);
+    await click("settings");
+    assert.deepEqual(
+      await p
+        .locator(".helpLinks a")
+        .evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+      [
+        "https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md#中文排查指南",
+        "https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml",
+      ],
+    );
+    await click("close");
     await click("language");
     await p.waitForFunction(() => document.documentElement.lang === "en-US");
     await click("view2");
@@ -273,7 +284,7 @@ test(
             "noreferrer noopener",
           ],
           [
-            "https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md",
+            "https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml",
             "noreferrer noopener",
           ],
         ],

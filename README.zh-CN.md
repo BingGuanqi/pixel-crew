@@ -2,7 +2,7 @@
 
 **把任务交给组长，点开工位看进度，最后由你验收。**
 
-[English](README.md) · [下载 v0.7.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[English](README.md) · [下载 v0.7.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
@@ -123,5 +123,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew
 ## 使用边界
 
 默认只监听本机，未设置登录鉴权，请勿转发端口。数据以明文保存在本机。使用模型时，目标、岗位说明、选中的技能正文、协作材料和启用的工具回执可能发往相应服务并产生费用。开源版内置两种只读工具，不会替你运行导入的外部计划、任意技能脚本或修改代码。定时任务需要服务保持运行。
+
+## 帮助改进下一版
+
+[反馈使用问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)只需选择卡住的步骤，写下预期和实际结果。想提建议，也可以[直接描述想做的事](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。反馈公开可见，请移除私人信息。
 
 [项目封面](docs/social-preview.png) · [MIT 许可](LICENSE) · [Lucide 图标许可](LUCIDE-LICENSE.txt) · [参与贡献](CONTRIBUTING.md)

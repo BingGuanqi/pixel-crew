@@ -1,23 +1,14 @@
 ---
-name: Workflow feedback / 使用反馈
-about: Report a problem, a confusing step or an idea / 提交问题或建议
+name: Ideas and free-form feedback / 建议和自由反馈
+about: Describe a workflow you want or share feedback in your own words. / 说明你的使用场景或提出建议。
 ---
 
 <!-- Public issue. Remove private details before submitting. Never paste raw logs, keys, paths, prompts or provider URLs.
 公开反馈，请移除私人信息，不要粘贴原始日志、密钥、路径、提示词或服务地址。 -->
 
-**Where did you get stuck? / 哪一步遇到了问题？**
+**What are you trying to do? / 你想完成什么？**
 
-<!-- Launch, local snapshot, setup, dispatch, review, approval, offline comparison, or another step. -->
+**What would make that easier? / 哪种改进对你有帮助？**
 
-**What did you expect and what happened? / 预期和实际结果**
-
-**How can we reproduce it with public data? / 如何用公开数据复现？**
-
-**Did a local snapshot work? / 本机快照是否成功？**
-
-<!-- Yes, no, not tried, or not applicable. -->
-
-**Environment / 环境**
-
-<!-- Pixel Crew version, npx or source, OS, browser, Node version and provider type only. -->
+<!-- For a bug, include the step that failed, what happened and your expected result. For an idea, a short example is enough.
+如果遇到问题，请写下出错步骤、实际结果和预期。如果是建议，举个简短的例子即可。 -->

@@ -2,7 +2,7 @@
 
 **Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
-[中文说明](README.zh-CN.md) · [Download v0.7.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[中文说明](README.zh-CN.md) · [Download v0.7.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
 Run Codex CLI, Claude Code and compatible HTTP models side by side. A department lead assigns the work and checks each delivery. You can approve it or send it back with instructions.
 
@@ -130,6 +130,6 @@ The public build ships with two read-only tools. It does not edit repositories, 
 
 ## Help shape the next release
 
-Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md) with the step, expected outcome and what you saw. Please redact private data. [Contributions](CONTRIBUTING.md) are welcome.
+Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) with the step, expected outcome and what you saw. Have an idea? [Describe the workflow you want](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md). Please redact private data. [Contributions](CONTRIBUTING.md) are welcome.
 
 [Project cover](docs/social-preview.png) · [MIT](LICENSE) · Icons from [Lucide](https://lucide.dev) are bundled under [their original licenses](LUCIDE-LICENSE.txt).

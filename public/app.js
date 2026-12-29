@@ -1479,9 +1479,13 @@ function helpLinks() {
         esc(state.officeVersion) +
         "</strong>"
       : "") +
-    '<a href="https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md" target="_blank" rel="noreferrer noopener">' +
+    '<a href="https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md' +
+    (english ? "" : "#中文排查指南") +
+    '" target="_blank" rel="noreferrer noopener">' +
     tr("排查指南") +
-    ' ↗</a><a href="https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md" target="_blank" rel="noreferrer noopener">' +
+    ' ↗</a><a href="https://github.com/BingGuanqi/pixel-crew/issues/new?template=' +
+    (english ? "report.yml" : "report-zh.yml") +
+    '" target="_blank" rel="noreferrer noopener">' +
     tr("在 GitHub 反馈") +
     " ↗</a><small>" +
     tr("只打开公开页面，不附加工单。提交前请移除私人信息。") +
