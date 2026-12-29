@@ -73,6 +73,7 @@ export function githubRows(repo, runs) {
     latest.set(key, {
       id: key,
       runId: id,
+      event: clean(run.event),
       attempt: run_attempt,
       created,
       url,
@@ -102,6 +103,32 @@ export function githubRows(repo, runs) {
     (a, b) =>
       Number(b.attention) - Number(a.attention) || b.created - a.created,
   );
+}
+// Capture a job-time overview without changing the attention-first inbox.
+export function actionsOverview(data) {
+  if (!data.github || !data.checked) return;
+  const rows = data.items.filter(
+    (r) => r.source === "GitHub Actions" && r.runId,
+  );
+  if (!rows.length) return;
+  return {
+    repo: data.github,
+    checked: data.checked,
+    total: rows.length,
+    attention: rows.filter((r) => r.attention).length,
+    recent: rows
+      .toSorted((a, b) => b.created - a.created || b.runId - a.runId)
+      .slice(0, 3)
+      .map(({ title, status, attempt, event, url, attention, live }) => ({
+        title,
+        status,
+        attempt,
+        event,
+        url,
+        attention,
+        live,
+      })),
+  };
 }
 export function githubFeed(name, request = fetch, now = Date.now) {
   const repo = publicRepo(name);

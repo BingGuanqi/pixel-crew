@@ -1797,3 +1797,75 @@ html:lang(en) .slot > div:first-child b {
   line-height: 1.5;
   margin: 8px 0;
 }
+
+.ciBrief {
+  padding: 14px;
+  border: 1px solid #e1e3f1;
+  border-radius: 13px;
+  background: #f9faff;
+  margin: 16px 0;
+}
+.ciBrief > div,
+.ciBrief > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.ciBrief > div {
+  flex-wrap: wrap;
+}
+.ciBrief > div span,
+.ciBrief small {
+  color: #586180;
+  font-size: 12px;
+  font-weight: 400;
+  display: block;
+}
+.ciBrief small {
+  margin: 4px 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ciBrief > a {
+  border-top: 1px solid #e1e3f1;
+  padding: 11px 0 0;
+  margin: 11px 0 0;
+  color: #252b49;
+  font-size: 14px;
+  text-decoration: none;
+}
+.ciBrief > a:hover .ciName,
+.ciBrief > a:focus-visible .ciName {
+  color: #5837cb;
+  text-decoration: underline;
+}
+.ciBrief .ciName {
+  min-width: 0;
+  flex: 1;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ciBrief b {
+  padding: 4px 7px;
+  font-size: 12px;
+  border-radius: 6px;
+  max-width: 42%;
+  overflow-wrap: anywhere;
+}
+.ciBrief .live {
+  background: #e1edff;
+  color: #1a519e;
+}
+.ciBrief .issue {
+  background: #ffe8da;
+  color: #853409;
+}
+.ciBrief .good {
+  background: #d7f6ea;
+  color: #0c6550;
+}
+.ciBrief .other {
+  background: #edeff7;
+  color: #47506b;
+}

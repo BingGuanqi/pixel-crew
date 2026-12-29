@@ -4,6 +4,7 @@ import {
   changeReport,
   latestApproval,
 } from "./manifest.mjs";
+import { actionsOverview } from "./github.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { probe, recordProbe } from "./probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
@@ -321,6 +322,8 @@ async function run(j) {
       log(j, 1, "已分类，正在核对执行和回执");
       let result = report(data, j.workflow, j.language);
       const missing = missingSources(data, j.workflow);
+      if (github && j.workflow === "ops" && !missing.length)
+        j.actionsOverview = actionsOverview(data);
       if (j.workflow === "daily" && !missing.length && data[localManifest]) {
         j.manifest = data[localManifest];
         j.comparison = compareApproved(j.manifest, jobs);

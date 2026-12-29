@@ -24,6 +24,16 @@ After a successful query, open **Assign this repository to the QA lead**. Review
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
 3. Model reviews are optional. **Auto-review new runs** can send later completed results including successes to a provider and incur costs. It applies to the same workflow, source repository, branch and event. Confirm the provider, skills and tools first. GitHub executes the workflows. Pixel Crew does not post comments or rerun them.
 
+### Read a release check at a glance
+
+**Source checkout on main** · Run `node cli.mjs --github BingGuanqi/pixel-crew` with Node.js 24 and choose **Create report → Run**. The v0.7.1 downloads have the full text report only.
+
+![Three recent checks captured by Pixel Crew on its own repository](recent-ci.png)
+
+At 02:18 UTC on December 29, 2026, [main passed](https://github.com/BingGuanqi/pixel-crew/actions/runs/52431443295/attempts/1) and [the Linux job verified the published files](https://github.com/BingGuanqi/pixel-crew/actions/runs/52431364357/attempts/1). The [separate Apple silicon check](https://github.com/BingGuanqi/pixel-crew/actions/runs/52431364421/attempts/1) was still queued. All eight flagged results belonged to older runs.
+
+The first three entries are ordered by creation time within the grouped results. Click a row to inspect the recorded attempt on GitHub. Expand **All grouped runs** for the full report with flagged results first. The saved overview keeps its original check time. Generate another report to see changes after the next refresh.
+
 ![The QA lead receives a Windows test failure in the local office](github-office.png)
 
 **Coverage.** An anonymous request reads up to 50 recent runs every three minutes while the office is open. Manual refreshes reuse this cache. Rate limits can delay updates. For each group the office keeps the most recently created completed run and the most recently created unfinished run in that sample. A pending build can coexist with a failure. Older runs and intermediate changes may be missed. The board lists individual runs, so its counts can differ. The office stores metadata such as workflow names, branch names, event, status, timestamps and links in local receipts. It does not fetch step logs or clone the repository.
@@ -72,6 +82,16 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 [第 23 次运行的首次尝试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52270927023/attempts/1)显示失败。Windows 和 Ubuntu 都通过了，macOS 任务被取消，没有步骤记录。进一步查看 GitHub 运行注释才确认当时未分配到托管执行机。只看取消状态无法判断原因。
 
 [29 秒验收录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) · Playwright 在隔离的空办公室中打开质量主管的电脑，选中该次运行，展开本机回执，生成并批准简报。录像中用圆点标示鼠标位置。整个过程没有调用模型。批准简报只记录本地决定，不改变 GitHub 运行结果。
+
+### 怎样看清当前版本的检查结果？
+
+**main 源码版** · 安装 Node.js 24 后，在仓库执行 `node cli.mjs --github BingGuanqi/pixel-crew`，点击「生成简报 → 生成工作单」。v0.7.1 下载包只有完整的文字简报。
+
+![Pixel Crew 检查自己仓库时记录的三条运行](recent-ci-zh.png)
+
+北京时间 2026 年 12 月 29 日 10:18，[主分支测试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52431443295/attempts/1)和 [Linux 发布包复验](https://github.com/BingGuanqi/pixel-crew/actions/runs/52431364357/attempts/1)均已通过，[Apple 芯片检查](https://github.com/BingGuanqi/pixel-crew/actions/runs/52431364421/attempts/1)仍在排队。8 条需关注项全部来自更早的运行。
+
+「最近触发」按创建时间展示分组结果中的前三条。点击任一行可查看对应的 GitHub 尝试记录。展开「全部分组记录」后，需关注的结果仍然排在最前。已保存的简报会保留采集时的状态，下一次数据刷新后可重新生成。
 
 ### 交给质量主管
 

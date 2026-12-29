@@ -7,7 +7,12 @@ import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { githubRows, githubFeed, publicRepo } from "./github.mjs";
+import {
+  actionsOverview,
+  githubRows,
+  githubFeed,
+  publicRepo,
+} from "./github.mjs";
 import { reviewStamp } from "./public/planning.js";
 import { reconcile } from "./duties.mjs";
 
@@ -58,6 +63,41 @@ test("GitHub results retain the last failure during a new run and distinguish fo
   assert.notEqual(reviewStamp(a), reviewStamp(b));
   assert.equal(b.url, "https://github.com/org/repo/actions/runs/2/attempts/2");
   assert.throws(() => githubRows("org/repo", [run(1), {}]));
+});
+test("Report highlights recent triggers without hiding older failures or changing inbox order", () => {
+  const items = githubRows("org/repo", [
+    run(1, { head_branch: "old", updated_at: new Date(100000).toISOString() }),
+    run(3, {
+      head_branch: "release",
+      event: "release",
+      status: "queued",
+      conclusion: null,
+    }),
+    run(2, { head_branch: "docs", conclusion: "cancelled" }),
+    run(4, {
+      created_at: new Date(3000).toISOString(),
+      run_attempt: 2,
+      conclusion: "success",
+    }),
+  ]);
+  const data = { items, github: "org/repo", checked: 1 };
+  const brief = actionsOverview(data);
+  assert.equal(brief.total, 4);
+  assert.equal(brief.attention, 1);
+  assert.deepEqual(
+    brief.recent.map((r) => r.status),
+    ["success", "queued", "cancelled"],
+  );
+  assert.equal(
+    brief.recent[0].url,
+    "https://github.com/org/repo/actions/runs/4/attempts/2",
+  );
+  assert.equal(items[0].runId, 1);
+  items.find((i) => i.runId === 3).status = "success";
+  assert.equal(brief.recent[1].status, "queued");
+  assert.equal(actionsOverview({ ...data, checked: undefined }), undefined);
+  assert.equal(actionsOverview({ ...data, items: [] }), undefined);
+  assert.equal(actionsOverview({ ...data, github: undefined }), undefined);
 });
 test("GitHub requests cache results, back off after throttling and never report a stale success", async () => {
   let n = 0,
@@ -197,6 +237,25 @@ test(
     );
     await p.click("#current [data-a=flowops]");
     await p.click("[data-a=runops]");
+    await p.waitForSelector(".ciBrief");
+    assert.deepEqual(await p.locator(".ciBrief a b").allTextContents(), [
+      "queued",
+      "failure",
+    ]);
+    const link = p.locator(".ciBrief a").first();
+    assert.equal(
+      await link.getAttribute("href"),
+      "https://github.com/org/repo/actions/runs/3/attempts/1",
+    );
+    assert.equal(await link.getAttribute("rel"), "noreferrer noopener");
+    assert.equal(
+      await p.locator("dialog").evaluate((d) => d.scrollWidth <= d.clientWidth),
+      true,
+    );
+    await p.locator(".ciBrief + details summary").click();
+    assert.ok(
+      (await p.innerText(".ciBrief + details pre")).includes(source.url),
+    );
     await p.click("[data-a=accept]");
     await p.waitForSelector("dialog", { state: "hidden" });
     const [job] = (await get()).jobs;

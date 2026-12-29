@@ -1488,6 +1488,50 @@ function helpLinks() {
     "</small></div>"
   );
 }
+function actionsPanel(brief) {
+  const heading = english ? "Most recently triggered" : "最近触发";
+  return (
+    '<section class="ciBrief"><div><strong>' +
+    heading +
+    "</strong><span>" +
+    (english
+      ? brief.attention + " of " + brief.total + " need review"
+      : "共 " + brief.total + " 条 · " + brief.attention + " 条需关注") +
+    "</span></div><small>" +
+    esc(brief.repo) +
+    " · " +
+    esc(date(brief.checked)) +
+    "</small>" +
+    brief.recent
+      .map((r) => {
+        const tone = r.live
+          ? "live"
+          : r.attention
+            ? "issue"
+            : r.status === "success"
+              ? "good"
+              : "other";
+        return (
+          '<a href="' +
+          esc(r.url) +
+          '" target="_blank" rel="noreferrer noopener">' +
+          '<span class="ciName">' +
+          esc(r.title) +
+          "<small>" +
+          esc(r.event) +
+          " · " +
+          (english ? "Attempt " + r.attempt : "第 " + r.attempt + " 次尝试") +
+          '</small></span><b class="' +
+          tone +
+          '">' +
+          esc(r.status) +
+          '</b><span aria-hidden="true">↗</span></a>'
+        );
+      })
+      .join("") +
+    "</section>"
+  );
+}
 function failureHelp(job) {
   if (job.status !== "failed") return "";
   const event = job.events[0];
@@ -1647,13 +1691,20 @@ function showJob(id) {
             : "<h3>" + tr("复核意见") + "</h3><p>") +
           esc(j.review.notes) +
           "</p>" +
-          (j.comparison?.baseline
-            ? "<details><summary>" + tr("完整快照与变更明细") + "</summary>"
-            : "<h3>" + tr("交付内容") + "</h3>") +
+          (j.actionsOverview
+            ? actionsPanel(j.actionsOverview) +
+              "<details><summary>" +
+              (english
+                ? "All grouped runs · needs review first"
+                : "全部分组记录 · 需关注优先") +
+              "</summary>"
+            : j.comparison?.baseline
+              ? "<details><summary>" + tr("完整快照与变更明细") + "</summary>"
+              : "<h3>" + tr("交付内容") + "</h3>") +
           "<pre>" +
           esc(j.review.result) +
           "</pre>" +
-          (j.comparison?.baseline ? "</details>" : "")
+          (j.comparison?.baseline || j.actionsOverview ? "</details>" : "")
         : j.review
           ? "<h3>" +
             tr("上轮复核意见 · 尚未交付") +
