@@ -4,6 +4,7 @@ import {
   changeReport,
   latestApproval,
   approvedScripts,
+  approvalConflict,
 } from "./lib/manifest.mjs";
 import { actionsOverview } from "./lib/github.mjs";
 import { DatabaseSync } from "node:sqlite";
@@ -35,6 +36,7 @@ import {
   report,
   workflows,
   missingSources,
+  readProject,
 } from "./lib/personal.mjs";
 import http from "node:http";
 import { once } from "node:events";
@@ -92,6 +94,44 @@ state.seen ??= {};
 state.staff ??= initial.slice();
 let catalog = discover(dir);
 const boot = randomUUID();
+// One outstanding decision per snapshot. Only an opaque confirmation ID
+// crosses the API. Never save the live file or its comparison to jobs.json.
+const pendingApprovals = new WeakMap();
+// If the workspace changed since collection, hide its stale draft until
+// the next collection (or successful matching read).
+let unverifiedSnapshot;
+async function checkApproval(job, confirmation) {
+  const current = await readProject().then(
+    ({ manifest }) => manifest,
+    () => null,
+  );
+  if (job.status !== "review") return { error: "操作无效，请刷新后重试" };
+  const mismatch =
+    !current || current.project !== snapshot[localManifest]?.project;
+  if (mismatch !== (unverifiedSnapshot === snapshot)) {
+    unverifiedSnapshot = mismatch ? snapshot : undefined;
+    changes++;
+  }
+  const conflict = approvalConflict(job, current, jobs);
+  const checkedAt = Date.now();
+  if (conflict) {
+    // A second edit can change a value while leaving the list of affected
+    // keys identical. Bind the confirmation to the actual declarations.
+    const signature = JSON.stringify([current, conflict.replaced?.id]);
+    let prior = pendingApprovals.get(job);
+    if (prior?.signature !== signature) {
+      prior = { signature, id: randomUUID() };
+      pendingApprovals.set(job, prior);
+    }
+    if (confirmation !== prior.id)
+      return {
+        error: "snapshotConflict",
+        conflict: { ...conflict, checkedAt, confirmation: prior.id },
+      };
+  }
+  pendingApprovals.delete(job);
+  return { checkedAt, override: conflict?.reason };
+}
 let generation = 1,
   changes = 0;
 function etag() {
@@ -189,7 +229,9 @@ function checks() {
 }
 function payload() {
   const approval =
-    snapshot[localManifest] && latestApproval(snapshot[localManifest], jobs);
+    unverifiedSnapshot !== snapshot &&
+    snapshot[localManifest] &&
+    latestApproval(snapshot[localManifest], jobs);
   return {
     ...state,
     jobs: jobs.map(({ manifest, ...job }) => job),
@@ -573,6 +615,7 @@ office
       }
       const {
         action,
+        confirmation,
         provider,
         model,
         requestId,
@@ -975,6 +1018,12 @@ office
         j.busy = [];
         log(j, 1, "任务已取消");
       } else if (action === "accept" && j?.status === "review") {
+        if (j.workflow === "daily" && j.manifest) {
+          const check = await checkApproval(j, confirmation);
+          if (check.error) return send(409, check);
+          if (j.status !== "review") throw Error();
+          j.approvalCheck = check;
+        }
         j.status = "complete";
         j.acceptedAt = Date.now();
         log(j, 5, "总经理已验收");

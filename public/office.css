@@ -2888,3 +2888,43 @@ dialog[data-job] .dialogHead h2 {
     min-height: 165px;
   }
 }
+
+.approvalWarning,
+.savedApproval {
+  border: 1px solid #efcf95;
+  background: #fffaf0;
+  color: #603f10;
+  scroll-margin-top: 82px;
+  overflow-wrap: anywhere;
+}
+.savedApproval {
+  border-radius: 12px;
+  padding: 12px;
+}
+.approvalWarning:focus {
+  outline: 2px solid #bd7325;
+  outline-offset: 2px;
+}
+.approvalWarning strong .icon {
+  color: #ab5a16;
+  flex-shrink: 0;
+}
+.approvalWarning h4 {
+  margin: 14px 0 8px;
+  font-size: 13px;
+}
+.approvalWarning .versionChange,
+.approvalWarning .changedAgain {
+  color: #894409;
+  font-size: 13px;
+  font-weight: 600;
+}
+.approvalWarning .group {
+  margin-top: 10px;
+}
+.approvalWarning button {
+  white-space: normal;
+}
+.approvalWarning li {
+  border-top-color: #f2e6ce;
+}

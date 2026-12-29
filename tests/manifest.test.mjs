@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   captureManifest,
   approvedScripts,
+  approvalConflict,
   latestApproval,
   compareApproved,
   changeReport,
@@ -146,4 +147,65 @@ test("Keep start and test visible in a long multilingual manifest", () => {
     ],
     total: 24,
   });
+});
+
+test("Approval checks the saved declarations and version, including older snapshots", () => {
+  const job = { manifest: initial, comparison: { baseline: null } };
+  const edited = captureManifest(
+    {
+      ...pkg,
+      scripts: { build: "new command", test: "keep" },
+      dependencies: { lib: "file:local-only" },
+    },
+    "/a",
+  );
+  const conflict = approvalConflict(job, edited, []);
+  assert.equal(conflict.reason, "changed");
+  assert.deepEqual(conflict.changes.changed, [
+    ["scripts", "build"],
+    ["dependencies", "lib"],
+  ]);
+  assert.doesNotMatch(
+    JSON.stringify(conflict),
+    /new command|local-only|versionStamp|fields/,
+  );
+  const bumped = captureManifest({ ...pkg, version: "2" }, "/a");
+  assert.equal(approvalConflict(job, bumped, []).versionChanged, true);
+  const legacy = {
+    manifest: { project: initial.project, fields: initial.fields },
+  };
+  assert.equal(approvalConflict(legacy, bumped, []), null);
+  assert.equal(approvalConflict(legacy, edited, []).reason, "changed");
+  assert.equal(
+    approvalConflict(
+      job,
+      captureManifest(
+        { ...pkg, scripts: { test: "keep", build: "old command" } },
+        "/a",
+      ),
+      [],
+    ),
+    null,
+  );
+});
+test("Recheck the latest approved baseline without comparing unrelated projects", () => {
+  const job = { manifest: initial, comparison: { baseline: base.id } };
+  assert.equal(approvalConflict(job, initial, [base]), null);
+  const newer = { ...base, id: "newer", acceptedAt: 21 };
+  assert.deepEqual(approvalConflict(job, initial, [base, newer]), {
+    reason: "baselineChanged",
+    replaced: { id: newer.id, acceptedAt: newer.acceptedAt },
+  });
+  assert.deepEqual(approvalConflict(job, null, [base]), {
+    reason: "unavailable",
+    replaced: null,
+  });
+  for (const other of [
+    captureManifest(pkg, "/b"),
+    captureManifest({ ...pkg, name: "another" }, "/a"),
+  ])
+    assert.deepEqual(approvalConflict(job, other, [base]), {
+      reason: "other",
+      replaced: null,
+    });
 });

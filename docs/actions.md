@@ -111,7 +111,7 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.14.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -162,7 +162,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 - **Scope.** A repository query reads up to 50 recent runs across branches. Branch filters apply to these results. In flight includes queued runs. Needs review includes failures, timeouts, startup failures and action-required runs. Cancelled, neutral and skipped runs remain in All runs. Counts describe historical runs, including failures superseded by later successes.
 - **Network.** Opening the file makes no API calls. Querying sends the repository name to GitHub. Inspecting a run reads up to 100 jobs from the selected attempt. No credentials, logs or automated retries. Data stays in memory until you refresh or close the page. GitHub can rate-limit anonymous requests.
-- **Last available request.** If GitHub returns a successful run with zero requests left, the standalone board keeps the result and skips the automatic job lookup. After the reset, choose **Inspect jobs**. Already loaded jobs can still be opened offline. This applies to Board 1.0.1 and the board bundled with office v0.14.0.
+- **Last available request.** If GitHub returns a successful run with zero requests left, the standalone board keeps the result and skips the automatic job lookup. After the reset, choose **Inspect jobs**. Already loaded jobs can still be opened offline. This applies to Board 1.0.1 and the board bundled with office v0.14.0 or later.
 - **If a check fails**, use the direct GitHub link. During a rate limit, the board pauses both run and job requests. It shows the retry time in your time zone and waits for your next click. If GitHub gives no usable time, the board waits one minute. On a rate limit or connection error for the same target, **Previous results** keeps the original check time, filters and loaded jobs. The PNG and filename also flag previous results. A failed job lookup alone does not invalidate the run list. Reopening job details costs no request until the next successful check. Checking a different repo, run or attempt, or getting a 404 clears previous results.
 - **Build.** Run `node tools/actions/build.mjs` from the repository root. The generated HTML includes the office and avatar renderers and the MIT license. Use `node --test tests/actions.test.mjs` with Playwright Chromium for the deterministic offline tests.
 
@@ -272,7 +272,7 @@ jobs:
 
 打开文件时不联网。主动查询会把仓库名发送给 GitHub，展开详情会按对应的运行编号和重跑批次查询前 100 个任务。看板不带登录凭据、不读取日志、不后台轮询。刷新或关闭页面会清空结果。匿名请求可能受 GitHub 限流。
 
-如果 GitHub 返回运行结果并提示额度刚好用完，看板会保留结果，暂停自动查询作业明细。额度恢复后点「查看任务明细」即可。已经加载的明细仍可离线查看。独立看板 1.0.1 和办公室 v0.14.0 随附的看板均支持此功能。
+如果 GitHub 返回运行结果并提示额度刚好用完，看板会保留结果，暂停自动查询作业明细。额度恢复后点「查看任务明细」即可。已经加载的明细仍可离线查看。独立看板 1.0.1 和办公室 v0.14.0 起随附的看板均支持此功能。
 
 查询失败时，可点链接直接查看 GitHub Actions。遇到限流时，看板会暂停查询运行记录和作业明细，按本地时区显示最早重试时间，到点后可手动再查。若未收到有效时间，默认等待一分钟。同一查询目标遇到限流或断网时，「上次结果」会保留原查询时间、筛选和已加载的任务明细。导出的图片和文件名也会标记为上次结果。单独查询明细失败时，运行列表仍然有效。在下次成功查询前，收起再展开明细不会重复请求。切换仓库、运行、重跑批次或收到 404 时，会清空上次结果。
 

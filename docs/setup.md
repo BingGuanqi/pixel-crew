@@ -14,6 +14,20 @@ The reference is the most recently approved successful project snapshot with com
 
 Projects are matched by resolved directory and package name. Moving or renaming a project starts a new history. The launcher's own bundled manifest uses a stable identity across npm caches. The local job store includes project and package metadata, entry names and SHA-256 fingerprints of script commands and dependency declarations. Keep it private. Raw commands and dependency values are omitted from snapshots. Only `scripts`, `dependencies` and `devDependencies` are compared. This does not inspect lockfiles, installed versions or source changes.
 
+## Check a pending snapshot
+
+A project can change while you review it. In v0.15.0, choosing **Approve** rereads the project manifest and checks whether another snapshot has become the baseline. If anything needs attention, the original job stays pending. Its report and the comparison it was delivered with stay intact.
+
+![The current file adds dev and a development dependency, changes test, and removes start.](approval-en.png)
+
+**Try it in a disposable project.** Start the office with `--project` pointing at a copy of a Node project. Create a snapshot. Before approving it, rename the `start` key to `dev` in the copy. Choose **Approve** and check for the addition and removal.
+
+- **Create new snapshot** makes a separate job. Review and approve that job, then open a new handoff draft. It should list `dev`. The previous job remains pending.
+- **Approve saved copy** deliberately makes the original snapshot the baseline for its own project. The office checks again before saving. A second edit to the same script can require a new decision. Old decisions remain visible when you reopen the job.
+- If the file cannot be read or belongs to another project, check the folder, package name and JSON and choose **Retry approval**. The office never compares declarations across projects.
+
+The check runs locally without a model. It reads package identity, the package version and the three sections above. Snapshots created before v0.15.0 lack the extra version fingerprint, so a version-only edit cannot trigger their warning. The check describes the file at read time. It does not lock the file, execute commands, inspect installed dependencies or update an already open draft.
+
 ## Delegate from a snapshot
 
 After you approve the bundled snapshot, choose **Jobs → Edit draft**. Later, use **New job → Draft a project handoff**. The draft asks one employee to write two lines for a new contributor.
@@ -128,6 +142,20 @@ The server reads the file every minute. Write the full file atomically. Invalid 
 ## Local state
 
 Use a dedicated, trusted desktop account. The local API has no authentication. Do not proxy or expose it. Stopping the server stops polling. On restart, overdue queued work may run and interrupted jobs are marked failed. Back up the data directory before upgrading. For a fresh start, use an empty CREW_DATA directory.
+
+## 验收前核对当前项目
+
+交付到验收之间，项目可能又有改动。从 v0.15.0 起，点「批准完成」会重读可比较快照对应的项目清单，也会检查验收基准有没有改变。遇到变化，原工单仍待验收，交付报告与当时的对比保留原样。
+
+![当前文件新增 dev 和一项开发依赖，修改 test，移除 start。](approval-zh.png)
+
+**用副本试一次。** 启动时用 `--project` 指定一份 Node 项目副本。生成快照，先别批准。把副本中 `package.json` 的脚本名 `start` 改成 `dev`，再点「批准完成」，即可看到新增和移除的两项。
+
+- 「生成最新快照」会另建工单。核对并验收新单后，新开的交接草稿会列出 `dev`。原单仍待验收。
+- 「仍验收原快照」会把原件设为原项目的对比和派单基准。保存前再次核对，同一脚本又有改动时需要重新确认。重开已验收工单可看到选择原件的记录。
+- 文件无法读取或项目不匹配时，核对目录、包名和 JSON 格式，再点「重新尝试验收」。不同项目之间不比较声明。
+
+核对只在本机进行，不调用模型。检查项目身份、版本号和 `scripts`、`dependencies`、`devDependencies` 三组声明。v0.15.0 以前的快照没有版本号指纹，仅改版本号不会触发旧单提示。核对反映读取时的状态，不锁定文件、不运行脚本、不检查安装结果，也不会改写已打开的草稿。
 
 ## 从快照派一张单
 

@@ -1071,7 +1071,13 @@ function briefCard() {
     '">' +
     face(agent.avatar) +
     "<span><small>" +
-    (english ? "Approved snapshot · One agent" : "已验收快照 · 单人派单") +
+    (list.find((j) => j.id === brief.id)?.approvalCheck?.override
+      ? english
+        ? "Saved snapshot · Check script names"
+        : "沿用原快照 · 请核对脚本名"
+      : english
+        ? "Approved snapshot · One agent"
+        : "已验收快照 · 单人派单") +
     "</small><strong>" +
     (english ? "Draft a project handoff" : "请员工写一份项目交接说明") +
     "</strong><span>" +
@@ -1865,6 +1871,105 @@ function show(title, html, jobId) {
     dialog.querySelector(".dismiss").focus({ preventScroll: true });
   return true;
 }
+let approvalWarning;
+function approvalPanel(job) {
+  if (
+    !job.approvalCheck?.override &&
+    (job.status !== "review" || approvalWarning?.id !== job.id)
+  )
+    return "";
+  const headlines = english
+    ? {
+        changed: "Project changed after this snapshot",
+        unavailable: "Could not read package.json",
+        other: "This snapshot belongs to a different project",
+        baselineChanged: "Another snapshot was approved",
+      }
+    : {
+        changed: "生成快照后，项目又有变化",
+        unavailable: "无法读取当前 package.json",
+        other: "当前项目与这张快照不匹配",
+        baselineChanged: "已有其他快照通过验收",
+      };
+  if (job.approvalCheck?.override) {
+    const reason = headlines[job.approvalCheck.override];
+    return (
+      '<p class="savedApproval">' +
+      esc(reason) +
+      (english
+        ? ". Manager approved the saved copy."
+        : "，总经理选择了原快照。") +
+      "</p>"
+    );
+  }
+  const notice = approvalWarning;
+  const sameProject = ["changed", "baselineChanged"].includes(notice.reason);
+  const text = sameProject
+    ? english
+      ? "Approving the saved copy sets it as the baseline for comparisons and handoff drafts. A new snapshot leaves this one pending."
+      : "验收原快照后，后续对比和交接草稿将以它为准。新建快照会保留这张待验收的工单。"
+    : english
+      ? "Check the project directory, package name and file. Approving this copy makes it the baseline for its original project."
+      : "请核对项目目录、包名和文件。验收原快照后，它会成为原项目的对比基准。";
+  return (
+    '<section class="manifestDiff approvalWarning" tabindex="-1" role="alert"><strong>' +
+    icon("git-compare") +
+    headlines[notice.reason] +
+    "</strong><small>" +
+    (english ? "Still pending · Checked " : "尚未批准 · 核对时间 ") +
+    esc(date(notice.checkedAt)) +
+    "</small>" +
+    (notice.repeated
+      ? '<p class="changedAgain">' +
+        (english
+          ? "The project or baseline changed again. Review the latest check."
+          : "项目或验收基准再次变化，请重新确认。") +
+        "</p>"
+      : "") +
+    (notice.replaced
+      ? btn(
+          "job" + notice.replaced.id,
+          (english ? "Current baseline · " : "当前基准 · ") +
+            esc(date(notice.replaced.acceptedAt)) +
+            arrow,
+          "link",
+        )
+      : "") +
+    (notice.changes
+      ? "<h4>" +
+        (english
+          ? "Saved snapshot → Current package.json"
+          : "原快照 → 当前 package.json") +
+        "</h4>" +
+        (notice.versionChanged
+          ? '<div class="versionChange">' +
+            (english ? "Package version changed" : "项目版本号有变化") +
+            "</div>"
+          : "") +
+        manifestEntries(notice.changes)
+      : "") +
+    "<p>" +
+    text +
+    '</p><div class="group">' +
+    (sameProject
+      ? btn(
+          "freshSnapshot",
+          english ? "Create new snapshot" : "生成最新快照",
+          "primary",
+        )
+      : btn(
+          "retryApproval",
+          english ? "Retry approval" : "重新尝试验收",
+          "primary",
+        )) +
+    btn(
+      "acceptSaved",
+      english ? "Approve saved copy" : "仍验收原快照",
+      "secondary",
+    ) +
+    "</div></section>"
+  );
+}
 function changesPanel(j) {
   const diff = j.comparison;
   if (!diff) return "";
@@ -1879,12 +1984,6 @@ function changesPanel(j) {
         : tr("批准后，下次生成快照时会自动对比脚本和依赖声明。")) +
       "</small></section>"
     );
-  const sections = [
-    ["added", tr("新增条目"), "+"],
-    ["changed", tr("修改条目"), "~"],
-    ["removed", tr("移除条目"), "−"],
-  ];
-  const count = sections.reduce((n, [key]) => n + diff.changes[key].length, 0);
   return (
     '<section class="manifestDiff"><strong>' +
     icon("git-compare") +
@@ -1895,8 +1994,19 @@ function changesPanel(j) {
       esc(date(diff.acceptedAt)) + " " + tr("查看基准") + arrow,
       "link",
     ) +
-    (count
-      ? '<div class="diffStats">' +
+    manifestEntries(diff.changes) +
+    "</section>"
+  );
+}
+function manifestEntries(changes) {
+  const sections = [
+    ["added", tr("新增条目"), "+"],
+    ["changed", tr("修改条目"), "~"],
+    ["removed", tr("移除条目"), "−"],
+  ];
+  const count = sections.reduce((n, [key]) => n + changes[key].length, 0);
+  return count
+    ? '<div class="diffStats">' +
         sections
           .map(
             ([key, label]) =>
@@ -1905,14 +2015,14 @@ function changesPanel(j) {
               '">' +
               label +
               " " +
-              diff.changes[key].length +
+              changes[key].length +
               "</span>",
           )
           .join("") +
         "</div><ul>" +
         sections
           .map(([key, label, sign]) =>
-            diff.changes[key]
+            changes[key]
               .map(
                 ([field, name]) =>
                   '<li><b class="' +
@@ -1931,9 +2041,7 @@ function changesPanel(j) {
           )
           .join("") +
         "</ul>"
-      : "<small>" + tr("脚本和依赖声明均无变化。") + "</small>") +
-    "</section>"
-  );
+    : "<small>" + tr("脚本和依赖声明均无变化。") + "</small>";
 }
 function providerWarnings() {
   if (!catalog.warnings?.length) return "";
@@ -2253,6 +2361,7 @@ function showJob(id) {
   const same = dialog.dataset.job === id && dialog.open;
   const chain = deliveryHistory(j, list);
   if (!same) {
+    approvalWarning = undefined;
     compareFirst = false;
     activeJobHash = "#job=" + encodeURIComponent(id);
     if (location.hash !== activeJobHash)
@@ -2444,12 +2553,13 @@ function showJob(id) {
             esc(j.review.notes) +
             "</p>"
           : "") +
-      (j.status === "review"
-        ? '<div class="group">' +
-          (!j.workflow ? btn("revise", tr("退回修改"), "secondary") : "") +
-          btn("accept", tr("批准完成"), "primary") +
-          "</div>"
-        : "") +
+      (approvalPanel(j) ||
+        (j.status === "review"
+          ? '<div class="group">' +
+            (!j.workflow ? btn("revise", tr("退回修改"), "secondary") : "") +
+            btn("accept", tr("批准完成"), "primary") +
+            "</div>"
+          : "")) +
       '<details data-section="events"><summary>' +
       tr("执行时间线 ·") +
       " " +
@@ -2669,7 +2779,7 @@ function updatePC() {
   if (!root || !dialog.open) return;
   const a = findAgent(root.dataset.employee);
   if (!a) {
-    dialog.close();
+    closeDialog();
     return;
   }
   const j = pcJob(a),
@@ -4238,12 +4348,22 @@ function viewHash() {
     "#team",
   ][view];
 }
+function leaveJob() {
+  if (location.hash === activeJobHash)
+    history.replaceState(history.state, "", viewHash());
+  activeJobHash = undefined;
+  approvalWarning = undefined;
+}
+function closeDialog() {
+  // Native close events are queued. Release the URL immediately so the same
+  // job link can be opened again before the next animation frame.
+  leaveJob();
+  dialog.close();
+}
+dialog.oncancel = leaveJob;
 dialog.onclose = () => {
   if (!dialog.open) {
-    // A different link may have arrived while the close event was queued.
-    if (location.hash === activeJobHash)
-      history.replaceState(history.state, "", viewHash());
-    activeJobHash = undefined;
+    leaveJob();
     screenAnimation?.stop();
     screenAnimation = null;
     detail = null;
@@ -4281,7 +4401,7 @@ document.onclick = async (e) => {
   let j = list.find((j) => j.id === detail);
   if (a === "close") {
     detail = null;
-    dialog.close();
+    closeDialog();
   }
   if (a === "new") return jobMenu();
   if (a.startsWith("brief-")) {
@@ -4496,7 +4616,7 @@ document.onclick = async (e) => {
     await api({ action: "removeStaff", id, revision: +revision });
   }
   if (a === "inbox") {
-    dialog.close();
+    closeDialog();
     go(2, "待核对");
     return;
   }
@@ -4677,6 +4797,22 @@ document.onclick = async (e) => {
       draft,
     );
   }
+  if (j && approvalWarning?.id === j.id && j.status === "review") {
+    if (a === "freshSnapshot")
+      return api({
+        action: "add",
+        workflow: "daily",
+        goal: state.workflows.daily,
+        at: Date.now(),
+      });
+    if (a === "acceptSaved" || a === "retryApproval")
+      return api({
+        action: "accept",
+        id: j.id,
+        confirmation:
+          a === "acceptSaved" ? approvalWarning.confirmation : undefined,
+      });
+  }
   if (a === "accept" || a === "cancel") await api({ action: a, id: j.id });
   if (a === "saveTiming") {
     const canvas = dialog.querySelector(
@@ -4739,7 +4875,30 @@ async function api(payload) {
     }
     if (!res.ok) {
       if (payload) {
-        alert(tr((await res.json()).error) || tr("操作失败"));
+        const problem = await res.json();
+        if (
+          res.status === 409 &&
+          payload.action === "accept" &&
+          problem.error === "snapshotConflict"
+        ) {
+          if (
+            detail === payload.id &&
+            dialog.open &&
+            dialog.firstElementChild === origin
+          ) {
+            approvalWarning = {
+              ...problem.conflict,
+              id: payload.id,
+              repeated: !!payload.confirmation,
+            };
+            showJob(detail);
+            const warning = dialog.querySelector(".approvalWarning");
+            warning?.focus({ preventScroll: true });
+            warning?.scrollIntoView({ block: "start" });
+          }
+          return;
+        }
+        alert(tr(problem.error) || tr("操作失败"));
         return;
       }
       throw Error();
@@ -4778,7 +4937,7 @@ async function api(payload) {
       return;
     }
     if (payload) {
-      dialog.close();
+      closeDialog();
       detail = null;
       if (payload.action === "add") {
         clearTimeout(pollTimer);
@@ -4821,7 +4980,7 @@ function deepLink() {
     ["#team", 5],
   ]);
   if (pages.has(location.hash)) {
-    if (dialog.open) dialog.close();
+    if (dialog.open) closeDialog();
     detail = null;
     return go(
       pages.get(location.hash),

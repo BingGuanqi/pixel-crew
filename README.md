@@ -2,7 +2,7 @@
 
 **Run a team of AI agents from a local pixel office.** Delegate a job, click a desk to see progress, then approve or return the work.
 
-[中文](README.zh-CN.md) · **[Quick start](#quick-start)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.14.0/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
+[中文](README.zh-CN.md) · **[Quick start](#quick-start)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
@@ -16,7 +16,7 @@
 Use **Node.js 24**. The first snapshot needs no model or API key. On Windows use `npx.cmd`.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.14.0/pixel-crew.tgz --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew.tgz --open
 ```
 
 Choose **Create snapshot → Run**. Check the bundled project lists `start` and `test`, then **Approve**. [Install, stop or upgrade](#installation-and-upgrades)
@@ -106,7 +106,7 @@ Install **Node.js 24**. Your first snapshot works offline without a model, accou
 
 | Download | What happens when you start |
 | --- | --- |
-| [Desktop ZIP · v0.14.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.14.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
+| [Desktop ZIP · v0.15.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
 | [Source ZIP · main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) | The **Code → Download ZIP** option. Each extracted folder has its own `.data/`. Back it up before deleting the folder. |
 
 **Either ZIP** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The launcher opens the local URL in your browser. No npm install or build step.
@@ -121,11 +121,11 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 1. If the browser didn’t open, visit the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
 2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
-3. For the bundled project, check the report against the [v0.14.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.14.0/package.json). Look for `pixel-crew · 0.14.0` and the scripts `start` and `test`, then click **Approve**.
+3. For the bundled project, check the report against the [v0.15.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.15.0/package.json). Look for `pixel-crew · 0.15.0` and the scripts `start` and `test`, then click **Approve**.
 
 **Upgrading?** Stop the old office, back up your data directory and extract the new ZIP into a fresh folder. Keep the same account and data options. [Check your data location](docs/setup.md#find-your-data).
 
-**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.14.0)
+**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.15.0)
 
 **Need help offline?** Open `START-HERE.html` in the extracted folder, or choose **Offline guide** in Settings. The ZIP includes screenshots, replays and setup notes under `office/docs/`. The CLI package keeps the text and links to the media on GitHub.
 
@@ -147,7 +147,7 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.14.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)
@@ -157,6 +157,8 @@ Open the printed URL and choose **Create report → Run → Approve**. Check the
 ## What changed since you approved the project?
 
 Run the launcher with `--project .` in your Node project. Approve a snapshot. After a change, choose **Compare snapshot** in the office or run **New job → Project snapshot** again. Check added, changed and removed scripts or dependencies, open the baseline, or download the Markdown report. No model is involved.
+
+**Changed the project before approving?** The office rereads `package.json` when you approve a comparable snapshot. If `start` became `dev`, you can see both names and [create a fresh snapshot](docs/setup.md#check-a-pending-snapshot) before handing the task to an agent. This check costs no model calls.
 
 **Try two files from GitHub.** Open the [offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) in your browser. Copy the full `package.json` from [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) and [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) into **Paste JSON** on each side. If you pick a lockfile by mistake, restore the previous input. The manifests stay on the page. Check entry names before sharing a report.
 

@@ -321,6 +321,68 @@ test(
       await second.innerText(".manifestDiff"),
       /First comparable snapshot/,
     );
+    await second.goto(url + "/#job=" + after.id);
+    const currentState = async () => await (await fetch(url + "/api")).json();
+    const click = (action) => second.click('dialog [data-a="' + action + '"]');
+    const warning = second.locator(".approvalWarning");
+    const edit = (command) =>
+      writeFileSync(
+        project,
+        JSON.stringify({
+          name: "another-project",
+          version: "2.2.0",
+          scripts: { lint: command, build: "private-build" },
+        }),
+      );
+    edit("private-lint-1");
+    await click("accept");
+    await warning.waitFor();
+    assert.equal(
+      await warning.evaluate((el) => el === document.activeElement),
+      true,
+    );
+    assert.match(await warning.innerText(), /Added 1/);
+    assert.equal(await warning.locator("li").count(), 3);
+    assert.doesNotMatch(await warning.innerText(), /private-/);
+    const reviewState = await currentState();
+    assert.equal(reviewState.approvedScripts.id, before.id);
+    assert.deepEqual(reviewState.jobs.at(-1), after);
+    edit("private-lint-2");
+    await click("acceptSaved");
+    await second.waitForSelector(".changedAgain");
+    assert.deepEqual((await currentState()).jobs.at(-1), after);
+    await click("freshSnapshot");
+    await second.waitForSelector("dialog [data-a=accept]");
+    const fresh = (await currentState()).jobs.at(-1);
+    assert.notEqual(fresh.id, after.id);
+    assert.equal(fresh.comparison.baseline, before.id);
+    await click("accept");
+    await second.waitForSelector("dialog", { state: "hidden" });
+    assert.deepEqual((await currentState()).approvedScripts.names, [
+      "build",
+      "lint",
+    ]);
+    await second.goto(url + "/#job=" + after.id);
+    await click("accept");
+    await warning.waitFor();
+    assert.equal(
+      await warning.locator('[data-a="job' + fresh.id + '"]').count(),
+      1,
+    );
+    await click("acceptSaved");
+    await second.waitForSelector("dialog", { state: "hidden" });
+    await second.goto(url + "/#job=" + after.id);
+    await second.waitForSelector(".savedApproval");
+    const saved = await currentState();
+    assert.equal(saved.approvedScripts.id, after.id);
+    const original = saved.jobs.find((job) => job.id === after.id);
+    assert.equal(original.approvalCheck.override, "changed");
+    assert.deepEqual(original.comparison, after.comparison);
+    assert.deepEqual(original.review, after.review);
+    assert.doesNotMatch(
+      readFileSync(join(data, "jobs.json"), "utf8"),
+      /private-lint|private-build|confirmation/,
+    );
     await second.close();
   },
 );
