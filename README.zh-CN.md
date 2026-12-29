@@ -143,6 +143,33 @@ C  .....+############+.....
 | 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) · 选择文件或粘贴 JSON，无需 Node.js |
 
+<details>
+<summary><strong>CI · 重叠 89 秒，三项测试就一起跑了 89 秒吗？</strong></summary>
+
+下表用[第 159 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649)的公开时间戳重建。生成报告时，时间线任务还在运行，发布检查已跳过。
+
+**3/5 项有时间记录** · 跨度 192 秒 · 重叠 89 秒
+
+| 任务 | 开始 → 结束 | 耗时 |
+| --- | :---: | ---: |
+| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601745)<br>成功 | `█████····`<br>0 → 91 秒 | 91 秒 |
+| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929)<br>成功 | `█████████`<br>2 → 192 秒 | 190 秒 |
+| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)<br>成功 | `████·····`<br>5 → 69 秒 | 64 秒 |
+
+单项运行 103 秒 · 计时空档 0 秒
+
+并行峰值 · **3 项** · +5 秒 · [任务 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601745)、[任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929)、[任务 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)
+
+[任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929) 在记录结束前单独运行了 **101 秒**。
+
+仅统计本次尝试。未结束的任务（含本报告）、已跳过或缺少时间的任务不计入。两项或更多任务同时运行的时段只统计一次。记录时长可能包含等待。
+
+**三项同时跑了 64 秒。** Windows 先启动，macOS 在第 2 秒加入，Ubuntu 从第 5 秒跑到第 69 秒。89 秒统计的是至少两项同时运行的时间。第 91 秒 Windows 结束后，只剩下 macOS。
+
+[给自己的工作流加上这张时间线](docs/actions.md#在运行摘要里看并行耗时)，无需模型或本地安装。
+
+</details>
+
 ## 安装与升级
 
 需要 **Node.js 24**。第一张项目快照无需账号、模型或密钥。切换启动方式前，先按 Ctrl+C 停止旧服务。

@@ -143,6 +143,33 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) and choose files or paste JSON. No Node.js required. |
 
+<details>
+<summary><strong>CI · Did all three jobs overlap for 89 seconds?</strong></summary>
+
+This summary uses the public timestamps from [run #159](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649) at the time of reporting. The timeline job was still running and the release check was skipped.
+
+**3/5 jobs timed** · Window 192 s · Overlap 89 s
+
+| Job | Start → End | Time |
+| --- | :---: | ---: |
+| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601745)<br>Pass | `█████····`<br>0 → 91 s | 91 s |
+| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929)<br>Pass | `█████████`<br>2 → 192 s | 190 s |
+| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)<br>Pass | `████·····`<br>5 → 69 s | 64 s |
+
+One job 103 s · No timed job 0 s
+
+Peak · **3 jobs** at +5 s · [Job 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601745), [Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929), [Job 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)
+
+[Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929) ran alone for the final **101 s** of the timed jobs.
+
+This attempt only. Open jobs (including this report), skipped jobs and missing times are excluded. Overlap counts time with two or more jobs once. Spans can include waiting.
+
+**All three ran together for 64 s.** Windows started first, macOS joined at +2 s and Ubuntu ran from +5 to +69 s. The 89 s includes every second with at least two jobs active. After Windows finished at +91 s, only macOS remained.
+
+[Add this timeline to a workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · No model or local setup required.
+
+</details>
+
 ## Installation and upgrades
 
 Install **Node.js 24**. Your first snapshot works offline without a model, account or API key. The desktop ZIP and npx share one office. Stop it with Ctrl+C before switching.

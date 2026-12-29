@@ -27,7 +27,7 @@ On retries, the board, workflow summary and QA draft use this same strict timest
 
 ## Add a job timeline to GitHub Actions
 
-Which job finished last? How much of the run was parallel? Pixel Crew draws the chart directly on a workflow’s **Summary** page. No checkout, AI model or local office is needed.
+Which jobs ran together at the busiest point? Which one finished last? Pixel Crew draws the chart directly on a workflow’s **Summary** page. No checkout, AI model or local office is needed.
 
 **[Run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1) · Why 412 s here and 440 s on the board?** The summary runs before its own job finishes. Its three completed tests cover a 412 s window. Below is the new summary rebuilt from those public timestamps. The board later includes the 22 s gap and 6 s reporting job.
 
@@ -40,6 +40,8 @@ Which job finished last? How much of the run was parallel? Pixel Crew draws the 
 | [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929)<br>Pass | `······███`<br>300 → 412 s | 112 s |
 
 One job 140 s · No timed job 211 s
+
+Peak · **2 jobs** at +4 s · [Job 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612), [Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)
 
 Longest gap · **211 s** (89 → 300 s) · [Job 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612) → [Job 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929).
 
@@ -63,7 +65,8 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@6ad7e56efa7741095a164c4efb35d94a42cc4d03
+      - id: timing
+        uses: BingGuanqi/pixel-crew/timeline@83bbf66eeecb65f1086129c097351149f88c4f3a
         with:
           links: 'true'
 ```
@@ -71,7 +74,24 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
 - Run the workflow and open **Actions → the run → Summary**. Scroll to **Pixel Crew · Job timeline**. The report runs after the specified jobs, including failed tests, unless the workflow was cancelled.
 - The action reads the [job list for the current attempt](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt) once using the built-in GitHub token on GitHub.com. It measures **all eligible jobs returned**, including jobs outside `needs`. A retry can contain fewer jobs.
 - With `links: 'true'`, numbers open jobs from this run. Remove the `with` block to omit links. Job names and step text stay out of the report. Add `language: zh` under `with` for Chinese.
-- The action fetches up to 100 jobs. A partial list is flagged. Outputs are `timed`, `window-ms`, `overlap-ms`, `solo-ms` and `gap-ms`. The last two are empty for truncated lists. All durations are empty without timed jobs. Chart cells are rounded. Use the times for exact comparisons.
+- **Read the peak.** At +4 s, Jobs 1 and 2 were both active. Their 61 s of overlap counts once. A job ending just as another starts adds no overlap. A zero-duration job cannot lift the peak or interrupt the final job’s solo time.
+- When at least two jobs overlap, the summary lists up to four jobs active at the **first peak**. Select the numbers to inspect those jobs. The bars are rounded, so use the times for exact comparisons.
+
+#### Use the numbers in another step
+
+The example gives the action step the ID `timing`. Read the peak in a later step with `${{ steps.timing.outputs.peak-jobs }}`. Check for an empty value before treating an output as a number.
+
+| Output | Value for the run above | Meaning |
+| --- | ---: | --- |
+| `timed` | 3 | Jobs with usable times |
+| `window-ms` | 412000 | First start to last finish |
+| `overlap-ms` | 61000 | Time with at least two jobs |
+| `solo-ms` | 140000 | Time with exactly one job |
+| `gap-ms` | 211000 | Time with no timed job |
+| `peak-jobs` | 2 | Most jobs active at once |
+| `peak-at-ms` | 4000 | First time that count was reached, relative to the first start |
+
+A list truncated at 100 jobs leaves the last four outputs empty. With no timed jobs, only `timed` has a value. If all timed jobs took zero time, `peak-jobs` is 0 and `peak-at-ms` is empty.
 
 ## Review a package in a pull request
 
@@ -236,7 +256,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ### 在运行摘要里看并行耗时
 
-哪项任务最后结束？有多久在并行？Pixel Crew 直接把时间线写进 GitHub Actions 的运行摘要。无需检出仓库、配置模型或安装办公室。
+同一时间最多有几项任务在跑？当时是哪几项？哪项任务最后结束？Pixel Crew 直接把时间线写进 GitHub Actions 的运行摘要。无需检出仓库、配置模型或安装办公室。
 
 **[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1) · 为什么摘要是 412 秒，看板却是 440 秒？** 生成摘要时，报告任务自身还没结束。下方用公开时间戳重建新版摘要，三项测试共跨 412 秒。构建完成后，看板还计入了最后 22 秒空档和 6 秒报告耗时。
 
@@ -249,6 +269,8 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 | [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929)<br>成功 | `······███`<br>300 → 412 秒 | 112 秒 |
 
 单项运行 140 秒 · 计时空档 211 秒
+
+并行峰值 · **2 项** · +4 秒 · [任务 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612)、[任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)
 
 最长空档 · **211 秒** (89 → 300 秒) · [任务 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612) → [任务 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929).
 
@@ -270,7 +292,8 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@6ad7e56efa7741095a164c4efb35d94a42cc4d03
+      - id: timing
+        uses: BingGuanqi/pixel-crew/timeline@83bbf66eeecb65f1086129c097351149f88c4f3a
         with:
           links: 'true'
           language: zh
@@ -279,7 +302,24 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 - 运行工作流，打开「Actions → 本次运行 → Summary」，向下找「Pixel Crew · 任务时间线」。前置测试失败也能生成报告，整次运行被取消时除外。
 - 这个 Action 在 GitHub.com 上使用内置令牌，只读取一次[当前尝试的任务列表](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt)。`needs` 决定报告何时开始。统计范围包括返回列表中符合条件的其他任务，重跑时可能比首轮少。
 - `links: 'true'` 让编号跳转到原任务，删除该行即可隐藏链接。摘要不包含任务名称或步骤文字。删除 `language: zh` 即可使用英文。
-- 最多读取 100 项。列表不完整时会标明。输出为 `timed`、`window-ms`、`overlap-ms`、`solo-ms` 和 `gap-ms`。列表被截断时后两项留空，没有计时任务时所有时长留空。图条按格取整，精确比较请看时间列。
+- **读懂峰值**　从首项开始算，第 4 秒任务 1 和 2 同时运行，重叠的 61 秒只算一次。两项首尾相接不会增加并行时间。耗时为零的任务既不抬高峰值，也不打断最后一项的独跑时间。
+- 至少两项任务同时运行时，摘要列出**第一次达到峰值**时的任务，最多列出四项。点编号可查看对应任务。图条按格取整，精确比较请看时间列。
+
+#### 在后续步骤中使用统计结果
+
+示例中步骤的 ID 是 `timing`，后续步骤可用 `${{ steps.timing.outputs.peak-jobs }}` 读取峰值。转成数字前先检查输出是否为空。
+
+| 输出 | 上面这次运行的值 | 含义 |
+| --- | ---: | --- |
+| `timed` | 3 | 有效计时任务数 |
+| `window-ms` | 412000 | 首项开始到末项结束的毫秒数 |
+| `overlap-ms` | 61000 | 至少两项同时运行的毫秒数 |
+| `solo-ms` | 140000 | 只有一项运行的毫秒数 |
+| `gap-ms` | 211000 | 没有计时任务运行的毫秒数 |
+| `peak-jobs` | 2 | 同时运行的最多任务数 |
+| `peak-at-ms` | 4000 | 从首项开始到首次达到峰值的毫秒数 |
+
+最多读取 100 项。列表被截断时，表中最后四项留空。没有计时任务时，只有 `timed` 有值。所有计时任务均为零时长时，`peak-jobs` 为 0，`peak-at-ms` 留空。
 
 ### 在 PR 里看清单变化
 

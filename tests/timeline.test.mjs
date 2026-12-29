@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { timeline } from "../timeline/summary.mjs";
 
@@ -247,4 +248,66 @@ test("Large peaks keep the summary short and adjacent jobs stay sequential", asy
   assert.match(chain.outputs, /peak-jobs=1\npeak-at-ms=100\n/);
   assert.doesNotMatch(chain.markdown, /Peak/);
   assert.match(chain.markdown, /Job 3 ran alone for the final \*\*0.002 s/);
+});
+
+function publicExample(markdown, runId) {
+  return markdown
+    .replace(/^## [^\n]+\n/, "")
+    .trim()
+    .replaceAll(
+      "crew/project/actions/runs/1024/",
+      "BingGuanqi/pixel-crew/actions/runs/" + runId + "/",
+    );
+}
+
+test("Both Actions guides reproduce run 133 and its output values", async () => {
+  const docs = readFileSync("docs/actions.md", "utf8").replaceAll("\r\n", "\n");
+  // The summary job was still open when it read the three completed tests.
+  const jobs = [
+    job(162437967612, 0, 89000),
+    job(162437967844, 4000, 65000),
+    job(162437967929, 300000, 412000),
+    job(4, 434000, 440000, { status: "in_progress" }),
+  ];
+  for (const language of ["en", "zh"]) {
+    const { markdown, outputs } = await read(jobs, {
+      INPUT_LINKS: "true",
+      INPUT_LANGUAGE: language,
+    });
+    const example = publicExample(markdown, 52505506788);
+    assert.ok(
+      example.startsWith("**3/4 ") && docs.includes(example),
+      language + " summary differs from the example",
+    );
+    const section = docs.slice(docs.indexOf(example)).split("\n## ", 1)[0];
+    for (const pair of outputs.trim().split("\n")) {
+      const [key, value] = pair.split("=");
+      assert.ok(
+        section.includes("| `" + key + "` | " + value + " |"),
+        language + " " + pair,
+      );
+    }
+  }
+});
+
+test("The public README explains overlap using the three tests from run 159", async () => {
+  const jobs = [
+    job(162594601745, 0, 91000),
+    job(162594600929, 2000, 192000),
+    job(162594601673, 5000, 69000),
+    job(162596720251, 197000, 201000, { status: "in_progress" }),
+    job(162596723029, 192000, 192000, { conclusion: "skipped" }),
+  ];
+  for (const [language, file] of [
+    ["en", "README.md"],
+    ["zh", "README.zh-CN.md"],
+  ]) {
+    const { markdown } = await read(jobs, {
+      INPUT_LINKS: "true",
+      INPUT_LANGUAGE: language,
+    });
+    const example = publicExample(markdown, 52551454649);
+    const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+    assert.ok(example.startsWith("**3/5 ") && text.includes(example), file);
+  }
 });
