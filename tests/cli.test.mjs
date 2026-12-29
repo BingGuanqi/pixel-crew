@@ -17,7 +17,7 @@ import { chromium } from "playwright";
 
 test(
   "Pack, install outside the source tree and reopen an approved job",
-  { timeout: 60000 },
+  { timeout: process.platform === "win32" ? 120000 : 60000 },
   async (t) => {
     const home = mkdtempSync(join(tmpdir(), "crew install "));
     let stopService;
@@ -26,11 +26,23 @@ test(
       await stopService?.();
       rmSync(home, { recursive: true, force: true, maxRetries: 3 });
     });
-    const npm = (...args) =>
-      execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
-        encoding: "utf8",
-        timeout: 25000,
-      });
+    const npm = (...args) => {
+      const started = performance.now();
+      const installing = process.platform === "win32" && args[0] === "install";
+      try {
+        return execFileSync(
+          process.execPath,
+          [process.env.npm_execpath, ...args],
+          {
+            encoding: "utf8",
+            timeout: installing ? 60000 : 25000,
+          },
+        );
+      } finally {
+        const elapsed = Math.round(performance.now() - started);
+        t.diagnostic(`npm ${args[0]} took ${elapsed} ms`);
+      }
+    };
     const [pkg] = JSON.parse(
       npm("pack", "--ignore-scripts", "--json", "--pack-destination", home),
     );
