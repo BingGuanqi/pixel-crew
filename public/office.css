@@ -2132,3 +2132,30 @@ dialog[data-job] .dialogHead h2 {
     display: none;
   }
 }
+#ciAttempt {
+  margin: 16px 0;
+}
+#ciAttempt small {
+  display: block;
+  margin-top: 6px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#ciAttempt .ciBrief {
+  padding: 0 12px 12px;
+  max-height: 34vh;
+  overflow: auto;
+}
+#ciAttempt .ciBrief > a:first-child {
+  margin-top: 0;
+  border: 0;
+}
+#ciAttempt .ciName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#ciAttempt b {
+  max-width: 40%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

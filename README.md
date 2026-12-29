@@ -109,6 +109,8 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)
 
+**Which step failed?** [Inspect a single attempt and draft a QA review](docs/actions.md#inspect-one-attempt) in the main source ZIP. See why a failed run can have zero failed test steps.
+
 ## What changed since you approved the project?
 
 Run the launcher with `--project .` in your Node project. Approve a snapshot. After a change, choose **Compare snapshot** in the office or run **New job → Project snapshot** again. Check added, changed and removed scripts or dependencies, open the baseline, or download the Markdown report. No model is involved.

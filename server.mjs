@@ -4,7 +4,7 @@ import {
   changeReport,
   latestApproval,
 } from "./manifest.mjs";
-import { actionsOverview } from "./github.mjs";
+import { actionsOverview, inspectAttempt } from "./github.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { probe, recordProbe } from "./probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
@@ -138,6 +138,7 @@ function dispatch(agent, r, receipt) {
       r.title +
       "」。核对本次调度、执行结果、通知与待办，明确证据缺口，不重新触发。",
     sourceId: r.id,
+    sourceStamp: r.runId ? reviewStamp(r) : undefined,
     automatic: true,
     useTools: true,
     evidence: receipt.results.map((x) => ({
@@ -294,7 +295,9 @@ async function run(j) {
       )
         throw Error("自动跟进已关闭或岗位发生变更，停止调用");
     }
-    if (j.sourceId && !j.automatic) {
+    if (j.sourceId && !j.automatic && !j.sourceStamp) {
+      // A legacy queued GitHub review has no verifiable attempt identity.
+      if (github) throw Error("构建记录已变化，请重新选择运行记录");
       j.busy = [0];
       log(j, 0, "回读原计划，不重新触发");
       const data = await collection();
@@ -519,6 +522,7 @@ office
             "/index.html",
             "/guide.html",
             "/app.js",
+            "/attempt.js",
             "/i18n.js",
             "/planning.js",
             "/dispatch.js",
@@ -573,10 +577,21 @@ office
         owner,
         useTools,
         sourceId,
+        sourceStamp,
         feedback,
         parent,
         department,
       } = JSON.parse(body);
+      if (action === "inspectAttempt" && github) {
+        const row = snapshot.items.find((r) => r.id === id && r.runId);
+        if (!row || reviewStamp(row) !== sourceStamp)
+          return send(409, { error: "changed" });
+        try {
+          return send(200, await inspectAttempt(github, row));
+        } catch {
+          return send(502, { error: "unavailable" });
+        }
+      }
       if (action === "localModels") {
         const p = resolveProvider(catalog, provider);
         return send(200, await listLocalModels(p));
@@ -772,6 +787,7 @@ office
               previous.parent !== parent ||
               previous.feedback !== feedback ||
               previous.sourceId !== sourceId ||
+              previous.sourceStamp !== sourceStamp ||
               previous.department?.id !== department ||
               previous.useTools !== (!!useTools && !workflow)
             )
@@ -810,21 +826,25 @@ office
             )
           )
             return send(409, { error: "员工资料已变更，请重新派单" });
+        const old = parent && jobs.find((x) => x.id === parent);
+        const sourceRow =
+          sourceId &&
+          snapshot.items.find((r) => r.id === sourceId && assignable(r));
         if (
           sourceId &&
           (!useTools ||
-            !snapshot.items.some((r) => r.id === sourceId && assignable(r)) ||
+            (!sourceRow && !(github && old?.sourceStamp)) ||
             (!department && picks.length !== 1) ||
             !picks.some((a) => a.id === state.owners[sourceId]))
         )
           return send(409, { error: "负责人已改变，请重新派单" });
-        const old = parent && jobs.find((x) => x.id === parent);
         if (
           parent &&
           (!old ||
             old.status !== "review" ||
             !feedback?.trim() ||
             old.workflow ||
+            old.sourceId !== sourceId ||
             old.department?.id !== department ||
             old.team.length !== picks.length ||
             old.team.some(
@@ -833,13 +853,45 @@ office
             ))
         )
           return send(409, { error: "原任务或员工配置已变更，请重新派单" });
+        // The inbox key represents a workflow group, not an immutable run.
+        // Pin the selected receipt before the queue can advance to a retry.
+        const evidence = [];
+        if (github && sourceId) {
+          const row = sourceRow;
+          const original = old?.evidence.find((e) => e.tool === "source");
+          if (
+            !sourceStamp ||
+            (old
+              ? !original || old.sourceStamp !== sourceStamp
+              : !row?.runId || reviewStamp(row) !== sourceStamp)
+          )
+            return send(409, { error: "构建记录已变化，请重新选择运行记录" });
+          evidence.push(
+            original || {
+              i: 0,
+              agent: state.staff.find((a) => a.id === picks[0].id).name,
+              tool: "source",
+              collectedAt: snapshot.checked,
+              time: Date.now(),
+              value: {
+                source: row.source,
+                title: row.title,
+                status: row.status,
+                attempt: row.attempt,
+                latest: new Date(row.time).toISOString(),
+                schedule: row.summary,
+              },
+            },
+          );
+        } else if (sourceStamp !== undefined) throw Error();
         const task = {
           language: language === "en" ? "en" : "zh",
           requestId,
           department: dept ? { ...dept } : undefined,
           useTools: !!useTools && !workflow,
           sourceId,
-          evidence: [],
+          sourceStamp,
+          evidence,
           parent,
           feedback: parent ? feedback.slice(0, 1000) : undefined,
           previous: old?.review?.result?.slice(0, 8000),

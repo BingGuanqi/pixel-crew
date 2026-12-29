@@ -201,7 +201,11 @@ export function draftRoute(job, state, sources) {
   } else if (![1, 5].includes(team.length)) return null;
   if (
     job.sourceId &&
-    (!sources.some((s) => s.id === job.sourceId) ||
+    (!sources.some(
+      (s) =>
+        s.id === job.sourceId &&
+        (!s.runId || reviewStamp(s) === job.sourceStamp),
+    ) ||
       !team.some((a) => a.id === state.owners[job.sourceId]))
   )
     return null;

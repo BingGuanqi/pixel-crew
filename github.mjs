@@ -164,3 +164,73 @@ export function githubFeed(name, request = fetch, now = Date.now) {
     return cached;
   };
 }
+
+// Only query the exact run and attempt selected in the local inbox. Build
+// links from numeric identities and omit actors, runners, raw URLs and logs.
+export async function inspectAttempt(name, row, request = fetch) {
+  const repo = publicRepo(name);
+  const positive = (n) => Number.isSafeInteger(n) && n > 0;
+  if (!positive(row?.runId) || !positive(row.attempt))
+    throw Error("Invalid attempt");
+  const path = repo + "/actions/runs/" + row.runId;
+  const response = await request(
+    "https://api.github.com/repos/" +
+      path +
+      "/attempts/" +
+      row.attempt +
+      "/jobs?per_page=100",
+    {
+      headers: { "User-Agent": "pixel-crew" },
+      redirect: "error",
+      credentials: "omit",
+      signal: AbortSignal.timeout(15000),
+    },
+  );
+  if (!response.ok)
+    return {
+      error: [403, 429].includes(response.status) ? "limit" : "unavailable",
+    };
+  const { total_count: total, jobs } = await response.json();
+  if (
+    !Array.isArray(jobs) ||
+    jobs.length > 100 ||
+    !Number.isSafeInteger(total) ||
+    total < jobs.length
+  )
+    throw Error("Invalid jobs");
+  const result = jobs.map((job) => {
+    const steps = job.steps ?? [];
+    if (
+      !positive(job.id) ||
+      job.run_id !== row.runId ||
+      job.run_attempt !== row.attempt ||
+      !Array.isArray(steps)
+    )
+      throw Error("Job outside selected attempt");
+    const status = clean(job.conclusion || job.status);
+    const failed = steps
+      .filter(
+        (step) =>
+          problems.has(step.conclusion) || step.conclusion === "cancelled",
+      )
+      .map((step) => ({
+        number: positive(step.number) ? step.number : null,
+        name: clean(step.name),
+        status: step.conclusion,
+      }));
+    return {
+      name: clean(job.name) || "Job " + job.id,
+      url: "https://github.com/" + path + "/job/" + job.id,
+      status,
+      attention:
+        problems.has(status) || status === "cancelled" || failed.length > 0,
+      stepCount: steps.length,
+      failed,
+    };
+  });
+  return {
+    checked: Date.now(),
+    total,
+    jobs: result.sort((a, b) => Number(b.attention) - Number(a.attention)),
+  };
+}

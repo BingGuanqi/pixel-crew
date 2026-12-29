@@ -1,3 +1,4 @@
+import { reviewGoal, stepNotes } from "./attempt.js";
 import { dispatchPlan } from "./dispatch.js";
 import {
   draftRoute,
@@ -431,7 +432,14 @@ const proof = (items) =>
     : "";
 function duty(r) {
   const a = ownerOf(r),
-    c = state.receipts?.[r.id];
+    receipt = state.receipts?.[r.id],
+    c =
+      !r.runId ||
+      (receipt?.sourceTime === r.time &&
+        receipt?.results?.[0]?.value?.schedule === r.summary &&
+        receipt?.status === r.status)
+        ? receipt
+        : null;
   if (!a) return "";
   return (
     '<section class="duty"><strong>' +
@@ -465,7 +473,11 @@ function duty(r) {
         " · " +
         date(c.time) +
         " · " +
-        (c.checked ? tr("已回读") : tr("工具未齐")) +
+        (c.checked
+          ? r.runId && english
+            ? "Collected"
+            : tr("已回读")
+          : tr("工具未齐")) +
         " · " +
         esc(c.status) +
         (r.runId ? "" : " / " + esc(c.delivery)) +
@@ -1422,6 +1434,116 @@ document.oninput = (e) => {
     render();
   }
 };
+function attemptGoal(r) {
+  return (
+    (english
+      ? "Review the selected run using its saved source receipt. Distinguish it from any later runs. Separate facts from unknowns and suggest next checks. Do not post or rerun."
+      : "依据保存的源回执核对这次构建，与后续运行区分开。说明已知事实、未知项和下一步，不重跑或外发。") +
+    "\n" +
+    r.title +
+    " · " +
+    r.url
+  );
+}
+function wireInspection(row) {
+  const load = dialog.querySelector("#inspectAttempt");
+  const panel = dialog.querySelector("#ciAttempt");
+  const status = panel.querySelector('[role="status"]');
+  const content = panel.querySelector(".ciJobs");
+  load.onclick = async () => {
+    load.disabled = true;
+    content.replaceChildren();
+    status.textContent = english
+      ? "Reading public job metadata…"
+      : "正在读取公开作业信息…";
+    let result;
+    try {
+      const response = await fetch("/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "inspectAttempt",
+          id: row.id,
+          sourceStamp: reviewStamp(row),
+        }),
+        signal: AbortSignal.timeout(18000),
+      });
+      result = await response.json();
+      if (!response.ok && !result.error) throw Error();
+    } catch {
+      result = { error: "unavailable" };
+    }
+    if (!panel.isConnected) return;
+    load.disabled = false;
+    if (result.error) {
+      status.textContent =
+        result.error === "changed"
+          ? tr("构建记录已变化，请重新选择运行记录")
+          : result.error === "limit"
+            ? english
+              ? "GitHub limited this request. Open the run or try again later."
+              : "GitHub 限制了请求。可打开原记录或稍后重试。"
+            : english
+              ? "Unable to read jobs. Open the run or try again."
+              : "作业读取失败，请打开原记录或重试。";
+      return;
+    }
+    const jobs = result.jobs;
+    status.textContent =
+      (english ? "Jobs " : "作业 ") +
+      jobs.length +
+      "/" +
+      result.total +
+      " · " +
+      date(result.checked) +
+      (jobs.length < result.total
+        ? english
+          ? " · Partial list"
+          : " · 仅部分结果"
+        : "");
+    if (!jobs.length) return;
+    content.innerHTML =
+      '<div class="ciBrief">' +
+      jobs
+        .map((job) => {
+          const tone = job.attention
+            ? "issue"
+            : job.status === "success"
+              ? "good"
+              : "other";
+          const notes = stepNotes(job, english);
+          return (
+            '<a target="_blank" rel="noreferrer noopener" href="' +
+            value(job.url) +
+            '"><span class="ciName">' +
+            esc(job.name) +
+            notes.map((line) => "<small>" + esc(line) + "</small>").join("") +
+            '</span><b class="' +
+            tone +
+            '">' +
+            esc(job.status) +
+            '</b><span aria-hidden="true">↗</span></a>'
+          );
+        })
+        .join("") +
+      "</div>" +
+      '<button class="secondary" type="button">' +
+      (english ? "Draft review with these jobs" : "用作业记录起草核验单") +
+      "</button>" +
+      "<small>" +
+      (english
+        ? "Check the editable text before dispatch. Long lists are shortened."
+        : "派发前请核对可编辑的正文，长列表会截短。") +
+      "</small>";
+    content.querySelector("button").onclick = () => {
+      const agent = ownerOf(row);
+      if (!agent) return alert(tr("构建记录已变化，请重新选择运行记录"));
+      newTask(reviewGoal(row, result, english), agent);
+      $("#dispatch textarea").rows = 8;
+    };
+  };
+}
+
 function showItem(id) {
   const r = data.items.find((x) => x.id === id);
   if (!r) return;
@@ -1431,6 +1553,7 @@ function showItem(id) {
     "<p><strong>" +
       esc(r.title) +
       '</strong></p><span class="tag">' +
+      (r.runId ? (english ? "Run · " : "工作流 · ") : "") +
       esc(tr(r.status)) +
       " · " +
       when(r.time) +
@@ -1443,7 +1566,16 @@ function showItem(id) {
           esc(r.url) +
           '">' +
           tr("在 GitHub 打开运行记录") +
-          " ↗</a>"
+          " ↗</a>" +
+          '<div id="ciAttempt"><button id="inspectAttempt" type="button" class="secondary">' +
+          (english
+            ? "Inspect jobs · Attempt " + r.attempt
+            : "查看作业 · 第 " + r.attempt + " 次运行") +
+          '</button><small role="status">' +
+          (english
+            ? "Reads public job and step names from GitHub. No logs or model calls."
+            : "只向 GitHub 查询公开作业和步骤信息，不读取日志或调用模型。") +
+          '</small><div class="ciJobs"></div></div>'
         : "") +
       duty(r) +
       (r.runId ? "" : "<pre>" + esc(r.detail) + "</pre>") +
@@ -1456,6 +1588,10 @@ function showItem(id) {
       "</div>",
   );
   const mark = dialog.querySelector('[data-a^="seen"]');
+  if (r.runId) {
+    mark.dataset.github = "1";
+    wireInspection(r);
+  }
   mark.dataset.at = r.time;
   mark.dataset.stamp = reviewStamp(r);
   mark.dataset.mark = String(!seen(r));
@@ -3117,6 +3253,9 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
     edit();
     return;
   }
+  const source =
+    sourceId && data.items.find((r) => r.id === sourceId && r.runId);
+  const sourceStamp = source ? reviewStamp(source) : undefined;
   const members = staff().slice();
   const teamEligible = members.length >= 5;
   const units = departments().filter((d) => group(d).length > 1);
@@ -3127,6 +3266,21 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
   show(
     tr("派发任务"),
     '<form id="dispatch">' +
+      (source
+        ? '<p class="draftNote">' +
+          esc(source.title) +
+          " · " +
+          esc(source.status) +
+          " · " +
+          (english
+            ? "Attempt " +
+              source.attempt +
+              " is saved with this job. Other tools run at execution time."
+            : "第 " +
+              source.attempt +
+              " 次运行将随工单保存。其他工具在执行时读取。") +
+          "</p>"
+        : "") +
       (draft
         ? '<p class="draftNote">' +
           (draft.changed
@@ -3524,6 +3678,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       goal,
       at: time ? new Date(time).getTime() : Date.now(),
       sourceId,
+      sourceStamp,
       department: isDept() ? selected.id : undefined,
       useTools: $("#useTools").checked,
       team: picks().map(({ id, revision }) => ({ id, revision })),
@@ -3633,6 +3788,14 @@ document.onclick = async (e) => {
           )
           .join(""),
     );
+  if (/^(audit|escalate|analyze|follow)/.test(a)) {
+    const mark = dialog.querySelector('[data-a^="seen"]');
+    if (mark?.dataset.github) {
+      const row = data.items.find((r) => r.id === mark.dataset.a.slice(4));
+      if (!row || reviewStamp(row) !== mark.dataset.stamp)
+        return alert(tr("构建记录已变化，请重新选择运行记录"));
+    }
+  }
   if (a.startsWith("follow")) {
     const id = a.slice(6),
       agent = findAgent(state.owners[id]);
@@ -3676,9 +3839,13 @@ document.onclick = async (e) => {
     const r = data.items.find((r) => r.id === a.slice(8));
     const owner = ownerOf(r);
     return newTask(
-      tr("请组长安排核对「") +
-        r.title +
-        tr("」最近的运行、交付及需要跟进的事项。仅依据回执，不重跑或发送。"),
+      r.runId
+        ? attemptGoal(r)
+        : tr("请组长安排核对「") +
+            r.title +
+            tr(
+              "」最近的运行、交付及需要跟进的事项。仅依据回执，不重跑或发送。",
+            ),
       null,
       r.id,
       owner.department,
@@ -3687,11 +3854,13 @@ document.onclick = async (e) => {
   if (a.startsWith("audit")) {
     const r = data.items.find((r) => r.id === a.slice(5));
     return newTask(
-      tr("核对「") +
-        r.title +
-        tr(
-          "」最近运行、投递和后续安排，区分已知事实和待核实项。禁止重新触发或对外发送。",
-        ),
+      r.runId
+        ? attemptGoal(r)
+        : tr("核对「") +
+            r.title +
+            tr(
+              "」最近运行、投递和后续安排，区分已知事实和待核实项。禁止重新触发或对外发送。",
+            ),
       ownerOf(r),
       r.id,
     );
@@ -3725,6 +3894,7 @@ document.onclick = async (e) => {
         at: Date.now(),
         useTools: j.useTools,
         sourceId: j.sourceId,
+        sourceStamp: j.sourceStamp,
       });
     };
   }

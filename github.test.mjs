@@ -9,12 +9,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   actionsOverview,
+  inspectAttempt,
   githubRows,
   githubFeed,
   publicRepo,
 } from "./github.mjs";
-import { reviewStamp } from "./public/planning.js";
+import { reviewGoal } from "./public/attempt.js";
+import { reviewStamp, draftRoute } from "./public/planning.js";
 import { reconcile } from "./duties.mjs";
+
+const check = {
+  id: 11,
+  run_id: 2,
+  run_attempt: 1,
+  name: "Windows <job>",
+  conclusion: "failure",
+  runner_name: "private runner",
+  html_url: "https://invalid.example",
+  steps: [
+    { name: "other step", number: 1, conclusion: "success" },
+    { name: "npm test", number: 7, conclusion: "failure" },
+  ],
+};
 
 function run(id, fields = {}) {
   return {
@@ -170,7 +186,21 @@ test(
       normal = join(home, "existing");
     writeFileSync(
       pre,
-      'globalThis.fetch=async url=>{if(url!=="https://api.github.com/repos/org/repo/actions/runs?per_page=50")throw Error("unexpected URL");return Response.json(' +
+      'globalThis.fetch=async url=>{if(url==="https://api.github.com/repos/org/repo/actions/runs/2/attempts/1/jobs?per_page=100")return Response.json(' +
+        JSON.stringify({
+          total_count: 2,
+          jobs: [
+            check,
+            {
+              ...check,
+              id: 12,
+              name: "Mac",
+              conclusion: "cancelled",
+              steps: [],
+            },
+          ],
+        }) +
+        ');if(url!=="https://api.github.com/repos/org/repo/actions/runs?per_page=50")throw Error("unexpected URL");return Response.json(' +
         JSON.stringify({
           workflow_runs: [
             run(3, { status: "queued", conclusion: null }),
@@ -272,8 +302,229 @@ test(
       await p.locator("dialog a[href*='/actions/runs/']").getAttribute("href"),
       source.url,
     );
+    await p.click("#inspectAttempt");
+    await p.waitForSelector(".ciJobs a");
+    const results = await p.innerText(".ciJobs");
+    assert.match(results, /Step 7 · npm test/);
+    assert.match(results, /No steps reported/);
+    assert.match(results, /Windows <job>/);
+    assert.equal(await p.locator(".ciJobs job").count(), 0);
+    assert.equal(
+      await p.locator(".ciJobs a").first().getAttribute("href"),
+      "https://github.com/org/repo/actions/runs/2/job/11",
+    );
+    assert(
+      await p
+        .locator("dialog")
+        .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+    );
+    await p.click(".ciJobs button");
+    const goal = await p.inputValue("#dispatch textarea");
+    assert.match(goal, /attempts\/1/);
+    assert.match(goal, /Step 7 · npm test/);
+    assert.doesNotMatch(goal, /private runner|other step|invalid.example/);
+    assert.equal(await p.isChecked("#useTools"), false);
+    assert.equal(await p.inputValue("#picks select"), "staff-4");
+    assert.equal((await get()).jobs.length, 1);
+    await p.click("#dispatch [data-a=close]");
+    const openItem = () =>
+      p
+        .locator('[data-a="item' + source.id + '"]')
+        .first()
+        .click();
+    await openItem();
     await p.click('[data-a="seen' + source.id + '"]');
     await p.waitForSelector("dialog", { state: "hidden" });
     assert.equal((await get()).seen[source.id], reviewStamp(source));
+    await fetch(url + "/api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "pause", paused: true }),
+    });
+    await openItem();
+    await p.click('[data-a^="escalate"]');
+    assert.match(await p.innerText(".draftNote"), /Attempt 1/);
+    assert.match(await p.inputValue("#dispatch textarea"), /attempts\/1/);
+    await p.click("#dispatch .primary");
+    await p.waitForSelector("dialog .jobGoal");
+    const pinned = (await get()).jobs.at(-1);
+    assert.equal(pinned.status, "queued");
+    assert.equal(pinned.sourceStamp, reviewStamp(source));
+    assert.equal(pinned.evidence[0].value.schedule, source.summary);
   },
 );
+
+test(
+  "A queued QA handoff and its revision keep the selected GitHub attempt",
+  { timeout: 30000 },
+  async (t) => {
+    const home = mkdtempSync(join(tmpdir(), "qa-queue-"));
+    const pre = join(home, "api.mjs"),
+      flag = join(home, "second");
+    writeFileSync(
+      pre,
+      `
+    import { existsSync } from 'node:fs';
+    const clock=Date.now;
+    const switched=()=>existsSync(${JSON.stringify(flag)});
+    const expired=()=>existsSync(${JSON.stringify(flag + ".expired")});
+    Date.now=()=>clock()+(expired()?380000:switched()?190000:0);
+    globalThis.fetch=async (url,options)=>{
+      if(String(url)==="http://127.0.0.1:1234/v1/chat/completions"){
+        const input=JSON.parse(options.body).messages[0].content;
+        const text=input.includes("attempts/2")?"retry":input.includes("attempts/1")?"original":"missing";
+        return Response.json({choices:[{message:{content:JSON.stringify({text})}}]});
+      }
+      if(url!=="https://api.github.com/repos/org/repo/actions/runs?per_page=50")throw Error("unexpected URL");
+      return Response.json({workflow_runs:expired()?[]:[switched()? ${JSON.stringify(run(2, { run_attempt: 2, conclusion: "success" }))}:${JSON.stringify(run(2))}]});
+    }
+  `,
+    );
+    const port = 29000 + (process.pid % 1900);
+    const url = "http://127.0.0.1:" + port;
+    const child = spawn(
+      process.execPath,
+      [
+        "--import",
+        pathToFileURL(pre).href,
+        "cli.mjs",
+        "--port",
+        String(port),
+        "--github",
+        "org/repo",
+      ],
+      {
+        env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home },
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    );
+    t.after(async () => {
+      if (child.exitCode === null && !child.signalCode) {
+        const done = once(child, "exit");
+        child.kill();
+        await done;
+      }
+      rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+    });
+    await once(child.stdout, "data");
+    const read = async (path = "/api") => (await fetch(url + path)).json();
+    const send = async (body, code = 200) => {
+      const res = await fetch(url + "/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      assert.equal(res.status, code, data.error);
+      return data;
+    };
+    const done = async () => {
+      for (let n = 0; n < 80; n++) {
+        const job = (await read()).jobs.at(-1);
+        if (!["running", "queued"].includes(job.status)) return job;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      throw Error("No delivery");
+    };
+    const state = await send({ action: "pause", paused: true });
+    const agent = state.staff.find((a) => a.id === "staff-4");
+    const updated = await send({
+      action: "saveStaff",
+      id: agent.id,
+      revision: agent.revision,
+      employee: { ...agent, provider: "local-1234", model: "test" },
+    });
+    const owner = updated.staff.find((a) => a.id === agent.id);
+    const source = (await read("/snapshot")).items.find((r) => r.runId === 2);
+    const work = {
+      action: "add",
+      at: Date.now(),
+      goal: "Review this CI result",
+      team: [{ id: owner.id, revision: owner.revision }],
+      useTools: true,
+      sourceId: source.id,
+      sourceStamp: reviewStamp(source),
+    };
+    await send(work);
+    writeFileSync(flag, "1");
+    await send({ action: "refresh" });
+    const retry = (await read("/snapshot")).items.find(
+      (r) => r.id === source.id,
+    );
+    assert.equal(retry.attempt, 2);
+    await send({ action: "pause", paused: false });
+    const first = await done();
+    assert.equal(first.answer, "original");
+    assert.equal(first.evidence[0].value.status, "failure");
+    assert.equal(draftRoute(first, updated, [retry]), null);
+    await send(
+      {
+        action: "inspectAttempt",
+        id: source.id,
+        sourceStamp: work.sourceStamp,
+      },
+      409,
+    );
+    await send(work, 409);
+    await send({ ...work, sourceStamp: undefined }, 409);
+    await send({
+      ...work,
+      parent: first.id,
+      feedback: "Please explain the evidence.",
+    });
+    assert.equal((await done()).answer, "original");
+    await send({ ...work, sourceStamp: reviewStamp(retry) });
+    const second = await done();
+    assert.equal(second.answer, "retry");
+    writeFileSync(flag + ".expired", "1");
+    await send({ action: "refresh" });
+    assert.equal(
+      (await read("/snapshot")).items.some((r) => r.runId),
+      false,
+    );
+    await send({
+      ...work,
+      sourceStamp: reviewStamp(retry),
+      parent: second.id,
+      feedback: "Check the archived run.",
+    });
+    assert.equal((await done()).answer, "retry");
+  },
+);
+
+test("Job inspector rejects a different attempt and bounds editable review text", async () => {
+  const [row] = githubRows("org/repo", [run(2)]);
+  const get = (jobs) =>
+    inspectAttempt("org/repo", row, async (url, opts) => {
+      assert.equal(
+        url,
+        "https://api.github.com/repos/org/repo/actions/runs/2/attempts/1/jobs?per_page=100",
+      );
+      assert.equal(opts.redirect, "error");
+      assert.equal(opts.credentials, "omit");
+      assert.deepEqual(opts.headers, { "User-Agent": "pixel-crew" });
+      return Response.json({ total_count: 101, jobs });
+    });
+  await assert.rejects(get([{ ...check, run_attempt: 2 }]));
+  await assert.rejects(get([{ ...check, run_id: 3 }]));
+  const result = await get(
+    Array.from({ length: 100 }, (_, i) => ({ ...check, id: i + 1 })),
+  );
+  assert.equal(result.total, 101);
+  assert.doesNotMatch(
+    JSON.stringify(result),
+    /private runner|other step|invalid.example/,
+  );
+  for (const en of [true, false]) {
+    const text = reviewGoal(row, result, en);
+    assert(text.length <= 4000);
+    assert.match(text, /100\/101/);
+    assert.match(text, en ? /omitted/ : /省略/);
+  }
+  const limited = await inspectAttempt(
+    "org/repo",
+    row,
+    async () => new Response("private", { status: 429 }),
+  );
+  assert.deepEqual(limited, { error: "limit" });
+});

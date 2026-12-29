@@ -24,6 +24,23 @@ After a successful query, open **Assign this repository to the QA lead**. Review
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
 3. Model reviews are optional. **Auto-review new runs** can send later completed results including successes to a provider and incur costs. It applies to the same workflow, source repository, branch and event. Confirm the provider, skills and tools first. GitHub executes the workflows. Pixel Crew does not post comments or rerun them.
 
+### Inspect one attempt
+
+Use the [main source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) and Node.js 24. The v0.8.0 releases predate this feature. In the extracted folder run
+
+```sh
+node cli.mjs --github BingGuanqi/pixel-crew --open
+```
+
+In **Plans**, open a run and click **Inspect jobs**. This makes one public request for up to 100 jobs from that exact attempt. Check the count for partial coverage. Select a job to open its GitHub record. The office reads job and step metadata without fetching logs.
+
+![A failed run with one cancelled macOS job and no steps](attempt-en.png)
+
+[Run #62](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/attempts/1) failed. Its [only job](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/job/162229455922) was cancelled with no recorded steps. In a real review with Codex CLI, the QA lead recommended checking the annotations before attributing the failure to a test. The manager has yet to approve that review.
+
+- **Draft review with these jobs** puts public names, results, links and timestamps into editable text. Failed and cancelled steps are listed when available. Check for omissions in long drafts. Tools start off. Only confirming dispatch sends the draft to a configured model.
+- **Ask owner** and **Delegate to lead** save the selected run summary when queued. If a retry replaces the run while you are editing, reopen the record. Queued work and revisions keep their original source receipt. Other configured tools can read newer data at execution time.
+
 ### Read a release check at a glance
 
 In the extracted desktop folder, run `node office/cli.mjs --github BingGuanqi/pixel-crew` with Node.js 24. Open the printed address and choose **Create report → Run**. The three most recent grouped results appear above the full report.
@@ -82,6 +99,23 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 [第 23 次运行的首次尝试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52270927023/attempts/1)显示失败。Windows 和 Ubuntu 都通过了，macOS 任务被取消，没有步骤记录。进一步查看 GitHub 运行注释才确认当时未分配到托管执行机。只看取消状态无法判断原因。
 
 [29 秒验收录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) · Playwright 在隔离的空办公室中打开质量主管的电脑，选中该次运行，展开本机回执，生成并批准简报。录像中用圆点标示鼠标位置。整个过程没有调用模型。批准简报只记录本地决定，不改变 GitHub 运行结果。
+
+### 查看单次运行
+
+下载 [main 源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)，解压后用 Node.js 24 在项目目录运行以下命令。v0.8.0 发行包还没有这个功能。
+
+```sh
+node cli.mjs --github BingGuanqi/pixel-crew --open
+```
+
+在「计划」里打开一条记录，点「查看作业」。每次点击只查询所选运行的一次尝试，最多返回 100 个作业。先核对已显示数量和总数，再点击作业名打开 GitHub 原始记录。办公室只读取作业与步骤信息，不抓取日志。
+
+![工作流失败，唯一的 macOS 作业已取消，没有步骤记录](attempt-zh.png)
+
+[第 62 次构建](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/attempts/1)显示失败，[唯一作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/job/162229455922)显示取消，未记录任何步骤。质量主管通过 Codex CLI 实际核验后认为，现有记录无法证明测试用例失败，建议先查看运行注释。这张核验单仍待人工验收。
+
+- 「用作业记录起草核验单」把公开名称、结果、链接、时间和已报告的失败或取消步骤写入可编辑正文。长列表会截短，请先核对。工具默认关闭，确认派发后才把正文发给模型。
+- 「交负责人核验」和「交组长调度」在入队时保存所选运行的摘要。若编辑期间出现重跑，请重新打开记录。排队和返工都保留原始回执，其他已配置工具仍可能在执行时读取更新的数据。
 
 ### 怎样看清当前版本的检查结果？
 

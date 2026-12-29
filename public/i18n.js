@@ -5,6 +5,10 @@ export const locale = english ? "en-US" : "zh-CN";
 document.documentElement.lang = locale;
 document.title = english ? "Pixel Crew · Office" : "Pixel Crew · 总经理办公室";
 const translations = {
+  "构建记录已变化，请重新选择运行记录":
+    "The run has changed. Reopen the CI record and choose the attempt again.",
+  "记录已更新，请重新打开后核对":
+    "This record changed. Reopen it before marking it checked.",
   "GitHub Actions 简报": "GitHub Actions report",
   "在 GitHub 打开运行记录": "Open run on GitHub",
   生成简报: "Create report",
