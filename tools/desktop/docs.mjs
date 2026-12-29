@@ -52,7 +52,19 @@ export function checkDocs(installed, compact = false) {
       file + " changed a code sample",
     );
     const body = shipped.replace(fences, "");
-    if (compact) assert.doesNotMatch(body, /<img\b|!\[[^\]]*\]\(/i, file);
+    if (compact) {
+      assert.doesNotMatch(body, /<(?:img|picture)\b|!\[[^\]]*\]\(/i, file);
+      // Dropping a portrait must keep the adjacent role and verdict readable.
+      const summaryText = (text) =>
+        [...text.matchAll(/<summary>(.*?)<\/summary>/gs)].map(([, title]) =>
+          title.replace(/<[^>]+>/g, "").trim(),
+        );
+      assert.deepEqual(
+        summaryText(shipped),
+        summaryText(source),
+        file + " changed a summary",
+      );
+    }
     for (const [, raw] of body.matchAll(/(?:src(?:set)?="|\]\()([^")]+)/g)) {
       const target = raw.split("#")[0];
       if (!target || /^https?:/.test(target)) continue;

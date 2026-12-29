@@ -9,9 +9,51 @@
   <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
 </picture>
 
-**15 秒回放** · 两名审查员并行调用 Codex 33.677 秒。[查看交接](#实录复盘) · [静态图](docs/office.png)
+**审查员还在等，主管为什么交单了？**
 
-**从真实构建入手**　[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html)，用浏览器打开，点「查看一次真实构建」。[查看 440 秒里的两段空档](docs/actions.md#看一次运行的耗时) 无需安装或登录。
+这张工单要求写两行新人提示，说明启动脚本名和快照验收步骤。点开三份实录，再决定是否批准。
+
+<details>
+<summary><picture><img src="docs/qa-a.png" width="36" align="absmiddle" alt=""></picture> <strong>审查员 A</strong> · 第一行通过</summary>
+
+> The startup script is `start`.
+
+[当时的项目清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8)列出了 `start` 和 `test`。A 核对了启动脚本名。这次检查没有运行脚本。
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-b.png" width="36" align="absmiddle" alt=""></picture> <strong>审查员 B</strong> · 待核实</summary>
+
+> The combined onboarding tip was not supplied.
+
+派单人给出了「生成快照 → 生成工作单 → 批准完成」的操作顺序。B 能核对第二行，但还没看到合稿，无法确认全文是否只有两行。
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-lead.png" width="36" align="absmiddle" alt=""></picture> <strong>质量主管</strong> · 提交验收</summary>
+
+主管收齐两份回复，合稿后核对行数，交付原文如下。
+
+> The startup script is `start`.
+>
+> Click Create snapshot → Run → Approve.
+
+三份工具回执都来自同一份快照。你会批准这份交付吗？
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-boss.png" width="36" align="absmiddle" alt=""></picture> <strong>你来拍板</strong> · 批准还是退回？</summary>
+
+**只验收两行提示，可以批准。** 脚本名和操作顺序都对，主管也核对了 B 当时看不到的完整两行。
+
+**如果要证明启动成功，就退回补证。** 同一份脚本清单读三次，也不能证明脚本运行过。需要补充启动记录。
+
+实录停在人工验收前。[核对四次调用](#实录复盘) · [让自己的团队接这张单](#复现首页协作流程)
+
+</details>
 
 ## 先跑一张真实工单
 
@@ -29,9 +71,11 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-cre
 
 ## 实录复盘
 
+**15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
+
 [下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「并行时间」跳到第 14.147 秒，查看两名审查员同时工作的时刻。离线可用，免安装，无需模型。[导入自己的回执](docs/handoff.md#离线回放器)
 
-A 代表质量主管，B 和 C 代表两名审查员。展开时间表，或直接检查他们的交付。
+这张匿名时间表里，**A** 是质量主管，**B** 是审查员 A，**C** 是审查员 B。展开查看四次调用的起止时间。
 
 <details>
 <summary>4 次模型调用 · 交付用时 62.567 秒 · 并行 33.677 秒</summary>
@@ -52,24 +96,6 @@ C  .....+############+.....
 | A2 | 47.826 | 62.565 | 14.739 |
 
 并行时间只统计至少两次调用同时进行的时段，重叠部分只算一次。交付用时不含排队和人工验收。
-
-</details>
-
-<details>
-<summary><strong>轮到你验收了</strong> · 查看这张真实工单的证据，无需安装</summary>
-
-派单人要知道启动脚本叫什么，以及怎样验收第一张快照。主管交付的原文如下。
-
-> The startup script is `start`.
->
-> Click Create snapshot → Run → Approve.
-
-**可以批准吗？** 点开 [当时的项目清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8) 核对脚本名，再看[四次模型调用的时间线](docs/handoff.md#一张质量保障部工单)。
-
-- **批准这两行提示**。清单列出了 `start`，操作顺序来自派单人提供的步骤。
-- **如果还需要证明启动成功，就退回补证**。三份只读回执都来自同一份清单。没有人运行启动脚本，需要另附启动记录。
-
-这里只展示当时的交付，不会改变工单状态。[在本机验收第一张快照](#先跑一张真实工单) · [让自己的团队接同一张单](#复现首页协作流程)
 
 </details>
 
@@ -145,6 +171,8 @@ node cli.mjs --data .data --open
 </details>
 
 ## 让质量主管跟进 GitHub Actions
+
+**从真实构建入手**　[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html)，用浏览器打开，点「查看一次真实构建」。[查看 440 秒里的两段空档](docs/actions.md#看一次运行的耗时) 无需安装或登录。
 
 装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
 

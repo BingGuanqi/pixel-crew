@@ -18,6 +18,9 @@ def compact_text(name, data):
 
 
 def compact_prose(name, text):
+    # The adjacent summary already names each desk. Strip decorative portraits
+    # before converting the remaining pictures to explicit links.
+    text = re.sub(r'<picture><img [^>]*alt=""></picture> *', '', text)
     # No remote images or automatic requests when rendering offline Markdown.
     text = re.sub(
         r'<picture>.*?<img src="([^"]+)" alt="([^"]+)".*?</picture>',

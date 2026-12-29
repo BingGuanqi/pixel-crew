@@ -9,9 +9,51 @@
   <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
 </picture>
 
-**15-second recap** · Two reviewers ran Codex in parallel for 33.677 s. [Inspect the handoff](#inside-the-recording) · [Still image](docs/office-en.png)
+**One reviewer held back. Why did the lead pass the job?**
 
-**Try a real build.** [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html), open it in a browser and select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
+The brief was a two-line tip for new users. Name the startup script and explain how to approve a snapshot. Open each desk to see what happened.
+
+<details>
+<summary><picture><img src="docs/qa-a.png" width="36" align="absmiddle" alt=""></picture> <strong>Review A</strong> · Line 1 passed</summary>
+
+> The startup script is `start`.
+
+The [original manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8) listed `start` and `test`. The reviewer saw the script names. No script was run.
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-b.png" width="36" align="absmiddle" alt=""></picture> <strong>Review B</strong> · Pending</summary>
+
+> The combined onboarding tip was not supplied.
+
+The request specified **Create snapshot → Run → Approve**. B could check that sequence but needed the combined text to verify the two-line limit.
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-lead.png" width="36" align="absmiddle" alt=""></picture> <strong>QA lead</strong> · Submitted</summary>
+
+The lead combined both replies, checked the line count and handed in this exact text.
+
+> The startup script is `start`.
+>
+> Click Create snapshot → Run → Approve.
+
+All three tool receipts came from one shared snapshot. Would you approve the tip?
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-boss.png" width="36" align="absmiddle" alt=""></picture> <strong>You</strong> · Approve or return?</summary>
+
+**Approve the tip.** Both lines meet the brief. The lead could check the final wording that B had yet to see.
+
+**Need proof the app started?** Return it and ask for a launch record. Three copies of the script list still tell you nothing about execution.
+
+The recording stops before human approval. [Inspect the four calls](#inside-the-recording) · [Give your team this job](#try-the-handoff-from-the-replay)
+
+</details>
 
 ## Quick start
 
@@ -29,9 +71,11 @@ Choose **Create snapshot → Run**. Check the bundled project lists `start` and 
 
 ## Inside the recording
 
+**15-second recap** · [Still image](docs/office-en.png) · The two reviewers ran Codex in parallel for 33.677 seconds.
+
 [Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) and open the HTML file offline. Select **Parallel time** to jump to 14.147 s when the two reviewers overlap. No installation or model required. [Use your own report](docs/handoff.md#offline-player)
 
-A is the QA lead. B and C are the reviewers. Expand the timeline or check their delivery below.
+In this anonymous timeline, **A** is the QA lead, **B** is Review A and **C** is Review B. Expand it to see when each call started and ended.
 
 <details>
 <summary>4 model calls · 62.567 s to delivery · 33.677 s in parallel</summary>
@@ -52,24 +96,6 @@ Each row is one agent. `#` full interval · `+` partial · `.` no call. Times be
 | A2 | 47.826 | 62.565 | 14.739 |
 
 Parallel time counts each instant with two or more active calls once. Delivery excludes queueing and human review.
-
-</details>
-
-<details>
-<summary><strong>Your turn to review</strong> · Inspect this job on GitHub without installing anything</summary>
-
-The requester wanted the startup script name and the steps to approve a first snapshot. The lead delivered these two lines.
-
-> The startup script is `start`.
->
-> Click Create snapshot → Run → Approve.
-
-**Would you approve it?** Check the [original manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8) and trace the [four model calls](docs/handoff.md).
-
-- **Approve the tip** if you needed the script name and instructions. The manifest lists `start`. The requester supplied the click sequence.
-- **Ask for evidence** if you need proof the app started. All three read-only receipts came from one snapshot. Nobody ran the script.
-
-This review leaves the recorded job unchanged. [Approve a local snapshot](#quick-start) or [give your team the same assignment](#try-the-handoff-from-the-replay).
 
 </details>
 
@@ -145,6 +171,8 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 </details>
 
 ## Put the QA lead on GitHub Actions duty
+
+**Try a real build.** [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html), open it in a browser and select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
 
 With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
