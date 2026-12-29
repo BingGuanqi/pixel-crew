@@ -364,7 +364,9 @@ test("README ZIP follows the imported trace, including gaps and instantaneous ca
   });
   await page.goto(pathToFileURL(path).href);
   await page.locator("#showKit").press("Enter");
-  await page.locator("#cover").evaluate((img) => img.decode());
+  // Opening <details> queues a toggle event. Its handler sets the image
+  // source, so decoding the always-present element can race that event.
+  await page.locator("#cover[src]").evaluate((img) => img.decode());
   assert(await page.isChecked("#freeze"));
   assert.match(await page.inputValue("#embed"), /33\.677/);
   await page.setInputFiles("#file", {
