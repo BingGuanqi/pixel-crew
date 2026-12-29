@@ -95,6 +95,7 @@ C  .....+############+.....
 | 回放交付过程 | [跳到最长一次调用，或导出动态 SVG](docs/handoff.md#回放一次交接)，不额外请求模型 |
 | 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型)，无需编辑配置文件 |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
+| 给 CI 加一张时间线 | [复制工作流片段](docs/actions.md#在运行摘要里看并行耗时) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228)中，三平台测试共跨 131 秒，其中 87 秒在并行。 |
 | 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · 粘贴公开运行链接。[查看三项任务的时间线](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 在 PR 里检查脚本和依赖 | [复制 GitHub 工作流](docs/actions.md#在-pr-里看清单变化) · [查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735)，无需安装办公室或配置模型。 |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) · 选择文件或粘贴 JSON，无需 Node.js |
