@@ -2351,6 +2351,7 @@ dialog[data-job] .dialogHead h2 {
   color: #ccc8e6;
   font-size: 12px;
 }
+.shareMarkdown summary,
 .shareMotion summary,
 .shareTiming summary {
   color: #5143ab;
@@ -2390,4 +2391,105 @@ dialog[data-job] .dialogHead h2 {
 }
 .replayMetric span:last-child {
   text-wrap: balance;
+}
+
+.shareMarkdown textarea {
+  display: block;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  color: #252244;
+  background: #f8f8fe;
+  height: 17em;
+  white-space: pre-wrap;
+  overflow: auto;
+  margin: 0 0 10px;
+}
+.shareMarkdown > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shareMarkdown a {
+  color: #5143ab;
+  text-decoration: none;
+  font-size: 14px;
+}
+.shareMarkdown [role="status"]:not(:empty) {
+  display: block;
+  margin-top: 8px;
+  color: #5143ab;
+}
+
+.mdPreview {
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 12px;
+  color: #2e3151;
+  border: 1px solid #dfe0ef;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+  background: white;
+}
+.mdPreview > div {
+  background: #22213e;
+  border-radius: 8px;
+  margin: 8px 0;
+  padding: 8px 10px;
+}
+.mdPreview code {
+  display: block;
+  white-space: pre;
+  overflow: auto;
+  font:
+    bold 12px/1.65 ui-monospace,
+    monospace;
+  background: none;
+  padding: 0;
+  color: #c2abff;
+}
+.mdPreview code:nth-child(2) {
+  color: #8df1d3;
+}
+.mdPreview code:nth-child(3) {
+  color: #8ecaff;
+}
+.mdPreview code:nth-child(4) {
+  color: #ffbf86;
+}
+.mdPreview code:nth-child(5) {
+  color: #ffa6c8;
+}
+.mdPreview small {
+  display: block;
+  font-size: 12px;
+  color: #535575;
+}
+.mdPreview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.mdPreview :is(td, th) {
+  padding: 4px;
+  border-bottom: 1px solid #e5e6ef;
+  text-align: right;
+}
+.mdPreview :is(td, th):first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.mdPreview thead {
+  background: #f3f3fb;
+}
+@media (max-width: 410px) {
+  .mdPreview {
+    padding: 8px;
+  }
+  .mdPreview :is(td, th) {
+    padding: 5px 2px;
+    font-size: 12px;
+  }
 }

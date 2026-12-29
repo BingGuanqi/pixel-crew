@@ -21,7 +21,29 @@ Choose **Create snapshot → Run**. Check the bundled project lists `start` and 
   <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
 </picture>
 
-**15-second replay** · The QA lead splits a real job. Two reviewers work in parallel and deliver a two-line tip in about 63 seconds. [Still image](docs/office-en.png)
+**15-second replay** · In the table below, A is the QA lead. Expand it to see when reviewers B and C worked in parallel. [Still image](docs/office-en.png)
+
+<details>
+<summary>4 model calls · 62.567 s to delivery · 33.677 s in parallel</summary>
+
+```text
+A  +####+............+####+
+B  .....+############+.....
+C  .....+############+.....
+```
+
+Each row is one agent. `#` full interval · `+` partial · `.` no call. Times below are seconds from job start.
+
+| Call | Start | End | Duration |
+| --- | ---: | ---: | ---: |
+| A1 | 0.002 | 14.141 | 14.139 |
+| B1 | 14.144 | 47.825 | 33.681 |
+| C1 | 14.147 | 47.824 | 33.677 |
+| A2 | 47.826 | 62.565 | 14.739 |
+
+Parallel time counts each instant with two or more active calls once. Delivery excludes queueing and human review.
+
+</details>
 
 <details>
 <summary><strong>Your turn to review</strong> · Inspect this job on GitHub without installing anything</summary>
@@ -148,6 +170,8 @@ Watch the lead **A** hand work to **B** and **C**, then take it back. The two re
 [Still PNG](docs/timing-en.png) · [Inspect the four timestamps and roles](docs/handoff.md#replay-a-handoff)
 
 Open a delivered model job → **Call timeline**. Drag the slider, jump to peak concurrency or select an employee to step through their calls. Replay uses existing receipts. It makes no model requests.
+
+**Add the table to a GitHub review.** In the [main source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip), open **Call timeline → Preview anonymous Markdown for GitHub**. Check the table, then copy it or download the `.md` file. Paste it into a README or a review draft for a collapsible report without image uploads. Nothing is posted automatically. The v0.10.0 release exports images only.
 
 The image above is an export. Expand **Preview anonymous replay** to save an animated SVG for your own README. For a still image, choose **Preview anonymous PNG**. Both formats use fixed characters and letters. They include only relative timing and counts. Check the preview before sharing.
 

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { callsAt, replayPlan } from "../public/replay.js";
+import { readFileSync } from "node:fs";
+import { callsAt, replayPlan, timingMarkdown } from "../public/replay.js";
 import { timing, replayDuration } from "../public/timing.js";
 
 test("A handoff uses wall time, not a sum of pairwise overlaps", () => {
@@ -28,6 +29,19 @@ test("A handoff uses wall time, not a sum of pairwise overlaps", () => {
       [[14147, 47824]],
     ],
   });
+  for (const [file, english] of [
+    ["README.md", true],
+    ["README.zh-CN.md", false],
+  ]) {
+    const md = timingMarkdown(trace, english);
+    const readme = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+    assert(
+      readme.includes(md),
+      file + " handoff differs from the exported report",
+    );
+    assert.match(md, /\| B1 \| 14\.144 \| 47\.825 \| 33\.681 \|/);
+    assert.match(md, /\| A2 \| 47\.826 \| 62\.565 \| 14\.739 \|/);
+  }
   const shift = 1000000000000;
   assert.deepEqual(
     timing({
@@ -129,4 +143,53 @@ test("Touching calls have no overlap and equal durations use the first one", () 
   assert.equal(plan.longest.start, 0);
   assert.equal(trace.overlap, 0);
   assert.equal(timing({ startedAt: 0, deliveredAt: 9, calls: [null] }), null);
+});
+
+test("Markdown distinguishes full, partial and empty intervals without inventing parallel time", () => {
+  const job = {
+    startedAt: 0,
+    deliveredAt: 48,
+    calls: [
+      { i: 3, start: 1, end: 2 },
+      { i: 1, start: 0, end: 1 },
+      { i: 3, start: 2, end: 3 },
+      { i: 3, start: 3, end: 4 },
+      { i: 0, start: 4, end: 4 },
+    ],
+  };
+  const md = timingMarkdown(timing(job), true);
+  assert.match(md, /0\.000 s in parallel/);
+  assert.ok(md.includes("A  " + ".".repeat(24)));
+  assert.ok(md.includes("B  +" + ".".repeat(23)));
+  assert.ok(md.includes("C  +#" + ".".repeat(22)));
+  assert.match(md, /\| A1 \| 0\.004 \| 0\.004 \| 0\.000 \|/);
+  assert.ok(md.indexOf("| B1 |") < md.indexOf("| C1 |"));
+});
+
+test("Markdown contains no identifiers, wall times or free text even for one call", () => {
+  const job = {
+    startedAt: 1700000000000,
+    deliveredAt: 1700000000001,
+    goal: "private",
+    team: [{ name: "private" }],
+    evidence: [{ value: "private" }],
+    review: { result: "private" },
+    calls: [
+      {
+        i: 4,
+        start: 1700000000000,
+        end: 1700000000001,
+        model: "private",
+        channel: "private",
+      },
+    ],
+  };
+  const trace = timing(job);
+  for (const english of [true, false]) {
+    const md = timingMarkdown(trace, english);
+    assert.doesNotMatch(md, /1700000000|private|https?:|@|!\[/);
+    assert.ok(md.includes("A  " + "#".repeat(24)));
+    assert.ok(md.includes("| A1 | 0.000 | 0.001 | 0.001 |"));
+    assert.ok(md.includes(english ? "1 model call ·" : "1 次模型调用"));
+  }
 });

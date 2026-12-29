@@ -304,6 +304,37 @@ test(
       Number(await slider.inputValue()),
       longest.start - jobs[1].startedAt,
     );
+    const md = p.locator(".shareMarkdown");
+    await p.locator(".shareMarkdown > summary").press("Enter");
+    await md.locator("tbody tr").first().waitFor();
+    assert.equal(await md.locator("tbody tr").count(), 4);
+    const source = md.locator("textarea");
+    const raw = await source.inputValue();
+    assert.match(raw, /4 model calls/);
+    assert.doesNotMatch(raw, /Review A|Review B|Codex|https?:/i);
+    // Exercise the denied clipboard path without changing a real clipboard.
+    await p.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: undefined,
+        configurable: true,
+      }),
+    );
+    await md.locator("button").press("Enter");
+    await md.getByText(/Clipboard unavailable/).waitFor();
+    assert(
+      await source.evaluate(
+        (el) =>
+          el === document.activeElement &&
+          el.selectionStart === 0 &&
+          el.selectionEnd === el.value.length,
+      ),
+    );
+    assert.equal(await source.inputValue(), raw);
+    assert.equal(
+      Number(await slider.inputValue()),
+      longest.start - jobs[1].startedAt,
+    );
+    await p.locator(".shareMarkdown > summary").press("Enter");
     await p.click(".shareMotion summary");
     await p.locator(".shareMotion img[src]").evaluate((el) => el.decode());
     const saving = p.waitForEvent("download");

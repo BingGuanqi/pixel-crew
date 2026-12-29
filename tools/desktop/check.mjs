@@ -109,6 +109,18 @@ async function checkSavedDelivery(page, jobs) {
   await page.locator(".replayScrub").press("End");
   assert.match(await page.innerText(".replayState"), /Delivered/);
   assert(await page.isDisabled('[data-replay="parallel"]'));
+  await page.locator(".shareMarkdown > summary").press("Enter");
+  const report = page.waitForEvent("download");
+  await page.click(".shareMarkdown a");
+  const md = await report;
+  assert.equal(md.suggestedFilename(), "pixel-crew-timeline.md");
+  const content = readFileSync(await md.path(), "utf8");
+  assert.match(content, /1 model call ·/);
+  assert.equal(content, await page.inputValue(".shareMarkdown textarea"));
+  assert.doesNotMatch(
+    content,
+    /one-job-only|Read the packaged manifest|Packaged manifest received|Assistant|https?:/i,
+  );
   await page.locator(".shareMotion summary").press("Enter");
   await page
     .locator(".shareMotion img[src]")

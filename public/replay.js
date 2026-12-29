@@ -229,3 +229,137 @@ export function mountReplay(root, trace, people, english, initial = 0) {
   seek(initial);
   return stop;
 }
+
+// Each column is an equal slice of the whole delivery. Sum intersection
+// lengths so touching calls can fill a slice without implying a gap.
+function ribbon(row, elapsed) {
+  const width = 24;
+  return Array.from({ length: width }, (_, i) => {
+    const left = elapsed * i;
+    const right = left + elapsed;
+    const busy = row.reduce(
+      (total, [a, b]) =>
+        total +
+        Math.max(0, Math.min(right, b * width) - Math.max(left, a * width)),
+      0,
+    );
+    return busy === elapsed ? "#" : busy ? "+" : ".";
+  }).join("");
+}
+
+// Consume only timing()'s numeric output. Never serialize the job or scrape
+// the local replay, which shows employee names and avatars.
+function report(trace, english) {
+  const { elapsed, overlap, rows, count } = trace;
+  const { calls } = replayPlan(trace);
+  const label = (i) => String.fromCharCode(65 + i);
+  const ms = (n) => (n / 1000).toFixed(3);
+  const title = english
+    ? count +
+      (count === 1 ? " model call" : " model calls") +
+      " · " +
+      seconds(elapsed) +
+      " to delivery · " +
+      seconds(overlap) +
+      " in parallel"
+    : count +
+      " 次模型调用 · 交付用时 " +
+      ms(elapsed) +
+      " 秒 · 并行 " +
+      ms(overlap) +
+      " 秒";
+  return {
+    title,
+    chart: rows.map((row, i) => label(i) + "  " + ribbon(row, elapsed)),
+    legend: english
+      ? "Each row is one agent. `#` full interval · `+` partial · `.` no call. Times below are seconds from job start."
+      : "每行代表一名员工。`#` 全段调用 · `+` 部分时段调用 · `.` 无调用。下表从工单开始计时，单位为秒。",
+    headings: english
+      ? ["Call", "Start", "End", "Duration"]
+      : ["调用", "开始", "结束", "耗时"],
+    entries: calls.map((c) => [
+      label(c.lane) + (c.index + 1),
+      ms(c.start),
+      ms(c.end),
+      ms(c.duration),
+    ]),
+    note: english
+      ? "Parallel time counts each instant with two or more active calls once. Delivery excludes queueing and human review."
+      : "并行时间只统计至少两次调用同时进行的时段，重叠部分只算一次。交付用时不含排队和人工验收。",
+  };
+}
+
+function serialize({ title, chart, legend, headings, entries, note }) {
+  const row = (cells) => "| " + cells.join(" | ") + " |";
+  return [
+    "<details>",
+    "<summary>" + title + "</summary>",
+    "",
+    "```text",
+    ...chart,
+    "```",
+    "",
+    legend,
+    "",
+    row(headings),
+    "| --- | ---: | ---: | ---: |",
+    ...entries.map(row),
+    "",
+    note,
+    "",
+    "</details>",
+    "",
+  ].join("\n");
+}
+
+export function timingMarkdown(trace, english) {
+  return serialize(report(trace, english));
+}
+
+export function prepareMarkdown(panel, trace, english) {
+  const source = panel.querySelector("textarea");
+  const data = report(trace, english);
+  const markdown = serialize(data);
+  const preview = panel.querySelector(".mdPreview");
+  function append(parent, tag, text) {
+    const item = document.createElement(tag);
+    if (text !== undefined) item.textContent = text;
+    parent.append(item);
+    return item;
+  }
+  append(preview, "strong", data.title);
+  const chart = append(preview, "div");
+  for (const line of data.chart) append(chart, "code", line);
+  append(preview, "small", data.legend.replaceAll("`", ""));
+  const table = append(preview, "table");
+  table.setAttribute("aria-label", data.title);
+  const head = append(append(table, "thead"), "tr");
+  for (const heading of data.headings)
+    append(head, "th", heading).scope = "col";
+  const body = append(table, "tbody");
+  for (const entry of data.entries) {
+    const row = append(body, "tr");
+    for (const value of entry) append(row, "td", value);
+  }
+  append(preview, "small", data.note);
+  source.value = markdown;
+  panel.querySelector("a").href =
+    "data:text/markdown;charset=utf-8," + encodeURIComponent(markdown);
+  const status = panel.querySelector('[role="status"]');
+  panel.querySelector("button").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(markdown);
+      status.textContent = english
+        ? "Copied. Paste into a GitHub draft and check Preview."
+        : "已复制。粘贴到 GitHub 草稿后可点 Preview 检查。";
+    } catch {
+      if (!panel.isConnected || !panel.open) return;
+      source.closest("details").open = true;
+      source.focus();
+      source.select();
+      status.textContent = english
+        ? "Clipboard unavailable. Copy the selected text manually or download the file."
+        : "无法访问剪贴板。请手动复制选中的内容，或下载文件。";
+    }
+  };
+}

@@ -13,7 +13,7 @@ import {
   typicalRun,
 } from "./planning.js";
 import { revisionDiff } from "./revision.js";
-import { mountReplay } from "./replay.js";
+import { mountReplay, prepareMarkdown } from "./replay.js";
 import { timing, drawTiming, timingSVG } from "./timing.js";
 import { station } from "./monitor.js";
 import { room, desk } from "./office.js";
@@ -1933,6 +1933,8 @@ function revisionPanel(job) {
 function jobFocusKey(el) {
   if (el.tagName === "SUMMARY")
     return "section:" + el.parentElement.dataset.section;
+  if (el.closest(".shareMarkdown") && el.matches("textarea,button"))
+    return "markdown:" + el.tagName;
   if (el.dataset.replay) return "replay:" + el.dataset.replay;
   if (el.matches(".diffRows")) return "revisionRegion";
   if (el.download) return "download:" + el.download;
@@ -2051,9 +2053,21 @@ function showJob(id) {
           (english ? "Replay" : "回放") +
           '</summary><div class="callReplay"></div><small>' +
           tr(
-            "导出图仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，下载不会自动发布。",
+            "导出内容仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，复制和下载均不会发布。",
           ) +
-          '</small><details class="shareMotion" data-section="shareMotion"><summary>' +
+          '</small><details class="shareMarkdown" data-section="shareMarkdown"><summary>' +
+          (english
+            ? "Preview anonymous Markdown for GitHub"
+            : "预览匿名 Markdown · GitHub") +
+          '</summary><section class="mdPreview"></section><details data-section="mdSource"><summary>' +
+          (english ? "View Markdown source" : "查看 Markdown 源码") +
+          '</summary><textarea readonly spellcheck="false" aria-label="' +
+          (english ? "Markdown source" : "Markdown 源码") +
+          '"></textarea></details><div><button type="button" class="primary">' +
+          (english ? "Copy Markdown" : "复制 Markdown") +
+          '</button><a class="secondary" download="pixel-crew-timeline.md">' +
+          (english ? "Download .md" : "下载 .md") +
+          '</a></div><small role="status"></small></details><details class="shareMotion" data-section="shareMotion"><summary>' +
           (english ? "Preview anonymous replay · SVG" : "预览匿名回放 SVG") +
           '</summary><img alt=""><a class="secondary" download="pixel-crew-replay.svg">' +
           (english ? "Download animated SVG" : "下载动态 SVG") +
@@ -2164,6 +2178,7 @@ function showJob(id) {
     const image = panel.querySelector(".shareTiming");
     const canvas = image.querySelector("canvas");
     const motion = panel.querySelector(".shareMotion");
+    const markdown = panel.querySelector(".shareMarkdown");
     let stop;
     const preview = () => {
       if (!panel.open) return stop?.();
@@ -2179,6 +2194,8 @@ function showJob(id) {
           replayPosition,
         );
       }
+      if (markdown.open && !markdown.querySelector("textarea").value)
+        prepareMarkdown(markdown, trace, english);
       const previewImage = motion.querySelector("img");
       if (motion.open && !previewImage.hasAttribute("src")) {
         const url =
@@ -2193,6 +2210,7 @@ function showJob(id) {
       if (image.open && !canvas.hasAttribute("aria-label"))
         drawTiming(canvas, trace, english);
     };
+    markdown.ontoggle = preview;
     motion.ontoggle = preview;
     image.ontoggle = preview;
     panel.ontoggle = preview;
@@ -2204,7 +2222,7 @@ function showJob(id) {
   if (focused) {
     const next = [
       ...dialog.querySelectorAll(
-        "button, summary, a[href], .diffRows, .replayScrub",
+        "button, summary, a[href], .diffRows, .replayScrub, .shareMarkdown textarea",
       ),
     ].find((el) => jobFocusKey(el) === focused);
     const target = next || dialog.querySelector(".dismiss");
