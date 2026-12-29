@@ -255,3 +255,26 @@ test("Simultaneous starts, ends and zero-duration receipts share one stop", () =
   });
   assert.deepEqual(replayStops([{ start: 0, end: 0 }], 1), [0, 1]);
 });
+
+test("Two agents hand off to two others without a four-agent spike", () => {
+  // Deliberately list starts before ends at the shared boundary.
+  const trace = timing({
+    startedAt: 0,
+    deliveredAt: 50,
+    calls: [
+      { i: 2, start: 25, end: 50 },
+      { i: 3, start: 25, end: 50 },
+      { i: 0, start: 0, end: 25 },
+      { i: 1, start: 0, end: 25 },
+    ],
+  });
+  const { calls, peak, atPeak } = replayPlan(trace);
+  const active = (ms) => callsAt(calls, ms).map((call) => call.lane);
+  assert.deepEqual(active(24), [0, 1]);
+  assert.deepEqual(active(25), [2, 3]);
+  assert.deepEqual(active(50), []);
+  assert.equal(peak, 2);
+  assert.equal(atPeak, 0);
+  assert.equal(trace.overlap, 50);
+  assert.deepEqual(replayStops(calls, trace.elapsed), [0, 25, 50]);
+});
