@@ -14,7 +14,7 @@
 | Wrong project or missing manifest | Launch with `--project .` from the folder containing package.json. Check that the file is valid JSON with string-valued scripts and dependency declarations. Choose **How to fix → Check again** after saving. If you changed folders, stop the old office and restart it in the correct one. |
 | A task stays queued | Check the start time, the pause control and any running job. Pixel Crew takes one job at a time. Parallel steps run inside a job. |
 | A provider is missing | Open employee Settings and look for a providers.json warning. #2 means the second entry. Check that models is an array such as `["model-id"]`. Refresh after saving. Restart from the updated terminal if you changed an environment variable. [Configuration example](setup.md#provider-options) |
-| Test model says “Could not start” | In the terminal that launches Pixel Crew, try the command shown (`codex --version` or `claude --version`). Check installation and PATH, then restart the office. To keep the draft open, choose **Change model → Set up local chat** in the current source build. Use [a trusted local service](setup.md#local-chat). Switching the form makes no request. Choose **Apply to job** for this order only. |
+| Test model says “Could not start” | In the terminal that launches Pixel Crew, try the command shown (`codex --version` or `claude --version`). Check installation and PATH, then restart the office. To keep the draft open, choose **Change model → Set up local chat** in v0.17.2 or later. Use [a trusted local service](setup.md#local-chat). Switching the form makes no request. Choose **Apply to job** for this order only. |
 | A model job fails | Open the failed job and its timeline. For a missing CLI, check that `codex --version` or `claude --version` works in the launch terminal. In Team, open the affected agent’s Settings and use Test model. A test can incur charges. |
 | A model test times out | Check the [retry details](setup.md#check-before-dispatch). An HTTP 5xx during a retry points to a service or gateway error. Try again later. For 429, check rate limits and quota. For 401 or 403, check sign-in and model permissions. A timeout alone does not identify the cause. |
 | A model test works but a task fails | A test checks a short response. A job may need structured output or longer context. Try one agent with a short public task, no skills and tools off. [Check protocol and model settings](setup.md#provider-options). |
@@ -39,7 +39,7 @@
 | 项目不对或清单缺失 | 在 package.json 所在目录给 npx 命令加上 `--project .`。检查 JSON 格式、脚本和依赖声明是否为字符串，保存后点「查看原因 → 重新检查」。选错目录时，先停止服务，再从正确的目录启动。 |
 | 任务一直排队 | 核对启动时间、暂停状态和正在运行的任务。工单逐张处理，组员在同一张工单内并行。 |
 | 找不到模型通道 | 打开员工配置，查看 providers.json 提示。#2 指数组中第二条。models 要写成 `["model-id"]` 这样的数组。修正后点「重新采集」。若修改了环境变量，请在已更新变量的终端重启。[配置示例](setup.md#provider-options) |
-| 实测提示「无法启动」 | 在启动办公室的终端运行界面显示的 `codex --version` 或 `claude --version`，检查安装和 PATH 后重启办公室。若要保留当前草稿，使用最新版源码时可点「本单换模型 → 配置本机模型」，填写[可信的本机服务](setup.md#本机模型)。切换表单不会发请求，点「应用到本单」只影响这张工单。 |
+| 实测提示「无法启动」 | 在启动办公室的终端运行界面显示的 `codex --version` 或 `claude --version`，检查安装和 PATH 后重启办公室。若要保留当前草稿，在 v0.17.2 及以上版本点「本单换模型 → 配置本机模型」，填写[可信的本机服务](setup.md#本机模型)。切换表单不会发请求，点「应用到本单」只影响这张工单。 |
 | 模型任务失败 | 打开任务和执行时间线。命令找不到时在启动终端核对 `codex --version` 或 `claude --version`。进入「员工管理」中对应员工的配置，点击「实测此模型」。测试可能产生费用。 |
 | 模型实测超时 | 查看[重试详情](setup.md#派单前核对)。重试时出现 HTTP 5xx 表示服务或网关报错，建议稍后再试。429 先查频率和额度，401 或 403 先查登录和模型权限。只有超时提示时，还不能判断原因。 |
 | 模型实测通过，任务仍失败 | 短回复测试不能覆盖结构化输出和长上下文。先用单名员工、公开短任务、无技能和关闭工具的组合排查，再核对[协议和模型配置](setup.md#provider-options)。 |

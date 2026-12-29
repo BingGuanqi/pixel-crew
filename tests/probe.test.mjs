@@ -179,6 +179,10 @@ test(
       await english.innerText("#routeState"),
       /Exit code 1 · 403.*retry triggered by HTTP 429.*model permissions/,
     );
+    assert.doesNotMatch(
+      await english.innerText("#routeState"),
+      /retry later|quota reached/,
+    );
     await english.fill("[name=model]", "limited");
     assert.match(await english.innerText("#routeState"), /rate limit/);
     await english.fill("[name=model]", "login");
