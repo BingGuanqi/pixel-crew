@@ -60,6 +60,8 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 **Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.7.1)
 
+On the main branch, open [the guide](public/guide.html) locally in a browser or select **Offline guide** in Settings. ZIPs built from main include `START-HERE.html`. The v0.7.1 download predates this guide.
+
 <details>
 <summary>Run from source (separate .data/ directory)</summary>
 

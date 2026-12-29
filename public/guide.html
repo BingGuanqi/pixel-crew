@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Pixel Crew · Offline guide / 离线指南</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f6fc;
+        color: #262343;
+        font:
+          16px/1.6 system-ui,
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      main {
+        max-width: 860px;
+        padding: 24px 24px 48px;
+        margin: auto;
+      }
+      #zh:not(:target),
+      #zh:target ~ #en {
+        display: none;
+      }
+      header,
+      footer,
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 0 0 18px;
+      }
+      header b {
+        font-size: 19px;
+        letter-spacing: -0.5px;
+      }
+      a {
+        color: #4f36c2;
+        text-underline-offset: 4px;
+      }
+      header a {
+        padding: 6px 14px;
+        background: white;
+        border: 1px solid #d5cef5;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .hero {
+        border-radius: 20px;
+        background: #292349;
+        color: white;
+        padding: 28px 30px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero svg {
+        width: 186px;
+        position: absolute;
+        bottom: 0;
+        right: 16px;
+      }
+      .hero div {
+        max-width: calc(100% - 180px);
+      }
+      .hero p {
+        color: #dfddfe;
+      }
+      .hero b {
+        font:
+          600 12px ui-monospace,
+          monospace;
+        color: #8bf3d3;
+        letter-spacing: 2px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 4vw, 34px);
+        letter-spacing: -0.8px;
+        line-height: 1.2;
+        margin: 8px 0 12px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 22px 0 10px;
+      }
+      article {
+        padding: 21px 24px;
+        background: white;
+        border: 1px solid #e1e0ef;
+        border-radius: 16px;
+        margin-top: 14px;
+      }
+      h3 {
+        font-size: 18px;
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        margin: 0 0 10px;
+      }
+      h3 span {
+        color: #5b40cb;
+        background: #eeeaff;
+        border-radius: 8px;
+        padding: 4px 8px;
+        font:
+          bold 14px ui-monospace,
+          monospace;
+      }
+      p {
+        font-size: 15px;
+        color: #484668;
+      }
+      p + p {
+        margin-top: 10px;
+      }
+      article strong {
+        color: #292149;
+      }
+      code {
+        font:
+          14px/1.5 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        color: #4836a0;
+      }
+      .cmd {
+        display: block;
+        padding: 11px 14px;
+        border-radius: 10px;
+        margin: 10px 0;
+        color: #c7f9df;
+        background: #25253b;
+        user-select: all;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      details {
+        border-top: 1px solid #dcdbea;
+        padding: 11px 2px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        padding: 9px 0;
+      }
+      footer {
+        margin-top: 18px;
+        font-size: 13px;
+        color: #635d83;
+      }
+      footer a {
+        font-weight: 600;
+      }
+      aside {
+        background: #e3f7f0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #1e6552;
+        margin-top: 12px;
+      }
+      @media (max-width: 660px) {
+        main {
+          padding: 15px;
+        }
+        .hero {
+          padding: 20px;
+        }
+        .hero div {
+          max-width: none;
+        }
+        .hero svg {
+          display: none;
+        }
+        article {
+          padding: 16px;
+        }
+        .steps {
+          display: block;
+        }
+        h3 {
+          font-size: 17px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        article,
+        details {
+          break-inside: avoid;
+        }
+        .hero {
+          background: none;
+          color: inherit;
+        }
+        .hero p,
+        .hero b {
+          color: inherit;
+        }
+        .hero svg {
+          display: none;
+        }
+        .hero div {
+          max-width: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <defs>
+        <symbol id="desk" viewBox="0 0 90 68">
+          <g shape-rendering="crispEdges">
+            <path fill="#484067" d="M2 63h86v5H2zM8 50h73v12H8z" />
+            <path
+              fill="#9684e8"
+              d="M8 49h74v4H8zM11 53h5v15h-5zM74 53h5v15h-5z"
+            />
+            <path
+              fill="#e6d8ff"
+              d="M8 47h74v3H8zM42 21h32v21H42zM55 42h5v4h-5zM51 46h14v1H51z"
+            />
+            <path fill="#35295c" d="M44 23h28v16H44z" />
+            <path
+              fill="#7ef4ca"
+              d="M48 26h6v2h-6zM48 30h17v2H48zM48 34h12v2H48zM67 40h3v1h-3z"
+            />
+            <path
+              fill="#75d9b7"
+              d="M19 22h13v2h4v3h3v13h-3v3h-3v3H18v-2h-4v-3h-3V28h3v-4h5zM17 46h16v2H17z"
+            />
+            <path fill="#2a2048" d="M19 29h13v2h4v8H17v-8h2z" />
+            <path fill="white" d="M22 32h2v4h-2zM30 32h2v4h-2z" />
+            <path
+              fill="#ffce79"
+              d="M22 17h5v4h-5zM24 21h1v2h-1zM73 41h6v6h-6zM45 9h2v6h-2zM43 11h6v2h-6zM81 15h2v6h-2zM79 17h6v2h-6z"
+            />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+    <main id="zh" lang="zh-CN">
+      <header><b>Pixel Crew</b><a href="#en" lang="en">English</a></header>
+      <section class="hero">
+        <div>
+          <b>离线指南 · NODE.JS 24</b>
+          <h1>验收你的第一张工单</h1>
+          <p>
+            用自带项目生成快照，核对证据，再决定是否批准。无需账号、模型密钥或网络连接。
+          </p>
+        </div>
+        <svg aria-hidden="true" viewBox="0 0 90 68"><use href="#desk" /></svg>
+      </section>
+      <article>
+        <h3><span>01</span>打开本地办公室</h3>
+        <p>
+          已在办公室里？直接看第 2 步。请先安装 Node.js
+          24。源码用户在仓库根目录执行 <code>npm start</code>。桌面版请完整解压
+          ZIP。Windows 双击 <code>Start.cmd</code>，macOS 双击
+          <code>Start.command</code>，Linux 在解压目录运行
+          <code>sh Start.command</code>。
+        </p>
+        <p>
+          脚本未签名。确认文件可信后，也可以在包含启动文件的目录中运行以下命令。
+        </p>
+        <code class="cmd">node office/cli.mjs</code>
+        <p>
+          保持终端开启，打开它打印的本机地址，通常是
+          <code>http://127.0.0.1:4321</code>。按 Ctrl+C 停止服务。
+        </p>
+      </article>
+      <div class="steps">
+        <article>
+          <h3><span>02</span>生成快照</h3>
+          <p>
+            点击<strong>「生成快照」→「生成工作单」</strong>。也可从「派发任务」选择「项目快照」。这里只读取项目清单，不执行启动和测试脚本。
+          </p>
+        </article>
+        <article>
+          <h3><span>03</span>核对后验收</h3>
+          <p>
+            在交付内容中查找 <code>pixel-crew</code> 和脚本名
+            <code>start</code
+            >、<code>test</code>。核对无误后点<strong>「批准完成」</strong>，在「任务记录」里查看已完成的工单。
+          </p>
+        </article>
+      </div>
+      <aside>
+        已指定自己的项目时，请对照该项目的
+        package.json。顶栏齿轮面板底部显示办公室自身的版本。
+      </aside>
+      <h2>遇到问题？</h2>
+      <details>
+        <summary>找不到 Node.js，或端口已被占用</summary>
+        <p>
+          用 <code>node --version</code> 确认终端能找到 Node.js
+          24。若已有办公室在运行，使用原终端的网址。其他程序占用端口时，可换一个空闲端口。
+        </p>
+        <code class="cmd">node office/cli.mjs --port 4323</code>
+      </details>
+      <details>
+        <summary>重新打开后找不到工单</summary>
+        <p>
+          ZIP 和 npx 默认共用 <code>~/.pixel-crew</code>，Windows 为
+          <code>%USERPROFILE%\.pixel-crew</code>。源码版
+          <code>npm start</code> 使用仓库内的
+          <code>.data</code>。请核对原来的账号、<code>--data</code> 和
+          <code>--github</code>。GitHub 模式按仓库单独保存。
+        </p>
+      </details>
+      <details>
+        <summary>怎么检查自己的项目？</summary>
+        <p>
+          先停止旧服务，再从解压目录执行以下命令，替换为包含 package.json
+          的目录。快照不会运行项目脚本。
+        </p>
+        <code class="cmd">node office/cli.mjs --project "../my project"</code>
+      </details>
+      <details>
+        <summary>什么时候需要联网？</summary>
+        <p>
+          使用 npx、查询 GitHub
+          或访问远程模型可能需要网络。模型任务可能产生费用，并发送目标、技能正文和工具回执。确认模型和数据范围后再派单。本机数据明文保存，勿公开数据目录或转发端口。
+        </p>
+      </details>
+      <footer>
+        <span>Pixel Crew · MIT</span
+        ><a
+          href="https://github.com/BingGuanqi/pixel-crew/blob/main/README.zh-CN.md"
+          rel="noreferrer noopener"
+          target="_blank"
+          >联网查看完整文档 ↗</a
+        >
+      </footer>
+    </main>
+    <main id="en" lang="en">
+      <header><b>Pixel Crew</b><a href="#zh" lang="zh-CN">中文</a></header>
+      <section class="hero">
+        <div>
+          <b>OFFLINE GUIDE · NODE.JS 24</b>
+          <h1>Review your first job</h1>
+          <p>
+            Take a snapshot of the bundled project, check the evidence and
+            approve the result. No account, API key or internet access needed.
+          </p>
+        </div>
+        <svg aria-hidden="true" viewBox="0 0 90 68"><use href="#desk" /></svg>
+      </section>
+      <article>
+        <h3><span>01</span>Open the local office</h3>
+        <p>
+          Already in the office? Skip to step 2. Install Node.js 24. From a
+          source checkout, run <code>npm start</code> in the repository root.
+          For the desktop ZIP, extract the whole folder. Double-click
+          <code>Start.cmd</code> on Windows or <code>Start.command</code> on
+          macOS. On Linux, run <code>sh Start.command</code> from the extracted
+          folder.
+        </p>
+        <p>
+          The launchers are unsigned. After reviewing the files, you can also
+          start from the folder containing the launchers with this command.
+        </p>
+        <code class="cmd">node office/cli.mjs</code>
+        <p>
+          Keep the terminal open and visit its printed address, usually
+          <code>http://127.0.0.1:4321</code>. Press Ctrl+C to stop.
+        </p>
+      </article>
+      <div class="steps">
+        <article>
+          <h3><span>02</span>Create a snapshot</h3>
+          <p>
+            Click <strong>Create snapshot → Run</strong> or choose
+            <strong>New job → Project snapshot</strong>. This reads the project
+            manifest. It does not run the startup or test scripts.
+          </p>
+        </article>
+        <article>
+          <h3><span>03</span>Check the evidence</h3>
+          <p>
+            Look for <code>pixel-crew</code> and the scripts
+            <code>start</code> and <code>test</code> in the delivery. Click
+            <strong>Approve</strong> if they match. Reopen the completed record
+            in <strong>Jobs</strong>.
+          </p>
+        </article>
+      </div>
+      <aside>
+        If you selected your own project, compare the snapshot with its
+        package.json. The gear panel shows the office version at the bottom.
+      </aside>
+      <h2>Need help?</h2>
+      <details>
+        <summary>Node is missing or the port is busy</summary>
+        <p>
+          Run <code>node --version</code> to check that Node.js 24 is on your
+          path. If another office is running, use the address from its terminal.
+          If another app is using the port, choose an available one.
+        </p>
+        <code class="cmd">node office/cli.mjs --port 4323</code>
+      </details>
+      <details>
+        <summary>My jobs are missing after a restart</summary>
+        <p>
+          The ZIP and npx share <code>~/.pixel-crew</code> by default. Windows
+          uses <code>%USERPROFILE%\.pixel-crew</code>. Running
+          <code>npm start</code> from source uses <code>.data</code> in the
+          checkout. Check your original account, <code>--data</code> and
+          <code>--github</code> options. GitHub mode uses a separate office for
+          each repository.
+        </p>
+      </details>
+      <details>
+        <summary>How do I check my own project?</summary>
+        <p>
+          Stop the old office. From the extracted folder, run the command below
+          with the path to the folder containing your package.json.
+        </p>
+        <code class="cmd">node office/cli.mjs --project "../my project"</code>
+      </details>
+      <details>
+        <summary>When do I need a connection?</summary>
+        <p>
+          npx, GitHub checks and remote models may require internet access.
+          Model jobs can cost money and send the goal, skill text and tool
+          receipts to a provider. Check the recipients before dispatching. Data
+          is stored in plain text. Keep your data folder private and do not
+          forward the port.
+        </p>
+      </details>
+      <footer>
+        <span>Pixel Crew · MIT</span
+        ><a
+          href="https://github.com/BingGuanqi/pixel-crew"
+          rel="noreferrer noopener"
+          target="_blank"
+          >Full documentation online ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

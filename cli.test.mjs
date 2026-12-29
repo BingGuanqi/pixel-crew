@@ -11,6 +11,7 @@ import {
   mkdirSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { checkDocs } from "./tools/desktop/docs.mjs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
@@ -33,11 +34,18 @@ test(
     const [pkg] = JSON.parse(
       npm("pack", "--ignore-scripts", "--json", "--pack-destination", home),
     );
-    for (const { path } of pkg.files)
+    const included = new Set(pkg.files.map(({ path }) => path));
+    const docs = JSON.parse(readFileSync("package.json", "utf8")).files.filter(
+      (name) => /^docs\/[a-z0-9-]+\.(md|png|gif)$/.test(name),
+    );
+    for (const doc of docs) assert(included.has(doc), doc);
+    for (const { path } of pkg.files) {
+      if (docs.includes(path)) continue;
       assert.match(
         path,
-        /^(LICENSE|LUCIDE-LICENSE\.txt|icons\.json|README(\.zh-CN)?\.md|package\.json|[a-z]+\.mjs|public\/[\w.-]+\.(css|html|js)|skills\/crew-audit\/(SKILL.md|tools.mjs))$/,
+        /^(CONTRIBUTING\.md|LICENSE|LUCIDE-LICENSE\.txt|icons\.json|README(\.zh-CN)?\.md|package\.json|[a-z]+\.mjs|public\/[\w.-]+\.(css|html|js)|skills\/crew-audit\/(SKILL.md|tools.mjs))$/,
       );
+    }
     npm(
       "install",
       "--prefix",
@@ -55,7 +63,9 @@ test(
       npm("exec", "--offline", "--prefix", home, "--", "pixel-crew", "--help"),
       /--project/,
     );
-    const bin = join(home, "node_modules", "pixel-crew", "cli.mjs");
+    const installed = join(home, "node_modules", "pixel-crew");
+    checkDocs(installed);
+    const bin = join(installed, "cli.mjs");
     const options = {
       cwd: home,
       env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH },

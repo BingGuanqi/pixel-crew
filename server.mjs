@@ -509,6 +509,7 @@ office
         if (
           [
             "/index.html",
+            "/guide.html",
             "/app.js",
             "/i18n.js",
             "/planning.js",

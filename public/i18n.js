@@ -37,8 +37,6 @@ const translations = {
     "Only anonymous labels, call counts and relative times. Delivery time excludes queueing and human review. Preview before downloading. Nothing is posted.",
   排查指南: "Troubleshooting",
   "在 GitHub 反馈": "Feedback on GitHub",
-  "只打开公开页面，不附加工单。提交前请移除私人信息。":
-    "Public links only. No job data attached. Remove private details before posting.",
   排查这次失败: "What to check",
   "检查项目清单或计划文件，在来源与设置中重新采集。":
     "Check the manifest or plans file, then refresh your sources in Settings.",

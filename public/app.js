@@ -1479,6 +1479,11 @@ function helpLinks() {
         esc(state.officeVersion) +
         "</strong>"
       : "") +
+    '<a href="/guide.html#' +
+    (english ? "en" : "zh") +
+    '" target="_blank" rel="noreferrer noopener">' +
+    (english ? "Offline guide" : "离线指南") +
+    " ↗</a>" +
     '<a href="https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md' +
     (english ? "" : "#中文排查指南") +
     '" target="_blank" rel="noreferrer noopener">' +
@@ -1488,7 +1493,9 @@ function helpLinks() {
     '" target="_blank" rel="noreferrer noopener">' +
     tr("在 GitHub 反馈") +
     " ↗</a><small>" +
-    tr("只打开公开页面，不附加工单。提交前请移除私人信息。") +
+    (english
+      ? "The guide opens locally. GitHub links omit job data. Remove private details before posting."
+      : "离线指南在本机打开。GitHub 链接不附加工单，提交前请移除私人信息。") +
     "</small></div>"
   );
 }

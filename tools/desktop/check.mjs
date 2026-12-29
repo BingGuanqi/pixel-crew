@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { checkDocs } from "./docs.mjs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const win = process.platform === "win32";
@@ -24,7 +26,7 @@ try {
     const source = resolve(process.argv[2]);
     execFileSync(
       python,
-      ["tools/desktop/build.py", source, zip, process.argv[3]],
+      ["-B", "tools/desktop/build.py", source, zip, process.argv[3]],
       { stdio: "inherit" },
     );
   } else {
@@ -39,13 +41,22 @@ try {
       },
     ).trim();
     const source = join(root, file);
+    const slim = join(root, "cli.tgz");
     execFileSync(
       python,
-      ["tools/desktop/build.py", source, zip, hash(source)],
+      [
+        "-B",
+        "tools/desktop/build.py",
+        source,
+        zip,
+        hash(source),
+        "--cli",
+        slim,
+      ],
       { stdio: "inherit" },
     );
     if (release) {
-      execFileSync(python, ["tools/desktop/compare.py", source, zip, release], {
+      execFileSync(python, ["tools/desktop/compare.py", slim, zip, release], {
         stdio: "inherit",
       });
       const board = join(root, "board.html");
@@ -57,6 +68,39 @@ try {
       );
       console.log("pixel-crew-actions.html matched");
     }
+    const target = join(root, "installed");
+    const input = release ? join(release, "pixel-crew.tgz") : slim;
+    copyFileSync(input, join(root, "install.tgz"));
+    const args = [
+      "install",
+      "--prefix",
+      "installed",
+      "--offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "install.tgz",
+    ];
+    execFileSync(
+      win ? "cmd.exe" : "npm",
+      win ? ["/d", "/c", "npm " + args.join(" ")] : args,
+      { cwd: root, stdio: "inherit" },
+    );
+    const installed = join(target, "node_modules", "pixel-crew");
+    checkDocs(installed, true);
+    const version = JSON.parse(readFileSync("package.json")).version;
+    assert.equal(
+      execFileSync(
+        process.execPath,
+        [join(installed, "cli.mjs"), "--version"],
+        { encoding: "utf8" },
+      ).trim(),
+      version,
+    );
+    assert.equal(
+      readFileSync(join(installed, "public/guide.html"), "utf8"),
+      readFileSync("public/guide.html", "utf8"),
+    );
   }
   const launchZip = release ? join(release, "pixel-crew-desktop.zip") : zip;
   if (win) execFileSync(python, ["-m", "zipfile", "-e", launchZip, root]);
@@ -77,6 +121,36 @@ try {
       pkg.version,
     );
   browser = await chromium.launch();
+  if (verifyVersion) {
+    checkDocs(join(dir, "office"));
+    const guide = await browser.newPage({
+      offline: true,
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 820 },
+    });
+    const requests = [];
+    guide.on("request", (r) => {
+      if (!r.url().startsWith("file:")) requests.push(r.url());
+    });
+    await guide.goto(pathToFileURL(join(dir, "START-HERE.html")).href);
+    for (const lang of ["en", "zh"]) {
+      await guide.locator("#" + lang).waitFor();
+      assert(
+        await guide.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      const summary = guide.locator("main:visible summary").first();
+      await summary.press("Enter");
+      assert.equal(
+        await guide.locator("main:visible details[open]").count(),
+        1,
+      );
+      await guide.locator("header a:visible").click();
+    }
+    await guide.close();
+    assert.deepEqual(requests, []);
+  }
   let approved;
   for (const locale of ["zh-CN", "en-US"]) {
     const [cmd, ...args] = win
@@ -128,6 +202,15 @@ try {
           await page.innerText("dialog .officeVersion"),
           "Pixel Crew v" + pkg.version,
         );
+        const lang = locale === "zh-CN" ? "zh" : "en";
+        const link = page.locator('dialog a[href="/guide.html#' + lang + '"]');
+        const [help] = await Promise.all([
+          page.waitForEvent("popup"),
+          link.click(),
+        ]);
+        await help.locator("#" + lang).waitFor({ timeout: 5000 });
+        assert.equal(help.url(), url + "/guide.html#" + lang);
+        await help.close();
         await page.click("dialog [data-a=close]");
       }
       if (!approved) {

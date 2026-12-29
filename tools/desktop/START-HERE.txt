@@ -4,6 +4,11 @@ Pixel Crew  /  像素办公室
 Requires Node.js 24 on PATH. Extract the entire ZIP before opening.
 需要已安装 Node.js 24，且终端能找到 node 命令。请先完整解压。
 
+If your ZIP includes START-HERE.html, open it for the offline guide.
+For model setup and troubleshooting see office/docs/setup.md and help.md.
+如果解压后有 START-HERE.html，双击即可查看离线指南。
+模型配置和排查步骤见 office/docs 目录中的 setup.md 和 help.md。
+
 Windows     Start.cmd
 macOS       Start.command
 Linux       sh Start.command

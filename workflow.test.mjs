@@ -141,6 +141,7 @@ test(
         .locator(".helpLinks a")
         .evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
       [
+        "/guide.html#zh",
         "https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md#中文排查指南",
         "https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml",
       ],
@@ -279,6 +280,7 @@ test(
           .locator(".helpLinks a")
           .evaluateAll((links) => links.map((a) => [a.href, a.rel])),
         [
+          [url + "/guide.html#en", "noreferrer noopener"],
           [
             "https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md",
             "noreferrer noopener",

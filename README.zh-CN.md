@@ -58,6 +58,8 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew
 
 **确认办公室版本**　点击顶栏齿轮，底部会显示正在运行的 Pixel Crew 版本。查看其他项目时，快照里的版本号属于该项目。也可以在 ZIP 解压目录执行 `node office/cli.mjs --version`，无需启动服务。[版本说明](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.7.1)
 
+使用 main 分支时，可在浏览器里打开本地的[启动指南](public/guide.html)，或在设置里点「离线指南」。从 main 构建的 ZIP 根目录有 `START-HERE.html`，已发布的 v0.7.1 尚未包含这份指南。
+
 <details>
 <summary>从源码运行（独立使用仓库内的 .data/ 目录）</summary>
 

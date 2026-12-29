@@ -6,30 +6,58 @@ from pathlib import Path
 import re
 import tarfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from compact import compact_archive, compact_text
 
 HERE = Path(__file__).resolve().parent
 FILES = re.compile(
-    r'package/(?:LICENSE|LUCIDE-LICENSE\.txt|README(?:\.zh-CN)?\.md|'
+    r'package/(?:CONTRIBUTING\.md|LICENSE|LUCIDE-LICENSE\.txt|README(?:\.zh-CN)?\.md|'
     r'(?:icons|package)\.json|[a-z]+\.mjs|public/[\w-]+\.(?:js|html|css)|'
     r'skills/crew-audit/(?:SKILL\.md|tools\.mjs))'
 )
 
 
-def build(source, output, digest):
+# Use the checked-out package allowlist, never the downloaded package's file list.
+DOCS = {
+    "package/" + item
+    for item in json.loads((HERE.parent.parent / "package.json").read_text(encoding="utf8"))["files"]
+    if re.fullmatch(r"docs/[a-z0-9-]+\.(md|png|gif)", item)
+}
+
+
+def build(source, output, digest, cli=None):
     if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
         raise ValueError("Unexpected tarball SHA-256")
-    entries = {}
+    entries, modes = {}, {}
     with tarfile.open(source, 'r:gz') as archive:
         for member in archive:
-            if not member.isfile() or not FILES.fullmatch(member.name):
+            if not member.isfile() or (member.name not in DOCS and not FILES.fullmatch(member.name)):
                 raise ValueError(member.name)
-            name = 'office/' + member.name.removeprefix('package/')
+            name = member.name.removeprefix('package/')
             if name in entries:
                 raise ValueError(name)
             entries[name] = archive.extractfile(member).read()
-    pkg = json.loads(entries['office/package.json'])
-    if pkg['name'] != 'pixel-crew' or pkg.get('dependencies') or 'office/cli.mjs' not in entries:
+            modes[name] = member.mode & 0o777
+    pkg = json.loads(entries['package.json'])
+    if pkg['name'] != 'pixel-crew' or pkg.get('dependencies') or 'cli.mjs' not in entries:
         raise ValueError("Expected a self-contained Pixel Crew package")
+    if 'public/guide.html' in entries:
+        # Rebuilding a desktop ZIP from the lightweight CLI archive requires
+        # matching, explicitly listed docs in this checkout.
+        for name in ['README.md', 'README.zh-CN.md', *sorted(
+            item.removeprefix('package/') for item in DOCS
+        )]:
+            full = (HERE.parent.parent / name).read_bytes()
+            if name.endswith('.md'):
+                if entries.get(name) not in (full, compact_text(name, full)):
+                    raise ValueError('Mismatched documentation: ' + name)
+            elif entries.get(name, full) != full:
+                raise ValueError('Mismatched media: ' + name)
+            entries[name] = full
+    if cli:
+        compact_archive(entries, modes, cli)
+    entries = {'office/' + name: data for name, data in entries.items()}
+    if 'office/public/guide.html' in entries:
+        entries['START-HERE.html'] = entries['office/public/guide.html']
     for name in ['Start.cmd', 'Start.command', 'START-HERE.txt']:
         text = (HERE / name).read_text(encoding='utf8')
         entries[name] = (text.replace('\n', '\r\n') if name.endswith('.cmd') else text).encode()
@@ -47,5 +75,6 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('sha256')
+    parser.add_argument('--cli', type=Path, help='Also write a lightweight command-line tarball')
     args = parser.parse_args()
-    build(args.source, args.output, args.sha256)
+    build(args.source, args.output, args.sha256, args.cli)

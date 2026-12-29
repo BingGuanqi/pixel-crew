@@ -24,14 +24,18 @@ Run `node --test compare.test.mjs` with Playwright Chromium installed to check o
 
 ## Offline desktop ZIP
 
-The ZIP wraps the approved npm tarball with the three files in `tools/desktop/` named `Start.cmd`, `Start.command` and `START-HERE.txt`. Users only need Node.js 24. Building the ZIP requires Python 3.9 or newer.
-
-Download `pixel-crew.tgz` from the intended release. Use the SHA-256 of the **TGZ** from that release to check the input. For v0.5.2, run these commands from the repository root with the download in the parent folder. On Windows use `python` in place of `python3`.
+The ZIP includes launchers, a bilingual browser guide and the documentation with screenshots and replays. The CLI archive keeps the guide and text, linking to media on GitHub. Both run on Node 24. Build both from the same clean checkout using Python 3.9+ and Node 24. On macOS or Linux, run from the repository root with fresh output directories
 
 ```sh
-python3 tools/desktop/build.py ../pixel-crew.tgz ../pixel-crew-desktop.zip 0a4476b1a3970a64faf3131cad9fc608f894bd64ae740f4e01787632c4a27b04
-node tools/desktop/check.mjs ../pixel-crew.tgz 0a4476b1a3970a64faf3131cad9fc608f894bd64ae740f4e01787632c4a27b04
+mkdir -p ../stage ../assets
+archive=../stage/$(npm pack --ignore-scripts --silent --pack-destination ../stage)
+digest=$(node -e "process.stdout.write(require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(process.argv[1])).digest('hex'))" "$archive")
+python3 -B tools/desktop/build.py "$archive" ../assets/pixel-crew-desktop.zip "$digest" --cli ../assets/pixel-crew.tgz
+node tools/actions/build.mjs ../assets/pixel-crew-actions.html
+node tools/desktop/check.mjs --release ../assets
 ```
+
+To rebuild only the ZIP from a published CLI archive, check out the matching release tag for its launchers and media. Run `python3 -B tools/desktop/build.py ../pixel-crew.tgz ../pixel-crew-desktop.zip SHA256` with the published SHA-256 of the TGZ. Use `python` on Windows. Keep the list of documentation files in `package.json` explicit.
 
 Run `node tools/desktop/check.mjs` without arguments to check a fresh pack of the working tree. The test launches the native script in an isolated home directory, approves a local snapshot in Chromium, restarts the office and verifies the same approval. The test uses the system unzip tool on macOS and Linux. It does not cover OS-specific download warnings or code signing.
 
