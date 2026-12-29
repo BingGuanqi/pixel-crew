@@ -1908,3 +1908,70 @@ html:lang(en) .slot > div:first-child b {
     flex: 1;
   }
 }
+.revisionDiff,
+.revisionNotice {
+  margin-block: 14px;
+  border: 1px solid #d8d5f1;
+  border-radius: 12px;
+  background: #f8f7ff;
+  color: #3b356e;
+}
+.revisionDiff summary {
+  padding: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.revisionDiff summary b {
+  color: #6244c2;
+  display: inline-block;
+  font-weight: 500;
+}
+.revisionNotice {
+  padding: 13px;
+  display: grid;
+  gap: 6px;
+  background: #fff9eb;
+  color: #714708;
+  border-color: #ead9ac;
+}
+.revisionDiff small {
+  display: block;
+  padding: 10px 14px;
+}
+.diffRows {
+  overflow: auto;
+  max-height: 34vh;
+  border-top: 1px solid #e0def1;
+  border-radius: 0 0 12px 12px;
+  background: white;
+  color: #444962;
+}
+.diffRows > div {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 4px;
+  padding: 6px 10px 6px 4px;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+}
+.diffRows span {
+  text-align: center;
+  font-weight: bold;
+  user-select: none;
+}
+.diffRows code {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 1.6em;
+}
+.diffRows .added {
+  background: #e3f8ee;
+  color: #116244;
+}
+.diffRows .removed {
+  background: #ffeded;
+  color: #972a44;
+}

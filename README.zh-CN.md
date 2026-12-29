@@ -29,6 +29,22 @@
 
 </details>
 
+<details>
+<summary><strong>退回后，员工到底改了什么？</strong> · 对照一次真实返工</summary>
+
+另一张工单里，质量保障部列出了两个脚本。退回时要求保留第一行，再说明回执能否证明脚本运行过。
+
+```diff
+ Scripts start, test
++The receipts do not show whether either script was run.
+```
+
+员工按要求补了一行，说明现有回执无法证明脚本执行过。如果验收条件是成功启动，还需要实际运行记录。这张工单仍待人工验收。
+
+[查看交付截图](docs/revision-zh.png) · [核对两轮调用并复现返工](docs/handoff.md#验收返工单)
+
+</details>
+
 | 想先试什么 | 从这里开始 |
 | --- | --- |
 | 在本机验收一张工单 | [启动办公室](#先跑一张真实工单) · Node.js 24，无需模型 |

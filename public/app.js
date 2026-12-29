@@ -10,6 +10,7 @@ import {
   duration as formatTime,
   typicalRun,
 } from "./planning.js";
+import { revisionDiff } from "./revision.js";
 import { timing, drawTiming } from "./timing.js";
 import { station } from "./monitor.js";
 import { room, desk } from "./office.js";
@@ -1574,6 +1575,74 @@ function failureHelp(job) {
     "</section>"
   );
 }
+function revisionPanel(job) {
+  const diff = revisionDiff(job, list);
+  if (!diff) return "";
+  const title = english ? "Compare deliveries" : "退回后改了什么";
+  const messages = english
+    ? {
+        same: "Delivery text is unchanged. Check the request before approving.",
+        endings: "Only the line endings changed.",
+        missing: "The previous delivery is unavailable for comparison.",
+        large:
+          "Too long for an inline comparison. Open the previous delivery to compare.",
+      }
+    : {
+        same: "交付正文没有变化。批准前请核对修改要求。",
+        endings: "仅换行符格式发生变化。",
+        missing: "找不到对应的上次交付，无法比较。",
+        large: "内容过长，请打开上次交付核对全文。",
+      };
+  const note = diff.shortened
+    ? "<small>" +
+      (english
+        ? "The team received only the beginning of the previous delivery. This check uses the full text."
+        : "员工只收到了上一版的开头。这里按完整交付内容核对。") +
+      "</small>"
+    : "";
+  if (!diff.rows)
+    return (
+      '<div class="revisionNotice"><strong>' +
+      title +
+      "</strong><span>" +
+      messages[diff.state] +
+      "</span>" +
+      note +
+      "</div>"
+    );
+  const counts = english
+    ? diff.added +
+      (diff.added === 1 ? " line added" : " lines added") +
+      " · " +
+      diff.removed +
+      " removed"
+    : "新增 " + diff.added + " 行 · 删除 " + diff.removed + " 行";
+  const marks = { added: "+", removed: "−", context: " " };
+  return (
+    '<details class="revisionDiff"><summary>' +
+    title +
+    " · <b>" +
+    counts +
+    '</b></summary><div class="diffRows" role="region" tabindex="0" aria-label="' +
+    title +
+    '">' +
+    diff.rows
+      .map(
+        ([kind, text]) =>
+          '<div class="' +
+          kind +
+          '"><span>' +
+          marks[kind] +
+          '</span><code dir="auto">' +
+          esc(text) +
+          "</code></div>",
+      )
+      .join("") +
+    "</div>" +
+    note +
+    "</details>"
+  );
+}
 function showJob(id) {
   const j = list.find((j) => j.id === id);
   if (!j) return;
@@ -1711,6 +1780,7 @@ function showJob(id) {
             : "<h3>" + tr("复核意见") + "</h3><p>") +
           esc(j.review.notes) +
           "</p>" +
+          revisionPanel(j) +
           (j.actionsOverview
             ? actionsPanel(j.actionsOverview) +
               "<details><summary>" +

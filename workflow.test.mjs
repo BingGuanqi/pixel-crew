@@ -54,9 +54,11 @@ test(
       cli,
       `if (require("node:path").basename(process.argv[1]) === "exec") {
  const fs=require("node:fs")
- if(fs.readFileSync(0,"utf8").includes("Private assignment")) process.exit(2)
+ const task=fs.readFileSync(0,"utf8")
+ if(task.includes("Private assignment")) process.exit(2)
+ const value=task.includes("revisionRequest") ? "test output\\n<em>Added evidence</em>" : "test output"
  const keys=JSON.parse(fs.readFileSync("schema.json")).required
- fs.writeFileSync("answer.json",JSON.stringify(Object.fromEntries(keys.map(k=>[k,k==="pass"?true:"test output"]))))
+ fs.writeFileSync("answer.json",JSON.stringify(Object.fromEntries(keys.map(k=>[k,k==="pass"?true:value]))))
  process.exit(0)
  }`,
     );
@@ -256,6 +258,33 @@ test(
       submitted.evidence.map((r) => r.tool),
       ["project", "project", "project"],
     );
+    assert.equal(await p.locator(".revisionDiff").count(), 0);
+    await click("revise");
+    await p.fill("#revision textarea", "Add evidence");
+    await p.click("#revision .primary");
+    await p.waitForSelector(".revisionDiff summary");
+    const revised = (await api()).jobs.at(-1);
+    assert.equal(revised.parent, submitted.id);
+    assert.equal(revised.calls.length, 4);
+    await p.locator(".revisionDiff summary").press("Enter");
+    assert.equal(await p.textContent(".diffRows .context code"), "test output");
+    assert.equal(
+      await p.textContent(".diffRows .added code"),
+      "<em>Added evidence</em>",
+    );
+    assert.equal(await p.locator(".diffRows em").count(), 0);
+    assert.equal(await p.locator(".diffRows .removed").count(), 0);
+    await p.locator('dialog [data-a="job' + submitted.id + '"]').click();
+    assert.equal(await p.locator(".revisionDiff").count(), 0);
+    await p.locator('dialog [data-a="job' + revised.id + '"]').click();
+    await click("accept");
+    await p.waitForSelector("dialog", { state: "hidden" });
+    await p.goto(url + "/#job=" + revised.id);
+    await p.waitForSelector(".revisionDiff");
+    const stored = (await api()).jobs;
+    assert.equal(stored.find((j) => j.id === submitted.id).status, "returned");
+    assert.equal(stored.at(-1).status, "complete");
+    assert.deepEqual(stored.at(-1).calls, revised.calls);
     await click("close");
     const solo = s.staff.find((a) => a.id === "review-b");
     const failJob = async (fields) => {

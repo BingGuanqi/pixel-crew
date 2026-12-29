@@ -513,6 +513,7 @@ office
             "/app.js",
             "/i18n.js",
             "/planning.js",
+            "/revision.js",
             "/timing.js",
             "/art.js",
             "/office.js",

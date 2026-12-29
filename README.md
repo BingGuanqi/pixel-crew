@@ -31,6 +31,22 @@ This review leaves the recorded job unchanged. [Approve a local snapshot](#quick
 
 </details>
 
+<details>
+<summary><strong>What happens when you send work back?</strong> · Compare a real revision</summary>
+
+In a separate run, the QA team listed two scripts. We asked them to keep that line and say whether the receipts showed that either script ran.
+
+```diff
+ Scripts start, test
++The receipts do not show whether either script was run.
+```
+
+The team made the requested edit. The manifest alone cannot prove a successful run. The job is still awaiting human approval.
+
+[Inspect the delivery](docs/revision-en.png) · [See the two rounds and reproduce the review](docs/handoff.md#compare-a-revision)
+
+</details>
+
 | What do you want to do? | Start here |
 | --- | --- |
 | Approve a local job | [Open the office](#quick-start) with Node.js 24. No model needed. |
