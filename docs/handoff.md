@@ -19,7 +19,7 @@ The three read-only tool receipts came from **one shared snapshot**. It listed t
 
 ## Replay a handoff
 
-On [main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip), open **Jobs → a delivered model job → Call timeline**. For the job above, **Parallel time** jumps to 14.147 s, the first instant both reviewers were active. **Longest call** jumps three milliseconds earlier, when Review A started. Select the lead twice from the start to see the two separate calls that add up to 28.878 s.
+In [v0.10.0 or later](../README.md#quick-start), open **Jobs → a delivered model job → Call timeline**. For the job above, **Parallel time** jumps to 14.147 s, the first instant both reviewers were active. **Longest call** jumps three milliseconds earlier, when Review A started. Select the lead twice from the start to see the two separate calls that add up to 28.878 s.
 
 ![Local replay at the start of simultaneous review](replay-en.png)
 
@@ -76,7 +76,7 @@ The comparison runs locally without model calls. It checks the full text of the 
 
 ## 回放一次交接
 
-在 [main 源码包](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)打开「任务记录」，选择一张已交付的模型工单，展开「协作时间图」。以首页的工单为例，点「并行时间」跳到两名审查员同时工作的第 14.147 秒。点「最长单次调用」回到前 3 毫秒，正好是代码审查 A 开始的时间。从起点点两次主管，可以逐次查看合计 28.878 秒的两次调用。
+在 [v0.10.0 或更新版本](../README.zh-CN.md#先跑一张真实工单)打开「任务记录」，选择一张已交付的模型工单，展开「协作时间图」。以首页的工单为例，点「并行时间」跳到两名审查员同时工作的第 14.147 秒。点「最长单次调用」回到前 3 毫秒，正好是代码审查 A 开始的时间。从起点点两次主管，可以逐次查看合计 28.878 秒的两次调用。
 
 ![本机回放停在两人开始同时审查的一刻](replay-zh.png)
 

@@ -32,7 +32,7 @@ In [v0.8.0 or newer](../README.md#quick-start), open **Inputs** on a model card.
 
 Use **Test model** without leaving your draft. Each test sends a random code through one provider and model combination, with no goal, staff instructions, skills or receipts. An exact match records the time of the check. Testing can incur a separate charge. You can still change employees or cancel. In v0.7.2, test from the employee editor before opening a draft.
 
-**Change the model for one job** · [Download the main branch](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip). The v0.9.0 release uses staff defaults.
+**Change the model for one job** · [v0.10.0 or later](../README.md#quick-start)
 
 1. On a model card, choose **Change model**. Pick one person or everyone on that card. Select the provider and model, then test if needed.
 2. Choose **Apply to job**. The draft keeps your goal, start time and tools. Check the names marked **This job only** and open **Inputs** before dispatch. To undo, open **Change model** again and choose **Use staff defaults**.
@@ -145,7 +145,7 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 
 [查看多模型派单截图](dispatch-team.png) · 这次实测里，质量主管和审查 A 共用 Codex CLI，审查 B 使用 Claude Code。预计正式派单调用 4 次，其中 3 次发给 Codex、1 次发给 Claude。后者当次校验超时，因此没有派出这张多人单。
 
-**只给这张工单换模型** · 使用 [main 源码包](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)。v0.9.0 发布包仍使用员工默认设置。
+**只给这张工单换模型** · 适用于 [v0.10.0 及更新版本](../README.zh-CN.md#先跑一张真实工单)
 
 1. 在模型卡片上点「本单换模型」。可以选一名员工，或选这张卡片上的全部员工。切换通道和模型后，可先点「实测此模型」。
 2. 点「应用到本单」，目标、启动时间和工具选项都会保留。核对「仅本单」旁的员工姓名，展开「接收范围」。如需撤销，重新打开「本单换模型」，选择「恢复员工默认模型」。

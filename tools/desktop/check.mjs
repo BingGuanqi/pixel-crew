@@ -46,9 +46,17 @@ async function checkLocalRoute(page, previousPort) {
     if (req.method === "GET")
       return res.end(JSON.stringify({ data: [{ id: "package-test" }] }));
     const { model, messages } = JSON.parse(raw);
-    assert.equal(model, "package-test");
-    const text = messages[0].content.match(/PC-[a-f0-9]{10}/)?.[0];
-    assert(text);
+    const prompt = messages[0].content;
+    const challenge = prompt.match(/PC-[a-f0-9]{10}/)?.[0];
+    if (challenge) {
+      assert.equal(model, "package-test");
+      assert.doesNotMatch(prompt, /Read the packaged manifest/);
+    } else {
+      assert.equal(model, "one-job-only");
+      assert.match(prompt, /Read the packaged manifest/);
+      assert.match(prompt, /toolReceipts[\s\S]*pixel-crew/);
+    }
+    const text = challenge || "Packaged manifest received";
     res.end(
       JSON.stringify({
         choices: [{ message: { content: JSON.stringify({ text }) } }],
@@ -67,8 +75,23 @@ async function checkLocalRoute(page, previousPort) {
     await page.waitForSelector("#routeState.ok");
     await page.click("#editor button[type=submit]");
     await page.waitForSelector("dialog", { state: "hidden" });
+    await page.click("[data-a=personstaff-0]");
+    await page.click("[data-a=assignstaff-0]");
+    await page.fill("#dispatch textarea", "Read the packaged manifest");
+    await page.check("#useTools");
+    await page.click(".changeModel");
+    assert.equal(await page.inputValue("[name=port]"), localPort);
+    await page.fill("[name=model]", "one-job-only");
+    await page.click("#orderModel .primary");
+    await page.waitForSelector(".jobModelBadge");
+    assert.equal(requests.length, 2);
+    await page.click("#dispatch .primary");
+    await page.waitForSelector("[data-a=accept]");
+    await page.click("[data-a=accept]");
+    await page.waitForSelector("dialog", { state: "hidden" });
     assert.deepEqual(requests, [
       ["GET", "/v1/models"],
+      ["POST", "/v1/chat/completions"],
       ["POST", "/v1/chat/completions"],
     ]);
     return localPort;
@@ -76,6 +99,33 @@ async function checkLocalRoute(page, previousPort) {
     fixture.closeAllConnections();
     fixture.close();
   }
+}
+
+// Exercise the installed replay after restarting with the fixture offline.
+async function checkSavedDelivery(page, jobs) {
+  const job = jobs[1];
+  await page.goto(url + "/#job=" + job.id);
+  await page.locator(".callTiming > summary").press("Enter");
+  await page.locator(".replayScrub").press("End");
+  assert.match(await page.innerText(".replayState"), /Delivered/);
+  assert(await page.isDisabled('[data-replay="parallel"]'));
+  await page.locator(".shareMotion summary").press("Enter");
+  await page
+    .locator(".shareMotion img[src]")
+    .evaluate((image) => image.decode());
+  const download = page.waitForEvent("download");
+  await page.click(".shareMotion a");
+  const svg = readFileSync(await (await download).path(), "utf8");
+  assert.match(svg, /Model calls/);
+  assert.doesNotMatch(
+    svg,
+    /one-job-only|Read the packaged manifest|Packaged manifest received|Assistant|<script|href=/i,
+  );
+  const state = await (await fetch(url + "/api")).json();
+  assert.deepEqual(state.jobs, jobs);
+  console.log(
+    "Approved override restored, replayed and exported with the model offline",
+  );
 }
 
 const win = process.platform === "win32";
@@ -216,6 +266,14 @@ try {
         1,
       );
       assert.match(await guide.innerText("main:visible .localSetup"), /11434/);
+      for (const [section, label] of [
+        ["routeSetup", lang === "zh" ? "本单换模型" : "Change model"],
+        ["replaySetup", "SVG"],
+      ]) {
+        const entry = guide.locator("main:visible ." + section);
+        await entry.locator("summary").press("Enter");
+        assert((await entry.innerText()).includes(label));
+      }
       await guide.locator("main:visible .runSetup summary").press("Enter");
       assert.equal(
         await guide.innerText("main:visible .runSetup .cmd"),
@@ -245,7 +303,7 @@ try {
     runs.push({ locale: "en-US", folder: source });
   }
   const hook = pathToFileURL(resolve("tools/desktop/opener.mjs")).href;
-  let approved, checkedPort;
+  let approved, checkedPort, delivery;
   for (const { locale, folder } of runs) {
     const fromSource = folder !== dir;
     const [cmd, ...args] = win
@@ -329,8 +387,24 @@ try {
           approved ? "restored" : "checked and saved",
         );
       }
-      const { jobs } = await (await fetch(url + "/api")).json();
-      assert.equal(jobs.length, 1);
+      const { jobs, staff } = await (await fetch(url + "/api")).json();
+      if (verifyVersion && !fromSource) {
+        assert.equal(jobs.length, 2);
+        assert.equal(
+          staff.find((person) => person.id === "staff-0").model,
+          "package-test",
+        );
+        const result = jobs[1];
+        assert.equal(result.status, "complete");
+        assert.equal(result.team[0].route.model, "one-job-only");
+        assert.equal(result.calls.length, 1);
+        assert.equal(result.evidence[0].tool, "project");
+        assert.equal(result.answer, "Packaged manifest received");
+        if (delivery) {
+          assert.deepEqual(result, delivery);
+          await checkSavedDelivery(page, jobs);
+        } else delivery = result;
+      } else assert.equal(jobs.length, 1);
       const [job] = jobs;
       assert.equal(job.status, "complete");
       assert.ok(job.review.result.includes(pkg.version));

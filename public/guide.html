@@ -327,6 +327,25 @@
           点「实测此模型」发送随机码。核对通过后保存，再点该员工，选择「派任务」。先检查目标、技能和工具。网关可能将数据转发到外部，调用可能产生费用。
         </p>
       </details>
+      <details class="routeSetup">
+        <summary>只给本单换模型</summary>
+        <p>
+          在派单草稿里点「本单换模型」，选一人或本组全部员工。选好通道和模型，点「实测此模型」发送随机码，可能产生费用。点「应用到本单」后，检查「仅本单」旁的姓名，展开「接收范围」确认技能和工具回执。
+        </p>
+        <p>
+          确认派发后才会提交工单。返工沿用本单模型。员工默认设置和自动跟进保持不变。
+        </p>
+      </details>
+      <details class="replaySetup">
+        <summary>回放一张已交付工单并导出 SVG</summary>
+        <p>
+          打开「任务记录」，选择有模型调用的已交付工单，展开「协作时间图」。只读快照没有模型调用，也没有回放。拖动进度条，点员工逐次查看调用，或点「并行时间」定位多人同时工作的时刻。
+        </p>
+        <p>
+          回放只读本机记录。面板里能看到姓名，分享前请展开「预览匿名回放
+          SVG」或「预览匿名时间图 PNG」核对内容。下载文件不会自动发布。
+        </p>
+      </details>
       <details class="runSetup">
         <summary>查看 GitHub 构建失败在哪一步</summary>
         <p>
@@ -458,6 +477,36 @@
           passes, save the employee, reopen their desk and click
           <strong>Assign</strong>. Check the goal, skills and tools first. A
           gateway may forward data upstream and charge for requests.
+        </p>
+      </details>
+      <details class="routeSetup">
+        <summary>Change the model for one job</summary>
+        <p>
+          In a draft, click <strong>Change model</strong>. Select one person or
+          everyone on that card. Choose a provider and model.
+          <strong>Test model</strong> sends a random challenge and can incur
+          charges. Click <strong>Apply to job</strong>, check the names marked
+          <strong>This job only</strong> and review skills and tool receipts
+          under <strong>Inputs</strong>.
+        </p>
+        <p>
+          The job starts only after you dispatch it. Revisions keep this model.
+          Staff defaults and automatic follow-ups stay the same.
+        </p>
+      </details>
+      <details class="replaySetup">
+        <summary>Replay a delivery and export an SVG</summary>
+        <p>
+          In <strong>Jobs</strong>, open a delivered model job and expand
+          <strong>Call timeline</strong>. A local snapshot has no model calls to
+          replay. Drag the slider, select an employee to cycle through calls or
+          choose <strong>Parallel time</strong> to jump to the busiest instant.
+        </p>
+        <p>
+          Playback uses local records. Names are visible in the office. Check
+          <strong>Preview anonymous replay</strong> or
+          <strong>Preview anonymous PNG</strong> before sharing. Downloading a
+          file does not publish it.
         </p>
       </details>
       <details class="runSetup">
