@@ -220,25 +220,31 @@ byId("file").onchange = async (event) => {
     if (id === revision) status("failed");
   }
 };
-function save(ext, body, type) {
+function save(ext, url) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([body], { type }));
+  link.href = url;
   link.download = "pixel-crew-replay." + ext;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 byId("md").onclick = () =>
-  save("md", timingMarkdown(current, english), "text/markdown;charset=utf-8");
+  save(
+    "md",
+    "data:text/markdown;charset=utf-8," +
+      encodeURIComponent(timingMarkdown(current, english)),
+  );
 byId("svg").onclick = () =>
-  save("svg", timingSVG(current, english), "image/svg+xml");
+  save(
+    "svg",
+    "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(timingSVG(current, english)),
+  );
 byId("png").onclick = () => {
   const canvas = document.createElement("canvas");
   // A detached canvas does not inherit the document’s CJK font selection.
   canvas.lang = document.documentElement.lang;
   drawTiming(canvas, current, english);
-  canvas.toBlob((blob) => {
-    if (blob) save("png", blob, "image/png");
-  });
+  // Start the download within the click, as in the office.
+  save("png", canvas.toDataURL("image/png"));
 };
 avatar(byId("mark"), 5);
 render();
