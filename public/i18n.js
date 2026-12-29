@@ -182,7 +182,7 @@ const translations = {
   "· 等待你的审批": "· awaiting approval",
   审阅成果: "Review",
   查看进度: "Details",
-  "第一张工单 · Project snapshot": "Your first job",
+  "第一张工单 · 项目快照": "Your first job",
   "读取 package.json，无需模型或密钥":
     "Read package.json without a model or API key",
   生成快照: "Create snapshot",

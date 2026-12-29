@@ -532,7 +532,7 @@ function map() {
         : !list.length
           ? tile("file-text") +
             '<div class="txt"><strong>' +
-            tr("第一张工单 · Project snapshot") +
+            tr("第一张工单 · 项目快照") +
             "</strong><small>" +
             tr("读取 package.json，无需模型或密钥") +
             "</small></div>" +
@@ -1157,7 +1157,16 @@ function render() {
         ? clock(data.time) + " " + tr("同步")
         : tr("读取中")) +
     "</small>";
-  $("#factory").hidden = !!view;
+  const factory = $("#factory");
+  const task = $("#current");
+  factory.hidden = task.hidden = !!view;
+  // Keep keyboard order aligned with the entry point, without moving the scene.
+  const firstJob = list.length === 0;
+  if (firstJob !== task.classList.contains("firstJob")) {
+    task.classList.toggle("firstJob", firstJob);
+    if (firstJob) factory.before(task);
+    else factory.after(task);
+  }
   if (view) $("#actors").replaceChildren();
   const pending = issues(),
     enabled = plans().filter((r) => r.enabled);

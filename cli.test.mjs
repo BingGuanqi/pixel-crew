@@ -108,10 +108,43 @@ test(
     p.setDefaultTimeout(8000);
     await p.goto(url);
     assert.match(await (await fetch(url + "/icons/users.svg")).text(), /<svg/);
-    await p.click("#current [data-a=flowdaily]");
+    const firstJob = p.locator("#current [data-a=flowdaily]");
+    await firstJob.waitFor();
+    for (const [width, height] of [
+      [1280, 720],
+      [390, 844],
+      [360, 740],
+      [320, 568],
+    ]) {
+      await p.setViewportSize({ width, height });
+      const box = await firstJob.boundingBox();
+      assert(
+        box.x >= 0 &&
+          box.x + box.width <= width &&
+          box.y >= 0 &&
+          box.y + box.height <= height,
+        "First snapshot must be visible without scrolling at " + width,
+      );
+      assert.equal(
+        await p
+          .locator("#current small")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth),
+        true,
+      );
+    }
+    await p.click("nav [data-a=view5]");
+    assert.equal(await p.locator("#current").isVisible(), false);
+    await p.click("nav [data-a=view0]");
+    await firstJob.focus();
+    await firstJob.press("Enter");
     await p.click("[data-a=rundaily]");
     await p.click("[data-a=accept]");
     await p.waitForSelector("dialog", { state: "hidden" });
+    await p.click("nav [data-a=view0]");
+    await p.waitForSelector("#factory + #current [data-a=flowdaily]");
+    await p.reload();
+    await p.waitForSelector("#factory + #current [data-a=flowdaily]");
+    assert.equal(await p.locator("#current.firstJob").count(), 0);
     await p.close();
     await stop();
     assert(existsSync(join(data, "jobs.json")));

@@ -30,9 +30,6 @@ nav {
 .title button {
   padding: 10px 16px;
 }
-#factory[hidden] + #current {
-  display: none;
-}
 #factory .scene {
   aspect-ratio: 600/224;
   min-width: 0;
@@ -1868,4 +1865,46 @@ html:lang(en) .slot > div:first-child b {
 .ciBrief .other {
   background: #edeff7;
   color: #47506b;
+}
+
+#current.firstJob {
+  margin: 0 0 16px;
+  border-color: #d7d0fc;
+  background: linear-gradient(105deg, #fff, #f1eeff);
+}
+#current.firstJob small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  color: #565473;
+}
+#current.firstJob .link {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--purple);
+  border-radius: 10px;
+  color: white;
+}
+@media (max-width: 610px) {
+  #current.firstJob .link {
+    gap: 2px;
+    padding: 0 9px;
+  }
+}
+@media (max-width: 360px) {
+  html:lang(zh) .title h1 {
+    font-size: 15px;
+  }
+  html:lang(zh) .title button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 359px) {
+  html:lang(en) .title h1 {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+  html:lang(en) .title > button {
+    flex: 1;
+  }
 }
