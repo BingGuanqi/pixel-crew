@@ -18,7 +18,20 @@ async function work() {
     }
     const record = await probe(catalog, dir, p, model);
     recordProbe(dir, p.id, record);
-    console.log(p.id, p.label, record.model, record.info, record.ms);
+    console.log(
+      p.id,
+      p.label,
+      record.model,
+      record.info,
+      record.ms,
+      ...(record.retry
+        ? [
+            "重试",
+            record.retry.count,
+            record.retry.status ? "HTTP " + record.retry.status : "",
+          ]
+        : []),
+    );
   }
 }
 await Promise.all(Array.from({ length: 3 }, work));

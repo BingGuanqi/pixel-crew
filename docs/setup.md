@@ -32,6 +32,10 @@ On [main](../README.md#quick-start), open **Inputs** on a model card. You can se
 
 Use **Test model** without leaving your draft. Each test sends a random code through one provider and model combination, with no goal, staff instructions, skills or receipts. An exact match records the time of the check. Testing can incur a separate charge. You can still change employees or cancel. In v0.7.2, test from the employee editor before opening a draft.
 
+**What happened while you waited?** On main, Claude Code tests show when the CLI starts and how many retries it reports. In this check the CLI reported two retries, the last with HTTP 500. The 75-second limit ended the check. We kept the draft and sent no job. A later retry can still succeed if the correct code arrives in time. The count tracks retry notices, not billable requests.
+
+![Claude Code test timed out after two retries, last status HTTP 500](retry-en.png)
+
 | Before dispatch | Ready for review |
 | --- | --- |
 | [![QA lead with one planned model call, no skills and no receipts](dispatch.png)](dispatch.png) | [![QA lead distinguishes two passes from the unverified macOS result](solo-delivery.png)](solo-delivery.png) |
@@ -109,5 +113,9 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 点「实测此模型」可以在草稿里校验通道。每次单独发起一次随机码校验，不带工单目标、岗位说明、技能正文或工具回执，可能产生费用。状态只代表当次结果。v0.7.2 请在员工配置里实测，再打开派单页。
 
 [查看多模型派单截图](dispatch-team.png) · 这次实测里，质量主管和审查 A 共用 Codex CLI，审查 B 使用 Claude Code。预计正式派单调用 4 次，其中 3 次发给 Codex、1 次发给 Claude。后者当次校验超时，因此没有派出这张多人单。
+
+**等待期间发生了什么？** main 源码版会显示 Claude Code 是否已启动和它报告的重试次数。下图这次复测收到了两次重试通知，最后一次是 HTTP 500。75 秒到期时校验仍未通过，草稿保留，未派单。只要在超时前收到匹配的校验码，重试后也能通过。重试次数不能直接换算成计费请求数。
+
+![Claude Code 实测超时，重试两次，最后一次状态码为 HTTP 500](retry-zh.png)
 
 另一次使用上方公开题目的英文版，[派单前](dispatch.png)预计调用 1 次，[交付后](solo-delivery.png)确有 1 次模型调用，工具回执为 0。随机码校验另计 1 次。员工提出了检查取消记录和重新运行的建议，实际没有重跑，仍待总经理验收。

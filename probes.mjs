@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { writeFileSync, readFileSync, existsSync, renameSync } from "node:fs";
 
 // Share one diagnostic path between the CLI and the employee editor.
-export async function probe(catalog, dir, p, model) {
+export async function probe(catalog, dir, p, model, { onProgress, stop } = {}) {
   if (
     typeof model !== "string" ||
     model.length > 160 ||
@@ -14,7 +14,8 @@ export async function probe(catalog, dir, p, model) {
     throw Error("请选择有效模型");
   const expected = "PC-" + randomBytes(5).toString("hex");
   const started = Date.now(),
-    signal = AbortSignal.timeout(75000);
+    deadline = AbortSignal.timeout(75000),
+    signal = stop ? AbortSignal.any([stop, deadline]) : deadline;
   const record = {
     modelId: model,
     label: p.label,
@@ -34,12 +35,21 @@ export async function probe(catalog, dir, p, model) {
       0,
       "",
       ["text"],
-      { dir, catalog, signal },
+      {
+        dir,
+        catalog,
+        signal,
+        report(update) {
+          if (update.retry) record.retry = update.retry;
+          onProgress?.(update);
+        },
+      },
     );
     record.ok = result.text === expected;
     record.info = record.ok ? "校验码完全匹配" : "返回值不符";
   } catch (e) {
-    record.info = signal.aborted
+    stop?.throwIfAborted();
+    record.info = deadline.aborted
       ? "75 秒超时"
       : e instanceof SyntaxError
         ? "响应并非 JSON"

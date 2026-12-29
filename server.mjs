@@ -178,6 +178,7 @@ function payload() {
     workflows,
     toolNames,
     checks: checks(),
+    checking: testing?.progress,
     generation: boot + "-" + generation,
     officeVersion: officePackage.version,
     version: snapshot.time,
@@ -202,11 +203,11 @@ for (const j of jobs)
     j.busy = [];
     log(j, 1, "服务中断，请检查后重试");
   }
-let active,
-  testing = false;
+let active, testing;
 for (const sig of ["SIGINT", "SIGTERM"])
   process.once(sig, () => {
     active?.abort();
+    testing?.controller.abort();
     process.exit(0);
   });
 async function run(j) {
@@ -574,13 +575,24 @@ office
         if (!p || typeof model !== "string") throw Error();
         if (testing)
           return send(409, { error: "已有线路正在验证，请稍后再试" });
-        testing = true;
+        testing = {
+          controller: new AbortController(),
+          progress: { provider, model: model.trim(), started: Date.now() },
+        };
+        changes++;
         try {
-          const record = await probe(catalog, dir, p, model.trim());
+          const record = await probe(catalog, dir, p, model.trim(), {
+            stop: testing.controller.signal,
+            onProgress(update) {
+              Object.assign(testing.progress, update);
+              changes++;
+            },
+          });
           const latest = recordProbe(dir, provider, record);
           return send(200, { latest });
         } finally {
-          testing = false;
+          testing = undefined;
+          changes++;
         }
       }
       if (action === "follow" || action === "unfollow") {

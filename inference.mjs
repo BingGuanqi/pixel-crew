@@ -1,10 +1,49 @@
 import { receivesReceipt } from "./public/dispatch.js";
 import { rules } from "./skills/crew-audit/tools.mjs";
+import { createInterface } from "node:readline";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { prepare, remote } from "./staff.mjs";
-export function ask(j, i, instruction, keys, { catalog, signal, dir }) {
+// Claude emits startup metadata, model messages and diagnostics on the same
+// stream. Never forward whole events to the office or retain a transcript.
+function claudeCheck(stream, report) {
+  let result,
+    retries = 0;
+  const lines = createInterface({ input: stream, crlfDelay: Infinity });
+  lines.on("line", (line) => {
+    let event;
+    try {
+      event = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (event?.type === "system" && event.subtype === "init")
+      report({ initialized: true });
+    if (event?.type === "system" && event.subtype === "api_retry") {
+      const status = event.error_status;
+      report({
+        retry: {
+          count: ++retries,
+          status:
+            Number.isInteger(status) && status >= 400 && status < 600
+              ? status
+              : undefined,
+        },
+      });
+    }
+    if (event?.type === "result") result = event;
+  });
+  return () => result;
+}
+
+export function ask(
+  j,
+  i,
+  instruction,
+  keys,
+  { catalog, signal, dir, report = () => {} },
+) {
   const agent = j.team[i];
   const { p: channel, context } = prepare(agent, catalog);
   const schema = {
@@ -86,6 +125,7 @@ export function ask(j, i, instruction, keys, { catalog, signal, dir }) {
   mkdirSync(folder, { mode: 0o700 });
   writeFileSync(folder + "/schema.json", JSON.stringify(schema));
   const claude = channel.wire === "claude";
+  const stream = claude && !!j.probe;
   const command = claude ? "claude" : process.env.CREW_CLI || "codex";
   const modelArgs = agent.model ? ["--model", agent.model] : [];
   const args = claude
@@ -98,7 +138,7 @@ export function ask(j, i, instruction, keys, { catalog, signal, dir }) {
         "--mcp-config",
         '{"mcpServers":{}}',
         "--output-format",
-        "json",
+        ...(stream ? ["stream-json", "--verbose"] : ["json"]),
         "--json-schema",
         JSON.stringify(schema),
         ...modelArgs,
@@ -133,12 +173,16 @@ export function ask(j, i, instruction, keys, { catalog, signal, dir }) {
       (chunk) => (diagnostic = (diagnostic + chunk).slice(-4000)),
     );
     p.stdout?.setEncoding("utf8");
-    p.stdout?.on("data", (b) => (stdout += b));
+    const readResult = stream ? claudeCheck(p.stdout, report) : null;
+    if (!stream) p.stdout?.on("data", (b) => (stdout += b));
     const stop = () => {
       if (p.pid)
         try {
-          process.kill(-p.pid, "SIGKILL");
-        } catch {}
+          if (process.platform === "win32") p.kill("SIGKILL");
+          else process.kill(-p.pid, "SIGKILL");
+        } catch {
+          /* Already exited. */
+        }
     };
     signal.addEventListener("abort", stop);
     let timeout = false;
@@ -153,6 +197,21 @@ export function ask(j, i, instruction, keys, { catalog, signal, dir }) {
       signal.removeEventListener("abort", stop);
       try {
         if (timeout) throw Error("单步超过 10 分钟");
+        signal.throwIfAborted();
+        let output;
+        if (claude) {
+          try {
+            output = stream ? readResult() : JSON.parse(stdout);
+          } catch {
+            /* Never include raw model output in a parse error. */
+          }
+          if (
+            typeof output?.result === "string" &&
+            (code !== 0 || output.is_error)
+          )
+            diagnostic += "\n" + output.result;
+        }
+        if (code === 0 && output?.is_error) throw Error("通道返回执行失败");
         if (code !== 0)
           throw Error(
             channel.label +
@@ -164,7 +223,8 @@ export function ask(j, i, instruction, keys, { catalog, signal, dir }) {
               )?.[0] || "请核对登录、模型和网络"),
           );
         if (claude) {
-          const output = JSON.parse(stdout);
+          if (!output || typeof output !== "object")
+            throw new SyntaxError("响应并非 JSON");
           resolve(
             decode(
               output.structured_output

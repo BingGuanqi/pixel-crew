@@ -6,7 +6,9 @@ import { once } from "node:events";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { discover, publicCatalog } from "./staff.mjs";
-import { spawn } from "node:child_process";
+import processes, { spawn } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+import { probe } from "./probes.mjs";
 
 test(
   "模型实测区分模型与协议、校验随机码、超时与部分回复",
@@ -133,6 +135,12 @@ test(
     await page.click("#probe");
     await page.waitForSelector("#routeState.no");
     assert.match(await page.innerText("#routeState"), /返回值不符/);
+    await page.fill("[name=model]", "bad");
+    await page.click("#probe");
+    await page.waitForFunction(() =>
+      document.querySelector("#routeState")?.textContent.includes("HTTP 429"),
+    );
+    assert.match(await page.innerText("#routeState"), /额度/);
     await page.fill("[name=model]", "one");
     assert.match(await page.innerText("#routeState"), /通过/);
     assert.equal(
@@ -167,6 +175,7 @@ test(
     await local.locator("button").click();
     await page.waitForSelector("#dispatch .primary:disabled");
     assert.match(await local.innerText(), /请求模型中/);
+    await local.getByText(/\d+ \/ 75 秒/).waitFor();
     await page.selectOption("#strategy", "solo");
     await page.selectOption("#picks select", "staff-1");
     assert.equal(await cards.count(), 1);
@@ -235,12 +244,16 @@ test(
     if (process.env.CREW_LONG_TEST) {
       const stalled = probe(target.id, "slow");
       await new Promise((r) => setTimeout(r, 1000));
+      const pending = (await (await fetch(url + "/api")).json()).checking;
+      assert.equal(pending.provider, target.id);
+      assert.equal(pending.model, "slow");
       assert.equal((await probe(target.id, "two")).status, 409);
       assert.equal((await (await stalled).json()).latest.info, "75 秒超时");
       assert((await (await probe(target.id, "two")).json()).latest.ok);
     }
     const state = await (await fetch(url + "/api")).json();
     assert.equal(state.jobs.length, 0);
+    assert.equal(state.checking, undefined);
     assert(
       state.checks[target.id].history.some((r) => r.model === "one" && r.ok),
     );
@@ -320,4 +333,66 @@ test("Bad provider entries stay local and do not disable other channels", (t) =>
     JSON.stringify(catalog),
     /private-value|PC_MISSING|localhost/,
   );
+});
+
+test("Claude checks keep retry evidence separate from the final answer", async (t) => {
+  const dir = mkdtempSync(tmpdir() + "/crew-cli-");
+  const provider = { id: "claude", label: "Claude Code", wire: "claude" };
+  const catalog = { providers: new Map([[provider.id, provider]]) };
+  const launch = spawn;
+  // Exercise the actual stdin, stream parser and exit handling without using an account.
+  const mock = t.mock.method(processes, "spawn", (cmd, args, opts) => {
+    assert.equal(cmd, "claude");
+    assert.equal(args[args.indexOf("--tools") + 1], "");
+    assert.equal(args[args.indexOf("--output-format") + 1], "stream-json");
+    assert(
+      args.includes("--no-session-persistence") &&
+        args.includes("--strict-mcp-config"),
+    );
+    return launch(
+      process.execPath,
+      [
+        "-e",
+        `
+      const input = require("node:fs").readFileSync(0, "utf8");
+      const text = input.match(/PC-[a-f0-9]+/)[0];
+      const mode = process.argv[1];
+      const send = event => console.log(JSON.stringify({private: "discard-me", ...event}));
+      send({type:"system",subtype:"init"});
+      send({type:"system",subtype:"api_retry",error_status:"discard-me"});
+      console.log("incomplete line");
+      send({type:"system",subtype:"api_retry",error_status:500});
+      send({type:"assistant",result:JSON.stringify({text})});
+      if(mode === "partial") process.exitCode=0;
+      else if(mode === "error") {
+        send({type:"result",is_error:true,result:"HTTP 429 discard-me"});
+        process.exitCode=1;
+      } else send({type:"result",is_error:mode==="failed",structured_output:{text}});
+    `,
+        args.at(-1),
+      ],
+      opts,
+    );
+  });
+  t.after(() => {
+    mock.mock.restore();
+    syncBuiltinESMExports();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  });
+  syncBuiltinESMExports();
+  for (const model of ["ok", "partial", "failed", "error"]) {
+    const seen = [];
+    const result = await probe(catalog, dir, provider, model, {
+      onProgress: (event) => seen.push(event),
+    });
+    assert.equal(result.ok, model === "ok", result.info);
+    if (model === "error") assert.match(result.info, /429/);
+    assert.deepEqual(seen, [
+      { initialized: true },
+      { retry: { count: 1, status: undefined } },
+      { retry: { count: 2, status: 500 } },
+    ]);
+    assert.deepEqual(result.retry, { count: 2, status: 500 });
+    assert.doesNotMatch(JSON.stringify(result), /discard-me|PC-/);
+  }
 });

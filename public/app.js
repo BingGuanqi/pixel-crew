@@ -255,16 +255,77 @@ function modelCheck(id, model) {
     )
   );
 }
-async function checkModel(provider, model) {
-  const response = await fetch("/api", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "probe", provider, model }),
-    signal: AbortSignal.timeout(85000),
-  });
-  const result = await response.json();
-  if (!response.ok) return tr(result.error || "验证失败");
-  state.checks[provider] = result.latest;
+function retryNote(retry) {
+  if (!retry) return "";
+  const count = english
+    ? " · Retries: " + retry.count
+    : " · 重试 " + retry.count + " 次";
+  if (!retry.status) return count;
+  return (
+    count +
+    (english
+      ? " (last HTTP " + retry.status + ")"
+      : "（最近 HTTP " + retry.status + "）")
+  );
+}
+function checkHint(check) {
+  const http =
+    check.retry?.status || Number(check.info?.match(/^HTTP (\d{3})$/)?.[1]);
+  if (http >= 500)
+    return english
+      ? "The service or gateway reported an error. Retry later or choose a different model."
+      : "服务或网关返回错误，请稍后重试或换用其他模型。";
+  if (http === 429)
+    return english
+      ? "Check your rate limit and quota before retrying."
+      : "请核对请求频率和可用额度后再试。";
+  if (http === 401 || http === 403)
+    return english
+      ? "Check sign-in and model permissions in the environment running Pixel Crew."
+      : "请在启动办公室的环境中检查登录状态和模型权限。";
+  return english
+    ? "Check sign-in, connection and model selection before dispatching, or choose a different agent."
+    : "派发前请检查登录、网络和模型设置，或换一名员工。";
+}
+async function checkModel(provider, model, progress) {
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const current = state.checking;
+    const same =
+      current?.provider === provider &&
+      current.model === model &&
+      current.started >= started - 1000;
+    const elapsed = Math.floor((Date.now() - started) / 1000);
+    const phase =
+      same && current.initialized
+        ? english
+          ? "CLI started"
+          : "CLI 已启动"
+        : english
+          ? "Testing model"
+          : "请求模型中";
+    progress(
+      phase +
+        " · " +
+        elapsed +
+        " / 75 " +
+        tr("秒") +
+        retryNote(same && current.retry),
+    );
+  }, 1000);
+  try {
+    const response = await fetch("/api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "probe", provider, model }),
+      signal: AbortSignal.timeout(85000),
+    });
+    const result = await response.json();
+    if (!response.ok) return tr(result.error || "验证失败");
+    state.checks[provider] = result.latest;
+  } finally {
+    clearInterval(timer);
+  }
 }
 function checkInfo(info = "") {
   return english
@@ -279,15 +340,15 @@ function checkInfo(info = "") {
 }
 function checkLabel(id, model) {
   const c = modelCheck(id, model);
-  return c
-    ? (c.ok ? tr("校验通过") : tr("未通过 ·") + " " + checkInfo(c.info)) +
-        " · " +
-        date(c.time) +
-        " · " +
-        (c.ms / 1000).toFixed(1) +
-        " " +
-        tr("秒")
-    : tr("当前模型尚未实测");
+  if (!c) return tr("当前模型尚未实测");
+  const outcome = c.ok
+    ? tr("校验通过")
+    : tr("未通过 ·") + " " + checkInfo(c.info);
+  const elapsed =
+    c.info === "75 秒超时"
+      ? ""
+      : " · " + (c.ms / 1000).toFixed(1) + " " + tr("秒");
+  return outcome + retryNote(c.retry) + elapsed + " · " + date(c.time);
 }
 const checkButton = () => {
   const c = activeChecks();
@@ -2524,7 +2585,13 @@ function edit(a, unit, copy) {
     const id = fields.provider.value,
       model = fields.model.value.trim();
     const result = modelCheck(id, model);
-    status.textContent = checkLabel(id, model);
+    status.textContent =
+      checkLabel(id, model) +
+      (result &&
+      !result.ok &&
+      (result.retry?.status || result.info?.startsWith("HTTP "))
+        ? " · " + checkHint(result)
+        : "");
     status.className = result ? (result.ok ? "ok" : "no") : "";
     test.disabled = !id || (!model && fields.model.required);
   }
@@ -2538,7 +2605,9 @@ function edit(a, unit, copy) {
     status.textContent = tr("请求模型中 · 最长 75 秒");
     status.className = "";
     try {
-      const error = await checkModel(provider, model);
+      const error = await checkModel(provider, model, (text) => {
+        if (status.isConnected) status.textContent = text;
+      });
       if (error) {
         status.textContent = error;
         return;
@@ -2868,6 +2937,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
   const routeList = $("#route"),
     submit = $("#dispatch .primary");
   let testing = null,
+    progressText,
     failedCheck,
     currentRoutes = [],
     canSend = false;
@@ -2884,7 +2954,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       status.textContent = !available
         ? tr("通道不可用")
         : pending
-          ? tr("请求模型中 · 最长 75 秒")
+          ? progressText
           : error || checkLabel(g.provider, g.model);
       status.className =
         !available || error
@@ -2897,20 +2967,25 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       button.disabled = !available || !!testing;
       const hint = card.querySelector(".routeHint");
       hint.hidden = !available || pending || !check || check.ok || !!error;
-      if (!hint.hidden)
-        hint.textContent = english
-          ? "Check sign-in, connection and model selection before dispatching, or choose a different agent."
-          : "派发前请检查登录、网络和模型设置，或换一名员工。";
+      if (!hint.hidden) hint.textContent = checkHint(check);
     });
   }
   async function testRoute(group, button) {
     if (testing || button.disabled) return;
     testing = group.key;
+    progressText = tr("请求模型中 · 最长 75 秒");
     failedCheck = null;
     const focused = document.activeElement === button;
     refreshChecks();
     try {
-      const error = await checkModel(group.provider, group.model);
+      const error = await checkModel(group.provider, group.model, (text) => {
+        progressText = text;
+        const index = currentRoutes.findIndex((g) => g.key === group.key);
+        if (routeList.isConnected && index !== -1)
+          routeList.children[index].querySelector(
+            '[role="status"]',
+          ).textContent = text;
+      });
       if (error) failedCheck = { key: group.key, message: error };
     } catch {
       failedCheck = {
@@ -3053,8 +3128,8 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
         .join("") +
       "<small>" +
       (english
-        ? "Testing uses one extra call with a random code. No job text, skills or receipts are sent. Charges may apply."
-        : "每次实测单独调用一次，发送随机校验码，不带工单、技能或回执，可能产生费用。") +
+        ? "Tests send a random code without job text, skills or receipts. Providers may retry. Charges may apply."
+        : "实测发送随机校验码，不带工单、技能或回执。通道可能重试，实测可能产生费用。") +
       "</small>";
     groups.forEach((g, index) => {
       const card = routeList.children[index];
@@ -3282,7 +3357,8 @@ document.onclick = async (e) => {
               '">' +
               esc(checkInfo(c.info)) +
               "</span><p>" +
-              esc(c.model) +
+              esc(c.modelId === "" ? tr("默认模型") : c.model) +
+              esc(retryNote(c.retry)) +
               " · " +
               (c.ms / 1000).toFixed(1) +
               " s · " +
