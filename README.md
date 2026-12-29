@@ -86,7 +86,7 @@ The team made the requested edit. The manifest alone cannot prove a successful r
 | Replay a delivery | [Jump to the longest call or export an animated SVG](docs/handoff.md#replay-a-handoff). No new model requests. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
 | Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
-| Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) and open it in a browser. |
+| Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) and choose files or paste JSON. No Node.js required. |
 
 ## Installation and upgrades
 
@@ -146,7 +146,9 @@ Open the printed URL and choose **Create report → Run → Approve**. Check the
 
 Run the launcher with `--project .` in your Node project. Approve a snapshot. After a change, choose **Compare snapshot** in the office or run **New job → Project snapshot** again. Check added, changed and removed scripts or dependencies, open the baseline, or download the Markdown report. No model is involved.
 
-For example, comparing Pixel Crew [v0.2.0 and v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0) flags one changed dependency. The name `lucide-static` stayed the same while its declaration changed from `^1.96.0` to `1.96.0`. [Scope and storage](docs/setup.md#snapshot-comparisons)
+**Try two files from GitHub.** Open the [offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) in your browser. Copy the full `package.json` from [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) and [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) into **Paste JSON** on each side. If you pick a lockfile by mistake, restore the previous input. The manifests stay on the page. Check entry names before sharing a report.
+
+Comparing Pixel Crew [v0.2.0 and v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0) flags one changed dependency. The name `lucide-static` stayed the same while its declaration changed from `^1.96.0` to `1.96.0`. [Scope and storage](docs/setup.md#snapshot-comparisons)
 
 ## Try the handoff from the replay
 

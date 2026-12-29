@@ -62,7 +62,7 @@ Keep pull requests focused. Include the problem, the steps to verify the change 
 
 Run `node tools/build-compare.mjs` from the repository root to generate `pixel-crew-compare.html`. The build inlines the same comparison logic and avatar renderer used by the office. Open the generated file directly in a browser. The HTML template under `tools/` needs the build step.
 
-Run `node --test tests/compare.test.mjs` with Playwright Chromium installed to check offline use, language switching, invalid inputs and exported data. The report includes entry names, which may themselves be private.
+Run `node --test tests/compare.test.mjs` with Playwright Chromium installed to check offline use, language switching, paste and file recovery, late reads after clearing, and exported data. The report includes entry names, which may themselves be private.
 
 ## Offline desktop ZIP
 

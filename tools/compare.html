@@ -64,7 +64,7 @@
         filter: brightness(0.93);
       }
       button:focus-visible,
-      .slot:focus-within {
+      .pick:focus-within {
         outline: 3px solid #987af7;
       }
       .secondary {
@@ -155,7 +155,63 @@
         cursor: pointer;
       }
       .pick {
+        position: relative;
         display: inline-block;
+      }
+      .slot.error {
+        border-color: #da8d98;
+        background: #fffafb;
+      }
+      .slot .previous {
+        margin: 12px 0 0;
+        color: #4a4186;
+      }
+      .restore {
+        margin-top: 8px;
+        border: 1px solid #ccc6f1;
+        background: white;
+        color: #4931ba;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      dialog {
+        width: min(530px, 94%);
+        padding: clamp(16px, 4vw, 26px);
+        border: none;
+        border-radius: 16px;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #201e46a8;
+      }
+      dialog h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        height: min(32vh, 240px);
+        margin: 16px 0;
+        padding: 12px;
+        resize: vertical;
+        border: 1px solid #cdcee5;
+        border-radius: 10px;
+        background: #f5f6fc;
+        font: 16px/1.45 monospace;
+        color: inherit;
+      }
+      textarea:focus {
+        outline: 2px solid #735ae4;
+      }
+      dialog .bar {
+        justify-content: flex-end;
+      }
+      #pasteError:not(:empty) {
+        margin-bottom: 16px;
+        color: #a33045;
       }
       .error p,
       #warning {
@@ -273,18 +329,46 @@
         <canvas id="boss" aria-hidden="true"></canvas>
       </section>
       <div class="pair">
-        <label class="slot"
-          ><h2><canvas aria-hidden="true"></canvas><span></span></h2>
-          <p aria-live="polite"></p>
-          <span class="pick"></span
-          ><input type="file" accept=".json,application/json" id="before"
-        /></label>
-        <label class="slot"
-          ><h2><canvas aria-hidden="true"></canvas><span></span></h2>
-          <p aria-live="polite"></p>
-          <span class="pick"></span
-          ><input type="file" accept=".json,application/json" id="after"
-        /></label>
+        <section class="slot" aria-labelledby="beforeTitle">
+          <h2>
+            <canvas aria-hidden="true"></canvas><span id="beforeTitle"></span>
+          </h2>
+          <p id="beforeHint" aria-live="polite"></p>
+          <div class="bar">
+            <label class="pick"
+              ><span></span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                id="before"
+                aria-describedby="beforeHint"
+              />
+            </label>
+            <button class="paste secondary" aria-haspopup="dialog"></button>
+          </div>
+          <p class="previous" hidden></p>
+          <button class="restore" hidden></button>
+        </section>
+        <section class="slot" aria-labelledby="afterTitle">
+          <h2>
+            <canvas aria-hidden="true"></canvas><span id="afterTitle"></span>
+          </h2>
+          <p id="afterHint" aria-live="polite"></p>
+          <div class="bar">
+            <label class="pick"
+              ><span></span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                id="after"
+                aria-describedby="afterHint"
+              />
+            </label>
+            <button class="paste secondary" aria-haspopup="dialog"></button>
+          </div>
+          <p class="previous" hidden></p>
+          <button class="restore" hidden></button>
+        </section>
       </div>
       <div class="bar">
         <button id="clear" class="secondary"></button
@@ -299,6 +383,24 @@
         <div id="stats"></div>
         <div id="rows"></div>
       </section>
+      <dialog id="pasteDialog" aria-labelledby="pasteTitle">
+        <h2 id="pasteTitle"></h2>
+        <p id="pasteHelp"></p>
+        <textarea
+          id="draft"
+          aria-label="package.json"
+          aria-describedby="pasteHelp pasteError"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="off"
+          autofocus
+        ></textarea>
+        <p id="pasteError" role="alert"></p>
+        <div class="bar">
+          <button id="cancel" class="secondary"></button>
+          <button id="apply"></button>
+        </div>
+      </dialog>
       <footer>
         <span id="privacy"></span
         ><a

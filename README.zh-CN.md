@@ -84,7 +84,7 @@ C  .....+############+.....
 | 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型)，无需编辑配置文件 |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
 | 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
-| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) · 浏览器本地处理，无需联网 |
+| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) · 选择文件或粘贴 JSON，无需 Node.js |
 
 ## 安装与升级
 
@@ -144,7 +144,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-cre
 
 在 Node 项目目录给启动命令加上 `--project .`，生成并批准第一张快照。修改项目后，在总经理室点「对比快照」，或从「派发任务」再次生成项目快照。可以看新增、修改、移除的脚本和依赖，回看基准，或下载 Markdown 报告。全程无需模型。
 
-例如对比 Pixel Crew [v0.2.0 与 v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)，会发现依赖名没变，但 `lucide-static` 从 `^1.96.0` 改为了 `1.96.0`。对比只覆盖 scripts、dependencies、devDependencies 的直接声明，不检查锁文件或实际安装版本。旧版快照缺少指纹，升级后需重新生成并验收一次。
+**直接用 GitHub 上的文件试一次**　用浏览器打开[离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html)，分别复制 [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) 和 [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) 的 `package.json` 全文，点两侧的「粘贴 JSON」。误选锁文件时，可以恢复上一份。清单留在本页，下载报告前请检查条目名是否私密。
+
+对比 Pixel Crew [v0.2.0 与 v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)，会发现依赖名没变，但 `lucide-static` 从 `^1.96.0` 改为了 `1.96.0`。对比只覆盖 scripts、dependencies、devDependencies 的直接声明，不检查锁文件或实际安装版本。旧版快照缺少指纹，升级后需重新生成并验收一次。
 
 ## 复现首页协作流程
 
