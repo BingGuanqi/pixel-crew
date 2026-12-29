@@ -13,7 +13,8 @@ import {
   typicalRun,
 } from "./planning.js";
 import { revisionDiff } from "./revision.js";
-import { timing, drawTiming } from "./timing.js";
+import { mountReplay } from "./replay.js";
+import { timing, drawTiming, timingSVG } from "./timing.js";
 import { station } from "./monitor.js";
 import { room, desk } from "./office.js";
 import { avatar } from "./art.js";
@@ -1932,7 +1933,9 @@ function revisionPanel(job) {
 function jobFocusKey(el) {
   if (el.tagName === "SUMMARY")
     return "section:" + el.parentElement.dataset.section;
+  if (el.dataset.replay) return "replay:" + el.dataset.replay;
   if (el.matches(".diffRows")) return "revisionRegion";
+  if (el.download) return "download:" + el.download;
   if (el.href) return "link:" + el.href;
   if (el.dataset.a) return "button:" + el.dataset.a;
 }
@@ -1945,6 +1948,9 @@ function showJob(id) {
     same &&
     dialog.contains(document.activeElement) &&
     jobFocusKey(document.activeElement);
+  const replayPosition = same
+    ? dialog.querySelector(".replayScrub")?.valueAsNumber
+    : 0;
   const diffScroll = same && dialog.querySelector(".diffRows")?.scrollTop;
   const scroll = same ? dialog.scrollTop : 0;
   const key = (d) => d.dataset.section;
@@ -2041,13 +2047,21 @@ function showJob(id) {
       (trace
         ? '<details class="callTiming" data-section="timing"><summary>' +
           tr("协作时间图") +
-          '</summary><canvas role="img"></canvas><small>' +
+          " · " +
+          (english ? "Replay" : "回放") +
+          '</summary><div class="callReplay"></div><small>' +
           tr(
-            "仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，下载不会自动发布。",
+            "导出图仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，下载不会自动发布。",
           ) +
-          "</small>" +
+          '</small><details class="shareMotion" data-section="shareMotion"><summary>' +
+          (english ? "Preview anonymous replay · SVG" : "预览匿名回放 SVG") +
+          '</summary><img alt=""><a class="secondary" download="pixel-crew-replay.svg">' +
+          (english ? "Download animated SVG" : "下载动态 SVG") +
+          '</a></details><details class="shareTiming" data-section="shareTiming"><summary>' +
+          (english ? "Preview anonymous PNG" : "预览匿名时间图 PNG") +
+          '</summary><canvas role="img"></canvas>' +
           btn("saveTiming", tr("下载时间图 PNG"), "secondary") +
-          "</details>"
+          "</details></details>"
         : "") +
       proof(j.evidence) +
       (j.calls?.length
@@ -2147,11 +2161,40 @@ function showJob(id) {
     .forEach((d) => (d.open = open.has(key(d))));
   if (trace) {
     const panel = dialog.querySelector(".callTiming");
-    const canvas = panel.querySelector("canvas");
+    const image = panel.querySelector(".shareTiming");
+    const canvas = image.querySelector("canvas");
+    const motion = panel.querySelector(".shareMotion");
+    let stop;
     const preview = () => {
-      if (panel.open && !canvas.hasAttribute("aria-label"))
+      if (!panel.open) return stop?.();
+      if (!stop) {
+        const people = [...new Set(j.calls.map((c) => c.i))]
+          .sort((a, b) => a - b)
+          .map((i) => j.team[i]);
+        stop = mountReplay(
+          panel.querySelector(".callReplay"),
+          trace,
+          people,
+          english,
+          replayPosition,
+        );
+      }
+      const previewImage = motion.querySelector("img");
+      if (motion.open && !previewImage.hasAttribute("src")) {
+        const url =
+          "data:image/svg+xml;charset=utf-8," +
+          encodeURIComponent(timingSVG(trace, english));
+        previewImage.src = url;
+        previewImage.alt = english
+          ? "Anonymous model call replay"
+          : "匿名模型调用回放";
+        motion.querySelector("a").href = url;
+      }
+      if (image.open && !canvas.hasAttribute("aria-label"))
         drawTiming(canvas, trace, english);
     };
+    motion.ontoggle = preview;
+    image.ontoggle = preview;
     panel.ontoggle = preview;
     preview();
   }
@@ -2160,7 +2203,9 @@ function showJob(id) {
     dialog.querySelector(".diffRows").scrollTop = diffScroll;
   if (focused) {
     const next = [
-      ...dialog.querySelectorAll("button, summary, a[href], .diffRows"),
+      ...dialog.querySelectorAll(
+        "button, summary, a[href], .diffRows, .replayScrub",
+      ),
     ].find((el) => jobFocusKey(el) === focused);
     const target = next || dialog.querySelector(".dismiss");
     target.focus({ preventScroll: true });
@@ -4272,7 +4317,9 @@ document.onclick = async (e) => {
   }
   if (a === "accept" || a === "cancel") await api({ action: a, id: j.id });
   if (a === "saveTiming") {
-    const canvas = dialog.querySelector(".callTiming[open] canvas[aria-label]");
+    const canvas = dialog.querySelector(
+      ".callTiming[open] .shareTiming[open] canvas[aria-label]",
+    );
     if (!canvas) return;
     const link = document.createElement("a");
     link.download = "pixel-crew-timeline.png";

@@ -1902,13 +1902,13 @@ html:lang(en) .slot > div:first-child b {
 .draftNote {
   font-size: 14px;
 }
-.callTiming canvas {
+.shareTiming canvas {
   display: block;
   width: 100%;
   border-radius: 12px;
   margin: 12px 0;
 }
-.callTiming small {
+.callTiming > small {
   display: block;
   line-height: 1.5;
   margin: 8px 0;
@@ -2186,4 +2186,208 @@ dialog[data-job] .dialogHead h2 {
   max-width: 40%;
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+.callReplay {
+  padding: 16px;
+  background: #201f3d;
+  color: #fff;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 8px;
+  border-radius: 16px;
+}
+.replayHead,
+.replayLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.replayPlay {
+  color: #2a2250;
+  background: #d6caff;
+  padding: 8px 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  min-width: 88px;
+}
+.replayClock {
+  color: #bfbada;
+}
+.replayClock b {
+  color: white;
+  font-size: 16px;
+}
+.callReplay .replayScrub {
+  accent-color: #afa0ff;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 5px 0 1px;
+  height: 30px;
+  cursor: ew-resize;
+}
+.replayState {
+  font-weight: 650;
+  padding-bottom: 7px;
+  color: #92eed7;
+  min-height: 26px;
+  overflow-wrap: anywhere;
+}
+.replayLane {
+  width: 100%;
+  padding: 8px;
+  justify-content: stretch;
+  margin: 3px 0;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  gap: 6px 8px;
+  white-space: normal;
+  transition: none;
+}
+.replayLane canvas {
+  width: 36px;
+  image-rendering: pixelated;
+}
+.replayLane.isCalling {
+  border-color: var(--lane);
+  background: #302f52;
+}
+.replayLabel strong {
+  color: var(--lane);
+  overflow-wrap: anywhere;
+}
+.replayLabel span {
+  color: #edeafc;
+  font-size: 12px;
+  font-weight: 500;
+}
+.replayInfo {
+  grid-column: 1/-1;
+  min-height: 17px;
+  font-size: 12px;
+  color: var(--lane);
+  text-align: right;
+}
+.replayTrack {
+  grid-column: 1/-1;
+  height: 10px;
+  width: 100%;
+  position: relative;
+  background: #454464;
+  border-radius: 3px;
+}
+.replayTrack span {
+  position: absolute;
+  height: 100%;
+  min-width: 2px;
+  background: var(--lane);
+  border-radius: 3px;
+}
+.replayTrack::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  top: -3px;
+  bottom: -3px;
+  background: white;
+  box-shadow: 0 0 0 1px #15152b80;
+  left: calc(var(--cursor) - 1px);
+}
+.replayMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.replayMetric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #363457;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #e6e1ff;
+  font-size: 12px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  gap: 3px;
+}
+.replayMetric strong {
+  color: #fff;
+  font-size: 18px;
+}
+.replayMetric:enabled span:last-child {
+  color: #a9efdf;
+}
+.replayMetric:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.replayMetric:enabled:hover,
+.replayLane:hover {
+  background: #44416a;
+  color: white;
+  opacity: 1;
+}
+.replayPlay:hover {
+  color: #191433;
+  background: #eee9ff;
+  opacity: 1;
+}
+.callReplay :is(button, input):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.replayHint {
+  color: #ccc8e6;
+  font-size: 12px;
+}
+.shareMotion summary,
+.shareTiming summary {
+  color: #5143ab;
+  font-weight: 600;
+}
+@media (max-width: 410px) {
+  .callReplay {
+    padding: 12px;
+  }
+  .replayLane {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 6px;
+    padding: 7px 4px;
+  }
+  .replayLane canvas {
+    width: 30px;
+  }
+  .replayMetric {
+    padding: 8px;
+  }
+  .replayMetric strong {
+    font-size: 16px;
+  }
+  .replayLabel {
+    gap: 2px 6px;
+  }
+}
+
+.shareMotion img {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.shareMotion a {
+  display: inline-block;
+  text-decoration: none;
+}
+.replayMetric span:last-child {
+  text-wrap: balance;
 }

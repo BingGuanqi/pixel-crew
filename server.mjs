@@ -537,6 +537,7 @@ office
             "/dispatch.js",
             "/revision.js",
             "/timing.js",
+            "/replay.js",
             "/art.js",
             "/office.js",
             "/monitor.js",

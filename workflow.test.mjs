@@ -270,8 +270,64 @@ test(
     for (const receipt of jobs[1].evidence)
       assert.match(receipt.value, /^# Project snapshot/);
     await p.goto(url + "/#job=" + jobs[1].id);
-    await p.click(".callTiming summary");
-    const preview = p.locator(".callTiming canvas[aria-label]");
+    await p.click(".callTiming > summary");
+    const localReplay = p.locator(".callReplay");
+    const slider = localReplay.locator("input");
+    await slider.waitFor();
+    const elapsed = jobs[1].deliveredAt - jobs[1].startedAt;
+    assert.equal(await localReplay.locator(".replayLane").count(), 3);
+    assert.match(await localReplay.innerText(), /Review A/);
+    assert.equal(await slider.inputValue(), "0");
+    await slider.press("End");
+    assert.equal(Number(await slider.inputValue()), elapsed);
+    assert.match(await localReplay.innerText(), /Delivered/);
+    await localReplay.locator(".replayPlay").press("Enter");
+    await p.waitForFunction(
+      () =>
+        document.querySelector(".replayScrub")?.valueAsNumber <
+        Number(document.querySelector(".replayScrub")?.max),
+    );
+    await localReplay.locator(".replayPlay").press("Enter");
+    const leadStarts = jobs[1].calls
+      .filter((c) => c.i === 0)
+      .map((c) => c.start - jobs[1].startedAt);
+    await slider.press("End");
+    for (const start of leadStarts) {
+      await localReplay.locator(".replayLane").first().press("Enter");
+      assert.equal(Number(await slider.inputValue()), start);
+    }
+    const longest = jobs[1].calls.toSorted(
+      (a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start,
+    )[0];
+    await localReplay.locator('[data-replay="longest"]').click();
+    assert.equal(
+      Number(await slider.inputValue()),
+      longest.start - jobs[1].startedAt,
+    );
+    await p.click(".shareMotion summary");
+    await p.locator(".shareMotion img[src]").evaluate((el) => el.decode());
+    const saving = p.waitForEvent("download");
+    await p.click(".shareMotion a");
+    const svgFile = await saving;
+    assert.equal(svgFile.suggestedFilename(), "pixel-crew-replay.svg");
+    const svg = readFileSync(await svgFile.path(), "utf8");
+    assert.doesNotMatch(svg, /Review A|Review B|Codex|<script|href=|url\(/i);
+    assert.match(svg, /prefers-reduced-motion:no-preference/);
+    const anonymized = await p.evaluate(async (job) => {
+      const { timing, timingSVG } = await import("./timing.js");
+      job.goal = job.id = job.review.result = "hidden";
+      for (const employee of job.team) {
+        employee.name = "hidden";
+        employee.avatar = 0;
+      }
+      for (const call of job.calls) {
+        call.model = call.channel = "hidden";
+      }
+      return timingSVG(timing(job), true);
+    }, jobs[1]);
+    assert.equal(svg === anonymized, true);
+    await p.click(".shareTiming summary");
+    const preview = p.locator(".shareTiming canvas[aria-label]");
     await preview.waitFor();
     assert.match(await preview.getAttribute("aria-label"), /Model calls 4/);
     const png = await preview.evaluate((el) => el.toDataURL().split(",")[1]);

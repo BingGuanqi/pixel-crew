@@ -134,11 +134,15 @@ Both templates send read-only manifest receipts to the selected models when you 
 
 ## How much work actually overlapped?
 
-Open a delivered model job and expand **Call timeline**. Each row shows one participant’s recorded calls. The two reviewers in the replay overlapped for 33.677 seconds. Time with three or more simultaneous calls still counts once. This measures concurrency, not time saved.
+Watch the lead **A** hand work to **B** and **C**, then take it back. The two reviewer calls overlapped for **33.677 seconds**. Even when three calls run together, that interval counts once. The overlap alone cannot tell us how much time was saved.
 
-[![Four calls, three participants and 33.677 seconds of overlap](docs/timing-en.png)](docs/handoff.md)
+[![Recorded QA job with four model calls and two parallel reviewers](docs/replay-en.svg)](docs/handoff.md)
 
-**Download timeline PNG** saves the preview locally. The image uses fixed characters and letters. It includes relative timing, participant and call counts. Names, task text, model details, output and clock times stay out of the image. Check the preview before sharing.
+[Still PNG](docs/timing-en.png) · [Inspect the four timestamps and roles](docs/handoff.md#replay-a-handoff)
+
+In the [main branch ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip), open a delivered job → **Call timeline**. Drag the slider, jump to peak concurrency or select an employee to step through their calls. Replay uses existing receipts. It makes no model requests.
+
+The image above is an export. Expand **Preview anonymous replay** to save an animated SVG for your own README. You can also [save a PNG](docs/timing-en.png) in v0.9.0. Both formats use fixed characters and letters. They include only relative timing and counts. Check the preview before sharing.
 
 ## One real run
 

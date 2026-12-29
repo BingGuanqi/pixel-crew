@@ -20,7 +20,7 @@ FILES = re.compile(
 DOCS = {
     "package/" + item
     for item in json.loads((HERE.parent.parent / "package.json").read_text(encoding="utf8"))["files"]
-    if re.fullmatch(r"docs/[a-z0-9-]+\.(md|png|gif)", item)
+    if re.fullmatch(r"docs/[a-z0-9-]+\.(md|png|gif|svg)", item)
 }
 
 

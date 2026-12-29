@@ -50,8 +50,8 @@ const translations = {
     "After editing the file, refresh in Sources and settings.",
   协作时间图: "Call timeline",
   "下载时间图 PNG": "Download timeline PNG",
-  "仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，下载不会自动发布。":
-    "Only anonymous labels, call counts and relative times. Delivery time excludes queueing and human review. Preview before downloading. Nothing is posted.",
+  "导出图仅含匿名代号、调用次数和相对耗时。交付用时不含排队与人工验收。请先预览，下载不会自动发布。":
+    "Exports use only anonymous labels, call counts and relative times. Delivery time excludes queueing and human review. Preview before downloading. Nothing is posted.",
   排查指南: "Troubleshooting",
   "在 GitHub 反馈": "Feedback on GitHub",
   排查这次失败: "What to check",

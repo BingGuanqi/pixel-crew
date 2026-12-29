@@ -36,7 +36,7 @@ test(
     );
     const included = new Set(pkg.files.map(({ path }) => path));
     const docs = JSON.parse(readFileSync("package.json", "utf8")).files.filter(
-      (name) => /^docs\/[a-z0-9-]+\.(md|png|gif)$/.test(name),
+      (name) => /^docs\/[a-z0-9-]+\.(md|png|gif|svg)$/.test(name),
     );
     for (const doc of docs) assert(included.has(doc), doc);
     for (const { path } of pkg.files) {

@@ -12,7 +12,9 @@ export function timing({ startedAt, deliveredAt, calls }) {
     return null;
   const lanes = new Map(),
     edges = [];
-  for (const { i, start, end } of calls) {
+  for (const call of calls) {
+    if (!call) return null;
+    const { i, start, end } = call;
     if (
       ![i, start, end].every(Number.isSafeInteger) ||
       i < 0 ||
@@ -145,4 +147,210 @@ export function drawTiming(canvas, { elapsed, overlap, count, rows }, english) {
         )
         .join(" · "),
   );
+}
+
+// Fixed office characters, encoded as opaque horizontal runs. The SVG
+// contains no employee avatars, raster metadata, scripts or external assets.
+function character(id, x, y) {
+  const sprite = document.createElement("canvas");
+  avatar(sprite, id);
+  const { width, height } = sprite;
+  const { data } = sprite.getContext("2d").getImageData(0, 0, width, height);
+  const paths = new Map();
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width;) {
+      const i = (row * width + col) * 4;
+      if (!data[i + 3]) {
+        col++;
+        continue;
+      }
+      const color = (data[i] * 65536 + data[i + 1] * 256 + data[i + 2])
+        .toString(16)
+        .padStart(6, "0");
+      let end = col + 1;
+      while (
+        end < width &&
+        data
+          .subarray(i, i + 4)
+          .every((v, k) => v === data[(row * width + end) * 4 + k])
+      )
+        end++;
+      paths.set(
+        color,
+        (paths.get(color) || "") +
+          "M" +
+          col +
+          " " +
+          row +
+          "h" +
+          (end - col) +
+          "v1H" +
+          col +
+          "z",
+      );
+      col = end;
+    }
+  }
+  const body = [...paths]
+    .map(([color, d]) => '<path fill="#' + color + '" d="' + d + '"/>')
+    .join("");
+  return (
+    '<g transform="translate(' +
+    x +
+    " " +
+    y +
+    ')" shape-rendering="crispEdges">' +
+    body +
+    "</g>"
+  );
+}
+
+export function replayDuration(ms) {
+  return Math.max(6000, Math.min(15000, ms));
+}
+
+export function timingSVG({ elapsed, overlap, count, rows }, english) {
+  const tr = (cn, en) => (english ? en : cn);
+  const height = 244 + rows.length * 68;
+  const duration = replayDuration(elapsed) + "ms";
+  const pct = (ms) => Number(((ms * 100) / elapsed).toFixed(7));
+  const px = (ms) => Number(((ms * 506) / elapsed).toFixed(3));
+  const stats = [
+    [tr("交付用时", "To delivery"), seconds(elapsed)],
+    [tr("并行时间", "Parallel time"), seconds(overlap)],
+    [tr("模型调用", "Model calls"), String(count)],
+  ];
+  const styles = [
+    "@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(506px)}}",
+    ".cursor{opacity:1;animation:sweep " + duration + " linear infinite}",
+  ];
+  const lanes = rows
+    .map((row, i) => {
+      const y = 190 + i * 68;
+      const color = ["#c2abff", "#8df1d3", "#8ecaff", "#ffbf86", "#ffa6c8"][i];
+      const active = new Map([
+        [0, 0],
+        [100, 0],
+      ]);
+      const bars = row
+        .map(([a, b]) => {
+          if (a === b) return "";
+          active.set(pct(a), 1);
+          active.set(pct(b), 0);
+          return (
+            '<rect x="' +
+            (128 + px(a)) +
+            '" y="' +
+            (y + 17) +
+            '" width="' +
+            Math.max(1, px(b - a)) +
+            '" height="20" rx="5" fill="' +
+            color +
+            '"/>'
+          );
+        })
+        .join("");
+      const frames = [...active]
+        .sort(([a], [b]) => a - b)
+        .map(([time, on]) => time + "%{opacity:" + on + "}")
+        .join("");
+      styles.push(
+        "@keyframes active" + i + "{" + frames + "}",
+        ".glow" +
+          i +
+          "{animation:active" +
+          i +
+          " " +
+          duration +
+          " steps(1,end) infinite}",
+      );
+      const total = row.reduce((s, [a, b]) => s + (b - a), 0);
+      return (
+        '<rect class="glow' +
+        i +
+        '" x="20" y="' +
+        (y - 1) +
+        '" width="760" height="56" rx="12" opacity="0" fill="' +
+        color +
+        '" fill-opacity=".12" stroke="' +
+        color +
+        '"/>' +
+        character([5, 1, 4, 2, 3][i], 30, y + 5) +
+        '<text x="85" y="' +
+        (y + 35) +
+        '" font-size="23" fill="' +
+        color +
+        '">' +
+        String.fromCharCode(65 + i) +
+        "</text>" +
+        '<rect x="128" y="' +
+        (y + 17) +
+        '" width="506" height="20" rx="5" fill="#464564"/>' +
+        bars +
+        '<text x="763" y="' +
+        (y + 34) +
+        '" text-anchor="end" font-size="20">' +
+        seconds(total) +
+        "</text>"
+      );
+    })
+    .join("\n");
+  const summary = stats
+    .map(([k, v], i) => {
+      const x = 24 + 254 * i;
+      return (
+        '<rect x="' +
+        x +
+        '" y="74" width="244" height="90" rx="13" fill="#353358"/>' +
+        '<text x="' +
+        (x + 18) +
+        '" y="105" font-size="18" fill="#d6d1ff">' +
+        k +
+        "</text>" +
+        '<text x="' +
+        (x + 18) +
+        '" y="143" font-size="30" fill="' +
+        (i === 1 ? "#91f2d3" : "white") +
+        '">' +
+        v +
+        "</text>"
+      );
+    })
+    .join("\n");
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="' +
+      height +
+      '" viewBox="0 0 800 ' +
+      height +
+      '" role="img">',
+    "<title>Pixel Crew · " +
+      stats.map(([k, v]) => k + " " + v).join(" · ") +
+      "</title>",
+    "<style>@media (prefers-reduced-motion:no-preference){" +
+      styles.join("\n") +
+      "}</style>",
+    '<rect width="800" height="' + height + '" rx="20" fill="#1f1e3c"/>',
+    '<g fill="white" font-family="system-ui,sans-serif" font-weight="650">',
+    character(8, 20, 13),
+    '<text x="74" y="45" font-size="26">Pixel Crew</text>',
+    '<text x="773" y="44" text-anchor="end" font-size="19" fill="#d6d1ff">' +
+      tr("模型协作回放", "Model call replay") +
+      "</text>",
+    summary,
+    lanes,
+    '<path class="cursor" opacity="0" stroke="white" stroke-width="3" d="M128 187V' +
+      (height - 64) +
+      '"/>',
+    '<text x="28" y="' +
+      (height - 25) +
+      '" font-size="17" fill="#cdc9eb">' +
+      tr(
+        "并行时间只统计至少两个模型调用重叠的时段。",
+        "Parallel time counts periods with two or more active calls.",
+      ) +
+      "</text>",
+    "</g>",
+    "</svg>",
+    "",
+  ].join("\n");
 }

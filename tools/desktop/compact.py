@@ -9,7 +9,15 @@ GITHUB = "https://github.com/BingGuanqi/pixel-crew/blob/main/"
 
 
 def compact_text(name, data):
-    text = data.decode("utf8")
+    # Keep fenced examples verbatim, including the user's local image paths.
+    chunks = re.split(r"(^```[^\n]*\n.*?^```[ \t]*(?=\r?\n|$))", data.decode("utf8"), flags=re.M | re.S)
+    return "".join(
+        chunk if i % 2 else compact_prose(name, chunk)
+        for i, chunk in enumerate(chunks)
+    ).encode("utf8")
+
+
+def compact_prose(name, text):
     # No remote images or automatic requests when rendering offline Markdown.
     text = re.sub(
         r'<picture>.*?<img src="([^"]+)" alt="([^"]+)".*?</picture>',
@@ -21,8 +29,8 @@ def compact_text(name, data):
         target = PurePosixPath(name).parent / match[2]
         return f'[{match[1]} ↗]({GITHUB}{target})'
 
-    text = re.sub(r'!?\[([^\]]+)\]\(((?:docs/)?[\w-]+\.(?:png|gif))\)', link, text)
-    return text.encode("utf8")
+    text = re.sub(r'!?\[([^\]]+)\]\(((?:docs/)?[\w-]+\.(?:png|gif|svg))\)', link, text)
+    return text
 
 
 def compact_archive(entries, mode, output):
@@ -30,7 +38,7 @@ def compact_archive(entries, mode, output):
         filename='', mode='wb', fileobj=out, mtime=0
     ) as compressed, tarfile.open(fileobj=compressed, mode='w') as package:
         for name, data in entries.items():
-            if name.endswith(('.gif', '.png')):
+            if name.endswith(('.gif', '.png', '.svg')):
                 continue
             if name.endswith('.md'):
                 data = compact_text(name, data)

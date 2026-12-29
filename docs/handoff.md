@@ -17,6 +17,20 @@ Times are relative to the start of this job. The two reviewer calls overlapped f
 
 The three read-only tool receipts came from **one shared snapshot**. It listed the script names `start` and `test`, runtime dependency `lucide-static`, and development dependencies `playwright` and `prettier`. The tool did not run either script. The approval sequence came from the request.
 
+## Replay a handoff
+
+On [main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip), open **Jobs → a delivered model job → Call timeline**. For the job above, **Parallel time** jumps to 14.147 s, the first instant both reviewers were active. **Longest call** jumps three milliseconds earlier, when Review A started. Select the lead twice from the start to see the two separate calls that add up to 28.878 s.
+
+![Local replay at the start of simultaneous review](replay-en.png)
+
+The slider follows the original timestamps. A full playback takes 6–15 seconds. Use arrow keys to move one millisecond, or Home and End to jump to the start and delivery. Playback never runs tools or contacts a model.
+
+The local panel shows names. Use the anonymous export preview before sharing. To add the animation to your GitHub README, download the SVG, save it beside the README and include the following Markdown. The [export from this job](replay-en.svg) stays still with reduced motion enabled.
+
+```md
+![Model calls for one reviewed job](pixel-crew-replay.svg)
+```
+
 ## What the manager saw
 
 > The startup script is `start`.
@@ -59,6 +73,20 @@ The comparison runs locally without model calls. It checks the full text of the 
 交付物说明启动脚本名是 `start`，操作顺序为「生成快照 → 生成工作单 → 批准完成」。录制结束时组长复核已通过，仍待总经理验收。打开「任务记录」可核对工具和模型回执。证据不足时可点「退回修改」，写明需要补充的检查。返工可能产生额外模型费用。
 
 想用自己的项目复现，可以在 Node 项目目录中给[启动命令](../README.zh-CN.md#先跑一张真实工单)加上 `--project .`。配置质量保障部的模型，点击「派发任务 → 新手指引」。确认前请检查技能与工具范围，确保允许把清单信息发送到所选通道。
+
+## 回放一次交接
+
+在 [main 源码包](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)打开「任务记录」，选择一张已交付的模型工单，展开「协作时间图」。以首页的工单为例，点「并行时间」跳到两名审查员同时工作的第 14.147 秒。点「最长单次调用」回到前 3 毫秒，正好是代码审查 A 开始的时间。从起点点两次主管，可以逐次查看合计 28.878 秒的两次调用。
+
+![本机回放停在两人开始同时审查的一刻](replay-zh.png)
+
+进度条按照原始记录标注时间。完整回放用时 6 至 15 秒。方向键每次移动 1 毫秒，Home 和 End 键可以跳到起点和交付时刻。回放不运行工具，也不请求模型。
+
+本地面板会显示姓名，分享时请先检查匿名预览。要在 GitHub README 中展示动图，下载 SVG，放到 README 同一目录，加入以下 Markdown。[本单的导出图](replay-zh.svg)在开启「减少动态效果」时保持静止。
+
+```md
+![一张已复核工单的模型调用](pixel-crew-replay.svg)
+```
 
 ## 验收返工单
 
