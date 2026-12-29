@@ -8,7 +8,12 @@ import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { timing } from "../public/timing.js";
 import { timingMarkdown } from "../public/replay.js";
-import { readReport, occupancy, maxBytes } from "../tools/replay/report.js";
+import {
+  readReport,
+  occupancy,
+  maxBytes,
+  pairs,
+} from "../tools/replay/report.js";
 
 const sample = timing({
   startedAt: 1000,
@@ -172,4 +177,92 @@ test("Offline player follows the README, imports only the selected trace and re-
   assert.equal(await page.isVisible("#reset"), false);
   assert.equal(await page.isVisible("#answer"), true);
   assert.deepEqual(errors, []);
+});
+
+test("Pair totals count repeated intersections, keep simultaneous pairs separate and ignore touching edges", () => {
+  const trace = {
+    rows: [
+      [
+        [0, 5],
+        [5, 5],
+        [6, 9],
+      ],
+      [
+        [1, 4],
+        [5, 7],
+      ],
+      [[3, 8]],
+      [[9, 10]],
+    ],
+  };
+  assert.deepEqual(pairs(trace), [
+    { left: 0, right: 1, first: 1, total: 4 },
+    { left: 0, right: 2, first: 3, total: 4 },
+    { left: 1, right: 2, first: 3, total: 3 },
+  ]);
+  assert.deepEqual(pairs({ rows: [[[1, 1]], [[0, 2]]] }), []);
+});
+
+test("Desks inspect the selected call while the chart keeps all active agents visible", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-desks-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "office.html");
+  execFileSync(process.execPath, ["tools/replay/build.mjs", file]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    offline: true,
+    locale: "en-US",
+    viewport: { width: 320, height: 720 },
+  });
+  p.setDefaultTimeout(5000);
+  await p.goto(pathToFileURL(file).href);
+  const desks = p.locator(".desk");
+  const focus = p.locator('.desk[aria-pressed="true"]');
+  const inspect = async (index, id, at, active) => {
+    await desks.nth(index).press("Enter");
+    assert.equal(await p.inputValue(".replayScrub"), String(at));
+    assert.ok((await p.innerText("#stamp")).startsWith(id + " · "));
+    assert.equal(await p.locator('.desk:not([data-call=""])').count(), active);
+    assert.equal(await p.locator(".isCalling").count(), active);
+    assert.equal(
+      await focus.textContent(),
+      await desks.nth(index).textContent(),
+    );
+  };
+  await inspect(0, "A1", 2, 1);
+  await inspect(0, "A2", 47826, 1);
+  await inspect(0, "A1", 2, 1);
+  await inspect(1, "B1", 14144, 1);
+  await p.click('[data-replay="lane2"]');
+  assert.match(await p.innerText("#stamp"), /^C1/);
+  assert.match(await p.innerText("#reading"), /combined tip/);
+  await p.click("#lang");
+  assert.match(await p.innerText("#reading"), /两行提示/);
+  assert.match(await p.innerText(".pair"), /33\.677 s/);
+  await p.click(".pair");
+  assert.equal(await p.inputValue(".replayScrub"), "14147");
+  assert.match(await p.innerText("#stamp"), /^B1/);
+  await inspect(2, "C1", 14147, 2);
+  await p.click('[data-replay="next"]');
+  assert.match(await p.innerText("#stamp"), /^B1/);
+  await p.click('[data-replay="next"]');
+  assert.equal(await focus.count(), 0);
+  await p.fill("#paste", timingMarkdown(sample, true));
+  await p.click("#load");
+  assert.equal(await p.locator(".pair").count(), 3);
+  assert.doesNotMatch(await p.innerText("body"), /主管|审查|start/);
+  await inspect(0, "A1", 1, 2);
+  await inspect(0, "A2", 7, 1);
+  assert.equal(await focus.getAttribute("data-call"), "");
+  await p.locator(".pair").last().press("Space");
+  assert.equal(await p.inputValue(".replayScrub"), "2");
+  assert.match(await p.innerText("#stamp"), /^B1/);
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  await p.click("#reset");
+  assert.equal(await p.locator(".pair").count(), 1);
+  assert.equal(await focus.count(), 0);
 });

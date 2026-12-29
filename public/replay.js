@@ -57,7 +57,14 @@ const seconds = (ms) => (ms / 1000).toFixed(3) + " s";
 
 // This view is local. The downloadable canvas uses only the anonymous
 // trace, never this DOM, the employee list, or the playback position.
-export function mountReplay(root, trace, people, english, initial = 0) {
+export function mountReplay(
+  root,
+  trace,
+  people,
+  english,
+  initial = 0,
+  onFrame,
+) {
   const tr = (zh, en) => (english ? en : zh);
   const { elapsed, overlap, rows } = trace;
   const { calls, peak, atPeak, longest } = replayPlan(trace);
@@ -177,7 +184,7 @@ export function mountReplay(root, trace, people, english, initial = 0) {
       };
       bar.onclick = (event) => {
         event.stopPropagation();
-        seek(start);
+        seek(start, { lane: i, index });
       };
       bar.style.left = (100 * start) / elapsed + "%";
       bar.style.width = (100 * (end - start)) / elapsed + "%";
@@ -197,8 +204,13 @@ export function mountReplay(root, trace, people, english, initial = 0) {
         lane.title,
     );
     lane.setAttribute("aria-description", labels.join(". "));
-    lane.onclick = () =>
-      seek((row.find(([start]) => start > position) || row[0])[0]);
+    lane.onclick = () => {
+      const index = Math.max(
+        0,
+        row.findIndex(([start]) => start > position),
+      );
+      seek(row[index][0], { lane: i, index });
+    };
     return { lane, display };
   });
   const metrics = node("div", root, "replayMetrics");
@@ -229,7 +241,7 @@ export function mountReplay(root, trace, people, english, initial = 0) {
       (longest.index + 1) +
       " ↗",
   );
-  slow.onclick = () => seek(longest.start);
+  slow.onclick = () => seek(longest.start, longest);
   node(
     "div",
     root,
@@ -245,12 +257,13 @@ export function mountReplay(root, trace, people, english, initial = 0) {
   );
   let position = 0,
     frame = 0;
-  function paint(ms) {
+  function paint(ms, inspect) {
     position = Math.min(elapsed, Math.max(0, Math.round(ms)));
     scrub.value = position;
     now.textContent = seconds(position);
     root.style.setProperty("--cursor", (100 * position) / elapsed + "%");
     const active = callsAt(calls, position);
+    onFrame?.(position, active, inspect);
     const range = replayWindow(stops, position);
     const length = range.end - range.start;
     const state =
@@ -305,8 +318,8 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     play.textContent =
       position === elapsed ? tr("↻ 重播", "↻ Replay") : tr("▶ 播放", "▶ Play");
   }
-  function seek(ms) {
-    paint(ms);
+  function seek(ms, inspect) {
+    paint(ms, inspect);
     stop();
     if (nav.contains(document.activeElement))
       announcement.textContent = scrub.getAttribute("aria-valuetext");

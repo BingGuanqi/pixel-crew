@@ -124,6 +124,7 @@
         box-shadow: 0 8px 24px #201f3d15;
       }
       .screen summary {
+        overflow: hidden;
         cursor: pointer;
         padding: 16px 18px;
         font-size: 16px;
@@ -328,6 +329,169 @@
           order: 3;
         }
       }
+      .room {
+        position: relative;
+        isolation: isolate;
+        container-type: inline-size;
+        background: #241f3d;
+      }
+      #skyline {
+        display: block;
+        width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+      }
+      #desks {
+        position: absolute;
+        inset: 0 2.5% 0;
+        display: flex;
+        justify-content: space-evenly;
+        align-items: flex-end;
+      }
+      .desk {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: end;
+        position: relative;
+        flex: 1;
+        max-width: 34%;
+        height: 100%;
+        min-width: 0;
+      }
+      .desk canvas {
+        image-rendering: pixelated;
+        width: min(100%, 25cqw);
+        max-width: 132px;
+        position: absolute;
+        bottom: 9.5%;
+        pointer-events: none;
+      }
+      .desk span {
+        z-index: 1;
+        display: block;
+        max-width: 100%;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 700;
+        border: 2px solid #292343;
+        padding: 2px 8px;
+        border-radius: 7px;
+        background: #54476c;
+        color: #fff;
+        line-height: 1.4;
+      }
+      .desk:not([data-call=""]) span {
+        color: #173041;
+        background: #90f5d1;
+      }
+      .desk:not([data-call=""]) canvas {
+        filter: drop-shadow(0 0 5px #98ffcf99);
+      }
+      .desk[aria-pressed="true"] span,
+      .desk:hover span {
+        border-color: #ffe096;
+        color: #24203b;
+        background: #ffe096;
+      }
+      .desk:not([data-call=""]) span::before {
+        content: "▶ ";
+        font-size: 0.76em;
+      }
+      .desk:focus-visible {
+        outline-offset: -4px;
+        outline-color: #fff;
+      }
+      #receipt {
+        background: #241f3d;
+        min-height: 88px;
+        padding: 12px 17px 10px;
+        box-shadow: 0 1px #494464;
+      }
+      #reading {
+        color: #eeeafb;
+        font-size: 14px;
+        margin-top: 4px;
+      }
+      #stamp {
+        color: #ffe096;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      #deskHint {
+        float: right;
+        font-size: 12px;
+        color: #ded9f7;
+        font-weight: 500;
+      }
+      @container (max-width:460px) {
+        .desk span {
+          padding: 2px 5px;
+          font-size: 12px;
+        }
+        #desks:has(.desk:nth-child(4)) span {
+          font-size: 11px;
+          padding: 1px;
+        }
+      }
+      #desks:has(.desk:nth-child(4)) .desk span {
+        padding-inline: 2px;
+      }
+      @media (max-width: 430px) {
+        #deskHint {
+          display: none;
+        }
+        #receipt {
+          min-height: 103px;
+          padding: 10px 12px;
+        }
+        #stamp {
+          font-size: 12px;
+        }
+      }
+      #together {
+        margin-top: 16px;
+        border-top: 1px solid #e7e5f4;
+        padding-top: 13px;
+      }
+      #pairTitle {
+        font-size: 15px;
+        margin-bottom: 6px;
+      }
+      #pairHint {
+        font-size: 13px;
+      }
+      #pairs .pair {
+        padding: 8px;
+        background: #eef9f6;
+        color: #153e39;
+        flex-wrap: wrap;
+      }
+      #pairs .pair:hover {
+        background: #d6f5ec;
+      }
+      .pair + .pair {
+        margin-top: 4px;
+      }
+      .pair canvas {
+        width: 30px;
+        image-rendering: pixelated;
+      }
+      .pair canvas + canvas {
+        margin-left: -16px;
+      }
+      .pair b {
+        margin-left: auto;
+      }
+      @media (max-width: 470px), (min-width: 801px) and (max-width: 923px) {
+        .pair canvas {
+          display: none;
+        }
+        .pair span {
+          font-size: 13px;
+        }
+      }
       /* player styles */
     </style>
   </head>
@@ -343,7 +507,22 @@
       <div class="grid">
         <div class="stack">
           <details open class="screen">
-            <summary id="title"></summary>
+            <summary>
+              <span id="title"></span><span id="deskHint"></span>
+            </summary>
+            <div class="room">
+              <canvas
+                id="skyline"
+                width="256"
+                height="84"
+                aria-hidden="true"
+              ></canvas>
+              <div id="desks"></div>
+            </div>
+            <div id="receipt">
+              <div id="stamp"></div>
+              <p id="reading"></p>
+            </div>
             <div class="callReplay"></div>
           </details>
           <section class="card">
@@ -364,6 +543,11 @@
             <div id="bar" aria-hidden="true"></div>
             <div id="parts"></div>
             <p id="hint"></p>
+            <div id="together" hidden>
+              <h2 id="pairTitle"></h2>
+              <div id="pairs"></div>
+              <p id="pairHint"></p>
+            </div>
             <div id="answer">
               <b id="answerTitle"></b>
               <p id="result"></p>

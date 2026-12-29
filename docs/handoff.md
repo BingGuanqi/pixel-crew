@@ -19,7 +19,11 @@ The three read-only tool receipts came from **one shared snapshot**. It listed t
 
 ## Offline player
 
-[Download the player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) and open the HTML file in a browser. Try **Two or more active → ›** to catch the last millisecond of B1. The three rows divide the whole delivery into time with zero, one or multiple active calls. A gap only means no model call was recorded then.
+[Download the player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) and open the HTML file in a browser. Try **Two or more active → ›** to catch the last millisecond of B1. The three rows divide the whole delivery into time with zero, one or multiple active calls. A gap only means no model call was recorded then.
+
+**Pick a desk.** Select Review B to jump to 14.147 s. The two lit monitors show simultaneous model calls. The yellow label marks the call you're inspecting. Select the lead twice to compare the two assignments. The notes summarize this recording. They are not a screen capture or a verdict on the work.
+
+**Who overlapped?** Select a pair to jump to the first instant their calls overlapped. Each row totals all their intervals together. With three agents active for one second, three pairs each show one second, but the team spent just one second in parallel. A call lasting zero milliseconds is still selectable and never lights up a monitor.
 
 To inspect another run, open a delivered job in Pixel Crew and choose **Call timeline → Preview anonymous Markdown for GitHub → Download .md**. In the player, open that file or paste the complete Markdown source. Use a single unedited report, up to 64 KiB and 256 calls. A rendered table or an entire README won't work. If the report doesn't match, the previous replay stays open.
 
@@ -99,7 +103,11 @@ Browsing and comparing stored text in v0.14.0 costs no model calls. **Request ch
 
 ## 离线回放器
 
-[下载回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)，直接用浏览器打开 HTML 文件。点「多人并行」，再点「›」，就能看到 B1 最后 1 毫秒。三行统计按同时调用模型的人数划分整段交付时间。没有调用记录的时段也可能在执行其他工作。
+[下载回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html)，直接用浏览器打开 HTML 文件。点「多人并行」，再点「›」，就能看到 B1 最后 1 毫秒。三行统计按同时调用模型的人数划分整段交付时间。没有调用记录的时段也可能在执行其他工作。
+
+**点开工位。** 点「代码审查 B」跳到第 14.147 秒。两台显示器同时点亮，表示两个模型调用发生了重叠。黄色名牌标出当前查看的调用。点两次主管，比较拆单和汇总。下方文字概括这次实录的工作内容，不能据此判断任务是否通过验收。
+
+**谁在同时调用模型？** 点一组跳到首次重叠，行尾是两人所有重叠区间的总时长。三人同时调用模型一秒，会有三组各显示一秒，团队并行时间只增加一秒。零毫秒的调用可以点开查看，显示器保持熄灭。
 
 要看自己的工单，在 Pixel Crew 的已交付工单里依次点「协作时间图 → 预览匿名 Markdown → 下载 .md」。在回放器选择该文件，或粘贴完整 Markdown 源码。每次导入一张原样导出的回执，上限 64 KiB、256 次调用。请勿粘贴渲染后的表格或整份 README。导入失败会保留原回放。
 

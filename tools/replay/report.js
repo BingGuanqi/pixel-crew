@@ -53,3 +53,30 @@ export function occupancy(trace) {
   }
   return parts;
 }
+
+// Each row contains sorted, non-overlapping calls. A pair's total is
+// independent of every other pair, including during a three-way overlap.
+export function pairs({ rows }) {
+  const result = [];
+  for (const [left, a] of rows.entries()) {
+    for (let right = left + 1; right < rows.length; right++) {
+      const b = rows[right];
+      let i = 0,
+        j = 0,
+        total = 0,
+        first;
+      while (i < a.length && j < b.length) {
+        const start = Math.max(a[i][0], b[j][0]);
+        const end = Math.min(a[i][1], b[j][1]);
+        if (end > start) {
+          first ??= start;
+          total += end - start;
+        }
+        if (a[i][1] < b[j][1]) i++;
+        else j++;
+      }
+      if (total) result.push({ left, right, first, total });
+    }
+  }
+  return result.sort((a, b) => b.total - a.total || a.first - b.first);
+}

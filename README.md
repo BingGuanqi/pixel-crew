@@ -2,7 +2,7 @@
 
 **Manage AI agents in a local pixel office.** Assign a job, click a desk to see progress, then approve or send it back.
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [Replay a real job · HTML](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
 ## Quick start
 
@@ -41,6 +41,10 @@ For a long delivery, **Actions ↓** jumps to the review controls without approv
 ## Inside the recording
 
 **15-second recap** · [Still image](docs/office-en.png) · The two reviewers ran Codex in parallel for 33.677 seconds.
+
+[Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) and open the HTML file offline. Select **Review B** to see both desks light up at 14.147 s. Select **QA lead** twice to jump from planning to delivery. No install, model or API key required. [Use your own report](docs/handoff.md#offline-player)
+
+![The second reviewer is checking the approval steps while the first checks the script name.](docs/replay-desks-en.png)
 
 **One reviewer held back. Why did the lead pass the job?**
 
@@ -87,8 +91,6 @@ All three tool receipts came from one shared snapshot. Would you approve the tip
 The recording stops before human approval. [Inspect the four calls](#inside-the-recording) · [Give your team this job](#try-the-handoff-from-the-replay)
 
 </details>
-
-[Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) and open the HTML file offline. Select **Parallel time** to jump to 14.147 s when the two reviewers overlap. No installation or model required. [Use your own report](docs/handoff.md#offline-player)
 
 In this anonymous timeline, **A** is the QA lead, **B** is Review A and **C** is Review B. Expand it to see when each call started and ended.
 

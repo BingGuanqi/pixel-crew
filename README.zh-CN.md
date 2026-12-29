@@ -2,7 +2,7 @@
 
 **在本地像素办公室当总经理。** 给 AI 组长派单，点开员工电脑看进度，最后由你验收或退回返工。
 
-[English](README.md) · [桌面版 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+[English](README.md) · [桌面版 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [回放真实工单 · HTML](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
 ## 先跑一张真实工单
 
@@ -41,6 +41,10 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-cre
 ## 实录复盘
 
 **15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
+
+[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「代码审查 B」，第 14.147 秒两台电脑同时亮起。点两次「质量主管」，从拆解任务跳到汇总交付。离线可用，免安装，无需模型或密钥。[导入自己的回执](docs/handoff.md#离线回放器)
+
+![审查员 B 核对验收步骤时，审查员 A 还在检查脚本名。](docs/replay-desks-zh.png)
 
 **审查员还在等，主管为什么交单了？**
 
@@ -87,8 +91,6 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-cre
 实录停在人工验收前。[核对四次调用](#实录复盘) · [让自己的团队接这张单](#复现首页协作流程)
 
 </details>
-
-[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「并行时间」跳到第 14.147 秒，查看两名审查员同时工作的时刻。离线可用，免安装，无需模型。[导入自己的回执](docs/handoff.md#离线回放器)
 
 这张匿名时间表里，**A** 是质量主管，**B** 是审查员 A，**C** 是审查员 B。展开查看四次调用的起止时间。
 

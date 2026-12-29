@@ -14,6 +14,15 @@ function recording(path) {
 }
 const trace = recording("../../README.md");
 deepStrictEqual(trace, recording("../../README.zh-CN.md"));
+// The desk annotations describe this one published job only.
+deepStrictEqual(trace.rows, [
+  [
+    [2, 14141],
+    [47826, 62565],
+  ],
+  [[14144, 47825]],
+  [[14147, 47824]],
+]);
 
 // Keep the offline player and office on the same renderer. Wrap the small
 // modules separately so private helpers with the same name stay local.
@@ -44,7 +53,9 @@ const script =
     "../../public/replay.js",
     "mountReplay, timingMarkdown, callsAt, replayPlan, replayStops",
   ) +
-  bundle("report.js", "readReport, maxBytes, occupancy") +
+  bundle("report.js", "readReport, maxBytes, occupancy, pairs") +
+  read("desks.js") +
+  "\n" +
   read("viewer.js");
 const css = read("../../public/office.css").match(
   /^\.callReplay \{[^]*?(?=^\.shareMarkdown textarea)/m,

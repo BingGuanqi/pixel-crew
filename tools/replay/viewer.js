@@ -9,14 +9,19 @@ let current = recording,
 const tr = (zh, en) => (english ? en : zh);
 const format = (ms) => (ms / 1000).toFixed(3) + " s";
 const set = (id, text) => {
-  byId(id).textContent = text;
+  const el = byId(id);
+  if (el.textContent !== text) el.textContent = text;
 };
-function jump(at) {
+let room;
+function jump(at, focus = true) {
   screenPanel.open = true;
   const slider = player.querySelector("input");
   slider.value = at;
   slider.dispatchEvent(new Event("input"));
-  slider.focus();
+  if (focus) {
+    slider.focus({ preventScroll: true });
+    screenPanel.scrollIntoView({ block: "start" });
+  }
 }
 function status(key) {
   message = key;
@@ -40,7 +45,7 @@ function status(key) {
     }[key] || "",
   );
 }
-function render(position = 0) {
+function render(position = 0, selection) {
   stop?.();
   player.replaceChildren();
   const original = current === recording;
@@ -112,7 +117,9 @@ function render(position = 0) {
         tr("代码审查 B", "Review B"),
       ].map((name) => ({ name }))
     : [];
-  stop = mountReplay(player, current, people, english, position);
+  set("deskHint", tr("点工位切换调用", "Select a desk"));
+  room = desks(current, people, original, selection);
+  stop = mountReplay(player, current, people, english, position, room.paint);
   const parts = occupancy(current);
   byId("parts").replaceChildren();
   byId("bar").replaceChildren();
@@ -143,6 +150,43 @@ function render(position = 0) {
       "每段时间只计一次。点一行跳到首次出现的位置。",
       "Each instant counts once. Select a row to jump to its first occurrence.",
     ),
+  );
+  const links = pairs(current);
+  byId("together").hidden = links.length === 0;
+  byId("pairs").replaceChildren();
+  set("pairTitle", tr("谁在同时调用模型？", "Who overlapped?"));
+  const display = (i) => people[i]?.name || String.fromCharCode(65 + i);
+  for (const { left, right, total, first } of links) {
+    const button = document.createElement("button");
+    button.className = "part pair";
+    const labels = document.createElement("span");
+    for (const i of [left, right]) {
+      const face = document.createElement("canvas");
+      face.setAttribute("aria-hidden", "true");
+      avatar(face, i);
+      labels.append(face);
+    }
+    labels.append(display(left) + " + " + display(right));
+    const value = document.createElement("b");
+    value.textContent = format(total) + " ↗";
+    button.append(labels, value);
+    button.onclick = () => {
+      room.select(left, first);
+      jump(first);
+    };
+    byId("pairs").append(button);
+  }
+  set(
+    "pairHint",
+    links.length > 1
+      ? tr(
+          "点一组跳到首次重叠。三人以上同时调用时，多组会共用同一段时间，请勿相加。",
+          "Select a pair to see its first overlap. Three or more agents can share the same time, so pair totals can overlap.",
+        )
+      : tr(
+          "点击跳到两人首次同时调用的时刻。",
+          "Select the pair to jump to their first overlap.",
+        ),
   );
   set("share", tr("导出这张回执", "Export this replay"));
   set(
@@ -179,7 +223,7 @@ function render(position = 0) {
 }
 byId("lang").onclick = () => {
   english = !english;
-  render(player.querySelector("input").valueAsNumber);
+  render(player.querySelector("input").valueAsNumber, room.selection());
 };
 function replaceTrace(trace) {
   revision++;
@@ -246,5 +290,6 @@ byId("png").onclick = () => {
   // Start the download within the click, as in the office.
   save("png", canvas.toDataURL("image/png"));
 };
+skyline(byId("skyline"));
 avatar(byId("mark"), 5);
 render();
