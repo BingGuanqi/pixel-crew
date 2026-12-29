@@ -283,18 +283,21 @@ function retryNote(retry) {
   return (
     count +
     (english
-      ? " (last HTTP " + retry.status + ")"
-      : "（最近 HTTP " + retry.status + "）")
+      ? " (last retry triggered by HTTP " + retry.status + ")"
+      : "（上次重试原因为 HTTP " + retry.status + "）")
   );
 }
 function checkHint(check, provider) {
-  const http =
-    check.retry?.status || Number(check.info?.match(/^HTTP (\d{3})$/)?.[1]);
+  // A retry describes an earlier attempt. Prefer the final HTTP or CLI diagnostic.
+  const reason = (check.info || "").replace(/^退出码 \d+ · /, "");
+  const http = Number(reason.match(/^(?:HTTP )?(\d{3})$/)?.[1]);
+  const limited = /^(rate limit|quota|insufficient credits)$/i.test(reason);
+  const signedOut = /^not logged in$/i.test(reason);
   if (http >= 500)
     return english
       ? "The service or gateway reported an error. Retry later or choose a different model."
       : "服务或网关返回错误，请稍后重试或换用其他模型。";
-  if (http === 429)
+  if (http === 429 || limited)
     return english
       ? "Provider rate limit or quota reached. Check usage and retry later."
       : "通道请求受限，请核对请求频率和可用额度，稍后重试。";
@@ -313,7 +316,7 @@ function checkHint(check, provider) {
       ? "Check the port, model ID and support for POST /v1/chat/completions."
       : "请检查端口、模型 ID 和 POST /v1/chat/completions 支持情况。";
   }
-  if (http === 401 || http === 403)
+  if (http === 401 || http === 403 || signedOut)
     return english
       ? "Check sign-in and model permissions in the environment running Pixel Crew."
       : "请在启动办公室的环境中检查登录状态和模型权限。";

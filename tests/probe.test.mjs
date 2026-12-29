@@ -108,6 +108,35 @@ test(
       p.label.includes("线下测试"),
     );
     assert.equal(channels.length, 3);
+    const target = channels.find((c) => c.wire === "chat");
+    // A CLI can finish with a different error after a transient server retry.
+    const check = {
+      model: "one",
+      ok: false,
+      info: "退出码 1 · 429",
+      retry: { count: 2, status: 500 },
+      time: Date.now(),
+      ms: 900,
+    };
+    const denied = {
+      ...check,
+      model: "two",
+      info: "退出码 1 · 403",
+      retry: { count: 1, status: 429 },
+    };
+    writeFileSync(
+      store + "/checks.json",
+      JSON.stringify({
+        [target.id]: {
+          ...check,
+          history: [
+            denied,
+            { ...check, model: "limited", info: "退出码 1 · quota" },
+            { ...check, model: "login", info: "退出码 1 · not logged in" },
+          ],
+        },
+      }),
+    );
     const browser = await chromium.launch();
     t.after(() => browser.close());
     const page = await browser.newPage({
@@ -126,8 +155,30 @@ test(
       /private-example|secret-example|127\.0\.0\.1/,
     );
     await page.fill("[name=instructions]", "不得放入实测的岗位说明");
-    const target = channels.find((c) => c.wire === "chat");
     await page.selectOption("[name=provider]", target.id);
+    const lastFailure = await page.innerText("#routeState");
+    assert.match(lastFailure, /退出码 1 · 429.*重试 2 次.*HTTP 500/);
+    assert.match(lastFailure, /请求受限.*额度/);
+    assert.doesNotMatch(lastFailure, /服务或网关返回错误/);
+    const english = await browser.newPage({ locale: "en-US" });
+    await english.goto(url);
+    await english.click("[data-a=personstaff-0]");
+    await english.click("[data-a=editstaff-0]");
+    await english.selectOption("[name=provider]", target.id);
+    assert.match(
+      await english.innerText("#routeState"),
+      /Exit code 1 · 429.*retry triggered by HTTP 500.*rate limit/,
+    );
+    await english.fill("[name=model]", "two");
+    assert.match(
+      await english.innerText("#routeState"),
+      /Exit code 1 · 403.*retry triggered by HTTP 429.*model permissions/,
+    );
+    await english.fill("[name=model]", "limited");
+    assert.match(await english.innerText("#routeState"), /rate limit/);
+    await english.fill("[name=model]", "login");
+    assert.match(await english.innerText("#routeState"), /model permissions/);
+    await english.close();
     await page.click("#probe");
     await page.waitForSelector("#routeState.ok");
     await page.fill("[name=model]", "wrong");
