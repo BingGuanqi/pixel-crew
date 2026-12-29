@@ -1,12 +1,12 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 ## Time one run
 
-Open the board from v0.16.1 and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
+Open the board from v0.17.0 and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
 
 ![The first gap starts when Windows ends and closes when the Mac starts.](actions-timeline-en.png)
 
@@ -140,7 +140,17 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+**Review one attempt.** A run can drop out of the last 50 results. Open **Review this attempt in Pixel Crew** on the board and run the command in a Node.js 24 terminal. Try [the second attempt of #137](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2) directly with
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.0/pixel-crew.tgz --review https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2 --open
+```
+
+1. Already in the office? Choose **New job → GitHub Actions** and paste a public run URL or choose **Use a real retry** for #137. Both paths prefill the form without starting repository polling.
+2. Click **Inspect jobs**. The office checks the public run and up to 100 jobs for that attempt, without credentials or logs. A URL without an attempt resolves to the latest attempt at lookup time. Check the attempt link before continuing. In #137, two earlier results are excluded from the 90-second span.
+3. Choose **Draft review**. Check the assignee, job names, links and timings in the editable brief. Tools start off. Dispatching sends the brief to the configured model and may incur charges. Opening the link or drafting alone never dispatches work.
+
+**Watch a repository.** In repository mode, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -198,13 +208,13 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
 ### 看一次运行的耗时
 
-用浏览器打开 v0.16.1 的看板，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
+用浏览器打开 v0.17.0 的看板，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
 
 ![最长空档从 Windows 结束到 Mac 开始，条纹标出了两段空档。](actions-timeline-zh.png)
 
@@ -382,7 +392,17 @@ node office/cli.mjs --github BingGuanqi/pixel-crew --open
 
 ### 交给质量主管
 
-成功查询后，展开「交给本地办公室的质量主管」，检查并复制命令，在已安装 Node.js 24 的终端里运行。已解压桌面 ZIP 的用户可以直接运行 `node office/cli.mjs --github OWNER/REPO`。看板只将公开仓库名放进命令，办公室独立查询。
+**只核验一次运行。** 即使目标已经不在最近 50 条记录里，也能从看板展开「把这次运行交给本地办公室」，在 Node.js 24 终端运行其中的命令。想试试[第 137 次构建的第二次尝试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2)，可以直接运行
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.0/pixel-crew.tgz --review https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2 --open
+```
+
+1. 已打开办公室时，进入「派发任务 → GitHub Actions」，粘贴公开运行链接，或点「填入真实重跑链接」选择第 137 次构建。两种入口都只预填链接，不启动仓库轮询。
+2. 点「查看作业」，办公室会读取公开运行信息和这次尝试的最多 100 项作业，不带凭据，不读日志。未指定尝试序号时，以查询时的最新一次为准。请核对原始链接。第 137 次构建的第二次尝试跨度为 90 秒，两项沿用的结果不计入耗时。
+3. 点「起草核验单」，可以修改负责人、作业名、链接和耗时说明。工具默认关闭。派发时才会把任务内容发给配置的模型，可能产生费用。
+
+**持续跟进仓库。** 在仓库模式下，展开「交给本地办公室的质量主管」，检查并复制命令，在已安装 Node.js 24 的终端里运行。已解压桌面 ZIP 的用户可以直接运行 `node office/cli.mjs --github OWNER/REPO`。看板只将公开仓库名放进命令，办公室独立查询。
 
 打开终端打印的网址（默认 `http://127.0.0.1:4322`），点「生成简报」→「生成工作单」→「批准完成」。进入「自动化」打开记录，可查看 GitHub 原始运行、转交或标记核对。回执代表已读取状态，不表示构建通过。按 Ctrl+C 停止。
 

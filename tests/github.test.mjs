@@ -1,7 +1,13 @@
 import { pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  writeFileSync,
+  readFileSync,
+  existsSync,
+  rmSync,
+} from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
@@ -184,9 +190,17 @@ test(
     const home = mkdtempSync(join(tmpdir(), "qa check "));
     const pre = join(home, "api.mjs"),
       normal = join(home, "existing");
+    const retryFlag = join(home, "retry");
+    const retry = run(2, { run_attempt: 2 });
     writeFileSync(
       pre,
-      'globalThis.fetch=async url=>{if(url==="https://api.github.com/repos/org/repo/actions/runs/2/attempts/1/jobs?per_page=100")return Response.json(' +
+      `
+      import { existsSync } from "node:fs";
+      const clock = Date.now;
+      const retried = () => existsSync(${JSON.stringify(retryFlag)});
+      Date.now = () => clock() + (retried() ? 190000 : 0);
+      ` +
+        'globalThis.fetch=async url=>{if(url==="https://api.github.com/repos/org/repo/actions/runs/2/attempts/1/jobs?per_page=100")return Response.json(' +
         JSON.stringify({
           total_count: 2,
           jobs: [
@@ -208,7 +222,9 @@ test(
             },
           ],
         }) +
-        ');if(url!=="https://api.github.com/repos/org/repo/actions/runs?per_page=50")throw Error("unexpected URL");return Response.json(' +
+        ');if(url!=="https://api.github.com/repos/org/repo/actions/runs?per_page=50")throw Error("unexpected URL");if (retried()) return Response.json(' +
+        JSON.stringify({ workflow_runs: [retry] }) +
+        ");return Response.json(" +
         JSON.stringify({
           workflow_runs: [
             run(3, { status: "queued", conclusion: null }),
@@ -369,6 +385,46 @@ test(
     assert.equal(pinned.status, "queued");
     assert.equal(pinned.sourceStamp, reviewStamp(source));
     assert.equal(pinned.evidence[0].value.schedule, source.summary);
+
+    // A second failure reopens the same inbox item even with identical dates.
+    const refresh = async (pending) => {
+      const response = await fetch(url + "/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "refresh" }),
+      });
+      assert.equal(response.status, 200);
+      await p.goto("about:blank");
+      await p.goto(url + "/#inbox");
+      await p.waitForSelector(".filters .primary");
+      assert.equal(
+        await p.locator('[data-a="item' + source.id + '"]').count(),
+        pending ? 1 : 0,
+      );
+      if (!pending) await p.click("[data-a=view1]");
+      await openItem();
+      const rows = (await get("/snapshot")).items.filter((r) => r.runId);
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].id, source.id);
+      assert.equal(rows[0].attention, true);
+      assert.equal(
+        await p
+          .locator("dialog a[href*='/actions/runs/']")
+          .getAttribute("href"),
+        "https://github.com/org/repo/actions/runs/2/attempts/2",
+      );
+      return rows[0];
+    };
+    writeFileSync(retryFlag, "1");
+    const mark = p.locator('[data-a="seen' + source.id + '"]');
+    const second = await refresh(true);
+    assert.equal(await mark.getAttribute("data-mark"), "true");
+    assert.notEqual((await get()).seen[source.id], reviewStamp(second));
+    await mark.click();
+    await p.waitForSelector("dialog", { state: "hidden" });
+    assert.equal((await get()).seen[source.id], reviewStamp(second));
+    await refresh(false);
+    assert.equal(await mark.getAttribute("data-mark"), "false");
   },
 );
 
@@ -757,3 +813,200 @@ test("QA keeps the earlier job status but never sends its old interval as retry 
   assert.match(text, /Earlier result · excluded from timing/);
   assert.doesNotMatch(text, /Longest gap/);
 });
+
+test("A public link pins the resolved attempt and shares limits with the inbox", async () => {
+  const direct = "https://github.com/Org/Repo/actions/runs/2";
+  const requests = [];
+  let item = run(2, { run_attempt: 3, repository: { full_name: "org/repo" } });
+  let mode = "ok",
+    now = 1000;
+  const feed = githubFeed(
+    "another/project",
+    async (url, init) => {
+      requests.push(url);
+      assert.equal(init.redirect, "error");
+      assert.equal(init.credentials, "omit");
+      assert.deepEqual(init.headers, { "User-Agent": "pixel-crew" });
+      if (mode === "missing") return new Response("", { status: 404 });
+      if (url.endsWith("/jobs?per_page=100"))
+        return Response.json({
+          total_count: 1,
+          jobs: [{ ...check, run_attempt: mode === "mixed" ? 4 : 3 }],
+        });
+      return Response.json(
+        item,
+        mode === "last"
+          ? {
+              headers: {
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": "99",
+              },
+            }
+          : {},
+      );
+    },
+    () => now,
+  );
+  for (const input of [
+    null,
+    {},
+    "org/repo",
+    direct + "/job/1",
+    direct + "/attempts/0",
+  ])
+    assert.equal((await feed.lookup(input)).error, "invalid");
+  assert.equal(requests.length, 0);
+  const result = await feed.lookup(direct + "?discard#discard");
+  const base = "https://api.github.com/repos/org/repo/actions/runs/2";
+  assert.deepEqual(requests, [base, base + "/attempts/3/jobs?per_page=100"]);
+  assert.equal(result.row.url, direct + "/attempts/3");
+  assert.equal(result.jobs[0].status, "failure");
+  assert.doesNotMatch(
+    JSON.stringify(result),
+    /someone|private runner|discard|private title/,
+  );
+  await assert.rejects(feed.lookup(direct + "/attempts/1"), /identity/);
+  item.repository.full_name = "org/other";
+  await assert.rejects(feed.lookup(direct), /identity/);
+  item.repository.full_name = "org/repo";
+  item.id = 4;
+  await assert.rejects(feed.lookup(direct), /identity/);
+  item.id = 2;
+  mode = "missing";
+  assert.equal((await feed.lookup(direct)).error, "missing");
+  mode = "last";
+  assert.equal((await feed.lookup(direct)).error, "limit");
+  assert.equal(requests.length, 7);
+  await assert.rejects(feed(), { reason: "limit" });
+  assert.equal((await feed.lookup(direct)).retryAt, 99000);
+  assert.equal(requests.length, 7);
+  now = 99001;
+  mode = "ok";
+  assert.equal((await feed.lookup(direct)).row.attempt, 3);
+  mode = "mixed";
+  assert.deepEqual(await feed.lookup(direct), {
+    error: "unavailable",
+    row: result.row,
+  });
+});
+
+test(
+  "An ordinary office can draft an older attempt without polling, tools or dispatch",
+  { timeout: 45000 },
+  async (t) => {
+    const home = mkdtempSync(join(tmpdir(), "crew attempt "));
+    const file = join(home, "requests");
+    const pre = join(home, "fixture.mjs");
+    const link = "https://github.com/Org/Repo/actions/runs/2/attempts/1";
+    const api =
+      "https://api.github.com/repos/" +
+      link.slice("https://github.com/".length).toLowerCase();
+    const item = run(2, { repository: { full_name: "org/repo" } });
+    writeFileSync(
+      pre,
+      [
+        'import {appendFileSync} from "node:fs";',
+        "globalThis.fetch=async url=>{appendFileSync(" +
+          JSON.stringify(file) +
+          ',url+"\\n");',
+        "if(url===" +
+          JSON.stringify(api) +
+          ")return Response.json(" +
+          JSON.stringify(item) +
+          ");",
+        "if(url===" +
+          JSON.stringify(api + "/jobs?per_page=100") +
+          ")return Response.json(" +
+          JSON.stringify({ jobs: [check], total_count: 1 }) +
+          ");",
+        'throw Error("unexpected request")};',
+      ].join("\n"),
+    );
+    const port = 36000 + (process.pid % 1600);
+    const root = "http://127.0.0.1:" + port;
+    const child = spawn(
+      process.execPath,
+      [
+        "--import",
+        pathToFileURL(pre).href,
+        "cli.mjs",
+        "--port",
+        String(port),
+        "--review",
+        link + "?discard=yes#private",
+      ],
+      {
+        env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home },
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    );
+    t.after(async () => {
+      if (child.exitCode === null && !child.signalCode) {
+        const done = once(child, "exit");
+        child.kill();
+        await done;
+      }
+      rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+    });
+    const target = await new Promise((resolve, reject) => {
+      let text = "";
+      child.stdout.on("data", (chunk) => {
+        text += chunk;
+        const printed = text.match(/http:\/\/127\.0\.0\.1:\d+#review=\S+\r?\n/);
+        if (printed) resolve(printed[0].trim());
+      });
+      child.once("exit", () => reject(Error("No review address")));
+    });
+    assert.equal(target, root + "#review=Org/Repo/actions/runs/2/attempts/1");
+    const browser = await chromium.launch();
+    t.after(() => browser.close());
+    const p = await browser.newPage({
+      locale: "en-US",
+      viewport: { width: 320, height: 660 },
+    });
+    p.setDefaultTimeout(8000);
+    await p.goto(target);
+    await p.waitForSelector("#runLink");
+    assert.equal(await p.inputValue("#runLink"), link);
+    assert(!existsSync(file));
+    await p.fill("#runLink", "Org/Repo");
+    await p.click("#inspectAttempt");
+    assert.match(await p.innerText("#ciAttempt [role=status]"), /Paste/);
+    assert(!existsSync(file));
+    await p.fill("#runLink", link + "?discard#private");
+    await p.click("#inspectAttempt");
+    await p.waitForSelector(".runDraft");
+    assert.equal(await p.getAttribute(".runOrigin", "href"), link);
+    assert.match(await p.innerText(".ciJobs"), /Step 7 · npm test/);
+    assert(
+      await p
+        .locator("dialog")
+        .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+    );
+    await p.click("#changeRun");
+    assert.equal(await p.inputValue("#runLink"), link);
+    assert.equal(await p.locator(".runDraft").count(), 0);
+    await p.keyboard.press("Escape");
+    await p.click("#new");
+    await p.click("[data-a=openRun]");
+    await p.click("#fillRun");
+    assert.match(await p.inputValue("#runLink"), /\/attempts\/2$/);
+    await p.fill("#runLink", link);
+    await p.click("#inspectAttempt");
+    await p.click(".runDraft");
+    const draft = await p.inputValue("#dispatch textarea");
+    assert(draft.includes(link));
+    assert.match(draft, /Step 7 · npm test/);
+    assert.doesNotMatch(draft, /private|invalid.example|discard/);
+    assert.equal(await p.inputValue("#picks select"), "staff-4");
+    assert.equal(await p.inputValue("#strategy"), "solo");
+    assert.equal(await p.isChecked("#useTools"), false);
+    assert.equal((await (await fetch(root + "/api")).json()).jobs.length, 0);
+    assert.deepEqual(readFileSync(file, "utf8").trim().split("\n"), [
+      api,
+      api + "/jobs?per_page=100",
+      api,
+      api + "/jobs?per_page=100",
+    ]);
+  },
+);

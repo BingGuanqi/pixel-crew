@@ -2,6 +2,7 @@
 // from the identifiers so no pasted query string or fragment leaves the page.
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
 export function runTarget(input) {
+  if (typeof input !== "string") return null;
   const value = input.trim();
   const match =
     /^(https:\/\/github\.com\/)?([a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100})(?:\/actions\/runs\/([1-9]\d*)(?:\/attempts\/([1-9]\d*))?)?\/?(?:[?#].*)?$/i.exec(

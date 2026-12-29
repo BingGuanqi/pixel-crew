@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
+import { runTarget } from "./public/run.js";
 import { publicRepo } from "./lib/github.mjs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
@@ -9,12 +10,13 @@ import { parseArgs } from "node:util";
 function usage(error) {
   if (error) console.error(error);
   console.log(`Pixel Crew · local agent office
-  pixel-crew [--project DIR] [--data DIR] [--port PORT] [--github OWNER/REPO] [--open]
+  pixel-crew [--project DIR] [--data DIR] [--port PORT] [--github OWNER/REPO] [--review RUN_URL] [--open]
 
   --project  Read package.json here (default: installed Pixel Crew)
   --data     Store settings and jobs here (default: ~/.pixel-crew)
   --port     Listen on 127.0.0.1 (default: 4321)
   --github   Read public Actions runs in a separate office (default port 4322)
+  --review   Prefill a public GitHub Actions run or attempt URL for inspection
   --open     Open the local URL after startup (PIXEL_CREW_NO_OPEN=1 disables it)
   --version  Print the installed Pixel Crew version without starting the server
   --help     Show this help without starting the server
@@ -32,6 +34,7 @@ try {
       data: { type: "string" },
       port: { type: "string" },
       github: { type: "string" },
+      review: { type: "string" },
       open: { type: "boolean" },
       version: { type: "boolean", short: "v" },
       help: { type: "boolean", short: "h" },
@@ -80,12 +83,20 @@ process.env.CREW_DATA = repo
   : resolve(
       options.data || process.env.CREW_DATA || join(homedir(), ".pixel-crew"),
     );
+let fragment = "";
+if (options.review !== undefined) {
+  const target = runTarget(options.review);
+  if (!target?.run)
+    usage("Expected a public GitHub Actions run or attempt URL.");
+  fragment = "#review=" + target.path;
+}
 await import("./server.mjs");
+const url = "http://127.0.0.1:" + Number(port) + fragment;
+if (fragment) console.log("Review / 核验链接 " + url);
 
 // The server completes initialization only after claiming the port and data
 // directory. Never hand a busy port or a user-supplied URL to the desktop.
 if (options.open && process.env.PIXEL_CREW_NO_OPEN !== "1") {
-  const url = "http://127.0.0.1:" + Number(port);
   const [command, ...args] =
     process.platform === "win32"
       ? ["cmd.exe", "/d", "/c", "start", '""', url]

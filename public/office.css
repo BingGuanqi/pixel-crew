@@ -2288,6 +2288,68 @@ dialog[data-job] .dialogHead h2 {
     display: none;
   }
 }
+#ciAttempt .runChoice:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+#ciAttempt .runChoice b {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+#ciAttempt .runChoice button {
+  flex: none;
+  min-height: 44px;
+}
+#ciAttempt .runDraft {
+  width: 100%;
+  padding: 7px 12px;
+  margin-top: 12px;
+  gap: 6px;
+  white-space: normal;
+}
+.runDraft span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.runDraft canvas {
+  width: 36px;
+  height: 33px;
+  image-rendering: pixelated;
+}
+#ciAttempt .runButtons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.runButtons button {
+  min-height: 44px;
+  flex: 1 1 auto;
+}
+#ciAttempt #runLink {
+  margin: 6px 0 10px;
+  width: 100%;
+  height: auto;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#ciAttempt .runOrigin {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: #4930a1;
+}
+#ciAttempt [role="status"]:not(:empty) {
+  color: #4b4578;
+  font-weight: 600;
+  margin-top: 14px;
+}
 #ciAttempt {
   margin: 16px 0;
 }

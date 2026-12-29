@@ -1,5 +1,5 @@
 import { jobSpans } from "../public/job-spans.js";
-import { runTarget, validJobs, matchesRun } from "../tools/actions/run.js";
+import { runTarget, validJobs, matchesRun } from "../public/run.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -452,6 +452,14 @@ test("Single-run board inspects older attempts, isolates retries and exports onl
     api + "/attempts/2/jobs?per_page=100",
   ]);
   assert.equal(await p.getAttribute("a.run", "href"), pinned);
+  await p.click("#officeTitle");
+  const reviewCommand = await p.inputValue("#command");
+  assert(reviewCommand.endsWith("--review " + pinned + " --open"));
+  assert.doesNotMatch(reviewCommand, /ignored|private/);
+  assert.equal(await p.innerText("#attemptURL"), pinned);
+  await p.click("#copyCommand");
+  assert.equal(await p.evaluate(() => window.copied), reviewCommand);
+  await p.click("#officeTitle");
   assert.ok(await p.isHidden("#preview"));
   assert.deepEqual(await p.locator(".metrics b").allTextContents(), [
     "17 s",
@@ -493,6 +501,7 @@ test("Single-run board inspects older attempts, isolates retries and exports onl
   assert.equal(await p.getAttribute("#state a", "href"), pinned);
   mode = "badJob";
   await query(runURL);
+  assert.equal(await p.inputValue("#command"), reviewCommand);
   assert.equal(urls.at(-2), api);
   assert.equal(urls.at(-1), api + "/attempts/2/jobs?per_page=100");
   assert.match(await p.innerText(".details"), /无法核对/);

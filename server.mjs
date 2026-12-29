@@ -7,7 +7,7 @@ import {
   approvedScripts,
   approvalConflict,
 } from "./lib/manifest.mjs";
-import { actionsOverview } from "./lib/github.mjs";
+import { actionsOverview, githubFeed } from "./lib/github.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { probe, recordProbe } from "./lib/probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
@@ -55,6 +55,7 @@ import { fileURLToPath } from "node:url";
 import officePackage from "./package.json" with { type: "json" };
 import icons from "./lib/icons.json" with { type: "json" };
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
+const lookups = feed ?? githubFeed();
 const port = Number(process.env.PORT || 4321),
   host = "127.0.0.1:" + port;
 // Claim the actual socket before opening the dispatcher or recovering jobs.
@@ -579,6 +580,7 @@ office
             "/guide.html",
             "/app.js",
             "/attempt.js",
+            "/run.js",
             "/i18n.js",
             "/planning.js",
             "/dispatch.js",
@@ -640,6 +642,13 @@ office
         parent,
         department,
       } = JSON.parse(body);
+      if (action === "lookupRun") {
+        try {
+          return send(200, await lookups.lookup(id));
+        } catch {
+          return send(502, { error: "unavailable" });
+        }
+      }
       if (action === "inspectAttempt" && github) {
         const row = snapshot.items.find((r) => r.id === id && r.runId);
         if (!row || reviewStamp(row) !== sourceStamp)

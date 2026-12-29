@@ -1,5 +1,5 @@
 import { jobSpans, earlierJob } from "../public/job-spans.js";
-import { validJobs } from "../tools/actions/run.js";
+import { validJobs } from "../public/run.js";
 
 // Keep the chart narrow enough to fit next to the exact times in a summary.
 // Scale offsets before rounding so even a short job gets one cell.

@@ -1,3 +1,4 @@
+import { runTarget } from "./run.js";
 import { reviewGoal, stepNotes, timingNotes } from "./attempt.js";
 import { dispatchPlan } from "./dispatch.js";
 import {
@@ -1682,14 +1683,79 @@ function attemptTiming(result) {
   );
 }
 
+function openRun(link = "") {
+  detail = null;
+  show(
+    english ? "Inspect a GitHub run" : "核验 GitHub 构建",
+    '<div id="ciAttempt"><div id="runForm"><label for="runLink">' +
+      (english ? "Public Actions run or attempt URL" : "公开运行或重跑链接") +
+      '</label><textarea id="runLink" rows="3" spellcheck="false" autocomplete="off" placeholder="https://github.com/…/actions/runs/…"></textarea>' +
+      '<div class="runButtons"><button type="button" class="primary" id="inspectAttempt">' +
+      (english ? "Inspect jobs" : "查看作业") +
+      "</button>" +
+      '<button type="button" class="secondary" id="fillRun">' +
+      (english ? "Use a real retry" : "填入真实重跑链接") +
+      "</button></div>" +
+      "<small>" +
+      (english
+        ? "Only the repository and run identifiers go to GitHub. Reads up to 100 jobs on demand. No logs, polling or model calls for this link."
+        : "只向 GitHub 发送仓库名和运行编号。按需读取最多 100 项作业，不读取日志，不跟踪这条链接，不调用模型。") +
+      "</small>" +
+      '</div><div class="runChoice" hidden><b></b><button type="button" class="secondary" id="changeRun">' +
+      (english ? "Change link" : "更换链接") +
+      '</button></div><small role="status"></small><div class="ciJobs"></div></div>',
+  );
+  const input = dialog.querySelector("#runLink");
+  input.value = link;
+  const clear = () => {
+    dialog.querySelector(".ciJobs").replaceChildren();
+    dialog.querySelector("#ciAttempt [role=status]").textContent = "";
+  };
+  input.oninput = clear;
+  dialog.querySelector("#changeRun").onclick = () => {
+    clear();
+    dialog.querySelector(".runChoice").hidden = true;
+    dialog.querySelector("#runForm").hidden = false;
+    input.focus();
+    input.select();
+  };
+  dialog.querySelector("#fillRun").onclick = () => {
+    clear();
+    input.value =
+      "https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2";
+    input.focus();
+  };
+  wireInspection();
+}
 function wireInspection(row) {
   const load = dialog.querySelector("#inspectAttempt");
   const panel = dialog.querySelector("#ciAttempt");
   const status = panel.querySelector('[role="status"]');
   const content = panel.querySelector(".ciJobs");
+  const input = panel.querySelector("#runLink");
+  const fill = panel.querySelector("#fillRun");
   load.onclick = async () => {
-    load.disabled = true;
     content.replaceChildren();
+    let payload;
+    if (input) {
+      const target = runTarget(input.value);
+      if (!target?.run) {
+        status.textContent = english
+          ? "Paste a GitHub Actions run link, including /actions/runs/ and the run ID."
+          : "请粘贴包含 /actions/runs/ 和运行编号的 GitHub 链接。";
+        input.focus();
+        return;
+      }
+      input.value = "https://github.com/" + target.path;
+      payload = { action: "lookupRun", id: input.value };
+      input.readOnly = fill.disabled = true;
+    } else
+      payload = {
+        action: "inspectAttempt",
+        id: row.id,
+        sourceStamp: reviewStamp(row),
+      };
+    load.disabled = true;
     status.textContent = english
       ? "Reading public job metadata…"
       : "正在读取公开作业信息…";
@@ -1698,12 +1764,8 @@ function wireInspection(row) {
       const response = await fetch("/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "inspectAttempt",
-          id: row.id,
-          sourceStamp: reviewStamp(row),
-        }),
-        signal: AbortSignal.timeout(18000),
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(input ? 34000 : 18000),
       });
       result = await response.json();
       if (!response.ok && !result.error) throw Error();
@@ -1712,21 +1774,36 @@ function wireInspection(row) {
     }
     if (!panel.isConnected) return;
     load.disabled = false;
+    if (input) {
+      input.readOnly = fill.disabled = false;
+      if (result.row) input.value = result.row.url;
+    }
     if (result.error) {
       status.textContent =
-        result.error === "changed"
-          ? tr("构建记录已变化，请重新选择运行记录")
-          : result.error === "limit"
-            ? english
-              ? "GitHub limited this request. Open the run or try again later."
-              : "GitHub 限制了请求。可打开原记录或稍后重试。"
-            : english
-              ? "Unable to read jobs. Open the run or try again."
-              : "作业读取失败，请打开原记录或重试。";
+        result.error === "missing"
+          ? english
+            ? "Run not found. Check the link, attempt and public access."
+            : "未找到运行记录，请核对链接、尝试次数和公开访问权限。"
+          : result.error === "changed"
+            ? tr("构建记录已变化，请重新选择运行记录")
+            : result.error === "limit"
+              ? english
+                ? "GitHub limited this request. Open the run or try again later."
+                : "GitHub 限制了请求。可打开原记录或稍后重试。"
+              : english
+                ? "Unable to read jobs. Open the run or try again."
+                : "作业读取失败，请打开原记录或重试。";
       if (result.retryAt > Date.now())
         status.textContent +=
           " " + tr("最早重试时间") + " " + date(result.retryAt);
       return;
+    }
+    const selected = input ? result.row : row;
+    if (input) {
+      panel.querySelector("#runForm").hidden = true;
+      const choice = panel.querySelector(".runChoice");
+      choice.querySelector("b").textContent = runTarget(selected.url).repo;
+      choice.hidden = false;
     }
     const jobs = result.jobs;
     status.textContent =
@@ -1741,8 +1818,28 @@ function wireInspection(row) {
           ? " · Partial list"
           : " · 仅部分结果"
         : "");
+    if (input) {
+      const link = document.createElement("a");
+      link.className = "runOrigin";
+      link.href = selected.url;
+      link.target = "_blank";
+      link.rel = "noreferrer noopener";
+      link.textContent =
+        selected.title +
+        " · " +
+        (english
+          ? "Attempt " + selected.attempt
+          : "第 " + selected.attempt + " 次") +
+        " · " +
+        selected.status +
+        " ↗";
+      content.append(link);
+      link.focus({ preventScroll: true });
+      dialog.scrollTop = 0;
+    }
     if (!jobs.length) return;
-    content.innerHTML =
+    const report = document.createElement("div");
+    report.innerHTML =
       attemptTiming(result) +
       '<div class="ciBrief">' +
       jobs
@@ -1776,10 +1873,33 @@ function wireInspection(row) {
         ? "Check the editable text before dispatch. Long lists are shortened."
         : "派发前请核对可编辑的正文，长列表会截短。") +
       "</small>";
-    content.querySelector("button").onclick = () => {
-      const agent = ownerOf(row);
-      if (!agent) return alert(tr("构建记录已变化，请重新选择运行记录"));
-      newTask(reviewGoal(row, result, english), agent);
+    content.append(report);
+    const draft = report.querySelector("button");
+    if (input) {
+      const lead = findAgent(dept("qa")?.lead);
+      if (lead) {
+        draft.innerHTML =
+          face(lead.avatar) +
+          "<span>" +
+          (english ? "Draft review" : "起草核验单") +
+          " · " +
+          esc(lead.name) +
+          "</span>";
+        draft.className = "primary runDraft";
+        faces();
+      }
+    }
+    draft.onclick = () => {
+      const agent = input ? findAgent(dept("qa")?.lead) : ownerOf(row);
+      if (!agent)
+        return alert(
+          input
+            ? english
+              ? "Choose a lead for the QA department first."
+              : "请先为质量保障部指定组长。"
+            : tr("构建记录已变化，请重新选择运行记录"),
+        );
+      newTask(reviewGoal(selected, result, english), agent);
       $("#dispatch textarea").rows = 8;
     };
   };
@@ -3827,6 +3947,7 @@ function jobMenu() {
       tr("本机工作单 · 无需模型") +
       '</h3><div class="localJobs">' +
       actions() +
+      btn("openRun", icon("activity") + "GitHub Actions", "secondary") +
       "</div>" +
       "<h3>" +
       tr("协作模板 · 先编辑再派发") +
@@ -4461,6 +4582,7 @@ document.onclick = async (e) => {
     return;
   }
   if (a === "new") return jobMenu();
+  if (a === "openRun") return openRun();
   if (a.startsWith("brief-")) {
     const brief = state.approvedScripts;
     const [agent] = briefStaff();
@@ -5027,6 +5149,12 @@ async function api(payload) {
 }
 render();
 function deepLink() {
+  if (location.hash.startsWith("#review=")) {
+    const target = runTarget("https://github.com/" + location.hash.slice(8));
+    if (target?.run && !dialog.open)
+      return openRun("https://github.com/" + target.path);
+    return;
+  }
   const pages = new Map([
     ["#office", 0],
     ["#calendar", 1],

@@ -156,14 +156,28 @@ function paint() {
   );
   $("office").hidden = !data;
   if (!data) $("office").open = false;
-  $("officeTitle").textContent = tr(
-    "Assign this repository to the QA lead",
-    "交给本地办公室的质量主管",
-  );
-  $("officeNote").textContent = tr(
-    "Run in a Node.js 24 terminal. A separate local office checks public runs every three minutes. Open its printed URL, then select Create report. No model required. Stop with Ctrl+C.",
-    "在装有 Node.js 24 的终端运行下方命令。独立办公室每三分钟查询公开运行记录。打开终端打印的网址，点「生成简报」。无需模型，按 Ctrl+C 停止。",
-  );
+  const pinned = direct
+    ? "https://github.com/" +
+      data.repo +
+      "/actions/runs/" +
+      data.rows[0].id +
+      "/attempts/" +
+      data.rows[0].run_attempt
+    : "";
+  $("officeTitle").textContent = direct
+    ? tr("Review this attempt in Pixel Crew", "把这次运行交给本地办公室")
+    : tr("Assign this repository to the QA lead", "交给本地办公室的质量主管");
+  $("officeNote").textContent = direct
+    ? tr(
+        "Use Node.js 24 to open this attempt, then click Inspect jobs. Already running? Paste this exact link under New job → GitHub Actions. You decide whether to dispatch a review.",
+        "用 Node.js 24 运行下方命令，打开后点「查看作业」。办公室已启动时，可在「派发任务 → GitHub Actions」粘贴这条链接。查看后再决定是否派单。",
+      )
+    : tr(
+        "Run in a Node.js 24 terminal. A separate local office checks public runs every three minutes. Open its printed URL, then select Create report. No model required. Stop with Ctrl+C.",
+        "在装有 Node.js 24 的终端运行下方命令。独立办公室每三分钟查询公开运行记录。打开终端打印的网址，点「生成简报」。无需模型，按 Ctrl+C 停止。",
+      );
+  $("attemptURL").hidden = !direct;
+  $("attemptURL").textContent = pinned;
   $("command").setAttribute(
     "aria-label",
     tr("Local launch command", "本地启动命令"),
@@ -171,8 +185,8 @@ function paint() {
   $("command").value = data
     ? "npx https://github.com/BingGuanqi/pixel-crew/releases/download/v" +
       officeVersion +
-      "/pixel-crew.tgz --github " +
-      data.repo
+      "/pixel-crew.tgz " +
+      (direct ? "--review " + pinned + " --open" : "--github " + data.repo)
     : "";
   $("copyCommand").textContent = tr("Copy command", "复制命令");
   $("preview").textContent = tr("Snapshot PNG", "生成状态图");
@@ -297,8 +311,8 @@ function paint() {
   }
   $("hint").textContent = direct
     ? tr(
-        "One run only. The QA office checks the latest runs in this repository separately.",
-        "当前仅显示一次运行。交给质量主管时，办公室会另查该仓库最近的运行。",
+        "One run only. The office link keeps this exact attempt, even after a retry.",
+        "当前仅显示一次运行。即使后续重跑，交给办公室的链接仍指向这一次。",
       )
     : data
       ? tr(
