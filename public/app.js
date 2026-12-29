@@ -287,7 +287,30 @@ function retryNote(retry) {
       : "（上次重试原因为 HTTP " + retry.status + "）")
   );
 }
+function launchFailure(check) {
+  return !check?.ok && /^无法启动 (codex|claude|CREW_CLI)$/.test(check?.info);
+}
+function renderLaunchTip(node, text) {
+  const [start, command, end] = text.split(
+    /((?:claude|codex) --version|CREW_CLI)/,
+  );
+  node.textContent = start;
+  if (!command) return;
+  const code = document.createElement("code");
+  code.textContent = command;
+  node.append(code, end);
+}
 function checkHint(check, provider) {
+  if (launchFailure(check)) {
+    if (check.info === "无法启动 CREW_CLI")
+      return english
+        ? "Check the executable set by CREW_CLI, then restart Pixel Crew and test again."
+        : "请检查 CREW_CLI 指向的程序能否运行，重启办公室后再实测。";
+    const command = check.info === "无法启动 claude" ? "claude" : "codex";
+    return english
+      ? `Run ${command} --version in the launch terminal. If it fails, check installation and PATH. Restart Pixel Crew and test again.`
+      : `在启动办公室的终端运行 ${command} --version。若失败，检查安装和 PATH。重启办公室后再实测。`;
+  }
   // A retry describes an earlier attempt. Prefer the final HTTP or CLI diagnostic.
   const reason = (check.info || "").replace(/^退出码 \d+ · /, "");
   const http = Number(reason.match(/^(?:HTTP )?(\d{3})$/)?.[1]);
@@ -3531,13 +3554,16 @@ function modelFields(person) {
     localPanel() +
     '<div class="probeBox"><div class="status"><b id="routeState" role="status"></b><button type="button" id="probe" class="secondary">' +
     tr("实测此模型") +
+    '</button><button type="button" class="secondary tryLocal" hidden>' +
+    (english ? "Set up local chat" : "配置本机模型") +
     '</button></div><small id="routeHint"></small></div>'
   );
 }
 function bindModel(form, person, temporary = false) {
   const fields = form.elements;
   const status = form.querySelector("#routeState"),
-    test = form.querySelector("#probe");
+    test = form.querySelector("#probe"),
+    tryLocal = form.querySelector(".tryLocal");
   const local = form.querySelector("#localPanel"),
     port = fields.port,
     load = form.querySelector("#loadModels"),
@@ -3619,15 +3645,18 @@ function bindModel(form, person, temporary = false) {
       model.startsWith("-") ? tr("模型 ID 无效，请检查开头字符。") : "",
     );
     const result = modelCheck(id, model);
+    tryLocal.hidden = !launchFailure(result);
     status.textContent =
       checkLabel(id, model) +
-      (result &&
-      !result.ok &&
-      (localPort(id) ||
-        result.retry?.status ||
-        result.info?.startsWith("HTTP "))
+      (result && !result.ok && tryLocal.hidden
         ? " · " + checkHint(result, id)
         : "");
+    if (!tryLocal.hidden) {
+      const tip = document.createElement("span");
+      tip.className = "launchTip";
+      renderLaunchTip(tip, checkHint(result, id));
+      status.append(tip);
+    }
     status.className = result ? (result.ok ? "ok" : "no") : "";
     test.disabled =
       !id || model.startsWith("-") || (!model && fields.model.required);
@@ -3641,6 +3670,7 @@ function bindModel(form, person, temporary = false) {
       model = fields.model.value.trim();
     if (!provider || test.disabled || !fields.model.reportValidity()) return;
     test.disabled = true;
+    tryLocal.hidden = true;
     fields.provider.disabled = fields.model.disabled = true;
     local.inert = true;
     form.querySelector("[type=submit]").disabled = true;
@@ -3710,6 +3740,11 @@ function bindModel(form, person, temporary = false) {
   }
   models(true);
   fields.provider.onchange = () => models(false);
+  tryLocal.onclick = () => {
+    fields.provider.value = "local";
+    models(false);
+    port.focus();
+  };
   return routeId;
 }
 
@@ -4245,7 +4280,12 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       card.querySelector(".changeModel").disabled = !!testing;
       const hint = card.querySelector(".routeHint");
       hint.hidden = !available || pending || !check || check.ok || !!error;
-      if (!hint.hidden) hint.textContent = checkHint(check, g.provider);
+      if (!hint.hidden) {
+        const advice = checkHint(check, g.provider);
+        hint.classList.toggle("launchTip", launchFailure(check));
+        if (launchFailure(check)) renderLaunchTip(hint, advice);
+        else hint.textContent = advice;
+      }
     });
   }
   async function testRoute(group, button) {

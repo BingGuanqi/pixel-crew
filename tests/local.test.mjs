@@ -117,7 +117,7 @@ test("Local chat from discovery through isolated check, restart, project receipt
   async function start() {
     service = spawn(process.execPath, ["server.mjs"], {
       env: {
-        PATH: process.env.PATH,
+        PATH: store,
         HOME: store,
         USERPROFILE: store,
         CREW_DATA: store,
@@ -148,7 +148,16 @@ test("Local chat from discovery through isolated check, restart, project receipt
   };
   await edit(page);
   await page.fill("[name=instructions]", "local instructions");
-  await page.selectOption("[name=provider]", "local");
+  // Only the isolated store is on PATH. Neither CLI should run on the host.
+  await page.selectOption("[name=provider]", "claude");
+  await page.click("#probe");
+  await page.waitForSelector("#routeState.no");
+  assert.equal(await page.innerText("#routeState code"), "claude --version");
+  await page.click("#editor .tryLocal");
+  assert.equal(await page.inputValue("[name=provider]"), "local");
+  assert.equal(await page.inputValue("[name=port]"), "");
+  assert.equal(await page.locator("[name=port]:focus").count(), 1);
+  assert.deepEqual(calls, []);
   await page.fill("[name=port]", "65536");
   await page.fill("[name=model]", "my-model");
   assert(await page.isDisabled("#probe"));
@@ -341,7 +350,7 @@ test("Snapshot draft sends only the edited goal and employee context to one loca
     process.execPath,
     ["cli.mjs", "--port", url.split(":").at(-1), "--data", dir],
     {
-      env: { HOME: dir, USERPROFILE: dir, PATH: process.env.PATH },
+      env: { HOME: dir, USERPROFILE: dir, PATH: dir },
       stdio: ["ignore", "pipe", "inherit"],
     },
   );
@@ -373,8 +382,15 @@ test("Snapshot draft sends only the edited goal and employee context to one loca
   const draft = p.locator("#dispatch textarea");
   assert.match(await draft.inputValue(), /^全部脚本名/);
   await draft.fill("Use only the approved name start.");
+  await p.click(".probeRoute");
+  await p.waitForSelector(".routeCard small.no");
+  assert.equal(await p.innerText(".routeHint code"), "codex --version");
+  assert.equal((await api()).jobs.length, before.jobs.length);
   await p.click(".changeModel");
-  await p.selectOption("[name=provider]", "local");
+  assert.equal(await p.innerText("#routeState code"), "codex --version");
+  await p.click("#orderModel .tryLocal");
+  assert.equal(await p.inputValue("[name=provider]"), "local");
+  assert.equal(await draft.inputValue(), "Use only the approved name start.");
   await p.fill("[name=port]", port);
   await p.fill("[name=model]", "small");
   await p.click("#orderModel .primary");

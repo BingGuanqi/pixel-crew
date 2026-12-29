@@ -1570,6 +1570,35 @@ dialog .jobGoal {
   font-size: 12px;
   padding: 7px 10px;
 }
+.probeBox .launchTip {
+  display: block;
+  margin: 8px 0 2px;
+}
+.routeCard .launchTip,
+.probeBox .launchTip {
+  line-height: 1.65;
+  font-weight: 400;
+  color: #424969;
+}
+.launchTip code {
+  padding: 2px 5px;
+  background: #edeaff;
+  border-radius: 4px;
+  color: #44299a;
+  white-space: nowrap;
+  user-select: all;
+}
+.probeBox .status:has(.tryLocal:not([hidden])) {
+  justify-content: flex-start;
+  gap: 7px;
+}
+.probeBox .tryLocal {
+  background: #e8e5ff;
+  color: #4636a2;
+}
+.probeBox .tryLocal[hidden] {
+  display: none;
+}
 .probeBox small {
   display: block;
   margin-top: 6px;

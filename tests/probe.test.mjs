@@ -132,7 +132,12 @@ test(
           history: [
             denied,
             { ...check, model: "limited", info: "退出码 1 · quota" },
-            { ...check, model: "login", info: "退出码 1 · not logged in" },
+            {
+              ...check,
+              model: "login",
+              info: "退出码 1 · not logged in",
+              retry: undefined,
+            },
           ],
         },
       }),
@@ -285,16 +290,37 @@ test(
     await page.selectOption("#picks select", "staff-1");
     await codex.locator(".probeRoute").press("Enter");
     await codex.locator("small.no").waitFor();
-    assert(await codex.locator(".routeHint").isVisible());
+    assert.match(await codex.locator(".routeHint").innerText(), /CREW_CLI/);
+    assert.doesNotMatch(await codex.innerText(), /unavailable-cli/);
     assert.equal(await page.inputValue("#dispatch textarea"), draft);
     assert.equal(await page.locator("#dispatch .primary").isEnabled(), true);
 
     const time = "#dispatch input[type=datetime-local]";
     await page.fill(time, "2032-02-14T10:24");
     await codex.locator(".changeModel").press("Enter");
-    await page.selectOption("[name=provider]", target.id);
+    const order = page.locator("#orderModel");
+    assert.match(await order.innerText(), /CREW_CLI/);
+    const beforeSwitch = seen.length;
+    await order.locator(".tryLocal").press("Enter");
+    assert.equal(await order.locator("[name=provider]").inputValue(), "local");
+    assert(await order.locator("[name=port]:focus").count());
+    assert(await order.locator(".tryLocal").isHidden());
+    assert(await order.locator("#probe").isDisabled());
+    await order.locator("[name=port]").fill("11434");
+    await order.locator("[name=model]").fill("draft-model");
+    await order.locator("[name=provider]").selectOption("codex");
+    await order.locator(".tryLocal").click();
+    assert.equal(
+      await order.locator("[name=model]").inputValue(),
+      "draft-model",
+    );
+    assert.equal(await order.locator("[name=port]").inputValue(), "11434");
+    assert.equal(seen.length, beforeSwitch);
     await page.keyboard.press("Escape");
     assert.equal(await page.locator(".changeModel:focus").count(), 1);
+    assert.match(await cards.innerText(), /Codex CLI/);
+    assert.equal(await page.inputValue(time), "2032-02-14T10:24");
+    assert.equal(await page.inputValue("#dispatch textarea"), draft);
     await codex.locator(".changeModel").click();
     await page.selectOption("[name=provider]", target.id);
     await page.fill("[name=model]", "two");
