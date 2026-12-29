@@ -622,6 +622,9 @@ test("Inspect gaps without another request and export relative boundaries only",
   });
   p.setDefaultTimeout(6000);
   const jobs = [
+    timed(10, -30, -20, {
+      created_at: new Date(Date.UTC(2026, 0, 1, 1, 23, 0)).toISOString(),
+    }),
     timed(12, 4, 65),
     timed(11, 0, 89),
     timed(13, 300, 412, { name: "x".repeat(240) }),
@@ -657,6 +660,12 @@ test("Inspect gaps without another request and export relative boundaries only",
   assert.equal(await p.locator(".phase0.selected").count(), 1);
   assert.match(await p.innerText(".gapBounds"), /412 s/);
   const md = await p.inputValue(".exportTimeline textarea");
+  assert.match(md, /Earlier results excluded from timing · 1/);
+  assert.match(
+    await p.innerText(".details"),
+    /Earlier results excluded from timing · 1/,
+  );
+  assert.equal(await p.locator(".lane").count(), 4);
   assert.match(md, /Longest gap · 211 s \(89 → 300 s\) · Job 1 → Job 3/);
   assert.doesNotMatch(md, /private|xxx|2026|https|Org/);
   await p.click("#lang");

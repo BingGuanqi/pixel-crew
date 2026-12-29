@@ -163,3 +163,24 @@ test("Show the gap between the actual boundary jobs and preserve the last job's 
     /最长空档 · \*\*211 秒\*\*.*任务 1.*job\/1\) → .*任务 3.*job\/3\)/,
   );
 });
+
+test("Failed-only reruns exclude carried results even with new job IDs and attempt numbers", async () => {
+  const old = job(1, 0, 75000, { created_at: timestamp(450000) });
+  const other = job(2, 285000, 397000, { created_at: timestamp(450000) });
+  const current = job(3, 452000, 530000, { created_at: timestamp(450000) });
+  const now = await read([old, other, current]);
+  assert.equal(
+    now.outputs,
+    "timed=1\nwindow-ms=78000\noverlap-ms=0\nsolo-ms=78000\ngap-ms=0\n",
+  );
+  assert.match(now.markdown, /Earlier results excluded from timing · \*\*2/);
+  assert.doesNotMatch(now.markdown, /Longest gap/);
+  const onlyOld = await read([old, other], { INPUT_LANGUAGE: "zh" });
+  assert.match(onlyOld.outputs, /timed=0\nwindow-ms=\n/);
+  assert.match(onlyOld.markdown, /未计入耗时的早期结果/);
+  const ambiguous = await read([
+    job(4, 1, 2, { created_at: timestamp(2) }),
+    job(5, 0, 1, { created_at: "invalid" }),
+  ]);
+  assert.match(ambiguous.outputs, /timed=2\nwindow-ms=2/);
+});

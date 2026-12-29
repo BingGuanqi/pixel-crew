@@ -486,8 +486,9 @@ function addDetails(run) {
       const status = job.conclusion || job.status;
       const state =
         zh && Object.hasOwn(labelsCN, status) ? labelsCN[status] : status;
-      const note =
-        job.conclusion === "cancelled" && !job.steps?.length
+      const note = earlierJob(job)
+        ? tr(" · Earlier result", " · 早期结果")
+        : job.conclusion === "cancelled" && !job.steps?.length
           ? tr(" · No steps reported", " · 无步骤记录")
           : "";
       target.append(a, make("span", "line", state + note));

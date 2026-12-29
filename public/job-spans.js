@@ -1,10 +1,27 @@
+// A failed-only retry can carry over successful jobs with new IDs and
+// attempt numbers but their original times. Exclude a span only when its
+// recorded finish predates creation of the new job record.
+export function earlierJob(job) {
+  return (
+    job.run_attempt > 1 &&
+    job.status === "completed" &&
+    job.conclusion !== "skipped" &&
+    Date.parse(job.completed_at) < Date.parse(job.created_at)
+  );
+}
+
 // Use only closed spans. A cancellation may include runner allocation
 // time. The chart describes API timestamps, never billable runner time.
 export function jobSpans(jobs) {
   const lanes = [];
   const events = [];
   for (const job of jobs) {
-    if (job.status !== "completed" || job.conclusion === "skipped") continue;
+    if (
+      job.status !== "completed" ||
+      job.conclusion === "skipped" ||
+      earlierJob(job)
+    )
+      continue;
     const start = Date.parse(job.started_at),
       end = Date.parse(job.completed_at);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end < start)

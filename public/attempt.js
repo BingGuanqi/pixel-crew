@@ -1,5 +1,16 @@
 // Display the same step descriptions in the inspector and the editable draft.
 export function stepNotes(job, english) {
+  const notes = reportedSteps(job, english);
+  if (job.earlier)
+    notes.unshift(
+      english
+        ? "Earlier result · excluded from timing"
+        : "早期结果 · 未计入耗时",
+    );
+  return notes;
+}
+
+function reportedSteps(job, english) {
   if (!job.stepCount) return [english ? "No steps reported" : "没有步骤记录"];
   if (!job.failed.length && job.attention)
     return [
@@ -37,6 +48,10 @@ export function timingNotes(result, english) {
       tr("Gaps ", "空档 ") +
       sec(t.gap),
   ];
+  const prior = result.jobs.filter((j) => j.earlier).length;
+  if (prior)
+    lines[0] +=
+      tr(" · Earlier results excluded · ", " · 已排除早期结果 ") + prior;
   const g = t.longestGap;
   if (g)
     lines.push(

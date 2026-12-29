@@ -1,4 +1,4 @@
-import { jobSpans } from "../public/job-spans.js";
+import { jobSpans, earlierJob } from "../public/job-spans.js";
 import { validJobs } from "../tools/actions/run.js";
 
 // Keep the chart narrow enough to fit next to the exact times in a summary.
@@ -51,6 +51,19 @@ function report(data, zh, link) {
           jobs.length +
           " 项。",
       ),
+      "",
+    );
+  const prior = jobs.filter(earlierJob).length;
+  if (prior)
+    lines.push(
+      tr("Earlier results excluded from timing", "未计入耗时的早期结果") +
+        " · **" +
+        prior +
+        "**. " +
+        tr(
+          "These jobs finished before their retry records were created.",
+          "这些任务在本次重跑记录创建之前就已结束。",
+        ),
       "",
     );
   if (!spans) {

@@ -119,6 +119,21 @@ function coverage(repo, run, spans, seconds) {
 
 function drawLanes(box, repo, run, result) {
   const spans = jobSpans(result.jobs);
+  const prior = result.jobs.filter(earlierJob).length;
+  if (prior)
+    box.append(
+      make(
+        "p",
+        "partial",
+        tr("Earlier results excluded from timing", "未计入耗时的早期结果") +
+          " · " +
+          prior +
+          tr(
+            ". These jobs finished before their retry records were created.",
+            "。这些任务在本次重跑记录创建之前就已结束。",
+          ),
+      ),
+    );
   if (!spans) {
     box.append(
       make(
@@ -233,7 +248,7 @@ function drawLanes(box, repo, run, result) {
       ),
     );
   if (!problem && !busy)
-    section.append(timelineMarkdown(spans, n, result.jobs.length === n));
+    section.append(timelineMarkdown(spans, n, result.jobs.length === n, prior));
   box.append(section);
 }
 
@@ -243,6 +258,7 @@ function timelineMarkdown(
   { start, elapsed, overlap, lanes, solo, gap, gaps },
   total,
   complete,
+  prior,
 ) {
   const sec = (ms) => ms / 1000 + tr(" s", " 秒");
   const lines = [
@@ -310,6 +326,13 @@ function timelineMarkdown(
       );
     }
   }
+  if (prior)
+    lines.push(
+      "",
+      tr("Earlier results excluded from timing", "未计入耗时的早期结果") +
+        " · " +
+        prior,
+    );
   if (lanes.length !== total)
     lines.push(
       "",

@@ -719,3 +719,41 @@ test("The QA draft includes only verified timing from the selected attempt", asy
   assert.equal(pending.timing.longestGap, undefined);
   assert.doesNotMatch(reviewGoal(row, pending, true), /Longest gap/);
 });
+
+test("QA keeps the earlier job status but never sends its old interval as retry time", async () => {
+  const [row] = githubRows("org/repo", [run(2, { run_attempt: 2 })]);
+  const job = {
+    ...check,
+    run_attempt: 2,
+    status: "completed",
+    created_at: "2026-01-01T00:01:30Z",
+    steps: [],
+  };
+  const jobs = [
+    {
+      ...job,
+      name: "First",
+      conclusion: "success",
+      started_at: "2026-01-01T00:00:00Z",
+      completed_at: "2026-01-01T00:00:10Z",
+    },
+    {
+      ...job,
+      id: 12,
+      name: "Second",
+      started_at: "2026-01-01T00:01:31Z",
+      completed_at: "2026-01-01T00:01:34Z",
+    },
+  ];
+  const result = await inspectAttempt("org/repo", row, async () =>
+    Response.json({ jobs, total_count: 2 }),
+  );
+  assert.equal(result.timing.elapsed, 3000);
+  assert.equal(result.timing.gap, 0);
+  assert.equal(result.jobs.length, 2);
+  assert.equal(result.jobs[1].earlier, true);
+  const text = reviewGoal(row, result, true);
+  assert.match(text, /First · success/);
+  assert.match(text, /Earlier result · excluded from timing/);
+  assert.doesNotMatch(text, /Longest gap/);
+});

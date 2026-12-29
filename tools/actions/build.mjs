@@ -18,7 +18,7 @@ const bundle = [
     JSON.stringify(JSON.parse(read("../../package.json")).version) +
     ";",
   read("../../public/github-wait.js").replace("export function ", "function "),
-  read("../../public/job-spans.js").replace("export function ", "function "),
+  read("../../public/job-spans.js").replaceAll("export function ", "function "),
   read("run.js").replaceAll("export function ", "function "),
   read("lanes.js"),
   read("board.js"),
