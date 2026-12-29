@@ -20,15 +20,15 @@ Windows started first. Ubuntu joined at 16 s and macOS at 24 s. From 16 s throug
 
 Which job finished last? How much of the run was parallel? Pixel Crew draws the chart directly on a workflow’s **Summary** page. No checkout, AI model or local office is needed.
 
-**[Test run #123](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228)** · The three jobs in start order were Windows → macOS → Ubuntu. The fourth job generated the report. Its own time falls outside the 131-second window. You can read the chart here while signed out. Sign in to GitHub to see the job summary.
+**[Test run #123](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228)** · The three jobs in start order were Windows → macOS → Ubuntu. The fourth job generated the report. Its own time falls outside the 131-second window. The chart below uses those timestamps in the new compact layout. Sign in to GitHub to see the job summary.
 
 **3/4 jobs timed** · Window 131 s · Overlap 87 s
 
-| Job | Timeline | Start | Duration | Result |
-| --- | --- | ---: | ---: | --- |
-| [Job 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407349221) | `█████████████·····` | +0 s | 89 s | Passed |
-| [Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356) | `██████████████████` | +2 s | 129 s | Passed |
-| [Job 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348984) | `███████···········` | +3 s | 46 s | Passed |
+| Job | Start → End | Time |
+| --- | :---: | ---: |
+| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407349221)<br>Pass | `███████··`<br>0 → 89 s | 89 s |
+| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356)<br>Pass | `█████████`<br>2 → 131 s | 129 s |
+| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348984)<br>Pass | `████·····`<br>3 → 49 s | 46 s |
 
 [Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356) ran alone for the final **42 s** of the timed jobs.
 
@@ -48,7 +48,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@b868039c00ade95ee0702f1a44831fdf1021dbb9
+      - uses: BingGuanqi/pixel-crew/timeline@43375323bd7252515a1c620d00f81027db73b2bc
         with:
           links: 'true'
 ```
@@ -188,15 +188,15 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 
 哪项任务最后结束？有多久在并行？Pixel Crew 直接把时间线写进 GitHub Actions 的运行摘要。无需检出仓库、配置模型或安装办公室。
 
-**[查看第 123 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228)** · 按开始时间排序，三项任务依次为 Windows → macOS → Ubuntu。第 4 项负责生成报告，自身耗时不计入 131 秒的测试跨度。下图用同一组记录生成，无需登录即可阅读。登录 GitHub 后可查看原始运行摘要。
+**[查看第 123 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228)** · 按开始时间排序，三项任务依次为 Windows → macOS → Ubuntu。第 4 项负责生成报告，自身耗时不计入 131 秒的测试跨度。下图用同一组时间记录生成，采用紧凑布局，无需登录即可阅读。登录 GitHub 后可查看原始运行摘要。
 
 **3/4 项有时间记录** · 跨度 131 秒 · 重叠 87 秒
 
-| 任务 | 时间线 | 开始 | 时长 | 结果 |
-| --- | --- | ---: | ---: | --- |
-| [任务 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407349221) | `█████████████·····` | +0 秒 | 89 秒 | 成功 |
-| [任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356) | `██████████████████` | +2 秒 | 129 秒 | 成功 |
-| [任务 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348984) | `███████···········` | +3 秒 | 46 秒 | 成功 |
+| 任务 | 开始 → 结束 | 耗时 |
+| --- | :---: | ---: |
+| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407349221)<br>成功 | `███████··`<br>0 → 89 秒 | 89 秒 |
+| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356)<br>成功 | `█████████`<br>2 → 131 秒 | 129 秒 |
+| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348984)<br>成功 | `████·····`<br>3 → 49 秒 | 46 秒 |
 
 [任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356) 在记录结束前单独运行了 **42 秒**。
 
@@ -216,7 +216,7 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@b868039c00ade95ee0702f1a44831fdf1021dbb9
+      - uses: BingGuanqi/pixel-crew/timeline@43375323bd7252515a1c620d00f81027db73b2bc
         with:
           links: 'true'
           language: zh

@@ -68,6 +68,6 @@ jobs:
       actions: read
     steps:
       - name: Summarize this attempt
-        uses: BingGuanqi/pixel-crew/timeline@b868039c00ade95ee0702f1a44831fdf1021dbb9
+        uses: BingGuanqi/pixel-crew/timeline@43375323bd7252515a1c620d00f81027db73b2bc
         with:
           links: 'true'
