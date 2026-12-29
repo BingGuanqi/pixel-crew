@@ -1,10 +1,15 @@
-# Pixel Crew · 像素办公室
+# Pixel Crew
 
-**把任务交给组长，点开工位看进度，最后由你验收。** 支持 Codex CLI、Claude Code 和兼容的 HTTP 模型。
+**在本地像素办公室当总经理。** 给 AI 组长派单，点开员工电脑看进度，最后由你验收或退回返工。
 
-[English](README.md) · [下载 v0.11.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+[English](README.md) · **[本地启动](#先跑一张真实工单)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
 
-**[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)** · 用浏览器打开这一个 HTML 文件，点「并行时间」跳到第 14.147 秒，看两位审查员同时工作。离线可用，免安装，无需模型。[导入自己的回执](docs/handoff.md#离线回放器)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
+  <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
+</picture>
+
+**15 秒回放** · 两名审查员并行调用 Codex 33.677 秒。[查看交接](#实录复盘) · [静态图](docs/office.png)
 
 ## 先跑一张真实工单
 
@@ -16,12 +21,13 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-cre
 
 点「生成快照 → 生成工作单」，核对自带项目的脚本名 `start` 和 `test`，再点「批准完成」。[安装、停止与升级](#安装与升级)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
-  <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
-</picture>
+接入 Codex CLI、Claude Code 或兼容的 HTTP 模型后，就能让员工接单。[配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
-**15 秒回放** · 下表用 A 代表质量主管，B 和 C 代表两名审查员。展开查看谁在并行工作。[静态图](docs/office.png)
+## 实录复盘
+
+[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「并行时间」跳到第 14.147 秒，查看两名审查员同时工作的时刻。离线可用，免安装，无需模型。[导入自己的回执](docs/handoff.md#离线回放器)
+
+A 代表质量主管，B 和 C 代表两名审查员。展开时间表，或直接检查他们的交付。
 
 <details>
 <summary>4 次模型调用 · 交付用时 62.567 秒 · 并行 33.677 秒</summary>

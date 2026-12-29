@@ -1,12 +1,15 @@
 # Pixel Crew
 
-**Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
+**Run a team of AI agents from a local pixel office.** Delegate a job, click a desk to see progress, then approve or return the work.
 
-[中文说明](README.zh-CN.md) · [Download v0.11.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文](README.zh-CN.md) · **[Quick start](#quick-start)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
 
-A department lead splits the job across Codex CLI, Claude Code or compatible HTTP models. Return a delivery with instructions if it needs more work.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
+  <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
+</picture>
 
-**[Try the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)** · Download one HTML file and open it offline. Choose **Parallel time** to see both reviewers working at 14.147 s. No installation or model needed. [Use your own report](docs/handoff.md#offline-player)
+**15-second recap** · Two reviewers ran Codex in parallel for 33.677 s. [Inspect the handoff](#inside-the-recording) · [Still image](docs/office-en.png)
 
 ## Quick start
 
@@ -18,12 +21,13 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-cre
 
 Choose **Create snapshot → Run**. Check the bundled project lists `start` and `test`, then **Approve**. [Install, stop or upgrade](#installation-and-upgrades)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
-  <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
-</picture>
+Ready to delegate? Connect Codex CLI, Claude Code or a compatible HTTP model. [Set up one agent](docs/setup.md#start-with-a-single-agent) · [Run a team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
-**15-second replay** · In the table below, A is the QA lead. Expand it to see when reviewers B and C worked in parallel. [Still image](docs/office-en.png)
+## Inside the recording
+
+[Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) and open the HTML file offline. Select **Parallel time** to jump to 14.147 s when the two reviewers overlap. No installation or model required. [Use your own report](docs/handoff.md#offline-player)
+
+A is the QA lead. B and C are the reviewers. Expand the timeline or check their delivery below.
 
 <details>
 <summary>4 model calls · 62.567 s to delivery · 33.677 s in parallel</summary>
