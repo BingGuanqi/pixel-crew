@@ -58,8 +58,15 @@ def build(source, output, digest, cli=None):
     entries = {'office/' + name: data for name, data in entries.items()}
     if 'office/public/guide.html' in entries:
         entries['START-HERE.html'] = entries['office/public/guide.html']
-    for name in ['Start.cmd', 'Start.command', 'START-HERE.txt']:
-        text = (HERE / name).read_text(encoding='utf8')
+    entries['START-HERE.txt'] = (HERE / 'START-HERE.txt').read_text(encoding='utf8').encode()
+    # Source launches use the checkout's .data/. Installed offices use the CLI default.
+    launch = 'office/cli.mjs' + (' --open' if b'--open' in entries['office/cli.mjs'] else '')
+    for name in ['Start.cmd', 'Start.command']:
+        text = (HERE.parent.parent / name).read_text(encoding='utf8')
+        args = 'cli.mjs --open --data .data'
+        if text.count(args) != 1:
+            raise ValueError('Unexpected source launcher: ' + name)
+        text = text.replace(args, launch)
         entries[name] = (text.replace('\n', '\r\n') if name.endswith('.cmd') else text).encode()
     with ZipFile(output, 'w') as bundle:
         for name, data in sorted(entries.items()):

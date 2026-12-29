@@ -278,14 +278,14 @@
       <article>
         <h3><span>01</span>打开本地办公室</h3>
         <p>
-          已在办公室里？直接看第 2 步。请先安装 Node.js
-          24。源码用户在仓库根目录执行 <code>npm start</code>。桌面版请完整解压
+          已在办公室里？直接看第 2 步。请先安装 Node.js 24。请完整解压桌面或源码
           ZIP。Windows 双击 <code>Start.cmd</code>，macOS 双击
           <code>Start.command</code>，Linux 在解压目录运行
           <code>sh Start.command</code>。
         </p>
         <p>
-          脚本未签名。确认文件可信后，也可以在包含启动文件的目录中运行以下命令。
+          启动脚本会尝试打开浏览器。脚本未签名，请先检查文件。手动启动源码版可用
+          <code>node cli.mjs --data .data</code>，桌面版用以下命令。
         </p>
         <code class="cmd">node office/cli.mjs</code>
         <p>
@@ -325,9 +325,8 @@
       <details>
         <summary>重新打开后找不到工单</summary>
         <p>
-          ZIP 和 npx 默认共用 <code>~/.pixel-crew</code>，Windows 为
-          <code>%USERPROFILE%\.pixel-crew</code>。源码版
-          <code>npm start</code> 使用仓库内的
+          桌面 ZIP 和 npx 默认共用 <code>~/.pixel-crew</code>，Windows 为
+          <code>%USERPROFILE%\.pixel-crew</code>。源码版的启动脚本使用仓库内的
           <code>.data</code>。请核对原来的账号、<code>--data</code> 和
           <code>--github</code>。GitHub 模式按仓库单独保存。
         </p>
@@ -373,16 +372,17 @@
       <article>
         <h3><span>01</span>Open the local office</h3>
         <p>
-          Already in the office? Skip to step 2. Install Node.js 24. From a
-          source checkout, run <code>npm start</code> in the repository root.
-          For the desktop ZIP, extract the whole folder. Double-click
+          Already in the office? Skip to step 2. Install Node.js 24. Extract the
+          entire desktop or source ZIP. Double-click
           <code>Start.cmd</code> on Windows or <code>Start.command</code> on
           macOS. On Linux, run <code>sh Start.command</code> from the extracted
           folder.
         </p>
         <p>
-          The launchers are unsigned. After reviewing the files, you can also
-          start from the folder containing the launchers with this command.
+          The launchers try to open your browser. They are unsigned. After
+          reviewing the files, you can also start manually with
+          <code>node cli.mjs --data .data</code> from source or the following
+          command from the desktop ZIP.
         </p>
         <code class="cmd">node office/cli.mjs</code>
         <p>
@@ -426,12 +426,11 @@
       <details>
         <summary>My jobs are missing after a restart</summary>
         <p>
-          The ZIP and npx share <code>~/.pixel-crew</code> by default. Windows
-          uses <code>%USERPROFILE%\.pixel-crew</code>. Running
-          <code>npm start</code> from source uses <code>.data</code> in the
-          checkout. Check your original account, <code>--data</code> and
-          <code>--github</code> options. GitHub mode uses a separate office for
-          each repository.
+          The desktop ZIP and npx share <code>~/.pixel-crew</code> by default.
+          Windows uses <code>%USERPROFILE%\.pixel-crew</code>. The source
+          launchers use <code>.data</code> in the checkout. Check your original
+          account, <code>--data</code> and <code>--github</code> options. GitHub
+          mode uses a separate office for each repository.
         </p>
       </details>
       <details>

@@ -3,7 +3,14 @@ import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { checkDocs } from "./docs.mjs";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -151,23 +158,42 @@ try {
     await guide.close();
     assert.deepEqual(requests, []);
   }
+  const runs = [
+    { locale: "zh-CN", folder: dir },
+    { locale: "en-US", folder: dir },
+  ];
+  if (verifyVersion) {
+    // Reuse only the runtime files, with the source layout and no installed packages.
+    const source = join(root, "Source code");
+    cpSync(join(dir, "office"), source, { recursive: true });
+    for (const name of ["Start.cmd", "Start.command"])
+      copyFileSync(name, join(source, name));
+    assert(!existsSync(join(source, "node_modules")));
+    runs.push({ locale: "en-US", folder: source });
+  }
+  const hook = pathToFileURL(resolve("tools/desktop/opener.mjs")).href;
   let approved;
-  for (const locale of ["zh-CN", "en-US"]) {
+  for (const { locale, folder } of runs) {
+    const fromSource = folder !== dir;
     const [cmd, ...args] = win
       ? ["cmd.exe", "/d", "/c", "Start.cmd"]
       : process.platform === "darwin"
-        ? [join(dir, "Start.command")]
+        ? [join(folder, "Start.command")]
         : ["sh", "Start.command"];
     const child = spawn(cmd, args, {
-      cwd: dir,
+      cwd: folder,
       env: {
         HOME: root,
         USERPROFILE: root,
         PATH: process.env.PATH,
         PORT: port,
+        NODE_OPTIONS: "--import=" + hook,
+        PIXEL_CREW_NO_OPEN: fromSource ? "0" : "1",
       },
-      stdio: ["ignore", "pipe", "inherit"],
+      stdio: ["ignore", "pipe", "pipe"],
     });
+    let messages = "";
+    child.stderr.on("data", (chunk) => (messages += chunk));
     try {
       await new Promise((ok, fail) => {
         const timer = setTimeout(
@@ -184,7 +210,9 @@ try {
           }
         });
         child.on("error", fail);
-        child.on("exit", (code) => fail(Error("Exited " + code + " " + log)));
+        child.on("exit", (code) =>
+          fail(Error("Exited " + code + " " + log + messages)),
+        );
       });
       const page = await browser.newPage({ locale });
       const external = [];
@@ -213,7 +241,8 @@ try {
         await help.close();
         await page.click("dialog [data-a=close]");
       }
-      if (!approved) {
+      if (!approved || fromSource) {
+        assert.equal((await (await fetch(url + "/api")).json()).jobs.length, 0);
         await page.click("#current [data-a=flowdaily]");
         await page.click("[data-a=rundaily]");
         await page.click("[data-a=accept]");
@@ -225,11 +254,33 @@ try {
       assert.equal(job.status, "complete");
       assert.ok(job.review.result.includes(pkg.version));
       assert.equal(job.calls, undefined);
-      if (approved) assert.equal(job.id, approved);
-      approved = job.id;
+      if (fromSource) {
+        assert.notEqual(job.id, approved);
+        assert.equal(
+          JSON.parse(readFileSync(join(folder, ".data/jobs.json"))).jobs[0].id,
+          job.id,
+        );
+        assert(!existsSync(join(folder, "node_modules")));
+      } else {
+        if (approved) assert.equal(job.id, approved);
+        approved = job.id;
+      }
+      assert.equal(
+        messages.split("Open this address manually").length - 1,
+        fromSource ? 1 : 0,
+        messages,
+      );
+      if (fromSource) assert(messages.includes(url), messages);
       await page.close();
       assert.deepEqual(external, []);
-      console.log(process.platform, locale, pkg.version, job.status, job.id);
+      console.log(
+        process.platform,
+        fromSource ? "source" : "desktop",
+        locale,
+        pkg.version,
+        job.status,
+        job.id,
+      );
     } finally {
       if (child.pid && child.exitCode === null && !child.signalCode) {
         const done = once(child, "exit");

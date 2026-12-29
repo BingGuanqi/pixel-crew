@@ -4,9 +4,9 @@
 
 ## Find your data
 
-The npx launcher stores jobs, settings and optional inputs in `~/.pixel-crew/`. For npx, replace every `.data/` below with `~/.pixel-crew/`. The source checkout uses `.data/` inside the repository. Set `CREW_DATA` to an absolute directory to override either default. Stop the current server and back up that directory before changing versions.
+Both npx and the desktop ZIP store jobs, settings and optional inputs in `~/.pixel-crew/`. For either one, replace every `.data/` below with `~/.pixel-crew/`. The source launchers select `.data/` inside the repository. To use a different directory, run the CLI with `--data DIR`. An explicit `--data` takes precedence over `CREW_DATA`. Stop the current server and back up that directory before changing versions.
 
-Append `--project .` to the npx command to read your current Node project. Without it, the first snapshot reads Pixel Crew’s own manifest. Use `--data DIR` for a separate office or `--port 4322` to change the listening port. Run with `--help` to see the options.
+Use `--open` to open the local URL after the server starts. Set `PIXEL_CREW_NO_OPEN=1` to suppress this in the launch scripts. Append `--project .` to the npx command to read your current Node project. Without it, the first snapshot reads Pixel Crew’s own manifest. Use `--data DIR` for a separate office or `--port 4322` to change the listening port. Run with `--help` to see the options.
 
 ## Snapshot comparisons
 
@@ -28,11 +28,11 @@ One solo dispatch uses one model call. A department of two reviewers plus one le
 
 ### Check before dispatch
 
-On [main](../README.md#quick-start), open **Inputs** on a model card. You can see each employee’s skills and whose tool receipts they may receive. For example, a department lead can review both workers’ receipts. The workers each see their own receipts and the lead’s. The preview lists sources, not the future results. Tools read fresh data when a job runs.
+In [v0.8.0 or newer](../README.md#quick-start), open **Inputs** on a model card. You can see each employee’s skills and whose tool receipts they may receive. For example, a department lead can review both workers’ receipts. The workers each see their own receipts and the lead’s. The preview lists sources, not the future results. Tools read fresh data when a job runs.
 
 Use **Test model** without leaving your draft. Each test sends a random code through one provider and model combination, with no goal, staff instructions, skills or receipts. An exact match records the time of the check. Testing can incur a separate charge. You can still change employees or cancel. In v0.7.2, test from the employee editor before opening a draft.
 
-**What happened while you waited?** On main, Claude Code tests show when the CLI starts and how many retries it reports. In this check the CLI reported two retries, the last with HTTP 500. The 75-second limit ended the check. We kept the draft and sent no job. A later retry can still succeed if the correct code arrives in time. The count tracks retry notices, not billable requests.
+**What happened while you waited?** Claude Code tests show when the CLI starts and how many retries it reports. In this check the CLI reported two retries, the last with HTTP 500. The 75-second limit ended the check. We kept the draft and sent no job. A later retry can still succeed if the correct code arrives in time. The count tracks retry notices, not billable requests.
 
 ![Claude Code test timed out after two retries, last status HTTP 500](retry-en.png)
 
@@ -108,13 +108,13 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 
 ### 派单前核对
 
-[main 源码版](../README.zh-CN.md#先跑一张真实工单)按通道和模型分组。展开「接收范围」，可以看到每名员工使用的技能、工具回执的种类和来源。组长复核时能看到组员的回执，组员各自收到自己和组长的回执。页面列出的是来源范围，工具会在任务执行时重新读取数据。
+[v0.8.0 及更新版本](../README.zh-CN.md#先跑一张真实工单)按通道和模型分组。展开「接收范围」，可以看到每名员工使用的技能、工具回执的种类和来源。组长复核时能看到组员的回执，组员各自收到自己和组长的回执。页面列出的是来源范围，工具会在任务执行时重新读取数据。
 
 点「实测此模型」可以在草稿里校验通道。每次单独发起一次随机码校验，不带工单目标、岗位说明、技能正文或工具回执，可能产生费用。状态只代表当次结果。v0.7.2 请在员工配置里实测，再打开派单页。
 
 [查看多模型派单截图](dispatch-team.png) · 这次实测里，质量主管和审查 A 共用 Codex CLI，审查 B 使用 Claude Code。预计正式派单调用 4 次，其中 3 次发给 Codex、1 次发给 Claude。后者当次校验超时，因此没有派出这张多人单。
 
-**等待期间发生了什么？** main 源码版会显示 Claude Code 是否已启动和它报告的重试次数。下图这次复测收到了两次重试通知，最后一次是 HTTP 500。75 秒到期时校验仍未通过，草稿保留，未派单。只要在超时前收到匹配的校验码，重试后也能通过。重试次数不能直接换算成计费请求数。
+**等待期间发生了什么？** 实测时会显示 Claude Code 是否已启动和它报告的重试次数。下图这次复测收到了两次重试通知，最后一次是 HTTP 500。75 秒到期时校验仍未通过，草稿保留，未派单。只要在超时前收到匹配的校验码，重试后也能通过。重试次数不能直接换算成计费请求数。
 
 ![Claude Code 实测超时，重试两次，最后一次状态码为 HTTP 500](retry-zh.png)
 

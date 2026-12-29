@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 
 test("An occupied port leaves new and existing offices untouched", async (t) => {
@@ -26,9 +27,16 @@ test("An occupied port leaves new and existing offices untouched", async (t) => 
   function attempt() {
     const result = spawnSync(
       process.execPath,
-      ["cli.mjs", "--data", home, "--port", port],
+      ["cli.mjs", "--data", home, "--port", port, "--open"],
       {
-        env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH },
+        env: {
+          HOME: home,
+          USERPROFILE: home,
+          PATH: process.env.PATH,
+          PORT: port,
+          NODE_OPTIONS:
+            "--import=" + pathToFileURL("tools/desktop/opener.mjs").href,
+        },
         encoding: "utf8",
         timeout: 10000,
       },
@@ -36,7 +44,7 @@ test("An occupied port leaves new and existing offices untouched", async (t) => 
     assert.ifError(result.error);
     assert.equal(result.status, 1);
     assert.match(result.stderr, new RegExp("Port " + port + " is busy"));
-    assert.doesNotMatch(result.stdout, /http:\/\//);
+    assert.doesNotMatch(result.stdout + result.stderr, /http:\/\//);
     return result.stderr;
   }
   const file = join(home, "jobs.json");

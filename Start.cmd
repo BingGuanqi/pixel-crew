@@ -8,8 +8,8 @@ if errorlevel 1 (
   popd
   exit /b 1
 )
-echo Open the printed URL in your browser. Keep this window open. Press Ctrl+C to stop.
-node.exe office\cli.mjs
+echo Keep this window open. If the office doesn't open, visit the printed URL. Press Ctrl+C to stop.
+node.exe cli.mjs --open --data .data
 if errorlevel 1 (
   pause
   popd

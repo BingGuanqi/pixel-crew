@@ -2,7 +2,9 @@
 
 Please report a reproducible workflow with the Node version, OS, browser and expected behavior. Remove private plans, model output, credentials and paths from examples and screenshots.
 
-Use Node 24. From the repository root run
+To launch a source checkout with Node 24, run `node cli.mjs --data .data --open`. No packages need to be installed to start the office.
+
+To develop and run tests, start in the repository root
 
 ```sh
 npm ci
@@ -37,7 +39,7 @@ node tools/desktop/check.mjs --release ../assets
 
 To rebuild only the ZIP from a published CLI archive, check out the matching release tag for its launchers and media. Run `python3 -B tools/desktop/build.py ../pixel-crew.tgz ../pixel-crew-desktop.zip SHA256` with the published SHA-256 of the TGZ. Use `python` on Windows. Keep the list of documentation files in `package.json` explicit.
 
-Run `node tools/desktop/check.mjs` without arguments to check a fresh pack of the working tree. The test launches the native script in an isolated home directory, approves a local snapshot in Chromium, restarts the office and verifies the same approval. The test uses the system unzip tool on macOS and Linux. It does not cover OS-specific download warnings or code signing.
+Run `node tools/desktop/check.mjs` without arguments to check a fresh pack of the working tree. The test launches the native script in an isolated home directory, approves a local snapshot in Chromium, restarts the office and verifies the same approval. The test uses the system unzip tool on macOS and Linux. It also tests the source launchers without installed packages. The test intercepts the browser launch and checks that the manual fallback works. It does not test OS file associations, download warnings or code signing.
 
 ## Verify a published office
 

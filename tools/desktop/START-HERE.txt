@@ -13,10 +13,10 @@ Windows     Start.cmd
 macOS       Start.command
 Linux       sh Start.command
 
-Open the printed address in your browser. Keep the terminal open.
+Keep the terminal open. If the browser stays closed, visit the printed URL.
 Click Create snapshot, Run, then Approve. The first job reads the bundled
 package.json. It runs locally without a model account or API key.
-按系统选择上方启动方式。在浏览器打开终端打印的网址，保持终端开启。
+按系统选择上方启动方式。保持终端开启。若浏览器未自动打开，请访问终端打印的网址。
 点击「生成快照」→「生成工作单」→「批准完成」。首单只读取随包附带的
 package.json，无需账号、模型或密钥。
 
