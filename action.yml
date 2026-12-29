@@ -10,12 +10,17 @@ inputs:
   head:
     description: Full commit SHA after the change. Defaults to GITHUB_SHA, the merge result for pull_request.
   manifest:
-    description: Repository-relative path to one package.json.
+    description: Repository-relative path to one package.json or **/package.json for all changed manifests.
     default: package.json
+  paths:
+    description: Show short, displayable paths when reviewing all changed manifests.
+    default: 'false'
   names:
     description: Include up to 24 displayable entry names in the summary.
     default: 'false'
 outputs:
+  manifests:
+    description: Number of changed manifest files, set only for **/package.json.
   added:
     description: Number of new declarations.
   changed:

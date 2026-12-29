@@ -92,7 +92,13 @@ function fixture(t, manifest = "package.json") {
     assert.equal(result.stderr, "");
     return { report, counts };
   }
-  return { commit, path, run };
+  function put(relative, pkg) {
+    const file = join(cwd, relative);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(pkg));
+    return file;
+  }
+  return { commit, path, run, put };
 }
 
 test("Review the merge result from Git objects and keep names opt-in", (t) => {
@@ -160,4 +166,79 @@ test("Truncate names without changing counts and keep invalid input out of logs"
   ])
     assert.match(run(a, commit(invalid), {}, false), /UTF-8/);
   assert.match(run(a, commit("x".repeat(1024 * 1024 + 1)), {}, false), /1 MiB/);
+});
+
+const batch = { INPUT_MANIFEST: "**/package.json" };
+test("Review every changed manifest without requiring a path list", (t) => {
+  const { commit, run, put } = fixture(t);
+  const old = put("lib/old/package.json", {
+    scripts: { test: "hidden-value" },
+  });
+  put("apps/My App/package.json", { dependencies: { tool: "private-url" } });
+  put("keep/package.json", { scripts: { skip: "hidden-value" } });
+  const base = commit({ version: "1" });
+  rmSync(old);
+  put("lib/new/package.json", { scripts: { test: "hidden-value" } });
+  const file = put("apps/My App/package.json", { dependencies: { tool: "2" } });
+  put("docs/another.json", { scripts: { skip: "value" } });
+  const head = commit({
+    version: "2",
+    devDependencies: { dev: "private-url" },
+  });
+  writeFileSync(file, "uncommitted edit");
+  const { counts, report } = run(base, head, batch);
+  assert.equal(counts, "added=2\nchanged=1\nremoved=1\ntotal=4\nmanifests=4\n");
+  assert.match(report, /4 changed manifests/);
+  assert.doesNotMatch(report, /apps|lib|My App|tool|test|keep|skip/);
+  assert.match(report, /File 1. \| 0 \| 1 \| 0/);
+  const withPaths = run(base, head, { ...batch, INPUT_PATHS: "true" });
+  assert.equal(withPaths.counts, counts);
+  assert.match(withPaths.report, /apps\/My App\/package.json. \| 0 \| 1 \| 0/);
+  assert.match(withPaths.report, /lib\/new\/package.json. \(added\)/);
+  assert.match(withPaths.report, /lib\/old\/package.json. \(removed\)/);
+  assert.doesNotMatch(withPaths.report, /keep|skip|tool|test/);
+  const withNames = run(base, head, { ...batch, INPUT_NAMES: "true" });
+  assert.match(withNames.report, /File 1. · changed · dependencies · .tool/);
+  assert.doesNotMatch(withNames.report, /apps|My App|keep|skip/);
+  assert.match(
+    run(base, head, { ...batch, INPUT_PATHS: "true", INPUT_NAMES: "true" })
+      .report,
+    /lib\/old\/package.json. · removed · scripts · .test/,
+  );
+});
+test("Tell no manifest changes apart from a metadata-only edit", (t) => {
+  const { commit, run, put } = fixture(t);
+  const base = commit(null);
+  put("docs/item.json", {});
+  const same = commit(null);
+  const empty = run(base, same, batch);
+  assert.match(empty.report, /No package.json files changed/);
+  assert.match(empty.counts, /total=0\nmanifests=0/);
+  put("工具/package.json", { version: "1" });
+  const head = commit(null);
+  const metadata = run(same, head, { ...batch, INPUT_PATHS: "true" });
+  assert.match(metadata.report, /工具\/package.json. \(added\)/);
+  assert.match(metadata.counts, /total=0\nmanifests=1/);
+  assert.match(
+    run(same, head, { ...batch, INPUT_PATHS: "yes" }, false),
+    /paths/,
+  );
+});
+test("Limit names across the whole review and never publish partial totals", (t) => {
+  const { commit, run, put } = fixture(t);
+  const base = commit({});
+  const scripts = Object.fromEntries(
+    Array.from({ length: 20 }, (_, i) => ["task" + i, "hidden-value"]),
+  );
+  put("apps/[secret-name]/package.json", { scripts });
+  const head = commit({ scripts });
+  const options = { ...batch, INPUT_NAMES: "true", INPUT_PATHS: "true" };
+  const result = run(base, head, options);
+  assert.match(result.report, /16 omitted/);
+  assert.match(result.report, /Some paths were replaced/);
+  assert.match(result.counts, /total=40\nmanifests=2/);
+  put("z/package.json", { scripts: { run: 42 } });
+  assert.match(run(base, commit({ scripts }), options, false), /UTF-8/);
+  for (let i = 0; i < 100; i++) put("lib/" + i + "/package.json", {});
+  assert.match(run(base, commit({}), batch, false), /100 changed/);
 });
