@@ -61,9 +61,20 @@ In a separate test, the QA lead and two reviewers read [the v0.7.2 manifest](htt
 
 Both rounds used Codex CLI. Each round made four model calls and produced three read-only receipts from one project snapshot. The second round ran the tools again. The new line describes a limit of that evidence. Neither round ran the scripts. The lead passed the revision and left it for human review.
 
-**Try it** in [Pixel Crew v0.8.0 or newer](../README.md#quick-start). Open a delivered model job, choose **Request changes**, and send a specific correction. This starts another round with the original team and can incur charges. In the new job, expand **Compare deliveries** before approving. Open **Previous delivery** for the original receipts.
+**Try it** in [Pixel Crew v0.8.0 or newer](../README.md#quick-start). Open a delivered model job, choose **Request changes**, and send a specific correction. This starts another round with the original team and can incur charges. In the new job, expand **Compare deliveries** before approving. In v0.14.0, select **V1** in **Revision history** for the original receipts.
 
 The comparison runs locally without model calls. It checks the full text of the two linked deliveries, even when only the first 8,000 characters of the previous answer went into the revision prompt. Large documents can be inspected separately. Changes in the output do not tell you whether a check passed.
+
+## Review three versions
+
+An employee used Codex CLI to draft a two-line onboarding note from the names `start` and `test`. We asked for an explicit statement that no scripts had run. V2 included it. When we asked for one line per script, V3 listed useful checks but dropped that statement. Each version used one model call. We left V3 awaiting review.
+
+1. Open **Revision history → Change requests** on any of the three jobs. Select **V3** to see the latest response. Reloading this local URL reopens V3 in the same office.
+2. Open **Compare deliveries** to see what disappeared between V2 and V3. Choose **Compare with first** to check the overall change, then **Compare with previous** to return.
+3. Check the full result against both requests. A version can be pending or failed. Only a delivered job awaiting your decision has an **Approve** button.
+
+Browsing and comparing stored text in v0.14.0 costs no model calls. **Request changes** starts another paid or quota-consuming round when you confirm. [See the two requests in Chinese](history-zh.png).
+
 
 ## 一张质量保障部工单
 
@@ -116,6 +127,18 @@ The comparison runs locally without model calls. It checks the full text of the 
 
 两轮均使用 Codex CLI，每轮调用模型 4 次，各产生 3 份来自同一次项目快照的只读回执。返工时重新采集了一次快照。两轮都没有执行脚本。组长复核已通过，仍待总经理验收。
 
-**在自己的办公室里试用**。使用 [Pixel Crew v0.8.0 或更新版本](../README.zh-CN.md#先跑一张真实工单)，打开一张待验收的模型工单，点「退回修改」并写明要求。确认后将重新调用原班员工，可能消耗额度或产生费用。打开新工单，展开「退回后改了什么」，核对新增和删除的行。点「追溯上次交付」可以检查原始回执。
+**在自己的办公室里试用**。使用 [Pixel Crew v0.8.0 或更新版本](../README.zh-CN.md#先跑一张真实工单)，打开一张待验收的模型工单，点「退回修改」并写明要求。确认后将重新调用原班员工，可能消耗额度或产生费用。打开新工单，展开「退回后改了什么」，核对新增和删除的行。在 v0.14.0 的「交付记录」里点 V1 可检查原始回执。
 
 对比在本机完成，不调用模型。上一版超过 8,000 个字符时，模型的返工提示只包含开头部分。页面仍基于两份完整交付比较，内容过长时提示分别查看。正文发生变化不代表验收条件已经满足。
+
+## 三版交付如何验收
+
+让一位员工根据 `start` 和 `test` 两个脚本名写两行交接说明。第一次退回要求写明「未执行任何脚本」，V2 做到了。第二次要求按启动和测试各写一行。V3 列出了要核对的条件，却漏掉了上一轮的声明。三版各调用一次 Codex CLI，第三版仍待验收。
+
+![真实工单的两次修改要求，V1、V2 已退回，V3 待验收。](history-zh.png)
+
+1. 在任一版工单展开「交付记录 → 历次修改要求」，直接点 V3。刷新当前地址仍会在同一办公室打开 V3。
+2. 展开「退回后改了什么」，看 V2 到 V3 删了哪些话。点「与初版对比」看整体变化，再点「与上一版对比」切回。
+3. 对照两次要求核对全文。新版本也可能还在排队或执行失败，只有待验收的工单可以批准。
+
+v0.14.0 在本地读取历史和对比正文，不调用模型。再次确认退回修改会启动新一轮工作，可能消耗额度或产生费用。

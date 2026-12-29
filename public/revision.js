@@ -1,18 +1,48 @@
 import { hasDelivery } from "./planning.js";
 
-// Compare the two stored deliveries. The old text sent to the model can be
-// shortened and is never a reliable baseline for a manager's review.
-export function revisionDiff(job, jobs) {
+// Requests can share a goal or a timestamp. Only reciprocal links identify
+// the same review. Never number a partial chain or cross an ambiguous link.
+export function deliveryHistory(job, jobs) {
+  if (!job.parent && !job.rework) return [job];
+  const index = new Map();
+  for (const item of jobs) index.set(item.id, index.has(item.id) ? null : item);
+  if (index.get(job.id) !== job) return null;
+  const seen = new Set([job.id]);
+  const chain = [job];
+  for (const [link, back] of [
+    ["parent", "rework"],
+    ["rework", "parent"],
+  ]) {
+    let current = job;
+    while (current[link]) {
+      const next = index.get(current[link]);
+      if (!next || seen.has(next.id) || next[back] !== current.id) return null;
+      seen.add(next.id);
+      chain.push(next);
+      current = next;
+    }
+    if (link === "parent") chain.reverse();
+  }
+  return chain;
+}
+
+// Always compare stored text, never the shortened prompt sent to the model.
+export function revisionDiff(
+  job,
+  jobs,
+  first = false,
+  chain = deliveryHistory(job, jobs),
+) {
   if (!job.parent || !hasDelivery(job)) return null;
-  const original = jobs.find((j) => j.id === job.parent);
-  if (!hasDelivery(original) || original.rework !== job.id)
-    return { state: "missing" };
+  const original = first ? chain?.[0] : chain?.find((j) => j.id === job.parent);
+  if (!hasDelivery(original)) return { state: "missing" };
   const before = original.review.result;
   const after = job.review.result;
   if (typeof before !== "string" || typeof after !== "string")
     return { state: "missing" };
 
   const shortened =
+    original.id === job.parent &&
     typeof job.previous === "string" &&
     job.previous.length < before.length &&
     before.startsWith(job.previous);

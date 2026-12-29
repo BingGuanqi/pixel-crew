@@ -12,7 +12,7 @@ import {
   duration as formatTime,
   typicalRun,
 } from "./planning.js";
-import { revisionDiff } from "./revision.js";
+import { deliveryHistory, revisionDiff } from "./revision.js";
 import { mountReplay, prepareMarkdown } from "./replay.js";
 import { timing, drawTiming, timingSVG } from "./timing.js";
 import { station } from "./monitor.js";
@@ -2062,23 +2062,93 @@ function failureHelp(job) {
     "</section>"
   );
 }
-function revisionPanel(job) {
-  const diff = revisionDiff(job, list);
+function historyPanel(job, chain) {
+  if (!chain)
+    return (
+      '<p class="revisionNotice">' +
+      (english
+        ? "Incomplete revision history. Open individual jobs from the job list."
+        : "交付记录不完整，请从任务记录分别打开工单。") +
+      "</p>"
+    );
+  if (chain.length < 2) return "";
+  const steps = chain
+    .map((item, i) => {
+      const text = "<b>V" + (i + 1) + "</b> " + queueStatus(item);
+      return item === job
+        ? '<span aria-current="step">' + text + "</span>"
+        : btn("job" + encodeURIComponent(item.id), text);
+    })
+    .join("");
+  const requests = chain
+    .slice(1)
+    .map(
+      (item, i) =>
+        "<li><b>V" +
+        (i + 1) +
+        " → V" +
+        (i + 2) +
+        '</b><span dir="auto">' +
+        esc(
+          item.feedback || (english ? "No request recorded" : "未记录修改要求"),
+        ) +
+        "</span></li>",
+    )
+    .join("");
+  return (
+    '<section class="revisionHistory"><strong>' +
+    (english ? "Revision history" : "交付记录") +
+    '</strong><div class="versionSteps">' +
+    steps +
+    '</div><details data-section="requests"><summary>' +
+    (english ? "Change requests" : "历次修改要求") +
+    " · " +
+    (chain.length - 1) +
+    "</summary><ol>" +
+    requests +
+    "</ol></details></section>"
+  );
+}
+let compareFirst = false;
+let activeJobHash;
+function revisionPanel(job, chain) {
+  const canSwitch = chain && chain.indexOf(job) > 1;
+  const first = canSwitch && compareFirst;
+  const diff = revisionDiff(job, list, first, chain);
   if (!diff) return "";
   const title = english ? "Compare deliveries" : "退回后改了什么";
+  const baseline = canSwitch
+    ? '<div class="revisionBase"><strong>V' +
+      (first ? 1 : chain.indexOf(job)) +
+      " → V" +
+      (chain.indexOf(job) + 1) +
+      "</strong>" +
+      btn(
+        "switchBase",
+        first
+          ? english
+            ? "Compare with previous"
+            : "与上一版对比"
+          : english
+            ? "Compare with first"
+            : "与初版对比",
+        "secondary",
+      ) +
+      "</div>"
+    : "";
   const messages = english
     ? {
         same: "Delivery text is unchanged. Check the request before approving.",
         endings: "Only the line endings changed.",
-        missing: "The previous delivery is unavailable for comparison.",
+        missing: "A delivery is unavailable for comparison.",
         large:
-          "Too long for an inline comparison. Open the previous delivery to compare.",
+          "Too long for an inline comparison. Open each delivery to compare.",
       }
     : {
         same: "交付正文没有变化。批准前请核对修改要求。",
         endings: "仅换行符格式发生变化。",
-        missing: "找不到对应的上次交付，无法比较。",
-        large: "内容过长，请打开上次交付核对全文。",
+        missing: "找不到对应的交付，无法比较。",
+        large: "内容过长，请分别打开交付核对全文。",
       };
   const note = diff.shortened
     ? "<small>" +
@@ -2089,6 +2159,7 @@ function revisionPanel(job) {
     : "";
   if (!diff.rows)
     return (
+      baseline +
       '<div class="revisionNotice"><strong>' +
       title +
       "</strong><span>" +
@@ -2106,6 +2177,7 @@ function revisionPanel(job) {
     : "新增 " + diff.added + " 行 · 删除 " + diff.removed + " 行";
   const marks = { added: "+", removed: "−", context: " " };
   return (
+    baseline +
     '<details class="revisionDiff" data-section="revision"><summary>' +
     title +
     " · <b>" +
@@ -2146,6 +2218,13 @@ function showJob(id) {
   if (!j) return;
   const trace = hasDelivery(j) ? timing(j) : null;
   const same = dialog.dataset.job === id && dialog.open;
+  const chain = deliveryHistory(j, list);
+  if (!same) {
+    compareFirst = false;
+    activeJobHash = "#job=" + encodeURIComponent(id);
+    if (location.hash !== activeJobHash)
+      history.replaceState(history.state, "", activeJobHash);
+  }
   const focused =
     same &&
     dialog.contains(document.activeElement) &&
@@ -2244,8 +2323,7 @@ function showJob(id) {
       (j.feedback
         ? "<p>" + tr("修改要求 ·") + " " + esc(j.feedback) + "</p>"
         : "") +
-      (j.parent ? btn("job" + j.parent, tr("追溯上次交付"), "secondary") : "") +
-      (j.rework ? btn("job" + j.rework, tr("查看返工单"), "secondary") : "") +
+      historyPanel(j, chain) +
       (trace
         ? '<details class="callTiming" data-section="timing"><summary>' +
           tr("协作时间图") +
@@ -2309,7 +2387,7 @@ function showJob(id) {
             : "<h3>" + tr("复核意见") + "</h3><p>") +
           esc(j.review.notes) +
           "</p>" +
-          revisionPanel(j) +
+          revisionPanel(j, chain) +
           (j.actionsOverview
             ? actionsPanel(j.actionsOverview) +
               '<details data-section="runs"><summary>' +
@@ -4111,13 +4189,28 @@ function go(v, f = "全部") {
   view = v;
   lane = null;
   filter = f;
+  history.replaceState(history.state, "", viewHash());
   query = "";
   page = 1;
   render();
   window.scrollTo(0, 0);
 }
+function viewHash() {
+  return [
+    "#office",
+    "#calendar",
+    filter === "待核对" ? "#inbox" : "#work",
+    "#jobs",
+    "#activity",
+    "#team",
+  ][view];
+}
 dialog.onclose = () => {
   if (!dialog.open) {
+    // A different link may have arrived while the close event was queued.
+    if (location.hash === activeJobHash)
+      history.replaceState(history.state, "", viewHash());
+    activeJobHash = undefined;
     screenAnimation?.stop();
     screenAnimation = null;
     detail = null;
@@ -4463,6 +4556,7 @@ document.onclick = async (e) => {
   if (a.startsWith("filter")) {
     lane = null;
     filter = a.slice(6);
+    if (view === 2) history.replaceState(history.state, "", viewHash());
     page = 1;
     render();
   }
@@ -4481,20 +4575,19 @@ document.onclick = async (e) => {
       markSeen: e.target.closest("button").dataset.mark === "true",
     });
   }
+  if (a === "switchBase" && j) {
+    compareFirst = !compareFirst;
+    showJob(j.id);
+    const diff = dialog.querySelector(".revisionDiff");
+    if (diff) {
+      diff.open = true;
+      diff.querySelector(".diffRows").scrollTop = 0;
+    }
+    return;
+  }
   if (a.startsWith("job")) showJob(a.slice(3));
   if (a === "language") {
-    history.replaceState(
-      null,
-      "",
-      [
-        "#office",
-        "#calendar",
-        filter === "待核对" ? "#inbox" : "#work",
-        "#jobs",
-        "#office",
-        "#team",
-      ][view],
-    );
+    history.replaceState(null, "", viewHash());
     localStorage.setItem("pixel-crew.language", english ? "zh" : "en");
     location.reload();
     return;
@@ -4691,6 +4784,7 @@ function deepLink() {
     ["#work", 2],
     ["#inbox", 2],
     ["#jobs", 3],
+    ["#activity", 4],
     ["#team", 5],
   ]);
   if (pages.has(location.hash)) {

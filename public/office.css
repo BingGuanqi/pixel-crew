@@ -2027,6 +2027,102 @@ html:lang(en) .slot > div:first-child b {
     flex: 1;
   }
 }
+.revisionHistory {
+  margin-block: 14px;
+  padding: 14px;
+  background: #f6f7fc;
+  color: #36365b;
+  border: 1px solid #dfe2ef;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.versionSteps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(122px, 100%), 1fr));
+  gap: 6px;
+  margin-block: 10px;
+}
+.versionSteps > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #d8ddec;
+  border-radius: 9px;
+  padding: 9px 4px;
+  background: white;
+  color: #48496b;
+  font-size: 13px;
+  font-weight: 500;
+}
+.versionSteps > button:hover {
+  border-color: #6953d8;
+  background: #eeecff;
+}
+.versionSteps [aria-current] {
+  background: #5941c4;
+  color: white;
+  border-color: #5941c4;
+}
+@media (max-width: 560px) {
+  .versionSteps {
+    grid-template-columns: repeat(auto-fit, minmax(min(68px, 100%), 1fr));
+  }
+  .versionSteps > * {
+    flex-direction: column;
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+.revisionHistory details {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.revisionHistory summary {
+  color: #494570;
+  font-size: 13px;
+  padding: 4px 0;
+}
+.revisionHistory ol {
+  margin: 0;
+  padding: 0;
+}
+.revisionHistory li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  line-height: 1.65;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #dfe2ef;
+}
+.revisionHistory li b {
+  color: #5941c4;
+  font-size: 12px;
+}
+.revisionHistory li span {
+  flex: 1 1 155px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.revisionBase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #5941c4;
+  font-size: 14px;
+  margin: 14px 0 -6px;
+}
+.revisionBase button {
+  font-size: 13px;
+}
 .revisionDiff,
 .revisionNotice {
   margin-block: 14px;

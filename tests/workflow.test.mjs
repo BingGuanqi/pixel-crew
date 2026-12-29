@@ -159,7 +159,7 @@ test(
  const fs=require("node:fs")
  const task=fs.readFileSync(0,"utf8")
  if(task.includes("Private assignment")) process.exit(2)
- const value=task.includes("revisionRequest") ? "test output\\n<em>Added evidence</em>" : "test output"
+ const value=task.includes("Final wording") ? "Final answer" : task.includes("revisionRequest") ? "test output\\n<em>Added evidence</em>" : "test output"
  const keys=JSON.parse(fs.readFileSync("schema.json")).required
  fs.writeFileSync("answer.json",JSON.stringify(Object.fromEntries(keys.map(k=>[k,k==="pass"?true:value]))))
  process.exit(0)
@@ -624,14 +624,53 @@ test(
     await p.locator('dialog [data-a="job' + submitted.id + '"]').click();
     assert.equal(await p.locator(".revisionDiff").count(), 0);
     await p.locator('dialog [data-a="job' + revised.id + '"]').click();
+    await click("revise");
+    await p.fill("#revision textarea", "Final wording <em>only</em>");
+    await p.click("#revision .primary");
+    await p.waitForSelector(".revisionBase");
+    const final = (await api()).jobs.at(-1);
+    const openVersion = async (id) => {
+      await p.locator('dialog [data-a="job' + id + '"]').click();
+      assert.equal(new URL(p.url()).hash, "#job=" + id);
+    };
+    await openVersion(submitted.id);
+    await openVersion(final.id);
+    await p.reload();
+    await p.waitForSelector('dialog[data-job="' + final.id + '"]');
+    const history = p.locator(".revisionHistory");
+    assert.match(await history.locator("[aria-current]").innerText(), /V3/);
+    await history.locator("summary").click();
+    assert.deepEqual(await history.locator("li span").allTextContents(), [
+      "Add evidence",
+      "Final wording <em>only</em>",
+    ]);
+    assert.equal(await history.locator("em").count(), 0);
+    await p.locator("[data-a=switchBase]").press("Enter");
+    assert.equal(await p.innerText(".revisionBase strong"), "V1 → V3");
+    assert.equal(await p.innerText(".diffRows .removed code"), "test output");
+    await click("switchBase");
+    assert.equal(await p.innerText(".revisionBase strong"), "V2 → V3");
+    assert.equal(await p.locator(".diffRows .removed").count(), 2);
+    assert.equal(await history.locator("li").first().isVisible(), true);
     await click("accept");
     await p.waitForSelector("dialog", { state: "hidden" });
-    await p.goto(url + "/#job=" + revised.id);
-    await p.waitForSelector(".revisionDiff");
+    await p.waitForFunction(() => !location.hash.startsWith("#job="));
+    await p.goto(url + "/#job=" + submitted.id);
+    await p.waitForSelector(".revisionHistory");
+    // Navigate before the queued close event runs.
+    await p.evaluate((id) => {
+      document.querySelector("dialog").close();
+      location.hash = "#job=" + id;
+    }, revised.id);
+    await p.waitForSelector('dialog[data-job="' + revised.id + '"][open]');
+    assert.equal(new URL(p.url()).hash, "#job=" + revised.id);
+    await openVersion(final.id);
+    assert.equal(await p.locator("[data-a=accept]").count(), 0);
     const stored = (await api()).jobs;
     assert.equal(stored.find((j) => j.id === submitted.id).status, "returned");
+    assert.equal(stored.find((j) => j.id === revised.id).status, "returned");
     assert.equal(stored.at(-1).status, "complete");
-    assert.deepEqual(stored.at(-1).calls, revised.calls);
+    assert.deepEqual(stored.at(-1).calls, final.calls);
     await click("close");
     const solo = s.staff.find((a) => a.id === "review-b");
     const failJob = async (fields) => {

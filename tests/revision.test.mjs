@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { revisionDiff } from "../public/revision.js";
+import { deliveryHistory, revisionDiff } from "../public/revision.js";
 
 function compare(before, after, fields = {}) {
   const old = {
@@ -68,4 +68,66 @@ test("Do not infer changes for drafts, unrelated jobs or oversized output", () =
   assert.equal(compare("a\r\nb", "a\nb").state, "endings");
   assert.equal(compare("a\n".repeat(1300), "a").state, "large");
   assert.equal(compare("x".repeat(120001), "y").state, "large");
+});
+
+test("Walk reciprocal revisions from any version, including unfinished work", () => {
+  const a = {
+    id: "a",
+    rework: "b",
+    goal: "report",
+    status: "returned",
+    review: { result: "original" },
+  };
+  const b = {
+    ...a,
+    id: "b",
+    parent: "a",
+    rework: "c",
+    review: { result: "edited" },
+  };
+  const c = { id: "c", parent: "b", status: "failed" };
+  const jobs = [b, { ...a, id: "other" }, c, a];
+  for (const item of [a, b, c])
+    assert.deepEqual(deliveryHistory(item, jobs), [a, b, c]);
+  assert.equal(revisionDiff(c, jobs, true), null);
+  Object.assign(c, {
+    status: "complete",
+    previous: "orig",
+    review: { result: "edited" },
+  });
+  assert.equal(revisionDiff(c, jobs).state, "same");
+  const diff = revisionDiff(c, jobs, true);
+  assert.equal(diff.shortened, false);
+  assert.deepEqual(diff.rows, [
+    ["removed", "original"],
+    ["added", "edited"],
+  ]);
+});
+
+test("Gaps, one-way links, duplicate IDs and cycles cannot supply a baseline", () => {
+  const a = {
+    id: "a",
+    rework: "b",
+    status: "returned",
+    review: { result: "original" },
+  };
+  const b = {
+    id: "b",
+    parent: "a",
+    status: "review",
+    review: { result: "new" },
+  };
+  for (const jobs of [
+    [b],
+    [b, { ...a, rework: "other" }],
+    [a, b, { ...a }],
+    [
+      { ...a, parent: "b" },
+      { ...b, rework: "a" },
+    ],
+  ]) {
+    const job = jobs.find((j) => j.id === "b");
+    assert.equal(deliveryHistory(job, jobs), null);
+    assert.equal(revisionDiff(job, jobs, true).state, "missing");
+  }
 });
