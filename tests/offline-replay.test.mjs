@@ -284,7 +284,23 @@ test("The two GitHub covers follow the recorded calls and offer a still frame", 
   ]) {
     const path = "docs/shift-" + lang + ".svg";
     const md = readFileSync(doc, "utf8").replaceAll("\r\n", "\n");
-    assert(md.includes("](" + path + ")](#" + section + ")"));
+    const still = path.replace(".svg", "-still.svg");
+    assert(
+      md.includes(
+        '[<picture><source media="(prefers-reduced-motion: reduce)" srcset="' +
+          still +
+          '"><img src="' +
+          path +
+          '"',
+      ),
+    );
+    assert(md.includes("</picture>](#" + section + ")"));
+    assert.equal(
+      readFileSync(still, "utf8").replaceAll("\r\n", "\n"),
+      readFileSync(path, "utf8")
+        .replaceAll("\r\n", "\n")
+        .replace(/<style>[^]*?<\/style>/, ""),
+    );
     const recording = md.match(
       /<details>\n<summary>\d+ [^\n]+<\/summary>[^]*?<\/details>/,
     )[0];

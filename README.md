@@ -1,12 +1,12 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
-**Run your AI team in a local pixel office.** Assign work to Codex CLI, Claude Code or HTTP models. Review the evidence, then approve the work or send it back.
+**Run an AI team in a local pixel office.** Mix Codex CLI, Claude Code and HTTP models. Check the work and approve or send it back.
 
-[![The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff.](docs/shift-en.svg)](#inside-the-recording)
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review this job**](#inside-the-recording) · 4 model calls · 33.677 s in parallel
+[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap
 
 ## Quick start
 

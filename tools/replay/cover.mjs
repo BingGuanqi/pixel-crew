@@ -59,7 +59,8 @@ async function artwork() {
           ).join("\n"),
         };
       }
-      const desks = [0, 1, 2].map((i) => {
+      // Use the same portraits as the QA lead, Review A and Review B disclosures.
+      const desks = [4, 5, 6].map((i) => {
         const idle = pixels(64, 64, (c) => deskSprite(c, i, false));
         const active = pixels(64, 64, (c) => deskSprite(c, i, true), idle);
         return [idle.svg, active.svg];
@@ -176,16 +177,15 @@ for (const lang of ["en", "zh"]) {
   );
   const path = "../../docs/shift-" + lang + ".svg";
   const result = cover(trace, art, en);
-  if (process.argv.includes("--check")) {
-    assert(read(path) === result, "Regenerate " + path);
-    assert(
-      md.includes(
-        "](docs/shift-" +
-          lang +
-          ".svg)](#" +
-          (en ? "inside-the-recording" : "实录复盘") +
-          ")",
-      ),
-    );
-  } else writeFileSync(file(path), result);
+  // An embedded SVG may see a different motion preference than its host.
+  // Let the README choose a version with no animation rules at all.
+  const still = result.replace(/<style>[^]*?<\/style>/, "");
+  for (const [target, content] of [
+    [path, result],
+    [path.replace(".svg", "-still.svg"), still],
+  ]) {
+    if (process.argv.includes("--check"))
+      assert(read(target) === content, "Regenerate " + target);
+    else writeFileSync(file(target), content);
+  }
 }

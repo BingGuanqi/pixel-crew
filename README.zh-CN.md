@@ -1,12 +1,12 @@
 # Pixel Crew
 
-[English](README.md) · [桌面版 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
 **在本地像素办公室当总经理。** 让 Codex CLI、Claude Code 或 HTTP 模型分工协作，点开工位看回执，决定验收还是退回。
 
-[![质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。](docs/shift-zh.svg)](#实录复盘)
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**你来验收这张单**](#实录复盘) · 实录 4 次模型调用 · 并行 33.677 秒
+[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒
 
 ## 先跑一张真实工单
 

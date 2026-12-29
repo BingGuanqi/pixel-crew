@@ -24,7 +24,7 @@ def compact_prose(name, text):
     # No remote images or automatic requests when rendering offline Markdown.
     text = re.sub(
         r'<picture>.*?<img src="([^"]+)" alt="([^"]+)".*?</picture>',
-        r'[\2](\1)', text, flags=re.S
+        r'![\2](\1)', text, flags=re.S
     )
     text = re.sub(r'\[!\[([^\]]+)\]\([^)]+\)\]', r'[\1]', text)
 
