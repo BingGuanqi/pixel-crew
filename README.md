@@ -2,7 +2,7 @@
 
 **Run a team of AI agents from a local pixel office.** Delegate a job, click a desk to see progress, then approve or return the work.
 
-[中文](README.zh-CN.md) · **[Quick start](#quick-start)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
+[中文](README.zh-CN.md) · **[Quick start](#quick-start)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
@@ -11,12 +11,14 @@
 
 **15-second recap** · Two reviewers ran Codex in parallel for 33.677 s. [Inspect the handoff](#inside-the-recording) · [Still image](docs/office-en.png)
 
+**Try a real build.** [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-actions.html), open it in a browser and select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
+
 ## Quick start
 
 Use **Node.js 24**. The first snapshot needs no model or API key. On Windows use `npx.cmd`.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew.tgz --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew.tgz --open
 ```
 
 Choose **Create snapshot → Run**. Check the bundled project lists `start` and `test`, then **Approve**. [Install, stop or upgrade](#installation-and-upgrades)
@@ -95,8 +97,8 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Connect a local model | [Choose a port and test in the editor](docs/setup.md#local-chat) without editing a configuration file. |
 | Replay a delivery | [Jump to the longest call or export an animated SVG](docs/handoff.md#replay-a-handoff). No new model requests. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
-| Add a chart to CI | [Copy the job summary workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228), tests on three platforms overlapped for 87 s in a 131 s window. |
-| Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) and paste a public run URL. [See three jobs overlap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
+| Add a chart to CI | [Copy the job summary workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788), a 211 s gap separated the Windows finish from the Mac start. |
+| Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) and choose files or paste JSON. No Node.js required. |
 
@@ -106,7 +108,7 @@ Install **Node.js 24**. Your first snapshot works offline without a model, accou
 
 | Download | What happens when you start |
 | --- | --- |
-| [Desktop ZIP · v0.15.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
+| [Desktop ZIP · v0.16.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
 | [Source ZIP · main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) | The **Code → Download ZIP** option. Each extracted folder has its own `.data/`. Back it up before deleting the folder. |
 
 **Either ZIP** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The launcher opens the local URL in your browser. No npm install or build step.
@@ -121,11 +123,11 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 1. If the browser didn’t open, visit the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
 2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
-3. For the bundled project, check the report against the [v0.15.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.15.0/package.json). Look for `pixel-crew · 0.15.0` and the scripts `start` and `test`, then click **Approve**.
+3. For the bundled project, check the report against the [v0.16.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.16.0/package.json). Look for `pixel-crew · 0.16.0` and the scripts `start` and `test`, then click **Approve**.
 
 **Upgrading?** Stop the old office, back up your data directory and extract the new ZIP into a fresh folder. Keep the same account and data options. [Check your data location](docs/setup.md#find-your-data).
 
-**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.15.0)
+**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.16.0)
 
 **Need help offline?** Open `START-HERE.html` in the extracted folder, or choose **Offline guide** in Settings. The ZIP includes screenshots, replays and setup notes under `office/docs/`. The CLI package keeps the text and links to the media on GitHub.
 
@@ -147,7 +149,7 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)

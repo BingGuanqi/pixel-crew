@@ -16,6 +16,45 @@ export function stepNotes(job, english) {
   );
 }
 
+// Use the same relative intervals on the inspector and in the draft.
+export function timingNotes(result, english) {
+  const t = result.timing;
+  if (!t) return [];
+  const tr = (en, zh) => (english ? en : zh);
+  const sec = (ms) => ms / 1000 + tr(" s", " 秒");
+  const lines = [
+    t.timed +
+      "/" +
+      result.total +
+      tr(" jobs timed · Window ", " 项有时间记录 · 跨度 ") +
+      sec(t.elapsed),
+    tr("One job ", "单项运行 ") +
+      sec(t.solo) +
+      " · " +
+      tr("Overlap ", "并行 ") +
+      sec(t.overlap) +
+      " · " +
+      tr("Gaps ", "空档 ") +
+      sec(t.gap),
+  ];
+  const g = t.longestGap;
+  if (g)
+    lines.push(
+      tr("Longest gap ", "最长空档 ") +
+        sec(g.to - g.from) +
+        " (+" +
+        g.from / 1000 +
+        " → +" +
+        sec(g.to) +
+        ")",
+      tr(
+        "No timed job covers this interval. The cause is unknown.",
+        "这段时间没有计时任务覆盖，原因待查。",
+      ),
+    );
+  return lines;
+}
+
 export function reviewGoal(row, result, english) {
   const lines = [
     english
@@ -31,6 +70,21 @@ export function reviewGoal(row, result, english) {
       " · " +
       new Date(result.checked).toISOString(),
   ];
+  lines.push(...timingNotes(result, english));
+  const gap = result.timing?.longestGap;
+  if (gap)
+    lines.push(
+      (english ? "Before the gap" : "空档前") +
+        " · " +
+        gap.before.name +
+        " · " +
+        gap.before.url,
+      (english ? "After the gap" : "空档后") +
+        " · " +
+        gap.after.name +
+        " · " +
+        gap.after.url,
+    );
   const omitted = english
     ? "[Additional jobs or steps omitted]"
     : "[其余作业或步骤已省略]";

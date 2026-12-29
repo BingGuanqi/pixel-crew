@@ -1,4 +1,4 @@
-import { reviewGoal, stepNotes } from "./attempt.js";
+import { reviewGoal, stepNotes, timingNotes } from "./attempt.js";
 import { dispatchPlan } from "./dispatch.js";
 import {
   draftRoute,
@@ -1649,6 +1649,39 @@ function attemptGoal(r) {
     r.url
   );
 }
+function attemptTiming(result) {
+  const t = result.timing;
+  if (!t) return "";
+  const lines = timingNotes(result, english);
+  const g = t.longestGap;
+  const link = (job, label) =>
+    '<a href="' +
+    value(job.url) +
+    '" target="_blank" rel="noreferrer noopener">' +
+    label +
+    " · " +
+    esc(job.name) +
+    " ↗</a>";
+  return (
+    '<section class="ciTiming"><strong>' +
+    esc(lines[0]) +
+    "</strong><small>" +
+    esc(lines[1]) +
+    "</small>" +
+    (g
+      ? "<div><strong>" +
+        esc(lines[2]) +
+        "</strong>" +
+        link(g.before, english ? "Before" : "空档前") +
+        link(g.after, english ? "After" : "空档后") +
+        "<small>" +
+        esc(lines[3]) +
+        "</small></div>"
+      : "") +
+    "</section>"
+  );
+}
+
 function wireInspection(row) {
   const load = dialog.querySelector("#inspectAttempt");
   const panel = dialog.querySelector("#ciAttempt");
@@ -1710,6 +1743,7 @@ function wireInspection(row) {
         : "");
     if (!jobs.length) return;
     content.innerHTML =
+      attemptTiming(result) +
       '<div class="ciBrief">' +
       jobs
         .map((job) => {

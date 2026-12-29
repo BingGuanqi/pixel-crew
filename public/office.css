@@ -2280,6 +2280,26 @@ dialog[data-job] .dialogHead h2 {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+#ciAttempt .ciTiming {
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: #f2f0ff;
+  color: #332762;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#ciAttempt .ciTiming div {
+  border-top: 1px solid #dbd6f3;
+  padding-top: 9px;
+  margin-top: 9px;
+}
+#ciAttempt .ciTiming a {
+  display: block;
+  padding-top: 6px;
+  color: #4930a1;
+}
 #ciAttempt .ciBrief {
   padding: 0 12px 12px;
   max-height: 34vh;

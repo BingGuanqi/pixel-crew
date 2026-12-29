@@ -1,16 +1,21 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 ## Time one run
 
-In **Actions Board 1.0**, click **Inspect a real run** or paste a public Actions run URL and click **Check**. Try [run #105](https://github.com/BingGuanqi/pixel-crew/actions/runs/52478429547/attempts/1) even if it has left the latest 50.
+Open the board from v0.16.0 and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
 
-![Three overlapping jobs in run 105. The Mac job ends last, 154 seconds after Windows started.](actions-timeline-en.png)
+![The first gap starts when Windows ends and closes when the Mac starts.](actions-timeline-en.png)
 
-Windows started first. Ubuntu joined at 16 s and macOS at 24 s. From 16 s through 81 s at least two jobs overlapped. That gives **65 s of overlap** in a **154 s window**. The longest job took 130 s. These timestamps can include waiting. They do not measure billed time.
+**440 seconds, two gaps.** The finished run includes the reporting job. Exactly one job covered 146 s and multiple jobs overlapped for 61 s. No timed job covered the other 233 s. Stripes mark those intervals.
+
+1. The board selects the longest gap first. [Windows](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612) ended at +89 s. The [Mac](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929) started at +300 s, **211 s** later.
+2. Choose **2 / 2**. The remaining **22 s** fell between the Mac finishing and the report starting. Use the two links to inspect the adjacent jobs. Switching gaps does not contact GitHub.
+
+These intervals describe completed jobs with usable times. Timestamps alone cannot establish a queue delay, cause or billed time. A truncated list has no gap breakdown.
 
 - A run URL opens the most recent attempt. A link ending in `/attempts/1` opens the first one. Compare [the cancelled job in attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1) with [the passing retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2).
 - A direct check reads the run, then up to 100 jobs from that attempt. Only finished jobs with both timestamps count. Skipped jobs are excluded. Check the timed count before drawing conclusions. **Check latest runs** returns to repository mode, where you can filter by branch or save a PNG.
@@ -20,17 +25,23 @@ Windows started first. Ubuntu joined at 16 s and macOS at 24 s. From 16 s throug
 
 Which job finished last? How much of the run was parallel? Pixel Crew draws the chart directly on a workflow’s **Summary** page. No checkout, AI model or local office is needed.
 
-**[Test run #123](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228)** · The three jobs in start order were Windows → macOS → Ubuntu. The fourth job generated the report. Its own time falls outside the 131-second window. The chart below uses those timestamps in the new compact layout. Sign in to GitHub to see the job summary.
+**[Run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1) · Why 412 s here and 440 s on the board?** The summary runs before its own job finishes. Its three completed tests cover a 412 s window. Below is the new summary rebuilt from those public timestamps. The board later includes the 22 s gap and 6 s reporting job.
 
-**3/4 jobs timed** · Window 131 s · Overlap 87 s
+**3/4 jobs timed** · Window 412 s · Overlap 61 s
 
 | Job | Start → End | Time |
 | --- | :---: | ---: |
-| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407349221)<br>Pass | `███████··`<br>0 → 89 s | 89 s |
-| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356)<br>Pass | `█████████`<br>2 → 131 s | 129 s |
-| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348984)<br>Pass | `████·····`<br>3 → 49 s | 46 s |
+| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612)<br>Pass | `██·······`<br>0 → 89 s | 89 s |
+| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)<br>Pass | `██·······`<br>4 → 65 s | 61 s |
+| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929)<br>Pass | `······███`<br>300 → 412 s | 112 s |
 
-[Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356) ran alone for the final **42 s** of the timed jobs.
+One job 140 s · No timed job 211 s
+
+Longest gap · **211 s** (89 → 300 s) · [Job 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612) → [Job 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929).
+
+No timed job covers this interval. The timestamps alone cannot tell us why.
+
+[Job 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929) ran alone for the final **112 s** of the timed jobs.
 
 This attempt only. Open jobs (including this report), skipped jobs and missing times are excluded. Overlap counts time with two or more jobs once. Spans can include waiting.
 
@@ -48,7 +59,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@43375323bd7252515a1c620d00f81027db73b2bc
+      - uses: BingGuanqi/pixel-crew/timeline@986097cadc40094e7f6d6c110d10cfd6aaecc5b6
         with:
           links: 'true'
 ```
@@ -56,7 +67,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
 - Run the workflow and open **Actions → the run → Summary**. Scroll to **Pixel Crew · Job timeline**. The report runs after the specified jobs, including failed tests, unless the workflow was cancelled.
 - The action reads the [job list for the current attempt](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt) once using the built-in GitHub token on GitHub.com. It measures **all eligible jobs returned**, including jobs outside `needs`. A retry can contain fewer jobs.
 - With `links: 'true'`, numbers open jobs from this run. Remove the `with` block to omit links. Job names and step text stay out of the report. Add `language: zh` under `with` for Chinese.
-- The action fetches up to 100 jobs. A partial list is flagged. Outputs are `timed`, `window-ms` and `overlap-ms`. Without a timed job the last two are empty. Chart cells are rounded. Use the times for exact comparisons.
+- The action fetches up to 100 jobs. A partial list is flagged. Outputs are `timed`, `window-ms`, `overlap-ms`, `solo-ms` and `gap-ms`. The last two are empty for truncated lists. All durations are empty without timed jobs. Chart cells are rounded. Use the times for exact comparisons.
 
 ## Review a package in a pull request
 
@@ -125,7 +136,7 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.15.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -145,6 +156,7 @@ In **Plans**, open a run and click **Inspect jobs**. This makes one public reque
 
 [Run #62](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/attempts/1) failed. Its [only job](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/job/162229455922) was cancelled with no recorded steps. In a real review with Codex CLI, the QA lead recommended checking the annotations before attributing the failure to a test. The manager has yet to approve that review.
 
+- In v0.16.0, a complete job list with timestamps includes the time breakdown. The editable draft includes the longest gap and its two boundary jobs when present. Check the logs before assigning a cause.
 - **Draft review with these jobs** puts public names, results, links and timestamps into editable text. Failed and cancelled steps are listed when available. Check for omissions in long drafts. Tools start off. Only confirming dispatch sends the draft to a configured model.
 - **Ask owner** and **Delegate to lead** save the selected run summary when queued. If a retry replaces the run while you are editing, reopen the record. Queued work and revisions keep their original source receipt. Other configured tools can read newer data at execution time.
 
@@ -182,19 +194,25 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
 ### 看一次运行的耗时
 
-在 **Actions Board 1.0** 中点「查看一次真实构建」，或粘贴 GitHub 公开运行链接后点「查询」。可以试试[第 105 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52478429547/attempts/1)，即使它已经排在最近 50 条之外。
+用浏览器打开 v0.16.0 的看板，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
 
-![第 105 次运行的三条时间线。Windows 最先开始，154 秒后 Mac 最后结束。](actions-timeline-zh.png)
+![最长空档从 Windows 结束到 Mac 开始，条纹标出了两段空档。](actions-timeline-zh.png)
 
-Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入。从第 16 秒到第 81 秒，至少有两项任务同时进行。在 **154 秒**的时间跨度里，重叠时段共 **65 秒**，最长单项耗时 130 秒。记录可能包含等待，无法据此计算费用。
+**440 秒里有两段空档。** 构建结束后，报告任务也计入统计。单项运行 146 秒，多项并行 61 秒，其余 233 秒没有计时任务覆盖。图上的条纹表示空档。
 
-- 普通运行链接打开最新批次，以 `/attempts/1` 结尾的链接固定查看首次尝试。可对照[首次被取消的任务](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1)与[重跑通过的记录](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2)。
+1. 默认选中最长的一段。[Windows](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612) 在第 89 秒结束，[Mac](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929) 在第 300 秒开始，中间相隔 **211 秒**。
+2. 切到「2 / 2」。剩下的 **22 秒** 位于 Mac 结束和报告开始之间。点开两侧任务的链接可以核对原始记录。切换空档无需重新查询。
+
+只统计已结束且起止时间有效的任务。仅凭这些时间戳无法判断排队时长、空档原因或计费时间。列表被截断时不展示空档分布。
+
+- 运行链接默认打开最近一次尝试，末尾的 `/attempts/1` 表示第一次。可以对比[已取消的第一次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1)和[通过的重跑](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2)。
+
 - 看板先查指定运行，再查该批次的前 100 个任务。只统计已结束且起止时间完整的任务，已跳过的任务不计入。先核对时间线右上角的覆盖数。点「查看最近运行」可回到仓库模式，筛选分支或保存 PNG。
 - 「预览匿名 Markdown」按图中顺序展示相对时间，省略名称、编号原值和链接。核对表格后再复制，看板不会自动发布。刷新失败时请先重新查询。
 
@@ -202,23 +220,27 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 
 哪项任务最后结束？有多久在并行？Pixel Crew 直接把时间线写进 GitHub Actions 的运行摘要。无需检出仓库、配置模型或安装办公室。
 
-**[查看第 123 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228)** · 按开始时间排序，三项任务依次为 Windows → macOS → Ubuntu。第 4 项负责生成报告，自身耗时不计入 131 秒的测试跨度。下图用同一组时间记录生成，采用紧凑布局，无需登录即可阅读。登录 GitHub 后可查看原始运行摘要。
+**[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1) · 为什么摘要是 412 秒，看板却是 440 秒？** 生成摘要时，报告任务自身还没结束。下方用公开时间戳重建新版摘要，三项测试共跨 412 秒。构建完成后，看板还计入了最后 22 秒空档和 6 秒报告耗时。
 
-**3/4 项有时间记录** · 跨度 131 秒 · 重叠 87 秒
+**3/4 项有时间记录** · 跨度 412 秒 · 重叠 61 秒
 
 | 任务 | 开始 → 结束 | 耗时 |
 | --- | :---: | ---: |
-| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407349221)<br>成功 | `███████··`<br>0 → 89 秒 | 89 秒 |
-| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356)<br>成功 | `█████████`<br>2 → 131 秒 | 129 秒 |
-| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348984)<br>成功 | `████·····`<br>3 → 49 秒 | 46 秒 |
+| [1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612)<br>成功 | `██·······`<br>0 → 89 秒 | 89 秒 |
+| [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)<br>成功 | `██·······`<br>4 → 65 秒 | 61 秒 |
+| [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929)<br>成功 | `······███`<br>300 → 412 秒 | 112 秒 |
 
-[任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228/job/162407348356) 在记录结束前单独运行了 **42 秒**。
+单项运行 140 秒 · 计时空档 211 秒
+
+最长空档 · **211 秒** (89 → 300 秒) · [任务 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612) → [任务 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929).
+
+这段时间没有计时任务覆盖，仅凭时间戳无法判断原因。
+
+[任务 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929) 在记录结束前单独运行了 **112 秒**。
 
 仅统计本次尝试。未结束的任务（含本报告）、已跳过或缺少时间的任务不计入。两项或更多任务同时运行的时段只统计一次。记录时长可能包含等待。
 
-#### 添加到已有工作流
-
-把下面这段放到 `jobs:` 下，与现有的 `test` 任务同级。将 `needs: test` 中的 `test` 改成你的任务 ID。多项可写成 `needs: [build, test]`，矩阵任务只需写一个 ID。报告会单独启动一台运行器，可能消耗 Actions 分钟数。
+把下面的任务加到已有工作流的 `jobs:` 下，与测试任务同级。将 `needs: test` 替换成实际任务 ID 或列表，例如 `needs: [build, test]`。矩阵任务只需填它的 ID。报告会单独占用运行器，可能消耗 Actions 分钟数。
 
 ```yaml
   timeline:
@@ -230,7 +252,7 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@43375323bd7252515a1c620d00f81027db73b2bc
+      - uses: BingGuanqi/pixel-crew/timeline@986097cadc40094e7f6d6c110d10cfd6aaecc5b6
         with:
           links: 'true'
           language: zh
@@ -239,7 +261,7 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 - 运行工作流，打开「Actions → 本次运行 → Summary」，向下找「Pixel Crew · 任务时间线」。前置测试失败也能生成报告，整次运行被取消时除外。
 - 这个 Action 在 GitHub.com 上使用内置令牌，只读取一次[当前尝试的任务列表](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt)。`needs` 决定报告何时开始。统计范围包括返回列表中符合条件的其他任务，重跑时可能比首轮少。
 - `links: 'true'` 让编号跳转到原任务，删除该行即可隐藏链接。摘要不包含任务名称或步骤文字。删除 `language: zh` 即可使用英文。
-- 最多读取 100 项。列表不完整时会标明。输出为 `timed`、`window-ms` 和 `overlap-ms`。没有可计时的任务时，后两项留空。图条按格取整，精确比较请看时间列。
+- 最多读取 100 项。列表不完整时会标明。输出为 `timed`、`window-ms`、`overlap-ms`、`solo-ms` 和 `gap-ms`。列表被截断时后两项留空，没有计时任务时所有时长留空。图条按格取整，精确比较请看时间列。
 
 ### 在 PR 里看清单变化
 
@@ -334,6 +356,7 @@ node office/cli.mjs --github BingGuanqi/pixel-crew --open
 
 [第 62 次构建](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/attempts/1)显示失败，[唯一作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/job/162229455922)显示取消，未记录任何步骤。质量主管通过 Codex CLI 实际核验后认为，现有记录无法证明测试用例失败，建议先查看运行注释。这张核验单仍待人工验收。
 
+- v0.16.0 起，完整的作业列表有有效时间记录时，办公室会显示耗时分布。存在空档时，最长空档及两侧作业会一起写入核验草稿，具体原因还需核对日志。
 - 「用作业记录起草核验单」把公开名称、结果、链接、时间和已报告的失败或取消步骤写入可编辑正文。长列表会截短，请先核对。工具默认关闭，确认派发后才把正文发给模型。
 - 「交负责人核验」和「交组长调度」在入队时保存所选运行的摘要。若编辑期间出现重跑，请重新打开记录。排队和返工都保留原始回执，其他已配置工具仍可能在执行时读取更新的数据。
 

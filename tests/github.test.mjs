@@ -190,11 +190,19 @@ test(
         JSON.stringify({
           total_count: 2,
           jobs: [
-            check,
+            {
+              ...check,
+              status: "completed",
+              started_at: "2026-01-01T00:00:07Z",
+              completed_at: "2026-01-01T00:00:10Z",
+            },
             {
               ...check,
               id: 12,
               name: "Mac",
+              status: "completed",
+              started_at: "2026-01-01T00:00:00Z",
+              completed_at: "2026-01-01T00:00:03Z",
               conclusion: "cancelled",
               steps: [],
             },
@@ -306,11 +314,18 @@ test(
     await p.waitForSelector(".ciJobs a");
     const results = await p.innerText(".ciJobs");
     assert.match(results, /Step 7 · npm test/);
+    assert.match(results, /Longest gap 4 s/);
+    assert.deepEqual(
+      await p.locator(".ciTiming a").evaluateAll((a) => a.map((el) => el.href)),
+      [12, 11].map(
+        (id) => "https://github.com/org/repo/actions/runs/2/job/" + id,
+      ),
+    );
     assert.match(results, /No steps reported/);
     assert.match(results, /Windows <job>/);
     assert.equal(await p.locator(".ciJobs job").count(), 0);
     assert.equal(
-      await p.locator(".ciJobs a").first().getAttribute("href"),
+      await p.locator(".ciBrief a").first().getAttribute("href"),
       "https://github.com/org/repo/actions/runs/2/job/11",
     );
     assert(
@@ -322,6 +337,9 @@ test(
     const goal = await p.inputValue("#dispatch textarea");
     assert.match(goal, /attempts\/1/);
     assert.match(goal, /Step 7 · npm test/);
+    assert.match(goal, /Before the gap · Mac .*job\/12/);
+    assert.match(goal, /After the gap · Windows <job> .*job\/11/);
+    assert.match(goal, /Longest gap 4 s/);
     assert.doesNotMatch(goal, /private runner|other step|invalid.example/);
     assert.equal(await p.isChecked("#useTools"), false);
     assert.equal(await p.inputValue("#picks select"), "staff-4");
@@ -505,6 +523,7 @@ test("Job inspector rejects a different attempt and bounds editable review text"
       assert.deepEqual(opts.headers, { "User-Agent": "pixel-crew" });
       return Response.json({ total_count: 101, jobs });
     });
+  await assert.rejects(get([check, check]));
   await assert.rejects(get([{ ...check, run_attempt: 2 }]));
   await assert.rejects(get([{ ...check, run_id: 3 }]));
   const result = await get(
@@ -663,4 +682,40 @@ test("A successful last request preserves results and pauses both GitHub endpoin
   assert.equal((await read()).rows.length, 1);
   assert.equal((await read.inspect(row)).jobs.length, 1);
   assert.equal(calls, 4);
+});
+
+test("The QA draft includes only verified timing from the selected attempt", async () => {
+  const [row] = githubRows("org/repo", [run(2)]);
+  const jobs = [
+    {
+      ...check,
+      id: 22,
+      status: "completed",
+      name: "early",
+      started_at: "2026-01-01T00:00:00Z",
+      completed_at: "2026-01-01T00:00:01Z",
+    },
+    {
+      ...check,
+      status: "completed",
+      started_at: "2026-01-01T00:00:03Z",
+      completed_at: "2026-01-01T00:00:07Z",
+    },
+  ];
+  const load = (list, total_count = list.length) =>
+    inspectAttempt("org/repo", row, async () =>
+      Response.json({ total_count, jobs: list }),
+    );
+  const result = await load(jobs);
+  const text = reviewGoal(row, result, false);
+  assert.match(text, /单项运行 5 秒 · 并行 0 秒 · 空档 2 秒/);
+  assert.match(text, /空档前 · early .*job\/22/);
+  assert.match(text, /空档后 · Windows <job> .*job\/11/);
+  assert.doesNotMatch(text, /invalid.example|private runner/);
+  assert.equal((await load(jobs, 101)).timing, undefined);
+  assert.equal((await load([check])).timing, undefined);
+  const pending = await load([jobs[0], { ...jobs[1], status: "in_progress" }]);
+  assert.equal(pending.timing.timed, 1);
+  assert.equal(pending.timing.longestGap, undefined);
+  assert.doesNotMatch(reviewGoal(row, pending, true), /Longest gap/);
 });

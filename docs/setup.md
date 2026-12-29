@@ -16,7 +16,7 @@ Projects are matched by resolved directory and package name. Moving or renaming 
 
 ## Check a pending snapshot
 
-A project can change while you review it. In v0.15.0, choosing **Approve** rereads the project manifest and checks whether another snapshot has become the baseline. If anything needs attention, the original job stays pending. Its report and the comparison it was delivered with stay intact.
+A project can change while you review it. Since v0.15.0, choosing **Approve** rereads the project manifest and checks whether another snapshot has become the baseline. If anything needs attention, the original job stays pending. Its report and the comparison it was delivered with stay intact.
 
 ![The current file adds dev and a development dependency, changes test, and removes start.](approval-en.png)
 
