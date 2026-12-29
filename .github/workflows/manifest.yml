@@ -1,0 +1,42 @@
+name: Package review
+on:
+  pull_request:
+    paths: ['package.json']
+  push:
+    paths:
+      - '.github/workflows/manifest.yml'
+      - 'action.yml'
+      - 'tools/manifest-action.mjs'
+      - 'public/manifest-diff.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    name: Review package.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare the PR base and proposed merge
+        if: github.event_name == 'pull_request'
+        uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+      - name: Review Pixel Crew v0.2.0 to v0.4.0
+        if: github.event_name != 'pull_request'
+        id: history
+        uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+        with:
+          base: e32208fb37d086afef04f42ca809befc0c18714b
+          head: f31f6101d1ad6b838be66d1e8555fedef55abf5a
+          names: 'true'
+      - name: Expect only one modified declaration
+        if: github.event_name != 'pull_request'
+        env:
+          ADDED: ${{ steps.history.outputs.added }}
+          CHANGED: ${{ steps.history.outputs.changed }}
+          REMOVED: ${{ steps.history.outputs.removed }}
+          TOTAL: ${{ steps.history.outputs.total }}
+        run: test "$ADDED $CHANGED $REMOVED $TOTAL" = "0 1 0 1"
