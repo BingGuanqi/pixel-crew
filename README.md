@@ -2,7 +2,7 @@
 
 **Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
-[中文说明](README.zh-CN.md) · [Download v0.7.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文说明](README.zh-CN.md) · [Download v0.7.2 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.2/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
 Run Codex CLI, Claude Code and compatible HTTP models side by side. A department lead assigns the work and checks each delivery. You can approve it or send it back with instructions.
 
@@ -35,19 +35,19 @@ This review leaves the recorded job unchanged. [Approve a local snapshot](#quick
 | --- | --- |
 | Approve a local job | [Open the office](#quick-start) with Node.js 24. No model needed. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
-| Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
+| Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.2/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) and open it in a browser. |
 
 ## Quick start
 
 Both options require **Node.js 24** and share the same office. Stop the first with Ctrl+C before switching. Your first snapshot needs no account, model or API key.
 
-**[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
+**[Download the offline ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.2/pixel-crew-desktop.zip)** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The scripts are unsigned. If blocked, review the files and run `node office/cli.mjs` from the extracted folder if you trust them. No npm required.
 
 **Start from a terminal with internet access** · The URL may need a connection again on restart. For offline use, download the ZIP above while connected. Both launchers use the same default data directory.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.2/pixel-crew.tgz
 ```
 
 **Windows** · In Command Prompt or PowerShell, use `npx.cmd` in place of `npx`. Open `%USERPROFILE%\.pixel-crew` in File Explorer to find your office data.
@@ -56,11 +56,11 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 1. Open the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
 2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
-3. For the bundled project, check the report against the [v0.7.1 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.7.1/package.json). Look for `pixel-crew · 0.7.1` and the scripts `start` and `test`, then click **Approve**.
+3. For the bundled project, check the report against the [v0.7.2 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.7.2/package.json). Look for `pixel-crew · 0.7.2` and the scripts `start` and `test`, then click **Approve**.
 
-**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.7.1)
+**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.7.2)
 
-On the main branch, open [the guide](public/guide.html) locally in a browser or select **Offline guide** in Settings. ZIPs built from main include `START-HERE.html`. The v0.7.1 download predates this guide.
+**Need help offline?** Open `START-HERE.html` in the extracted folder, or choose **Offline guide** in Settings. The ZIP includes screenshots, replays and setup notes under `office/docs/`. The CLI package keeps the text and links to the media on GitHub.
 
 <details>
 <summary>Run from source (separate .data/ directory)</summary>
@@ -81,7 +81,7 @@ To inspect a different Node project, run `node cli.mjs --data .data --project ".
 With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.2/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)

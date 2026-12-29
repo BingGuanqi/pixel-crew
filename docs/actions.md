@@ -18,7 +18,7 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.1/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.2/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -26,7 +26,7 @@ After a successful query, open **Assign this repository to the QA lead**. Review
 
 ### Read a release check at a glance
 
-**Source checkout on main** · Run `node cli.mjs --github BingGuanqi/pixel-crew` with Node.js 24 and choose **Create report → Run**. The v0.7.1 downloads have the full text report only.
+In the extracted desktop folder, run `node office/cli.mjs --github BingGuanqi/pixel-crew` with Node.js 24. Open the printed address and choose **Create report → Run**. The three most recent grouped results appear above the full report.
 
 ![Three recent checks captured by Pixel Crew on its own repository](recent-ci.png)
 
@@ -85,7 +85,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ### 怎样看清当前版本的检查结果？
 
-**main 源码版** · 安装 Node.js 24 后，在仓库执行 `node cli.mjs --github BingGuanqi/pixel-crew`，点击「生成简报 → 生成工作单」。v0.7.1 下载包只有完整的文字简报。
+安装 Node.js 24 后，在桌面版解压目录执行 `node office/cli.mjs --github BingGuanqi/pixel-crew`。打开终端打印的网址，点击「生成简报 → 生成工作单」，可在完整简报上方看到分组后最近的三条运行记录。
 
 ![Pixel Crew 检查自己仓库时记录的三条运行](recent-ci-zh.png)
 
