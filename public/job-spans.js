@@ -39,9 +39,17 @@ export function jobSpans(jobs) {
   const phases = [],
     durations = [0, 0, 0];
   let previous = start,
-    active = 0;
+    active = 0,
+    peak = 0,
+    peakAt = null;
   for (const [time, delta] of events.sort((a, b) => a[0] - b[0])) {
     if (time > previous) {
+      // Only count nonempty intervals, after all events at the same
+      // timestamp. An instantaneous handoff cannot raise the peak.
+      if (active > peak) {
+        peak = active;
+        peakAt = previous - start;
+      }
       const level = Math.min(2, active);
       durations[level] += time - previous;
       if (phases.at(-1)?.level === level) phases.at(-1).end = time;
@@ -70,6 +78,8 @@ export function jobSpans(jobs) {
   return {
     start,
     elapsed: previous - start,
+    peak,
+    peakAt,
     overlap: durations[2],
     solo: durations[1],
     gap: durations[0],

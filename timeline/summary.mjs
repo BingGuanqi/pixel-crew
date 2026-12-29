@@ -34,6 +34,8 @@ function report(data, zh, link) {
     "overlap-ms=" + (spans?.overlap ?? ""),
     "solo-ms=" + (complete && spans ? spans.solo : ""),
     "gap-ms=" + (complete && spans ? spans.gap : ""),
+    "peak-jobs=" + (complete ? (spans?.peak ?? "") : ""),
+    "peak-at-ms=" + (complete ? (spans?.peakAt ?? "") : ""),
     "",
   ].join("\n");
   const lines = ["## Pixel Crew · " + tr("Job timeline", "任务时间线"), ""];
@@ -125,6 +127,26 @@ function report(data, zh, link) {
           tr("No timed job ", "计时空档 ") +
           sec(spans.gap),
       );
+      if (spans.peak >= 2) {
+        const at = start + spans.peakAt;
+        const members = lanes.flatMap((lane, i) =>
+          lane.start <= at && at < lane.end ? [label(i)] : [],
+        );
+        const limit = 4;
+        const more = members.length - limit;
+        lines.push(
+          "",
+          tr("Peak · **", "并行峰值 · **") +
+            spans.peak +
+            tr(" jobs** at +", " 项** · +") +
+            sec(spans.peakAt) +
+            " · " +
+            members.slice(0, limit).join(tr(", ", "、")) +
+            (more > 0
+              ? tr(" and " + more + " more", "，另有 " + more + " 项")
+              : ""),
+        );
+      }
       const gap = spans.gaps[0];
       if (gap) {
         const range = gap.from / 1000 + " → " + sec(gap.to);
@@ -148,21 +170,26 @@ function report(data, zh, link) {
         );
       }
     }
-    // If the final job started after the others ended, exclude the gap.
+    // A point inside the last job cannot cut its solo time short. If
+    // the window ends in a gap, there is no job running at the finish.
     if (timed > 1 && complete) {
-      const [last, prior] = [...lanes].sort((a, b) => b.end - a.end);
-      const alone = last.end - Math.max(last.start, prior.end);
-      if (alone > 0)
-        lines.push(
-          "",
-          label(lanes.indexOf(last)) +
-            tr(
-              " ran alone for the final **" +
-                sec(alone) +
-                "** of the timed jobs.",
-              " 在记录结束前单独运行了 **" + sec(alone) + "**。",
-            ),
-        );
+      const [last, prior] = lanes
+        .filter((lane) => lane.length > 0)
+        .sort((a, b) => b.end - a.end);
+      if (last && last.end === start + elapsed) {
+        const alone = last.end - Math.max(last.start, prior?.end ?? start);
+        if (alone > 0)
+          lines.push(
+            "",
+            label(lanes.indexOf(last)) +
+              tr(
+                " ran alone for the final **" +
+                  sec(alone) +
+                  "** of the timed jobs.",
+                " 在记录结束前单独运行了 **" + sec(alone) + "**。",
+              ),
+          );
+      }
     }
   }
   lines.push(

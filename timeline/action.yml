@@ -1,5 +1,5 @@
 name: Pixel Crew job timeline
-description: Show job overlaps, time gaps and the last job to finish in the GitHub Actions summary.
+description: Show peak concurrency, job overlaps, gaps and the last job to finish in the GitHub Actions summary.
 inputs:
   token:
     description: Automatically supplied by GitHub. Requires actions read access to this repository.
@@ -21,6 +21,10 @@ outputs:
     description: Milliseconds covered by exactly one timed job. Empty with no timed jobs or a truncated job list.
   gap-ms:
     description: Milliseconds inside the window with no timed job. Empty with no timed jobs or a truncated job list.
+  peak-jobs:
+    description: Maximum simultaneous timed jobs. Zero for point events only. Empty with no timed jobs or a truncated list.
+  peak-at-ms:
+    description: First peak offset from the start of the window in milliseconds. Empty without a positive peak or with a truncated list.
 runs:
   using: node24
   main: index.mjs

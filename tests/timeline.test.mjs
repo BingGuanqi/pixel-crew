@@ -44,7 +44,7 @@ test("A job summary times one attempt and keeps names, logs, links and absolute 
   const { markdown, outputs } = await read(data);
   assert.equal(
     outputs,
-    "timed=3\nwindow-ms=100000\noverlap-ms=64000\nsolo-ms=36000\ngap-ms=0\n",
+    "timed=3\nwindow-ms=100000\noverlap-ms=64000\nsolo-ms=36000\ngap-ms=0\npeak-jobs=3\npeak-at-ms=5000\n",
   );
   assert.match(markdown, /3\/6 jobs timed/);
   const rows = markdown.split("\n").filter((line) => line.startsWith("| "));
@@ -82,8 +82,11 @@ test("Exclude idle gaps, tied finishes and missing pages from last-job claims", 
   assert.match(tie.markdown, /2<br>Pass .*█.*0.001 s/);
   const subset = await read([a, b], {}, 101);
   assert.match(subset.markdown, /Partial list.*2 of 101/);
-  assert.doesNotMatch(subset.markdown, /ran alone|Longest gap|No timed job/);
-  assert.match(subset.outputs, /solo-ms=\ngap-ms=\n$/);
+  assert.doesNotMatch(
+    subset.markdown,
+    /ran alone|Longest gap|No timed job|Peak/,
+  );
+  assert.match(subset.outputs, /solo-ms=\ngap-ms=\npeak-jobs=\npeak-at-ms=\n$/);
 });
 
 test("Distinguish no data from a genuine zero-length job", async () => {
@@ -93,7 +96,7 @@ test("Distinguish no data from a genuine zero-length job", async () => {
   ]);
   assert.equal(
     missing.outputs,
-    "timed=0\nwindow-ms=\noverlap-ms=\nsolo-ms=\ngap-ms=\n",
+    "timed=0\nwindow-ms=\noverlap-ms=\nsolo-ms=\ngap-ms=\npeak-jobs=\npeak-at-ms=\n",
   );
   assert.match(missing.markdown, /No completed job/);
   const instant = await read([
@@ -101,7 +104,7 @@ test("Distinguish no data from a genuine zero-length job", async () => {
   ]);
   assert.equal(
     instant.outputs,
-    "timed=1\nwindow-ms=0\noverlap-ms=0\nsolo-ms=0\ngap-ms=0\n",
+    "timed=1\nwindow-ms=0\noverlap-ms=0\nsolo-ms=0\ngap-ms=0\npeak-jobs=0\npeak-at-ms=\n",
   );
   assert.doesNotMatch(instant.markdown, /█|unexpected/);
 });
@@ -171,7 +174,7 @@ test("Failed-only reruns exclude carried results even with new job IDs and attem
   const now = await read([old, other, current]);
   assert.equal(
     now.outputs,
-    "timed=1\nwindow-ms=78000\noverlap-ms=0\nsolo-ms=78000\ngap-ms=0\n",
+    "timed=1\nwindow-ms=78000\noverlap-ms=0\nsolo-ms=78000\ngap-ms=0\npeak-jobs=1\npeak-at-ms=0\n",
   );
   assert.match(now.markdown, /Earlier results excluded from timing · \*\*2/);
   assert.doesNotMatch(now.markdown, /Longest gap/);
@@ -183,4 +186,65 @@ test("Failed-only reruns exclude carried results even with new job IDs and attem
     job(5, 0, 1, { created_at: "invalid" }),
   ]);
   assert.match(ambiguous.outputs, /timed=2\nwindow-ms=2/);
+});
+
+test("Point events cannot split a final solo stretch or create a peak", async () => {
+  const a = job(1, 0, 10000);
+  const b = job(2, 0, 3000);
+  for (const at of [3000, 8000, 10000]) {
+    const { markdown, outputs } = await read([job(3, at, at), b, a]);
+    assert.match(markdown, /Job 1 ran alone for the final \*\*7 s/);
+    assert.match(outputs, /peak-jobs=2\npeak-at-ms=0\n/);
+  }
+  // No job is running at the end of a trailing gap.
+  const gap = await read([b, a, job(3, 11000, 11000)]);
+  assert.doesNotMatch(gap.markdown, /ran alone/);
+  assert.match(gap.outputs, /gap-ms=1000\n/);
+});
+
+test("First peak links the right jobs at a one-millisecond handoff", async () => {
+  const rows = [
+    job(1, 500, 900),
+    job(2, 500, 600),
+    job(3, 600, 601),
+    job(4, 600, 600),
+    job(5, 600, 850),
+    job(6, 800, 820),
+    job(7, 600, 700, { conclusion: "skipped" }),
+    job(8, 501, 700, { created_at: timestamp(999) }),
+  ];
+  for (const jobs of [rows, rows.toReversed()]) {
+    const { markdown, outputs } = await read(jobs);
+    assert.match(outputs, /peak-jobs=3\npeak-at-ms=100\n/);
+    assert.match(
+      markdown,
+      /Peak · \*\*3 jobs\*\* at \+0\.1 s · Job 1, Job 3, Job 4\n/,
+    );
+    assert.doesNotMatch(markdown, /local name|https/);
+    const zh = await read(jobs, { INPUT_LINKS: "true", INPUT_LANGUAGE: "zh" });
+    const line = zh.markdown.split("\n").find((l) => l.startsWith("并行峰值"));
+    assert.match(line, /\*\*3 项\*\*.*\+0\.1 秒/);
+    assert.deepEqual(
+      [...line.matchAll(/job\/(\d+)\)/g)].map((m) => m[1]),
+      ["1", "5", "3"],
+    );
+    assert.equal(zh.outputs, outputs);
+  }
+  const partial = await read(rows, {}, 102);
+  assert.doesNotMatch(partial.markdown, /Peak/);
+  assert.match(partial.outputs, /peak-jobs=\npeak-at-ms=\n/);
+});
+
+test("Large peaks keep the summary short and adjacent jobs stay sequential", async () => {
+  const matrix = await read(
+    Array.from({ length: 100 }, (_, i) => job(i + 1, 3, 5)),
+  );
+  assert.match(
+    matrix.markdown,
+    /100 jobs\*\* at \+0 s · Job 1, Job 2, Job 3, Job 4 and 96 more/,
+  );
+  const chain = await read([job(1, 100, 101), job(2, 101, 103), job(3, 0, 0)]);
+  assert.match(chain.outputs, /peak-jobs=1\npeak-at-ms=100\n/);
+  assert.doesNotMatch(chain.markdown, /Peak/);
+  assert.match(chain.markdown, /Job 3 ran alone for the final \*\*0.002 s/);
 });
