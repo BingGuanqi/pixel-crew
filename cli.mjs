@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+import { checkPlans, counts, problem } from "./public/plans.js";
 import { spawn } from "node:child_process";
 import { runTarget } from "./public/run.js";
 import { publicRepo } from "./lib/github.mjs";
@@ -12,6 +14,9 @@ function usage(error) {
   console.log(`Pixel Crew · local agent office
   pixel-crew [--project DIR] [--data DIR] [--port PORT] [--github OWNER/REPO] [--review RUN_URL] [--open]
 
+  pixel-crew --check-plans FILE
+
+  --check-plans  Validate one scheduler export offline and exit
   --project  Read package.json here (default: installed Pixel Crew)
   --data     Store settings and jobs here (default: ~/.pixel-crew)
   --port     Listen on 127.0.0.1 (default: 4321)
@@ -32,6 +37,7 @@ let options;
 try {
   options = parseArgs({
     options: {
+      "check-plans": { type: "string" },
       project: { type: "string" },
       data: { type: "string" },
       port: { type: "string" },
@@ -52,6 +58,22 @@ if (options.version) {
 }
 if (Number(process.versions.node.split(".")[0]) < 24)
   usage("Please install Node.js 24 or newer.");
+if (options["check-plans"] !== undefined) {
+  if (Object.keys(options).length !== 1)
+    usage("Use --check-plans FILE on its own.");
+  const result = await readFile(options["check-plans"], "utf8").then(
+    checkPlans,
+    () => ({ issue: { kind: "unreadable" } }),
+  );
+  if (result.issue) {
+    console.error(
+      problem(result.issue, true) + " / " + problem(result.issue, false),
+    );
+    process.exitCode = 1;
+  } else
+    console.log(counts(result.rows, true) + " / " + counts(result.rows, false));
+  process.exit(process.exitCode ?? 0);
+}
 for (const flag of ["data", "project"]) {
   if (options[flag] === "")
     usage(

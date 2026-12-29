@@ -583,6 +583,7 @@ office
             "/run.js",
             "/i18n.js",
             "/planning.js",
+            "/plans.js",
             "/dispatch.js",
             "/revision.js",
             "/timing.js",

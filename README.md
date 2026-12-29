@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-desktop.zip) · [Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-desktop.zip) · [Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.2.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
 **Run an AI team in a local pixel office.** Mix Codex CLI, Claude Code and HTTP models. Check the work and approve or send it back.
 
@@ -13,7 +13,7 @@
 **Node.js 24** · On Windows use `npx.cmd`. No model or API key needed for a snapshot.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew.tgz --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew.tgz --open
 ```
 
 Choose **Create snapshot → Run**. Verify that the snapshot lists `start` and `test`, then **Approve**. It never runs the scripts.
@@ -30,7 +30,7 @@ Choose **Create snapshot → Run**. Verify that the snapshot lists `start` and `
 Press Ctrl+C to stop the previous office. In the folder containing `package.json`, run
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew.tgz --project . --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew.tgz --project . --open
 ```
 
 Check the package name and version, then choose **Create snapshot**. If another job is in focus, use **New job → Project snapshot**. If the file cannot be read, open **How to fix**, save your changes and choose **Check again**. This step creates no job. The first approval establishes a baseline for that folder and package name. Previous jobs stay in the office. The handoff draft only uses script names approved for the current project.
@@ -188,7 +188,7 @@ Install **Node.js 24**. Your first snapshot works offline without a model, accou
 
 | Download | What happens when you start |
 | --- | --- |
-| [Desktop ZIP · v0.19.1](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
+| [Desktop ZIP · v0.20.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
 | [Source ZIP · main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) | The **Code → Download ZIP** option. Each extracted folder has its own `.data/`. Back it up before deleting the folder. |
 
 **Either ZIP** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The launcher opens the local URL in your browser. No npm install or build step.
@@ -203,11 +203,11 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 1. If the browser didn’t open, visit the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
 2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
-3. For the bundled project, check the report against the [v0.19.1 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.19.1/package.json). Look for `pixel-crew · 0.19.1` and the scripts `start` and `test`, then click **Approve**.
+3. For the bundled project, check the report against the [v0.20.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.20.0/package.json). Look for `pixel-crew · 0.20.0` and the scripts `start` and `test`, then click **Approve**.
 
 **Upgrading?** Stop the old office, back up your data directory and extract the new ZIP into a fresh folder. Keep the same account and data options. [Check your data location](docs/setup.md#find-your-data).
 
-**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.19.1) · [Check published files and interpret the results](CONTRIBUTING.md#verify-a-published-office)
+**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.20.0) · [Check published files and interpret the results](CONTRIBUTING.md#verify-a-published-office)
 
 **Need help offline?** Open `START-HERE.html` in the extracted folder, or choose **Offline guide** in Settings. The ZIP includes screenshots, replays and setup notes under `office/docs/`. The CLI package keeps the text and links to the media on GitHub.
 
@@ -228,14 +228,14 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 
 **Did the tests actually run?** [Open Actions Board 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) in your browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. [Check why a 901-second Mac job has no steps](docs/actions.md#compare-two-attempts).
 
-**Try a real build.** [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-actions.html), open it in a browser and select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
+**Try a real build.** [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html), open it in a browser and select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
 
 **Hand off that exact attempt.** Open **Review this attempt in Pixel Crew** on the board. If your office is running, paste the link under **New job → GitHub Actions**. [Inspect the jobs and draft a review](docs/actions.md#hand-off-to-the-qa-lead) before deciding whether to call a model.
 
 **Watch a repository.** With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)
@@ -297,7 +297,7 @@ In a separate run, we asked the QA lead for a four-step checklist for the first-
 - **Pick a team.** Start with one agent, a department lead and up to four teammates, or a five-person workflow with separate planning and review.
 - **Follow the handoffs.** **Jobs** show active stages, evidence and timing. A failed automated review triggers one revision round. You make the final call.
 - **Bring your own models.** Choose Codex CLI, Claude Code or a compatible HTTP endpoint per agent. [Configure optional Skills and tools](docs/setup.md). Connected models can incur costs.
-- **Schedule work.** Queue a local task for later or import a read-only feed of external plans. Open **Plans** for upcoming runs or [check which job will run next](docs/setup.md#local-queue).
+- **Schedule work.** Queue a local task for later or [check and connect your scheduler](docs/setup.md#optional-automation-feed) from **Plans → Check a file**. Open **Plans** for upcoming runs or [check which job will run next](docs/setup.md#local-queue).
 
 ## Boundaries
 

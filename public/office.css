@@ -3349,3 +3349,37 @@ dialog:has(#dispatch) {
     scroll-padding-bottom: 106px;
   }
 }
+
+#columns > .planSource {
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.planSource small {
+  display: block;
+  margin-top: 6px;
+  line-height: 1.6;
+  color: #55607c;
+}
+.planSource.invalid,
+#planResult.bad {
+  background: #fff8ec;
+  border-color: #f3d8ae;
+  color: #82440c;
+}
+.planSource.invalid small {
+  color: inherit;
+}
+#planResult:not(:empty) {
+  margin: 12px 0;
+  padding: 12px;
+  line-height: 1.6;
+  border-radius: 10px;
+}
+#planResult.ok {
+  color: #13654e;
+  background: #e4f8ef;
+}

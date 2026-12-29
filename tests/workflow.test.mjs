@@ -1,3 +1,5 @@
+import { checkPlans, problem, matchesPlan } from "../public/plans.js";
+import { reconcile } from "../lib/duties.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -904,7 +906,7 @@ async function queueOffice(t) {
     assert.equal(r.status, 200);
     return r.json();
   }
-  return { url, start, stop, browser, api };
+  return { dir, url, start, stop, browser, api };
 }
 
 test(
@@ -1196,5 +1198,160 @@ test(
     assert(await p.isDisabled("[data-a=start-onboarding]"));
     assert.deepEqual(posts, []);
     assert.deepEqual(errors, []);
+  },
+);
+
+test("Plan checks explain malformed rows without echoing scheduler data", () => {
+  const row = { id: "private-keyword", title: "private-keyword" };
+  for (const [patch, kind, field] of [
+    [null, "row"],
+    [[], "row"],
+    [{ id: " " }, "required", "id"],
+    [{ ...row, title: 1 }, "required", "title"],
+    [{ ...row, summary: null }, "string", "summary"],
+    [{ ...row, status: true }, "string", "status"],
+    [{ ...row, enabled: "false" }, "boolean", "enabled"],
+    [{ ...row, inProgress: 1 }, "boolean", "inProgress"],
+    [{ ...row, next: -1 }, "time", "next"],
+    [{ ...row, time: 1.5 }, "time", "time"],
+    [{ ...row, time: 8.64e15 }, "time", "time"],
+    [{ ...row, next: "private-keyword" }, "time", "next"],
+  ]) {
+    const rows = [{ id: "ok", title: "Ok" }, patch];
+    const { issue } = checkPlans(JSON.stringify(rows));
+    assert.equal(issue.kind, kind);
+    assert.equal(issue.item, 2);
+    assert.equal(issue.field, field);
+    for (const en of [true, false])
+      assert.doesNotMatch(problem(issue, en), /private-keyword/);
+    assert.throws(() => parsePlans(rows, 0));
+  }
+  assert.deepEqual(checkPlans("[private-keyword").issue, { kind: "json" });
+  assert.deepEqual(checkPlans("{}").issue, { kind: "array" });
+  assert.deepEqual(checkPlans("[]".padEnd(1000001)).issue, { kind: "large" });
+  assert.deepEqual(checkPlans("\uFEFF[]".padEnd(1000001)).rows, []);
+});
+
+test("Corrected plans update employee receipts without a second dispatch", async () => {
+  const agent = { id: "staff-0", revision: 1, tools: [] };
+  const row = { id: "repeat", title: "Scheduled", time: 1000 };
+  const id = parsePlans([row], 2000)[0].id;
+  const state = {
+    owners: { [id]: agent.id },
+    staff: [agent],
+    receipts: {},
+    follow: { [id]: { owner: agent.id, revision: 1, after: 0 } },
+  };
+  const events = [];
+  const run = async (fields = {}) => {
+    const items = parsePlans([{ ...row, ...fields }], 2000);
+    await reconcile(
+      state,
+      { items, time: 2000 },
+      () => {},
+      (a, r) => events.push(r.time),
+    );
+    return items[0];
+  };
+  await run();
+  const first = state.receipts[id];
+  state.paused = true;
+  const change = { title: "Updated", summary: "Fixed", next: 6000 };
+  assert.equal(matchesPlan(await run(change), first), false);
+  state.paused = false;
+  assert.equal(matchesPlan(await run(change), state.receipts[id]), true);
+  const second = state.receipts[id];
+  assert.equal(second.results[0].value.schedule, "Fixed");
+  await run(change);
+  assert.equal(state.receipts[id], second);
+  await run({ time: 1100, enabled: false });
+  await run({ time: 1100, inProgress: true });
+  assert.deepEqual(events, [1000]);
+  await run({ time: 1100 });
+  assert.deepEqual(events, [1000, 1100]);
+});
+
+test(
+  "Plans distinguish missing, empty and rejected feeds and check files without import",
+  { timeout: 45000 },
+  async (t) => {
+    const { dir, url, api, browser } = await queueOffice(t);
+    const file = join(dir, "plans.json");
+    const snapshot = async () => (await fetch(url + "/snapshot")).json();
+    await api({ action: "refresh" });
+    const missing = await snapshot();
+    assert.equal(missing.plansIssue.kind, "missing");
+    assert.equal(missing.lastSuccess["plans.json"], undefined);
+    const page = await browser.newPage({
+      locale: "en-US",
+      viewport: { width: 320, height: 800 },
+    });
+    page.setDefaultTimeout(9000);
+    const posts = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" || r.url().includes("private-keyword"))
+        posts.push(r.method());
+    });
+    const source = page.locator(".planSource");
+    await page.goto(url + "/#calendar");
+    await source.filter({ hasText: "not connected" }).waitFor();
+    const row = { id: "private-keyword", title: "private-keyword" };
+    const bad = JSON.stringify([row, row]);
+    await page.click('[data-a="planCheck"]');
+    const select = async (text) => {
+      const chosen = page.waitForEvent("filechooser");
+      await page.click('[data-a="selectPlan"]');
+      await (
+        await chosen
+      ).setFiles({
+        name: "file.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(text),
+      });
+    };
+    await select(bad);
+    await page.locator("#planResult.bad").waitFor();
+    assert.match(await page.innerText("#planResult"), /Item 2.*item 1/);
+    await select(
+      JSON.stringify([row, { id: "other", title: "Disabled", enabled: false }]),
+    );
+    await page.locator("#planResult.ok").waitFor();
+    assert.match(
+      await page.innerText("#planResult"),
+      /not imported.*Enabled 1.*Paused 1/,
+    );
+    assert.doesNotMatch(await page.innerText("dialog"), /private-keyword/);
+    assert.deepEqual(posts, []);
+    assert.equal((await snapshot()).plansIssue.kind, "missing");
+    assert.deepEqual((await api()).owners, {});
+    await page.keyboard.press("Escape");
+    const refresh = async (text, label) => {
+      writeFileSync(file, text);
+      await source.locator('[data-a="refresh"]').click();
+      await source.filter({ hasText: label }).waitFor();
+      return snapshot();
+    };
+    const empty = await refresh("[]", "empty array");
+    const rejected = await refresh(bad, "Import rejected");
+    assert.deepEqual(rejected.plansIssue, {
+      kind: "duplicate",
+      item: 2,
+      first: 1,
+    });
+    assert.equal(
+      rejected.lastSuccess["plans.json"],
+      empty.lastSuccess["plans.json"],
+    );
+    assert.doesNotMatch(JSON.stringify(rejected), /private-keyword/);
+    assert.deepEqual((await api()).owners, {});
+    const ready = await refresh(JSON.stringify([row]), "Enabled 1");
+    assert.equal(ready.plansIssue, undefined);
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      320,
+    );
+    const state = await api();
+    assert.equal(Object.keys(state.owners).length, 1);
+    assert.deepEqual(state.jobs, []);
   },
 );

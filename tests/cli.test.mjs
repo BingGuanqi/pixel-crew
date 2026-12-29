@@ -584,3 +584,38 @@ test(
     assert.doesNotMatch(JSON.stringify(jobs), /private-value/);
   },
 );
+
+test("Offline plan validation exits before opening a port or creating an office", (t) => {
+  const home = mkdtempSync(join(tmpdir(), "crew plans "));
+  t.after(() => rmSync(home, { recursive: true, force: true, maxRetries: 3 }));
+  const file = join(home, "local file.json");
+  const run = (...args) =>
+    spawnSync(process.execPath, ["cli.mjs", "--check-plans", file, ...args], {
+      timeout: 7000,
+      encoding: "utf8",
+      env: {
+        HOME: home,
+        USERPROFILE: home,
+        PORT: "invalid",
+        CREW_DATA: join(home, "office"),
+      },
+    });
+  assert.equal(run().status, 1);
+  const row = { id: "private-keyword", title: "private-keyword" };
+  writeFileSync(file, JSON.stringify([row, row]));
+  const result = run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Item 2.*item 1/);
+  assert.doesNotMatch(
+    result.stderr + result.stdout,
+    /private-keyword|local file/,
+  );
+  writeFileSync(file, "\uFEFF" + JSON.stringify([row]));
+  const ok = run();
+  assert.equal(ok.status, 0);
+  assert.match(ok.stdout, /Enabled 1/);
+  assert.doesNotMatch(ok.stderr + ok.stdout, /private-keyword|local file/);
+  assert.equal(run("--open").status, 1);
+  assert.equal(existsSync(join(home, "office")), false);
+  assert.equal(existsSync(join(home, ".pixel-crew")), false);
+});

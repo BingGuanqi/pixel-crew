@@ -135,13 +135,28 @@ Pixel Crew starts one local job at a time. Among due jobs, nudged jobs go first,
 
 ## Optional automation feed
 
-An external scheduler can write an array to `.data/plans.json`. Each entry needs a unique stable string ID and title. Times are Unix milliseconds. A zero indicates no known timestamp.
+Open **Plans → Check a file** in the local office. Choose an export from your scheduler. The browser checks the format without uploading the file, changing the office or calling a model. If the second item repeats the first ID, the checker points to both positions. Fix it and select the file again.
+
+For a script, run `node cli.mjs --check-plans ./export.json` from the source tree. It prints counts and exits with 0 on success or reports the first problem and exits with 1. No server starts. A valid file can still contain incorrect times or results.
+
+Each item needs a unique, stable string `id` and a non-blank `title`. Use Unix **milliseconds** for the last result (`time`) and next scheduled run (`next`). A zero indicates no known timestamp. Omit an optional field to use the default. Use a UTF-8 JSON array of up to 1,000,000 UTF-16 units.
 
 ```json
 [
   {"id":"build","title":"Build","enabled":true,"time":0,"next":0,"status":"pending","summary":"Local build","inProgress":false}
 ]
 ```
+
+Once the check passes, have the scheduler replace **plans.json** in the office data folder. Write a temporary file in that folder, close it and rename it into place.
+
+| Launch | Feed file |
+| --- | --- |
+| Desktop or npx | `~/.pixel-crew/plans.json` (Windows `%USERPROFILE%\.pixel-crew\plans.json`) |
+| From source with npm start | `.data/plans.json` |
+| Custom data folder | `plans.json` inside `--data` or `CREW_DATA` |
+| GitHub office | Uses Actions instead |
+
+Select **Refresh** or wait for the next read. An empty array means the scheduler sent zero plans. If validation fails, the calendar skips the entire file until the scheduler replaces it. A correction with the same ID and result time updates the employee receipt without triggering a second review. Keep the ID tied to one plan so you do not reuse another plan’s owner or review rule.
 
 **Yesterday** keeps external runs scheduled just before midnight on their original date. If the recorded time is more than 15 minutes past, the entry moves to **Overdue**. This only describes the schedule in the file. Check the external scheduler for the actual result.
 
@@ -254,3 +269,28 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 本地一次执行一张工单。已到时间的工单中，催办单优先，同级按计划时间排序，时间相同按提交先后执行。催办不会让未来工单提前启动，也不会打断运行中的工单。员工电脑按同样的顺序显示该员工下一张待执行工单。
 
 **无需模型即可验证。** 在新办公室点「任务记录 → 暂停本地派发」，创建项目快照，启动时间留空。在「暂停等待」中核对工单，点「恢复本地派发」，快照完成后由你验收。暂停状态在重启后保留。暂停期间正在执行的工单和外部调度器继续运行。
+
+## 接入本地计划
+
+在本地办公室打开「自动化 → 预检文件」，选择调度器导出的 JSON。浏览器只检查格式，不上传文件、不写入办公室、不调用模型。遇到重复 id，页面会标出两项的位置。修正后可以再次选择同一文件。预检不会验证执行结果和时间是否属实。
+
+在源码目录也可以运行 `node cli.mjs --check-plans ./export.json`。成功时输出数量、退出码为 0，失败时提示首个问题、退出码为 1。命令不会启动服务。
+
+文件使用 UTF-8 编码，最外层是数组，长度上限为 100 万个 UTF-16 单元。每项必填唯一且稳定的文本 `id` 和非空标题 `title`。上次结果时间 `time` 和下次计划时间 `next` 均为 Unix 毫秒时间戳，未知填 0。
+
+```json
+[
+  {"id":"build","title":"项目构建","enabled":true,"time":0,"next":0,"status":"等待执行","summary":"本地构建","inProgress":false}
+]
+```
+
+预检通过后，让原调度器先写同目录的临时文件，关闭后改名替换 `plans.json`。在「自动化」点「重新采集」或等待下一分钟刷新。
+
+| 启动方式 | 读取位置 |
+| --- | --- |
+| 桌面包或 npx | `~/.pixel-crew/plans.json`，Windows 为 `%USERPROFILE%\.pixel-crew\plans.json` |
+| 源码 npm start | `.data/plans.json` |
+| 自定义数据目录 | `--data` 或 `CREW_DATA` 所指定目录内的 `plans.json` |
+| GitHub 办公室 | 仅读取 Actions |
+
+缺少文件表示未接入，空数组表示已接入但计划数为零。任何一项出错都会整批跳过，修正后重新采集。原调度器负责执行，办公室只展示记录。开启「新记录自动派单」后，新的结果时间可能触发模型核验并产生费用。暂停或执行中的计划不会触发自动跟进。只改标题、摘要时保留原结果时间，员工会更新回执。请勿把旧 id 分配给另一项计划，否则会沿用原来的负责人和自动跟进规则。

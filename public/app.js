@@ -1,3 +1,4 @@
+import { checkPlans, counts, matchesPlan, problem } from "./plans.js";
 import { runTarget } from "./run.js";
 import { reviewGoal, stepNotes, timingNotes } from "./attempt.js";
 import { dispatchPlan } from "./dispatch.js";
@@ -461,13 +462,15 @@ const proof = (items) =>
 function duty(r) {
   const a = ownerOf(r),
     receipt = state.receipts?.[r.id],
-    c =
-      !r.runId ||
-      (receipt?.sourceTime === r.time &&
-        receipt?.results?.[0]?.value?.schedule === r.summary &&
-        receipt?.status === r.status)
-        ? receipt
-        : null;
+    c = (
+      !r.runId
+        ? matchesPlan(r, receipt)
+        : receipt?.sourceTime === r.time &&
+          receipt?.results?.[0]?.value?.schedule === r.summary &&
+          receipt?.status === r.status
+    )
+      ? receipt
+      : null;
   if (!a) return "";
   return (
     '<section class="duty"><strong>' +
@@ -945,7 +948,11 @@ function sourceList() {
         '">' +
         esc(name) +
         '</span><div class="txt">' +
-        esc(text) +
+        esc(
+          !ok && name === "plans.json" && data.plansIssue
+            ? problem(data.plansIssue, english)
+            : text,
+        ) +
         "<small>" +
         (Number.isFinite(ms) ? ms + " ms · " : "") +
         (data.lastSuccess?.[name]
@@ -980,6 +987,121 @@ function queueHead(ready, calendar = false) {
     "queueHead",
   );
 }
+function planSource() {
+  if (data.github) return "";
+  const issue = data.plansIssue;
+  const missing = issue?.kind === "missing";
+  const failed = issue && !missing;
+  const rows = plans();
+  const label = missing
+    ? english
+      ? "Optional · not connected"
+      : "可选 · 未接入"
+    : failed
+      ? english
+        ? "Import rejected"
+        : "整批未导入"
+      : rows.length
+        ? english
+          ? "Connected"
+          : "已接入"
+        : english
+          ? "Connected · empty array"
+          : "已接入 · 空数组";
+  const tip = failed
+    ? problem(issue, english)
+    : rows.length
+      ? counts(rows, english)
+      : missing
+        ? english
+          ? "Bring in schedules from your own tools. They continue to run there."
+          : "接入自己的自动化计划，任务仍由原调度器执行。"
+        : english
+          ? "The file contains []. Add a plan to show it here."
+          : "文件中只有 []，添加计划后会显示在这里。";
+  return (
+    '<section class="wide planSource' +
+    (failed ? " invalid" : "") +
+    '"><div><strong>plans.json · ' +
+    label +
+    "</strong><small>" +
+    esc(tip) +
+    '</small></div><div class="status">' +
+    btn("planCheck", english ? "Check a file" : "预检文件", "secondary") +
+    btn("refresh", icon("refresh-cw") + tr("重新采集"), "link") +
+    "</div></section>"
+  );
+}
+
+function planCheck() {
+  const path = {
+    source: ".data/plans.json",
+    windows: "%USERPROFILE%\\.pixel-crew\\plans.json",
+    home: "~/.pixel-crew/plans.json",
+    custom: english
+      ? "plans.json in your --data or CREW_DATA folder"
+      : "--data 或 CREW_DATA 指定目录下的 plans.json",
+  }[data.plansLocation];
+  show(
+    english ? "Check a plan file" : "计划文件预检",
+    "<p>" +
+      (english
+        ? "Choose a JSON export to check in this browser. No upload, file changes or dispatch."
+        : "选择调度器导出的 JSON 文件。仅在浏览器内检查，不上传、不改文件、不派单。") +
+      "</p>" +
+      btn(
+        "selectPlan",
+        english ? "Choose JSON file" : "选择 JSON 文件",
+        "primary",
+      ) +
+      '<input hidden type="file" id="planFile" accept=".json,application/json" aria-label="plans.json">' +
+      '<div id="planResult" role="status"></div>' +
+      "<p>" +
+      (english
+        ? "Each item needs a stable, unique id and a title. Times are Unix milliseconds."
+        : "每项计划需要稳定且唯一的 id 和标题 title。时间使用 Unix 毫秒时间戳。") +
+      "</p>" +
+      '<pre>[{\n  "id": "build",\n  "title": "Build"\n}]</pre>' +
+      '<div class="snapshotSource"><div class="txt"><b>' +
+      (english ? "Connect the export" : "接入当前办公室") +
+      "</b><strong>" +
+      esc(path) +
+      "</strong><small>" +
+      (english
+        ? "Replace the complete file here in one operation. The office reads it every minute or on refresh. New results can trigger reviews you enabled."
+        : "将完整文件一次性替换到这里。办公室每分钟读取一次，也可手动重新采集。新结果可能触发已开启的自动跟进。") +
+      "</small></div></div>",
+  );
+  const input = $("#planFile"),
+    out = $("#planResult");
+  $('[data-a="selectPlan"]').onclick = () => input.click();
+  let sequence = 0;
+  input.onchange = async () => {
+    const file = input.files[0],
+      n = ++sequence;
+    out.textContent = "";
+    out.className = "";
+    if (!file) return;
+    input.value = "";
+    // Even three-byte UTF-8 sequences cannot fit this in 1M UTF-16 units.
+    let result;
+    try {
+      result =
+        file.size > 3000003
+          ? { issue: { kind: "large" } }
+          : checkPlans(await file.text());
+    } catch {
+      result = { issue: { kind: "unreadable" } };
+    }
+    if (n !== sequence) return;
+    out.className = result.issue ? "bad" : "ok";
+    out.textContent = result.issue
+      ? problem(result.issue, english)
+      : (english ? "Format valid · not imported. " : "格式通过，尚未导入。") +
+        counts(result.rows, english);
+  };
+}
+
 function previewSchedule() {
   const plan = schedule(plans(), list, Date.now());
   const keys = [
@@ -1485,6 +1607,7 @@ function browser() {
           ["自动化", "项目监听", "后台服务"].includes(r.group),
         )
       : data.items;
+  if (view === 1 && !data.github && !base.length) return "";
   let matches = base.filter(
     (r) =>
       filter === "全部" ||
@@ -1741,7 +1864,7 @@ function render() {
               "",
               true,
             )
-        : previewSchedule()) + browser();
+        : planSource() + previewSchedule()) + browser();
   } else if (view === 3) body = jobBoard();
   else
     body = panel(
@@ -1755,7 +1878,9 @@ function render() {
       true,
     );
   const otherMissing = missing.filter(
-    (name) => !data.githubFailure || name !== "GitHub Actions",
+    (name) =>
+      (!data.githubFailure || name !== "GitHub Actions") &&
+      !(view === 1 && name === "plans.json" && data.plansIssue),
   );
   $("#columns").innerHTML =
     (data.githubFailure ? githubNotice() : "") +
@@ -3448,7 +3573,7 @@ function updatePC() {
     body += ownPlans
       .map((r) => {
         const c = state.receipts[r.id];
-        return c?.owner === a.id
+        return c?.owner === a.id && (r.runId || matchesPlan(r, c))
           ? heading(r.title + " · " + when(c.time)) + proof(c.results)
           : "";
       })
@@ -5239,6 +5364,7 @@ document.onclick = async (e) => {
   }
   if (a === "custom") newTask();
   if (a.startsWith("flow")) workflow(a.slice(4));
+  if (a === "planCheck" && !data.github) return planCheck();
   if (a === "recheckProject") return api({ action: "refresh" }, true);
   if (a.startsWith("run")) {
     const k = a.slice(3);
