@@ -5,6 +5,7 @@ import {
   approvedScripts,
   approvalConflict,
   latestApproval,
+  nextApprovalOrder,
   compareApproved,
   changeReport,
 } from "../lib/manifest.mjs";
@@ -208,4 +209,62 @@ test("Recheck the latest approved baseline without comparing unrelated projects"
       reason: "other",
       replaced: null,
     });
+});
+
+test("Reordering tied approvals cannot change the baseline or the next handoff", () => {
+  const previous = { ...base, id: "z", created: 9 };
+  const edited = captureManifest(
+    {
+      ...pkg,
+      scripts: { dev: "private" },
+      dependencies: { lib: "^2" },
+    },
+    "/a",
+  );
+  const recent = { ...base, id: "a", created: 10, manifest: edited };
+  function verify(a, b, expected, names, dependencies) {
+    for (const jobs of [
+      [a, b],
+      [b, a],
+    ]) {
+      const diff = compareApproved(edited, jobs);
+      assert.equal(diff.baseline, expected);
+      assert.deepEqual(diff.changes.changed, dependencies);
+      assert.deepEqual(
+        approvedScripts(latestApproval(edited, jobs)).names,
+        names,
+      );
+      const job = { manifest: edited, comparison: diff };
+      assert.equal(approvalConflict(job, edited, [...jobs].reverse()), null);
+    }
+  }
+  verify(previous, recent, "a", ["dev"], []);
+  verify(
+    previous,
+    { ...recent, created: 9 },
+    "z",
+    ["build", "test"],
+    [["dependencies", "lib"]],
+  );
+  const first = { ...recent, approvalOrder: nextApprovalOrder(edited, [], 20) };
+  const second = {
+    ...previous,
+    approvalOrder: nextApprovalOrder(initial, [first], 20),
+  };
+  assert.equal(first.approvalOrder, 1);
+  assert.equal(second.approvalOrder, 2);
+  assert.equal(nextApprovalOrder(initial, [second, first], 20), 3);
+  assert.equal(nextApprovalOrder(initial, [second, first], 21), 1);
+  assert.equal(
+    nextApprovalOrder(captureManifest(pkg, "/b"), [second, first], 20),
+    1,
+  );
+  verify(second, first, "z", ["build", "test"], [["dependencies", "lib"]]);
+  verify(
+    { ...previous, approvalOrder: 2 },
+    { ...recent, acceptedAt: 21 },
+    "a",
+    ["dev"],
+    [],
+  );
 });

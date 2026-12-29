@@ -3,6 +3,7 @@ import {
   compareApproved,
   changeReport,
   latestApproval,
+  nextApprovalOrder,
   approvedScripts,
   approvalConflict,
 } from "./lib/manifest.mjs";
@@ -1024,8 +1025,10 @@ office
           if (j.status !== "review") throw Error();
           j.approvalCheck = check;
         }
-        j.status = "complete";
         j.acceptedAt = Date.now();
+        if (j.workflow === "daily" && j.manifest)
+          j.approvalOrder = nextApprovalOrder(j.manifest, jobs, j.acceptedAt);
+        j.status = "complete";
         log(j, 5, "总经理已验收");
       } else throw Error();
       save();
