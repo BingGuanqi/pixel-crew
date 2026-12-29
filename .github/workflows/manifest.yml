@@ -1,7 +1,7 @@
 name: Package review
 on:
   pull_request:
-    paths: ['package.json']
+    paths: ['**/package.json']
   push:
     paths:
       - '.github/workflows/manifest.yml'
@@ -23,12 +23,16 @@ jobs:
           persist-credentials: false
       - name: Compare the PR base and proposed merge
         if: github.event_name == 'pull_request'
-        uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+        uses: BingGuanqi/pixel-crew@0473d202ce6457b1ee8a69472f29d1134056b83f
+        with:
+          manifest: '**/package.json'
       - name: Review Pixel Crew v0.2.0 to v0.4.0
         if: github.event_name != 'pull_request'
         id: history
-        uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+        uses: BingGuanqi/pixel-crew@0473d202ce6457b1ee8a69472f29d1134056b83f
         with:
+          manifest: '**/package.json'
+          paths: 'true'
           base: e32208fb37d086afef04f42ca809befc0c18714b
           head: f31f6101d1ad6b838be66d1e8555fedef55abf5a
           names: 'true'
@@ -38,5 +42,8 @@ jobs:
           ADDED: ${{ steps.history.outputs.added }}
           CHANGED: ${{ steps.history.outputs.changed }}
           REMOVED: ${{ steps.history.outputs.removed }}
+          MANIFESTS: ${{ steps.history.outputs.manifests }}
           TOTAL: ${{ steps.history.outputs.total }}
-        run: test "$ADDED $CHANGED $REMOVED $TOTAL" = "0 1 0 1"
+        run: |
+          test "$ADDED $CHANGED $REMOVED $TOTAL $MANIFESTS" = "0 1 0 1 1"
+          echo "One changed manifest and one updated dependency declaration expected. Counts match."

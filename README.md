@@ -97,7 +97,7 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
 | Add a chart to CI | [Copy the job summary workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52496484228), tests on three platforms overlapped for 87 s in a 131 s window. |
 | Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) and paste a public run URL. [See three jobs overlap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
-| Review package changes on a PR | [Copy the GitHub workflow](docs/actions.md#review-a-package-in-a-pull-request) to see changes to scripts and dependencies. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · No model or installation. |
+| Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · No model or installation. |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) and choose files or paste JSON. No Node.js required. |
 
 ## Installation and upgrades

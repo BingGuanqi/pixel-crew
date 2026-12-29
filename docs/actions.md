@@ -60,7 +60,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
 
 ## Review a package in a pull request
 
-See which scripts or dependencies a PR would change, even when their names stay the same. Pixel Crew writes a job summary on GitHub. No local office, model, project install or PR comment is needed.
+Review all changed `package.json` files in a monorepo with one step. See which scripts or dependencies a PR would change, even when their names stay the same. Pixel Crew writes a job summary on GitHub. No local office, model, project install or PR comment is needed.
 
 **[Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · [Source diff](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · The dependency `lucide-static` went from `^1.96.0` to `1.96.0`. The version and file list of Pixel Crew also changed. Only one declaration counts.
 
@@ -70,13 +70,13 @@ See which scripts or dependencies a PR would change, even when their names stay 
 | `dependencies` | 0 | 1 | 0 |
 | `devDependencies` | 0 | 0 | 0 |
 
-Save the workflow below as `.github/workflows/package-review.yml`. Open a PR that changes the root `package.json`. In **Actions → Review package changes**, open the run and scroll to the job summary. It compares the PR base commit with GitHub’s proposed merge.
+Save the workflow below as `.github/workflows/package-review.yml`. Open a PR that changes a root or nested `package.json`. In **Actions → Review package changes**, open the run and scroll to the job summary. It compares the PR base commit with GitHub’s proposed merge.
 
 ```yaml
 name: Review package changes
 on:
   pull_request:
-    paths: ['package.json']
+    paths: ['**/package.json']
 permissions:
   contents: read
 jobs:
@@ -87,13 +87,27 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+      - id: review
+        uses: BingGuanqi/pixel-crew@0473d202ce6457b1ee8a69472f29d1134056b83f
+        with:
+          manifest: '**/package.json'
 ```
 
-- **Names are off by default.** Add `with: { names: 'true' }` under the Pixel Crew step to show up to 24 short names, as in the linked run. Check that you can share them with workflow readers. The action omits commands and dependency values.
-- **One package at a time.** To review `apps/web/package.json`, set both the path filter and the action’s `manifest` input to that path. A new or deleted file counts all its declarations. A move across sections counts as a removal and an addition. Lockfiles and installed versions are outside this check.
-- **Use the counts.** Give the step `id: review` to read `steps.review.outputs.total`, `added`, `changed` and `removed`. A change alone does not fail the job. A missing commit, a file absent from both revisions, invalid input or a manifest over 1 MiB fails the check.
-- **Compare two revisions.** Supply full commit SHAs as `base` and `head`. Both commits must be in the checkout. [Inspect the pinned code](https://github.com/BingGuanqi/pixel-crew/blob/51b0e02ccbeed9cb666dc5804da8efd929d5ba2a/tools/manifest-action.mjs) · [See the working example](https://github.com/BingGuanqi/pixel-crew/blob/2d7ea3538f3fde3b9bdf0f0fdea088d573f39be0/.github/workflows/manifest.yml).
+[Four-file test](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tests/manifest-action.test.mjs#L172-L208) · [CI run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52503962320). The test moves one package, changes one dependency in another, and adds a development dependency at the root. With paths enabled, the four rows below account for two additions, one change and one removal.
+
+| File | + | ~ | − |
+| --- | ---: | ---: | ---: |
+| `apps/My App/package.json` | 0 | 1 | 0 |
+| `lib/new/package.json` | 1 | 0 | 0 |
+| `lib/old/package.json` | 0 | 0 | 1 |
+| `package.json` | 1 | 0 | 0 |
+
+**Read the two counts.** `steps.review.outputs.manifests` counts changed files. `steps.review.outputs.total` counts declaration changes (`added` + `changed` + `removed`). If only a version number changed, expect one file and zero declarations. A move between paths counts as a deletion and an addition. Lockfiles and installed versions are outside this check.
+
+- **Control what readers see.** Files are numbered by default. Under `with`, set `paths: 'true'` to show short paths, or `names: 'true'` to list up to 24 short entry names across all files. Review what you can share before enabling either option. Commands and dependency values are omitted.
+- **Scope the review.** The workflow filter selects PRs. The action input selects files within those PRs. Keep both patterns for a monorepo, or set both to `apps/web/package.json` to review one file. Omitting the action input checks only the root. Single-file mode has no `manifests` output.
+- **Limits.** Review up to 100 changed manifests, 1 MiB per file and 16 MiB combined across the two commits. Missing history, unreadable or invalid manifests and exceeded limits fail the step without partial totals. A change alone does not fail it.
+- **Compare two revisions.** Supply full commit SHAs as `base` and `head`. Both commits must be in the checkout. [Inspect the pinned code](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tools/manifest-action.mjs) · [See the working example](https://github.com/BingGuanqi/pixel-crew/blob/main/.github/workflows/manifest.yml).
 
 ## Check a repository
 
@@ -229,7 +243,7 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 
 ### 在 PR 里看清单变化
 
-想知道一个 PR 改了哪些启动脚本或依赖，可以直接看 GitHub 运行摘要。整个过程无需运行本地办公室、调用模型或安装项目依赖，也不会自动评论。
+一个 PR 同时改了多个子项目？用一个步骤检查所有改动的 `package.json`，在 GitHub 运行摘要里按文件看脚本和依赖的变化。整个过程无需运行本地办公室、调用模型或安装项目依赖，也不会自动评论。
 
 **[真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · [原始差异](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · `lucide-static` 的名称没变，版本从 `^1.96.0` 改成了 `1.96.0`。Pixel Crew 自身的版本号和打包文件列表也有变化，但只有这一项属于对比范围。
 
@@ -239,13 +253,13 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 | `dependencies` | 0 | 1 | 0 |
 | `devDependencies` | 0 | 0 | 0 |
 
-把下面的内容保存为 `.github/workflows/package-review.yml`。提交一个修改根目录 `package.json` 的 PR，在 **Actions → Review package changes** 打开对应运行，向下查看作业摘要。比较的是 PR 的基线提交和 GitHub 生成的预合并结果。
+把下面的内容保存为 `.github/workflows/package-review.yml`。提交一个修改根目录或子目录 `package.json` 的 PR，在 **Actions → Review package changes** 打开对应运行，向下查看作业摘要。比较的是 PR 的基线提交和 GitHub 生成的预合并结果。
 
 ```yaml
 name: Review package changes
 on:
   pull_request:
-    paths: ['package.json']
+    paths: ['**/package.json']
 permissions:
   contents: read
 jobs:
@@ -256,13 +270,27 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+      - id: review
+        uses: BingGuanqi/pixel-crew@0473d202ce6457b1ee8a69472f29d1134056b83f
+        with:
+          manifest: '**/package.json'
 ```
 
-- **默认只列数量。** 在 Pixel Crew 步骤下加 `with: { names: 'true' }`，即可像上面的真实运行一样，展示最多 24 个短名称。请确认名称可以向工作流读者公开。脚本正文和依赖值不会出现在报告里。
-- **每次比较一个包。** 子项目需要同时修改路径过滤条件和 `manifest` 输入，例如 `apps/web/package.json`。整份清单新增或删除时，计入其中的全部声明。跨组移动计为一次删除和一次新增。对比不涉及锁文件或实际安装版本。
-- **继续使用统计结果。** 给步骤设置 `id: review`，后续即可读取 `steps.review.outputs.total` 和同级的 `added`、`changed`、`removed`。有变化仍可通过检查。提交缺失、两边都找不到清单、输入无效或清单超过 1 MiB 时，检查会失败。
-- **指定两个版本。** 通过 `base` 和 `head` 传入完整提交 SHA，本地检出必须包含这两次提交。[查看固定版本源码](https://github.com/BingGuanqi/pixel-crew/blob/51b0e02ccbeed9cb666dc5804da8efd929d5ba2a/tools/manifest-action.mjs) · [查看运行实例配置](https://github.com/BingGuanqi/pixel-crew/blob/2d7ea3538f3fde3b9bdf0f0fdea088d573f39be0/.github/workflows/manifest.yml)。
+[四份清单的测试](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tests/manifest-action.test.mjs#L172-L208) · [CI 运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52503962320)。测试中移动了一个包，修改了另一个包的依赖，又在根目录增加了一项开发依赖。启用路径显示后，可以按文件核对这两项新增、一项修改和一项移除。
+
+| 文件 | + | ~ | − |
+| --- | ---: | ---: | ---: |
+| `apps/My App/package.json` | 0 | 1 | 0 |
+| `lib/new/package.json` | 1 | 0 | 0 |
+| `lib/old/package.json` | 0 | 0 | 1 |
+| `package.json` | 1 | 0 | 0 |
+
+**先看两个数字。** `steps.review.outputs.manifests` 统计变动的清单数，`steps.review.outputs.total` 统计声明变化数（`added`、`changed`、`removed` 之和）。只改一个包的版本号时，前者为 1，后者为 0。文件移动按原路径删除和新路径新增计算。锁文件和实际安装版本不在对比范围内。
+
+- **控制展示内容。** 默认用编号代替路径。在 `with` 下添加 `paths: 'true'` 可展示短路径，添加 `names: 'true'` 可列出所有文件合计最多 24 个短名称。两项独立开关，开启前请确认内容可以向工作流读者公开。报告省略脚本正文和依赖值。
+- **选择范围。** 工作流里的 `paths` 过滤器决定哪些 PR 会触发，Action 的 `manifest` 决定检查哪些文件。多项目保留两处通配符，单项目可把两处都改成 `apps/web/package.json`。省略 `manifest` 时只查根目录。单文件模式不输出 `manifests`。
+- **限制。** 最多检查 100 份变动清单，每份不超过 1 MiB，两个提交合计不超过 16 MiB。缺失提交、清单不可读或格式有误、超限时会停止检查，不输出部分统计。发现变动本身不会导致失败。
+- **指定两个版本。** 通过 `base` 和 `head` 传入完整提交 SHA，本地检出必须包含这两次提交。[查看固定版本源码](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tools/manifest-action.mjs) · [查看运行实例配置](https://github.com/BingGuanqi/pixel-crew/blob/main/.github/workflows/manifest.yml)。
 
 ### 查看仓库
 
