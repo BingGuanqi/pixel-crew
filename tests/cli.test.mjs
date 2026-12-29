@@ -171,8 +171,52 @@ test(
     await firstJob.focus();
     await firstJob.press("Enter");
     await p.click("[data-a=rundaily]");
+    assert.equal(
+      (await (await fetch(url + "/api")).json()).approvedScripts,
+      undefined,
+    );
     await p.click("[data-a=accept]");
     await p.waitForSelector("dialog", { state: "hidden" });
+    const card = p.locator("#columns .briefCard");
+    await card.waitFor();
+    const posts = [];
+    p.on("request", (r) => {
+      if (r.method() === "POST") posts.push(r.postDataJSON().action);
+    });
+    await card.focus();
+    await p.keyboard.press("Enter");
+    assert.match(
+      await p.inputValue("#dispatch textarea"),
+      /\["start","test"\]/,
+    );
+    assert.equal(await p.inputValue("#strategy"), "solo");
+    assert.equal(await p.locator("#strategy option").count(), 1);
+    assert.equal(await p.inputValue("#picks select"), "staff-2");
+    assert.ok(await p.isDisabled("#useTools"));
+    assert.ok(!(await p.isChecked("#useTools")));
+    assert.ok(
+      await p
+        .locator("dialog")
+        .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+    );
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() =>
+      document.activeElement?.matches(".briefCard"),
+    );
+    await p.click("#new");
+    await p.click("dialog .briefCard");
+    await p.click(".changeModel");
+    await p.selectOption("[name=provider]", "claude");
+    await p.fill("[name=model]", "sonnet");
+    await p.click("#orderModel .primary");
+    assert.match(
+      await p.inputValue("#dispatch textarea"),
+      /\["start","test"\]/,
+    );
+    assert.match(await p.innerText(".routeCard"), /sonnet/);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("dialog", { state: "hidden" });
+    assert.deepEqual(posts, []);
     await p.click("nav [data-a=view0]");
     await p.waitForSelector("#factory + #current [data-a=flowdaily]");
     await p.reload();
@@ -198,6 +242,10 @@ test(
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     assert.match(snapshot.items[0].title, /another-project/);
+    assert.equal(
+      (await (await fetch(url + "/api")).json()).approvedScripts,
+      undefined,
+    );
     const project = join(home, "my project", "package.json");
     const load = async () => {
       const page = await b.newPage({
@@ -248,6 +296,10 @@ test(
     const second = await load();
     const after = await run(second);
     assert.equal(after.comparison.baseline, before.id);
+    assert.deepEqual(
+      (await (await fetch(url + "/api")).json()).approvedScripts,
+      { id: before.id, names: [], total: 0 },
+    );
     assert.equal(after.comparison.changes.added.length, 2);
     assert.equal(after.calls, undefined);
     assert.match(await second.innerText(".manifestDiff"), /Added 2/);

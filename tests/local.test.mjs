@@ -314,3 +314,91 @@ test("Local chat from discovery through isolated check, restart, project receipt
   assert.equal(calls.length, 8);
   assert.deepEqual(errors, []);
 });
+
+test("Snapshot draft sends only the edited goal and employee context to one local model", async (t) => {
+  const prompts = [];
+  const port = await listen(t, async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    prompts.push(JSON.parse(raw).messages[0].content);
+    res.end(
+      JSON.stringify({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                text: "Review the script definitions.",
+              }),
+            },
+          },
+        ],
+      }),
+    );
+  });
+  const dir = mkdtempSync(tmpdir() + "/handoff-");
+  const url = "http://127.0.0.1:" + (45000 + (process.pid % 2000));
+  const app = spawn(
+    process.execPath,
+    ["cli.mjs", "--port", url.split(":").at(-1), "--data", dir],
+    {
+      env: { HOME: dir, USERPROFILE: dir, PATH: process.env.PATH },
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  t.after(async () => {
+    if (app.exitCode === null && !app.signalCode) {
+      const stopped = once(app, "exit");
+      app.kill();
+      await stopped;
+    }
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  });
+  await once(app.stdout, "data");
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    locale: "zh-CN",
+    viewport: { width: 390, height: 850 },
+  });
+  p.setDefaultTimeout(8000);
+  const api = async () => await (await fetch(url + "/api")).json();
+  await p.goto(url);
+  await p.click("#current [data-a=flowdaily]");
+  await p.click("[data-a=rundaily]");
+  await p.click("[data-a=accept]");
+  await p.waitForSelector("#columns .briefCard");
+  const before = await api();
+  await p.click("#columns .briefCard");
+  assert.match(await p.innerText("#estimate"), /1 次/);
+  const draft = p.locator("#dispatch textarea");
+  assert.match(await draft.inputValue(), /^全部脚本名/);
+  await draft.fill("Use only the approved name start.");
+  await p.click(".changeModel");
+  await p.selectOption("[name=provider]", "local");
+  await p.fill("[name=port]", port);
+  await p.fill("[name=model]", "small");
+  await p.click("#orderModel .primary");
+  assert.deepEqual(prompts, []);
+  await p.click("#dispatch .primary");
+  await p.waitForSelector("[data-a=accept]");
+  const after = await api();
+  const job = after.jobs[1];
+  assert.equal(job.status, "review");
+  assert.equal(job.team.length, 1);
+  assert.equal(job.calls.length, 1);
+  assert.deepEqual(job.evidence, []);
+  assert.deepEqual(job.team[0].skills, []);
+  assert.equal(job.useTools, false);
+  assert.deepEqual(after.staff, before.staff);
+  assert.deepEqual(after.jobs[0], before.jobs[0]);
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0], /Use only the approved name start/);
+  assert.doesNotMatch(
+    prompts[0],
+    /toolReceipts|lucide-static|node server|全部脚本名|pixel-crew|package.json/,
+  );
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator("#columns .briefCard").count(), 0);
+  await p.click("#new");
+  assert.equal(await p.locator("dialog .briefCard").count(), 1);
+});

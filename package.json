@@ -1,6 +1,6 @@
 {
   "name": "pixel-crew",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "A pixel office for local AI agents. Delegate, watch, review and approve.",
   "scripts": {
     "start": "node server.mjs",
@@ -48,6 +48,8 @@
     "docs/actions.png",
     "docs/attempt-en.png",
     "docs/attempt-zh.png",
+    "docs/brief-draft.png",
+    "docs/brief-result.png",
     "docs/desk-en.png",
     "docs/desk.png",
     "docs/dispatch-team.png",

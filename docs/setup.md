@@ -14,6 +14,19 @@ The reference is the most recently approved successful project snapshot with com
 
 Projects are matched by resolved directory and package name. Moving or renaming a project starts a new history. The launcher's own bundled manifest uses a stable identity across npm caches. The local job store includes project and package metadata, entry names and SHA-256 fingerprints of script commands and dependency declarations. Keep it private. Raw commands and dependency values are omitted from snapshots. Only `scripts`, `dependencies` and `devDependencies` are compared. This does not inspect lockfiles, installed versions or source changes.
 
+## Delegate from a snapshot
+
+After you approve the bundled snapshot, choose **Jobs → Edit draft**. Later, use **New job → Draft a project handoff**. The draft asks one employee to write two lines for a new contributor.
+
+1. Check the script names and remove anything private. The list comes from the most recently approved snapshot of this project. Changes to the file or later approvals do not rewrite an open draft.
+2. Choose an employee and, if needed, **Change model** for this job. **Test model** sends a separate random challenge. Neither opening the draft nor testing dispatches work.
+3. **Dispatch** plans one model call. The provider receives your edited goal and the employee’s name, role and instructions. This draft uses no skills or tool receipts. Testing and dispatch can both incur charges.
+4. Review the reply. For the bundled project, expect `start` and `test` as possible entry points. Ask for changes if the reply claims the tests passed. The snapshot proves only that the scripts were declared.
+
+The shortcut needs an employee without selected skills and at least one eligible script name. It includes up to eight names, prioritizing `start`, `dev`, `test` and `build`. It omits long names and names with spaces or unusual characters. A partial list shows the count. You can always [write your own job](#start-with-a-single-agent).
+
+[See the actual Codex CLI delivery in Chinese](brief-result.png) · The separate check passed. The job made one recorded call, returned two lines and was left for human review.
+
 ## Start with a single agent
 
 Open **Team**, choose an employee, then **Settings**. Choose a provider and a model. **Test model** sends a random challenge without your job or skills. A successful check means that model returned the expected code on that request. A CLI default can change, so repeat the check after changing profiles. Save with **Save**.
@@ -115,6 +128,23 @@ The server reads the file every minute. Write the full file atomically. Invalid 
 ## Local state
 
 Use a dedicated, trusted desktop account. The local API has no authentication. Do not proxy or expose it. Stopping the server stops polling. On restart, overdue queued work may run and interrupted jobs are marked failed. Back up the data directory before upgrading. For a fresh start, use an empty CREW_DATA directory.
+
+## 从快照派一张单
+
+验收自带项目快照后，在「任务记录」点「编辑草稿」。以后也可以从「派发任务 → 请员工写一份项目交接说明」进入。
+
+1. 脚本名来自该项目最近一次验收的快照。先删去不想发送的内容。草稿打开后，再修改文件或验收其他快照都不会改写它。
+2. 选择负责人，需要时点「本单换模型」。点「实测此模型」会单独发送随机码。打开草稿和实测都不会派单。
+3. 「确认派发」预计调用一次模型。模型会收到修改后的目标和员工姓名、岗位及岗位说明。本单不带技能或工具回执。实测与派发均可能产生费用。
+4. 核对交接说明。自带项目应提到 `start` 和 `test` 两个入口。如果员工声称测试已经通过，请退回修改。快照只能证明清单中有这些声明。
+
+入口需要至少一名未勾选技能的员工，且有可用的脚本名。最多带入 8 个名称，优先保留 `start`、`dev`、`test`、`build`。过长、含空格或特殊字符的名称会略过。只选取一部分时会显示数量。你也可以[自行交办任务](#第一张模型工单)。
+
+以下是自带项目的一次实际交付。Codex CLI 单独实测通过，派单后记录了一次模型调用，结果留待人工验收。
+
+| 派发前 | 员工交付 |
+| --- | --- |
+| [![已验收脚本名和预计调用次数](brief-draft.png)](brief-draft.png) | [![两行交接说明和待核实事项](brief-result.png)](brief-result.png) |
 
 ## 第一张模型工单
 

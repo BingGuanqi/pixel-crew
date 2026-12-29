@@ -2681,3 +2681,99 @@ dialog[data-job] .dialogHead h2 {
   font-size: 14px;
   font-weight: 600;
 }
+
+.wide > .briefCard {
+  margin: 0 14px 14px;
+  width: calc(100% - 28px);
+}
+#dispatch:has(.briefGoal) #picks {
+  grid-template-columns: minmax(0, 1fr);
+}
+.briefCard {
+  width: 100%;
+  border: 1px solid #d9d3fb;
+  border-radius: 14px;
+  background: linear-gradient(115deg, #f3f0ff, #f8faff);
+  padding: 16px;
+  text-align: left;
+  white-space: normal;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  color: #292745;
+}
+.briefCard:hover {
+  border-color: #8370e7;
+}
+.briefCard canvas {
+  width: 48px;
+  image-rendering: pixelated;
+}
+.briefCard > span {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.briefCard strong {
+  font-weight: 700;
+  font-size: 16px;
+}
+.briefCard small {
+  color: #5746bc;
+  font-weight: 650;
+  font-size: 12px;
+}
+.briefCard span span,
+.briefNote small {
+  color: #555875;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.briefCard b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #6046d9;
+  color: white;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.briefNote {
+  padding: 12px 15px;
+  margin: 14px 0;
+  background: #f4f2ff;
+  border-radius: 10px;
+}
+.briefNote small {
+  display: block;
+  margin-top: 6px;
+}
+#dispatch .briefGoal {
+  field-sizing: content;
+  min-height: 110px;
+  max-height: 330px;
+  line-height: 1.45;
+}
+#dispatch [hidden] {
+  display: none;
+}
+@media (max-width: 660px) {
+  .briefCard {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+  .briefCard canvas {
+    width: 36px;
+  }
+  .briefCard b {
+    grid-column: 2;
+    justify-self: start;
+  }
+  #dispatch .briefGoal {
+    min-height: 165px;
+  }
+}

@@ -3,6 +3,7 @@ import {
   compareApproved,
   changeReport,
   latestApproval,
+  approvedScripts,
 } from "./lib/manifest.mjs";
 import { actionsOverview } from "./lib/github.mjs";
 import { DatabaseSync } from "node:sqlite";
@@ -187,12 +188,13 @@ function checks() {
   }
 }
 function payload() {
+  const approval =
+    snapshot[localManifest] && latestApproval(snapshot[localManifest], jobs);
   return {
     ...state,
     jobs: jobs.map(({ manifest, ...job }) => job),
-    lastProjectApproval:
-      snapshot[localManifest] &&
-      latestApproval(snapshot[localManifest], jobs)?.acceptedAt,
+    lastProjectApproval: approval?.acceptedAt,
+    approvedScripts: approvedScripts(approval),
     workflows,
     toolNames,
     checks: checks(),

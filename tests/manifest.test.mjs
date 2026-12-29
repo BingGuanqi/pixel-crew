@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   captureManifest,
+  approvedScripts,
+  latestApproval,
   compareApproved,
   changeReport,
 } from "../lib/manifest.mjs";
@@ -71,4 +73,77 @@ test("Only comparable, successful approvals qualify, even if approved out of que
     ]).baseline,
     "last",
   );
+});
+
+test("Handoff takes a bounded list of names from the approved project only", () => {
+  const changed = captureManifest(
+    { ...pkg, scripts: { unapproved: "private command" } },
+    "/a",
+  );
+  assert.deepEqual(approvedScripts(latestApproval(changed, [base])), {
+    id: "last",
+    names: ["build", "test"],
+    total: 2,
+  });
+  assert.equal(
+    approvedScripts(latestApproval(captureManifest(pkg, "/b"), [base])),
+    undefined,
+  );
+  assert.equal(
+    approvedScripts(latestApproval(initial, [{ ...base, status: "review" }])),
+    undefined,
+  );
+  const names = [
+    "",
+    "<tag>",
+    "x".repeat(65),
+    "line\nbreak",
+    "a\u202Eb",
+    "dev:app",
+    "test/ui",
+    ...Array.from({ length: 8 }, (_, i) => "task-" + i),
+  ];
+  const manifest = captureManifest(
+    {
+      scripts: Object.fromEntries(
+        names.map((name) => [name, "private command"]),
+      ),
+      dependencies: { secret: "url" },
+    },
+    "/a",
+  );
+  const summary = approvedScripts({ ...base, manifest });
+  assert.deepEqual(summary, {
+    id: "last",
+    names: names.slice(5, 13),
+    total: names.length,
+  });
+});
+
+test("Keep start and test visible in a long multilingual manifest", () => {
+  const names = [
+    "开始",
+    "测试:单元",
+    ...Array.from({ length: 20 }, (_, i) => "lint:" + i),
+    "test",
+    "start",
+  ];
+  const manifest = captureManifest(
+    { scripts: Object.fromEntries(names.map((n) => [n, "value"])) },
+    "/a",
+  );
+  assert.deepEqual(approvedScripts({ ...base, manifest }), {
+    id: "last",
+    names: [
+      "test",
+      "start",
+      "开始",
+      "测试:单元",
+      "lint:0",
+      "lint:1",
+      "lint:2",
+      "lint:3",
+    ],
+    total: 24,
+  });
 });
