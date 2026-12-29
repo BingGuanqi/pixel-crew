@@ -1,8 +1,12 @@
 # Pixel Crew
 
-**Manage AI agents in a local pixel office.** Assign a job, click a desk to see progress, then approve or send it back.
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [Replay a real job · HTML](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+**Run your AI team in a local pixel office.** Assign work to Codex CLI, Claude Code or HTTP models. Review the evidence, then approve the work or send it back.
+
+[![The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff.](docs/shift-en.svg)](#inside-the-recording)
+
+[**Review this job**](#inside-the-recording) · 4 model calls · 33.677 s in parallel
 
 ## Quick start
 
@@ -13,11 +17,6 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-cre
 ```
 
 Choose **Create snapshot → Run**. Verify that the snapshot lists `start` and `test`, then **Approve**. It never runs the scripts.
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
-  <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
-</picture>
 
 **Who should take the next job?** After approval, choose **Edit draft** for [one agent](docs/setup.md#delegate-from-a-snapshot) or **Preview team** for [two reviewers and a lead](#try-the-handoff-from-the-replay). Check **Models & inputs** before you send. Opening a draft makes no model calls. Testing or calling a model may cost money.
 
@@ -42,15 +41,9 @@ For a long delivery, **Actions ↓** jumps to the review controls without approv
 
 ## Inside the recording
 
-**15-second recap** · [Still image](docs/office-en.png) · The two reviewers ran Codex in parallel for 33.677 seconds.
+**Review B was still waiting. Would you approve the delivery?**
 
-[Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) and open the HTML file offline. Select **Review B** to see both desks light up at 14.147 s. Select **QA lead** twice to jump from planning to delivery. No install, model or API key required. [Use your own report](docs/handoff.md#offline-player)
-
-![The second reviewer is checking the approval steps while the first checks the script name.](docs/replay-desks-en.png)
-
-**One reviewer held back. Why did the lead pass the job?**
-
-The brief was a two-line tip for new users. Name the startup script and explain how to approve a snapshot. Open each desk to see what happened.
+The team had two lines to name the startup script and explain how to approve a snapshot. Open the three desks below, then make your call.
 
 <details>
 <summary><picture><img src="docs/qa-a.png" width="36" align="absmiddle" alt=""></picture> <strong>Review A</strong> · Line 1 passed</summary>
@@ -90,7 +83,20 @@ All three tool receipts came from one shared snapshot. Would you approve the tip
 
 **Need proof the app started?** Return it and ask for a launch record. Three copies of the script list still tell you nothing about execution.
 
-The recording stops before human approval. [Inspect the four calls](#inside-the-recording) · [Give your team this job](#try-the-handoff-from-the-replay)
+The recording stops before human approval.
+
+</details>
+
+[Run a local job](#quick-start) · [Try this handoff](#try-the-handoff-from-the-replay)
+
+<details>
+<summary>Open the offline player and inspect individual calls</summary>
+
+**15-second recap** · [Still image](docs/office-en.png) · The two reviewers ran Codex in parallel for 33.677 seconds.
+
+[Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) and open the HTML file offline. Select **Review B** to see both desks light up at 14.147 s. Select **QA lead** twice to jump from planning to delivery. No install, model or API key required. [Use your own report](docs/handoff.md#offline-player)
+
+![The second reviewer is checking the approval steps while the first checks the script name.](docs/replay-desks-en.png)
 
 </details>
 
@@ -247,6 +253,11 @@ Search by name or select **Added**, **Changed** or **Removed**. A filtered downl
 Comparing Pixel Crew [v0.2.0 and v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0) flags one changed dependency. The name `lucide-static` stayed the same while its declaration changed from `^1.96.0` to `1.96.0`. [Scope and storage](docs/setup.md#snapshot-comparisons)
 
 ## Try the handoff from the replay
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
+  <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
+</picture>
 
 [Connect a model](docs/setup.md) for each participant. In **New job**, pick a template to preview the goal, team and model routes. You can edit or cancel before sending.
 

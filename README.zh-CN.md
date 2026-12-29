@@ -1,8 +1,12 @@
 # Pixel Crew
 
-**在本地像素办公室当总经理。** 给 AI 组长派单，点开员工电脑看进度，最后由你验收或退回返工。
+[English](README.md) · [桌面版 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
-[English](README.md) · [桌面版 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-crew-desktop.zip) · [回放真实工单 · HTML](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+**在本地像素办公室当总经理。** 让 Codex CLI、Claude Code 或 HTTP 模型分工协作，点开工位看回执，决定验收还是退回。
+
+[![质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。](docs/shift-zh.svg)](#实录复盘)
+
+[**你来验收这张单**](#实录复盘) · 实录 4 次模型调用 · 并行 33.677 秒
 
 ## 先跑一张真实工单
 
@@ -13,11 +17,6 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-cre
 ```
 
 点 **生成快照 → 生成工作单**，核对自带项目的脚本名 `start` 和 `test`，再点 **批准完成**。快照只列出脚本，不执行。
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
-  <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
-</picture>
 
 **下一单交给谁？** 验收后，在「任务记录」点「编辑草稿」让[一名员工交接](docs/setup.md#从快照派一张单)，或点「预览分工」让[两名审查员并行工作](#复现首页协作流程)。发出前点「核对模型与输入」。打开草稿不调用模型，实测或派单可能产生费用。
 
@@ -42,13 +41,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-cre
 
 ## 实录复盘
 
-**15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
-
-[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「代码审查 B」，第 14.147 秒两台电脑同时亮起。点两次「质量主管」，从拆解任务跳到汇总交付。离线可用，免安装，无需模型或密钥。[导入自己的回执](docs/handoff.md#离线回放器)
-
-![审查员 B 核对验收步骤时，审查员 A 还在检查脚本名。](docs/replay-desks-zh.png)
-
-**审查员还在等，主管为什么交单了？**
+**审查员 B 还在等，主管却交单了。你会批准吗？**
 
 这张工单要求写两行新人提示，说明启动脚本名和快照验收步骤。点开三份实录，再决定是否批准。
 
@@ -90,7 +83,20 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-cre
 
 **如果要证明启动成功，就退回补证。** 同一份脚本清单读三次，也不能证明脚本运行过。需要补充启动记录。
 
-实录停在人工验收前。[核对四次调用](#实录复盘) · [让自己的团队接这张单](#复现首页协作流程)
+实录停在人工验收前。
+
+</details>
+
+[先跑一张本地工单](#先跑一张真实工单) · [复现这次协作](#复现首页协作流程)
+
+<details>
+<summary>下载离线回放器，查看每次调用</summary>
+
+**15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
+
+[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.1.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「代码审查 B」，第 14.147 秒两台电脑同时亮起。点两次「质量主管」，从拆解任务跳到汇总交付。离线可用，免安装，无需模型或密钥。[导入自己的回执](docs/handoff.md#离线回放器)
+
+![审查员 B 核对验收步骤时，审查员 A 还在检查脚本名。](docs/replay-desks-zh.png)
 
 </details>
 
@@ -247,6 +253,11 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.0/pixel-cre
 对比 Pixel Crew [v0.2.0 与 v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)，会发现依赖名没变，但 `lucide-static` 从 `^1.96.0` 改为了 `1.96.0`。对比只覆盖 scripts、dependencies、devDependencies 的直接声明，不检查锁文件或实际安装版本。旧版快照缺少指纹，升级后需重新生成并验收一次。
 
 ## 复现首页协作流程
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
+  <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
+</picture>
 
 先为参与员工[配置模型](docs/setup.md#第一张模型工单)，再点击「派发任务」选择模板。可先修改目标、检查员工和通道，再确认派发。
 

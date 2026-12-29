@@ -266,3 +266,63 @@ test("Desks inspect the selected call while the chart keeps all active agents vi
   assert.equal(await p.locator(".pair").count(), 1);
   assert.equal(await focus.count(), 0);
 });
+
+test("The two GitHub covers follow the recorded calls and offer a still frame", async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    offline: true,
+    reducedMotion: "no-preference",
+  });
+  const requests = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith("file:")) requests.push(r.url());
+  });
+  for (const [lang, doc, section] of [
+    ["en", "README.md", "inside-the-recording"],
+    ["zh", "README.zh-CN.md", "实录复盘"],
+  ]) {
+    const path = "docs/shift-" + lang + ".svg";
+    const md = readFileSync(doc, "utf8").replaceAll("\r\n", "\n");
+    assert(md.includes("](" + path + ")](#" + section + ")"));
+    const recording = md.match(
+      /<details>\n<summary>\d+ [^\n]+<\/summary>[^]*?<\/details>/,
+    )[0];
+    const trace = readReport(recording);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(pathToFileURL(path).href);
+    const frame = (ms) =>
+      page.evaluate((ms) => {
+        for (const anim of document.getAnimations()) {
+          anim.pause();
+          anim.currentTime = ms;
+        }
+        const lit = (selector) =>
+          [...document.querySelectorAll(selector)].map((el) =>
+            Number(getComputedStyle(el).opacity),
+          );
+        return [lit("rect[class^=work]"), lit("text[class^=stage]")];
+      }, ms);
+    for (const [time, stage] of [
+      [100, 0],
+      [20000, 1],
+      [50000, 2],
+      [65000, 3],
+    ]) {
+      const seats = trace.rows.map((row) =>
+        Number(row.some(([start, end]) => start <= time && time < end)),
+      );
+      assert.deepEqual(await frame((time * 15000) / trace.elapsed), [
+        seats,
+        [0, 1, 2, 3].map((i) => Number(stage === i)),
+      ]);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.deepEqual(await frame(0), [
+      [0, 1, 1],
+      [0, 1, 0, 0],
+    ]);
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  }
+  assert.deepEqual(requests, []);
+});
