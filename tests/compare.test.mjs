@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 async function openTool(t) {
@@ -38,7 +38,7 @@ async function openTool(t) {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
   });
-  return { page, load };
+  return { page, load, root };
 }
 
 test("Standalone comparison works offline and exports only field names", async (t) => {
@@ -202,4 +202,41 @@ test("A slow file cannot overwrite a paste or reappear after Clear", async (t) =
   await finish();
   assert.equal(await page.isVisible("#report"), false);
   assert.match(await page.innerText("#beforeHint"), /Drop a JSON/);
+});
+
+test("Fixing a broken file in place preserves the baseline and restores export", async (t) => {
+  const { page, load, root } = await openTool(t);
+  await load(
+    "before",
+    JSON.stringify({ name: "project", dependencies: { lib: "1" } }),
+  );
+  await page.waitForSelector(".slot.ready");
+  const baseline = await page.innerText("#beforeHint");
+  const file = join(root, "package.json");
+  writeFileSync(file, '{"dependencies":');
+  await page.setInputFiles("#after", file);
+  await page.waitForSelector(".slot.error");
+  assert.match(await page.innerText("#afterHint"), /Invalid JSON/);
+  assert.equal(await page.isVisible("#save"), false);
+  // Browsers may skip change events when the same path is still selected.
+  assert.equal(await page.inputValue("#after"), "");
+  writeFileSync(
+    file,
+    JSON.stringify({ name: "project", dependencies: { lib: "2" } }),
+  );
+  await page.setInputFiles("#after", file);
+  await page.waitForSelector("#report:not([hidden])");
+  assert.equal(await page.innerText("#beforeHint"), baseline);
+  assert.equal(await page.locator(".slot.error").count(), 0);
+  assert.match(await page.innerText("#afterHint"), /package\.json/);
+  const download = page.waitForEvent("download");
+  await page.click("#save");
+  const report = readFileSync(await (await download).path(), "utf8");
+  assert.deepEqual(report.split("\n").filter(Boolean), [
+    "Manifest changes",
+    "Added 0",
+    "Changed 1",
+    'dependencies · "lib"',
+    "Removed 0",
+  ]);
 });
