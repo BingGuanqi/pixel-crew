@@ -88,7 +88,7 @@ test("Local chat from discovery through isolated check, restart, project receipt
       );
     }
     const body = JSON.parse(raw);
-    assert.equal(body.model, "small");
+    assert.equal(body.model, calls.length <= 4 ? "small" : "<other>");
     const prompt = body.messages[0].content;
     const code = prompt.match(/PC-[a-f0-9]{10}/)?.[0];
     if (code) assert.doesNotMatch(prompt, /local instructions|toolReceipts/);
@@ -220,5 +220,97 @@ test("Local chat from discovery through isolated check, restart, project receipt
     "/v1/chat/completions",
     "/v1/chat/completions",
   ]);
+  const before = state().staff;
+  const en = await browser.newPage({
+    locale: "en-US",
+    viewport: { width: 360, height: 740 },
+  });
+  en.setDefaultTimeout(8000);
+  en.on("pageerror", (e) => errors.push(e.message));
+  await en.goto(url);
+  await en.click("#new");
+  await en.click("dialog [data-a=custom]");
+  await en.selectOption("#strategy", "solo");
+  await en.selectOption("#picks select", "staff-0");
+  await en.fill("#dispatch textarea", "Use the project receipt.");
+  await en.check("#useTools");
+  await en.getByRole("button", { name: /Change model/ }).click();
+  assert.equal(await en.inputValue("[name=port]"), modelPort);
+  await en.click("#loadModels");
+  await en.selectOption("#localChoice", "<other>");
+  assert(
+    await en
+      .locator("dialog:has(> #orderModel)")
+      .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+  );
+  await en.click("#probe");
+  await en.waitForSelector("#routeState.ok");
+  await en.click("#orderModel .primary");
+  assert.match(await en.innerText(".routeCard"), /This job only/);
+  assert.equal(state().jobs.length, 1);
+  const sent = en.waitForRequest(
+    (r) => r.method() === "POST" && r.postDataJSON().action === "add",
+  );
+  await en.click("#dispatch .primary");
+  const order = (await sent).postDataJSON();
+  await en.waitForSelector("[data-a=accept]");
+  const original = state().jobs[1];
+  assert.deepEqual(original.team[0].route, {
+    provider: "local-" + modelPort,
+    model: "<other>",
+  });
+  assert.match(
+    await en.textContent("dialog details[data-section=team]"),
+    /This job only/,
+  );
+  const post = async (data) =>
+    (
+      await fetch(url + "/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+    ).status;
+  assert.equal(await post(order), 200);
+  const { route, ...pick } = order.team[0];
+  assert.equal(await post({ ...order, team: [pick] }), 409);
+  const again = { ...order, requestId: crypto.randomUUID() };
+  for (const change of [
+    { provider: "missing" },
+    { model: " " },
+    { model: "-bad" },
+    { model: "x".repeat(161) },
+    { provider: "local-65536" },
+    { url: "unused" },
+  ]) {
+    assert.equal(
+      await post({
+        ...again,
+        team: [{ ...pick, route: { ...route, ...change } }],
+      }),
+      400,
+    );
+  }
+  assert.equal(
+    await post({
+      ...again,
+      parent: original.id,
+      feedback: "Revise",
+      team: [pick],
+    }),
+    409,
+  );
+  assert.equal(state().jobs.length, 2);
+  await en.click("[data-a=revise]");
+  await en.fill("#revision textarea", "Include the version");
+  await en.click("#revision .primary");
+  await en.waitForSelector("[data-a=accept]");
+  assert.equal(state().jobs[2].parent, original.id);
+  assert.deepEqual(state().jobs[2].team[0].route, route);
+  await en.click("[data-a=accept]");
+  await en.waitForSelector("[data-a=accept]", { state: "detached" });
+  assert.equal(state().jobs[2].status, "complete");
+  assert.deepEqual(state().staff, before);
+  assert.equal(calls.length, 8);
   assert.deepEqual(errors, []);
 });

@@ -21,6 +21,7 @@ import {
   initial,
   discover,
   publicCatalog,
+  validateModel,
   validateAgent,
   resolveProvider,
   listLocalModels,
@@ -111,6 +112,14 @@ function etag() {
 state.receipts ??= {};
 state.owners ??= {};
 state.follow ??= {};
+function samePick(a, b) {
+  return (
+    a.id === b.id &&
+    a.revision === b.revision &&
+    a.route?.provider === b.route?.provider &&
+    a.route?.model === b.route?.model
+  );
+}
 function member(a) {
   const channel = resolveProvider(catalog, a.provider);
   if (!channel) throw Error();
@@ -761,6 +770,27 @@ office
         goal.length <= 4000 &&
         Number.isFinite(at)
       ) {
+        // Model overrides are per employee, never a patch to the roster.
+        if (Array.isArray(team)) {
+          for (const pick of team) {
+            if (!pick || typeof pick !== "object") throw Error();
+            if (pick.route === undefined) continue;
+            try {
+              if (
+                workflow ||
+                Object.keys(pick.route).some(
+                  (key) => !["provider", "model"].includes(key),
+                )
+              )
+                throw Error();
+              pick.route = validateModel(pick.route, catalog);
+            } catch {
+              return send(400, {
+                error: "本单模型不可用，请重新选择通道和模型。",
+              });
+            }
+          }
+        }
         if (requestId !== undefined) {
           if (
             typeof requestId !== "string" ||
@@ -770,14 +800,10 @@ office
           const previous = jobs.find((x) => x.requestId === requestId);
           if (previous) {
             const sameTeam =
-              !team ||
+              (!team && !previous.team.some((a) => a.route)) ||
               (Array.isArray(team) &&
                 team.length === previous.team.length &&
-                team.every(
-                  (a, i) =>
-                    a.id === previous.team[i].id &&
-                    a.revision === previous.team[i].revision,
-                ));
+                team.every((a, i) => samePick(a, previous.team[i])));
             if (
               !sameTeam ||
               previous.goal !==
@@ -847,10 +873,7 @@ office
             old.sourceId !== sourceId ||
             old.department?.id !== department ||
             old.team.length !== picks.length ||
-            old.team.some(
-              (a, i) =>
-                a.id !== picks[i].id || a.revision !== picks[i].revision,
-            ))
+            old.team.some((a, i) => !samePick(a, picks[i])))
         )
           return send(409, { error: "原任务或员工配置已变更，请重新派单" });
         // The inbox key represents a workflow group, not an immutable run.
@@ -895,9 +918,10 @@ office
           parent,
           feedback: parent ? feedback.slice(0, 1000) : undefined,
           previous: old?.review?.result?.slice(0, 8000),
-          team: picks.map((x) =>
-            member(state.staff.find((a) => a.id === x.id)),
-          ),
+          team: picks.map(({ id, route }) => {
+            const employee = state.staff.find((a) => a.id === id);
+            return member(route ? { ...employee, ...route, route } : employee);
+          }),
           id: randomUUID(),
           goal: workflow ? workflows[workflow] : goal.trim(),
           workflow,

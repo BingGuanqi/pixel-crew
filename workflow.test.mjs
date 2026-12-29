@@ -399,7 +399,11 @@ test(
       await p.waitForSelector("[data-a=retry]");
       return next;
     };
-    const failed = await failJob({ team: [solo], useTools: true });
+    const route = { provider: "codex", model: "test-route" };
+    const failed = await failJob({
+      team: [{ ...solo, route }],
+      useTools: true,
+    });
     const checkLinks = async () => {
       assert.deepEqual(
         await p
@@ -428,6 +432,8 @@ test(
     await click("retry");
     assert.equal(await p.inputValue("#strategy"), "solo");
     assert.equal(await p.inputValue("#picks select"), solo.id);
+    assert.match(await p.innerText(".jobModelBadge"), /This job only/);
+    assert.match(await p.innerText(".routeCard"), /test-route/);
     assert.equal(await p.isChecked("#useTools"), true);
     assert.equal((await api()).jobs.at(-1).id, failed.id);
     await p.fill("#dispatch textarea", "Retry with a different goal");
@@ -437,6 +443,7 @@ test(
     assert.match(await p.innerText("dialog"), /No independent review yet/);
     assert.equal(retried.team.length, 1);
     assert.equal(retried.team[0].id, solo.id);
+    assert.deepEqual(retried.team[0].route, route);
     assert.equal(retried.calls.length, 1);
     assert.equal(retried.evidence.length, 1);
     await click("close");

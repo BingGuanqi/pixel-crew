@@ -294,8 +294,8 @@ function checkHint(check, provider) {
       : "服务或网关返回错误，请稍后重试或换用其他模型。";
   if (http === 429)
     return english
-      ? "Check your rate limit and quota before retrying."
-      : "请核对请求频率和可用额度后再试。";
+      ? "Provider rate limit or quota reached. Check usage and retry later."
+      : "通道请求受限，请核对请求频率和可用额度，稍后重试。";
   if (localPort(provider)) {
     if (http === 401 || http === 403)
       return english
@@ -1846,7 +1846,9 @@ function failureHelp(job) {
       ? tr("检查项目清单或计划文件，在来源与设置中重新采集。")
       : msg.startsWith("无法启动 ")
         ? tr("确认模型命令已安装，并在启动办公室的终端中可用。")
-        : tr("在员工管理中实测对应模型，检查登录状态、模型名称和网络。");
+        : tr(
+            "点「重新编辑」实测本单模型，检查登录状态、模型名称和网络，或给本单换模型。",
+          );
   return (
     '<section class="failureHelp"><strong>' +
     tr("排查这次失败") +
@@ -2016,6 +2018,7 @@ function showJob(id) {
                     a.channel +
                     " / " +
                     (a.model || tr("默认模型")) +
+                    (a.route ? " · " + tr("仅本单") : "") +
                     "\n" +
                     ([
                       ...(j.useTools ? ["crew-audit"] : []),
@@ -2354,6 +2357,7 @@ function updatePC() {
       esc(agent.channel || channel(agent.provider)?.label || tr("通道不可用")) +
       "<br>" +
       esc(agent.model || tr("默认模型")) +
+      (agent.route ? " · " + tr("仅本单") : "") +
       "</div><div>" +
       ownPlans.length +
       " " +
@@ -2751,118 +2755,34 @@ function listMessage(result, route) {
   return english ? "Choose a model, then test it." : "选择模型后，请单独实测。";
 }
 
-function edit(a, unit, copy) {
-  let portrait = a?.avatar ?? staff().length % 8;
-  let selected = new Set((a || copy)?.skills || []);
-  const formLabel = (t, n, v, l, required = false) =>
-    "<label>" +
-    t +
-    '<input name="' +
-    n +
-    '" value="' +
-    value(v) +
-    '" maxlength="' +
-    l +
-    '" ' +
-    (required ? "required" : "") +
-    "></label>";
-  show(
-    a ? tr("配置员工") : tr("招聘员工"),
-    '<form id="editor"><div class="portraits">' +
-      Array.from({ length: 8 }, (_, i) =>
-        btn("pic" + i, face(i), i === portrait ? "chosen" : ""),
-      ).join("") +
-      '</div><div class="pair">' +
-      formLabel(tr("岗位名称"), "role", (a || copy)?.role, 36, true) +
-      formLabel(tr("员工名（同岗自动编号）"), "nickname", a?.name, 24) +
-      "</div><label>" +
-      tr("所属部门") +
-      '<select name="department">' +
-      departments()
-        .map((d) => option(d.id, d.name, d.id === (unit || a?.department)))
-        .join("") +
-      "</select></label><label>" +
-      tr("负责范围 · 关联本机记录") +
-      '<select name="scope">' +
-      [
-        "",
-        "自动化",
-        "后台服务",
-        "研发工作区",
-        "内容创作",
-        "项目监听",
-        "代码协作",
-      ]
-        .map((k) =>
-          option(k, tr(k) || tr("仅接收指派"), (a || copy)?.scope === k),
-        )
-        .join("") +
-      "</select></label><label>" +
-      tr("岗位说明") +
-      '<textarea name="instructions" maxlength="2000" placeholder="' +
-      tr("负责哪些工作，交付时需要满足什么要求？") +
-      '">' +
-      esc((a || copy)?.instructions) +
-      "</textarea></label>" +
-      providerWarnings() +
-      '<div class="pair"><label>' +
-      tr("Provider · 模型通道") +
-      '<select name="provider" required>' +
-      (a && !channel(a.provider)
-        ? option("", tr("原线路不可用，请重新选择"), true)
-        : "") +
-      catalog.providers
-        .map((p) =>
-          option(p.id, p.label, p.id === ((a || copy)?.provider || "codex")),
-        )
-        .join("") +
-      option(
-        "local",
-        english ? "Local chat" : "本机模型 · Chat",
-        !!localPort((a || copy)?.provider),
-      ) +
-      "</select></label><label>" +
-      tr("模型 ID") +
-      '<input name="model" list="models" maxlength="160" autocomplete="off"><datalist id="models"></datalist></label></div>' +
-      localPanel() +
-      '<div class="probeBox"><div class="status"><b id="routeState" role="status"></b><button type="button" id="probe" class="secondary">' +
-      tr("实测此模型") +
-      '</button></div><small id="routeHint"></small></div><h4>' +
-      tr("只读工具 · 派单时运行") +
-      '</h4><div class="toolGrid">' +
-      Object.entries(state.toolNames)
-        .map(
-          ([id, name]) =>
-            '<label><input type="checkbox" name="tool" value="' +
-            id +
-            '" ' +
-            ((a || copy)?.tools.includes(id) ? "checked" : "") +
-            ">" +
-            esc(name) +
-            "</label>",
-        )
-        .join("") +
-      '</div><div class="status skillHead"><b id="skillCount"></b><small>' +
-      tr("选中的 SKILL.md 正文将发给该模型") +
-      '</small></div><div id="chosen"></div><input id="lookup" type="search" placeholder="' +
-      tr("搜索本机") +
-      " " +
-      catalog.skills.length +
-      " " +
-      tr("个 Skills") +
-      '" aria-label="' +
-      tr("搜索本机技能") +
-      '"><div id="skillFilters" role="group" aria-label="' +
-      tr("筛选技能") +
-      '"></div><div id="skillList"></div><div class="group">' +
-      (a ? btn("fire" + a.id, tr("移除员工"), "danger") : "") +
-      btn("close", tr("取消"), "secondary") +
-      '<button type="submit" class="primary">' +
-      (a ? tr("保存配置") : tr("确认入职")) +
-      "</button></div></form>",
+function modelFields(person) {
+  return (
+    providerWarnings() +
+    '<div class="pair"><label>' +
+    tr("Provider · 模型通道") +
+    '<select name="provider" required>' +
+    (person && !channel(person.provider)
+      ? option("", tr("原线路不可用，请重新选择"), true)
+      : "") +
+    catalog.providers
+      .map((p) => option(p.id, p.label, p.id === (person?.provider || "codex")))
+      .join("") +
+    option(
+      "local",
+      english ? "Local chat" : "本机模型 · Chat",
+      !!localPort(person?.provider),
+    ) +
+    "</select></label><label>" +
+    tr("模型 ID") +
+    '<input name="model" list="models" maxlength="160" autocomplete="off"><datalist id="models"></datalist></label></div>' +
+    localPanel() +
+    '<div class="probeBox"><div class="status"><b id="routeState" role="status"></b><button type="button" id="probe" class="secondary">' +
+    tr("实测此模型") +
+    '</button></div><small id="routeHint"></small></div>'
   );
-  const form = $("#editor"),
-    fields = form.elements;
+}
+function bindModel(form, person, temporary = false) {
+  const fields = form.elements;
   const status = form.querySelector("#routeState"),
     test = form.querySelector("#probe");
   const local = form.querySelector("#localPanel"),
@@ -2870,7 +2790,7 @@ function edit(a, unit, copy) {
     load = form.querySelector("#loadModels"),
     choices = form.querySelector("#localChoice"),
     result = form.querySelector("#localResult");
-  port.value = localPort((a || copy)?.provider);
+  port.value = localPort(person?.provider);
   let lookup = 0;
   function routeId() {
     if (fields.provider.value !== "local") return fields.provider.value;
@@ -2942,6 +2862,9 @@ function edit(a, unit, copy) {
   function routeState() {
     const id = routeId(),
       model = fields.model.value.trim();
+    fields.model.setCustomValidity(
+      model.startsWith("-") ? tr("模型 ID 无效，请检查开头字符。") : "",
+    );
     const result = modelCheck(id, model);
     status.textContent =
       checkLabel(id, model) +
@@ -2953,7 +2876,8 @@ function edit(a, unit, copy) {
         ? " · " + checkHint(result, id)
         : "");
     status.className = result ? (result.ok ? "ok" : "no") : "";
-    test.disabled = !id || (!model && fields.model.required);
+    test.disabled =
+      !id || model.startsWith("-") || (!model && fields.model.required);
   }
   fields.model.oninput = () => {
     choices.value = fields.model.value;
@@ -2966,6 +2890,7 @@ function edit(a, unit, copy) {
     test.disabled = true;
     fields.provider.disabled = fields.model.disabled = true;
     local.inert = true;
+    form.querySelector("[type=submit]").disabled = true;
     status.textContent = tr("请求模型中 · 最长 75 秒");
     status.className = "";
     try {
@@ -2982,6 +2907,7 @@ function edit(a, unit, copy) {
     } finally {
       fields.provider.disabled = fields.model.disabled = false;
       local.inert = false;
+      form.querySelector("[type=submit]").disabled = false;
       test.disabled = false;
     }
   };
@@ -3004,23 +2930,195 @@ function edit(a, unit, copy) {
       ? tr("默认模型 / 可自填")
       : tr("选择或填写模型 ID");
     fields.model.value =
-      init && (a || copy)
-        ? (a || copy).model
+      init && person
+        ? person.model
         : (modelDrafts.get(lastProvider) ?? (cli ? "" : p.models[0] || ""));
-    $("#models").innerHTML = p.models.map((m) => option(m, m)).join("");
-    $("#routeHint").textContent = isLocal
-      ? english
-        ? "Tests send a random code only. Saving assigns this port and model to this employee."
-        : "实测只发送随机码。保存后，此端口和模型将分配给这名员工。"
-      : p.models.length +
-        " " +
-        tr(
-          "个已发现模型，可输入其他 ID。实测只发随机码，不带工单和技能，可能产生费用。",
-        );
+    form.querySelector("#models").innerHTML = p.models
+      .map((m) => option(m, m))
+      .join("");
+    form.querySelector("#routeHint").textContent =
+      cli && !p.models.length
+        ? (english
+            ? "Leave the ID blank for the CLI default, or enter a model ID. "
+            : "留空使用 CLI 默认模型，也可自填模型 ID。") +
+          tr("实测只发送随机码，可能产生费用。")
+        : temporary && isLocal
+          ? tr("实测只发送随机码，可能产生费用。")
+          : isLocal
+            ? english
+              ? "Tests send a random code only. Saving assigns this port and model to this employee."
+              : "实测只发送随机码。保存后，此端口和模型将分配给这名员工。"
+            : p.models.length +
+              " " +
+              tr(
+                "个已发现模型，可输入其他 ID。实测只发随机码，不带工单和技能，可能产生费用。",
+              );
     routeState();
   }
   models(true);
   fields.provider.onchange = () => models(false);
+  return routeId;
+}
+
+function pickModel(people, refreshChecks, apply) {
+  const modal = document.createElement("dialog");
+  modal.setAttribute("aria-labelledby", "jobModelTitle");
+  const names = people.map((a) => a.name).join(english ? ", " : "、");
+  modal.innerHTML =
+    '<form id="orderModel"><h2 id="jobModelTitle">' +
+    tr("本单换模型") +
+    "</h2><p>" +
+    esc(names) +
+    "</p>" +
+    (people.length > 1
+      ? "<label>" +
+        tr("适用员工") +
+        '<select name="targetId">' +
+        option("", tr("本组全部员工")) +
+        people.map((a) => option(a.id, a.name)).join("") +
+        "</select></label>"
+      : "") +
+    modelFields(people[0]) +
+    '<p class="draftNote">' +
+    tr(
+      "确认派发后，新模型会收到任务、岗位说明及所选技能和工具回执。返工沿用此模型，员工默认设置不变。",
+    ) +
+    '</p><div class="group">' +
+    (people.some((a) => a.route)
+      ? '<button type="button" class="secondary" id="defaults">' +
+        tr("恢复员工默认模型") +
+        "</button>"
+      : "") +
+    '<button type="button" class="secondary" id="dismissModel">' +
+    tr("取消") +
+    '</button><button type="submit" class="primary">' +
+    tr("应用到本单") +
+    "</button></div></form>";
+  dialog.append(modal);
+  const form = modal.querySelector("form"),
+    fields = form.elements;
+  const routeId = bindModel(form, people[0], true);
+  const close = () => {
+    modal.close();
+    modal.remove();
+    refreshChecks();
+  };
+  const commit = (route) => {
+    const id = fields.targetId?.value;
+    close();
+    apply(id ? [id] : people.map((a) => a.id), route);
+  };
+  modal.oncancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  modal.querySelector("#dismissModel").onclick = close;
+  const defaults = modal.querySelector("#defaults");
+  if (defaults) defaults.onclick = () => commit(null);
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    if (fields.provider.disabled || !routeId()) return;
+    const model = fields.model.value.trim();
+    if (!model && fields.model.required) {
+      fields.model.value = "";
+      fields.model.reportValidity();
+      return;
+    }
+    commit({ provider: routeId(), model });
+  };
+  modal.showModal();
+}
+function edit(a, unit, copy) {
+  let portrait = a?.avatar ?? staff().length % 8;
+  let selected = new Set((a || copy)?.skills || []);
+  const formLabel = (t, n, v, l, required = false) =>
+    "<label>" +
+    t +
+    '<input name="' +
+    n +
+    '" value="' +
+    value(v) +
+    '" maxlength="' +
+    l +
+    '" ' +
+    (required ? "required" : "") +
+    "></label>";
+  show(
+    a ? tr("配置员工") : tr("招聘员工"),
+    '<form id="editor"><div class="portraits">' +
+      Array.from({ length: 8 }, (_, i) =>
+        btn("pic" + i, face(i), i === portrait ? "chosen" : ""),
+      ).join("") +
+      '</div><div class="pair">' +
+      formLabel(tr("岗位名称"), "role", (a || copy)?.role, 36, true) +
+      formLabel(tr("员工名（同岗自动编号）"), "nickname", a?.name, 24) +
+      "</div><label>" +
+      tr("所属部门") +
+      '<select name="department">' +
+      departments()
+        .map((d) => option(d.id, d.name, d.id === (unit || a?.department)))
+        .join("") +
+      "</select></label><label>" +
+      tr("负责范围 · 关联本机记录") +
+      '<select name="scope">' +
+      [
+        "",
+        "自动化",
+        "后台服务",
+        "研发工作区",
+        "内容创作",
+        "项目监听",
+        "代码协作",
+      ]
+        .map((k) =>
+          option(k, tr(k) || tr("仅接收指派"), (a || copy)?.scope === k),
+        )
+        .join("") +
+      "</select></label><label>" +
+      tr("岗位说明") +
+      '<textarea name="instructions" maxlength="2000" placeholder="' +
+      tr("负责哪些工作，交付时需要满足什么要求？") +
+      '">' +
+      esc((a || copy)?.instructions) +
+      "</textarea></label>" +
+      modelFields(a || copy) +
+      "<h4>" +
+      tr("只读工具 · 派单时运行") +
+      '</h4><div class="toolGrid">' +
+      Object.entries(state.toolNames)
+        .map(
+          ([id, name]) =>
+            '<label><input type="checkbox" name="tool" value="' +
+            id +
+            '" ' +
+            ((a || copy)?.tools.includes(id) ? "checked" : "") +
+            ">" +
+            esc(name) +
+            "</label>",
+        )
+        .join("") +
+      '</div><div class="status skillHead"><b id="skillCount"></b><small>' +
+      tr("选中的 SKILL.md 正文将发给该模型") +
+      '</small></div><div id="chosen"></div><input id="lookup" type="search" placeholder="' +
+      tr("搜索本机") +
+      " " +
+      catalog.skills.length +
+      " " +
+      tr("个 Skills") +
+      '" aria-label="' +
+      tr("搜索本机技能") +
+      '"><div id="skillFilters" role="group" aria-label="' +
+      tr("筛选技能") +
+      '"></div><div id="skillList"></div><div class="group">' +
+      (a ? btn("fire" + a.id, tr("移除员工"), "danger") : "") +
+      btn("close", tr("取消"), "secondary") +
+      '<button type="submit" class="primary">' +
+      (a ? tr("保存配置") : tr("确认入职")) +
+      "</button></div></form>",
+  );
+  const form = $("#editor"),
+    fields = form.elements;
+  const routeId = bindModel(form, a || copy);
   let skillsMode = "all";
   const draw = () => {
     const related = relevantSkills(fields.scope.value, fields.role.value);
@@ -3326,12 +3424,19 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       tr("确认派发") +
       "</button></div></form>",
   );
+  const overrides = new Map(
+    (draft?.team || []).filter((a) => a.route).map((a) => [a.id, a.route]),
+  );
   const picks = () =>
-    isDept()
+    (isDept()
       ? participants
       : Array.from(document.querySelectorAll("#picks select"), (el) =>
           members.find((a) => a.id === el.value),
-        );
+        )
+    ).map((a) => {
+      const route = overrides.get(a.id);
+      return route ? { ...a, ...route, route } : a;
+    });
   const routeList = $("#route"),
     submit = $("#dispatch .primary");
   let testing = null,
@@ -3344,7 +3449,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
     currentRoutes.forEach((g, i) => {
       const card = routeList.children[i];
       const status = card.querySelector('[role="status"]');
-      const button = card.querySelector("button");
+      const button = card.querySelector(".probeRoute");
       const available = channel(g.provider);
       const check = modelCheck(g.provider, g.model);
       const pending = testing === g.key;
@@ -3363,6 +3468,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
               ? "ok"
               : "no";
       button.disabled = !available || !!testing;
+      card.querySelector(".changeModel").disabled = !!testing;
       const hint = card.querySelector(".routeHint");
       hint.hidden = !available || pending || !check || check.ok || !!error;
       if (!hint.hidden) hint.textContent = checkHint(check, g.provider);
@@ -3405,6 +3511,8 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
   }
   function routes() {
     const chosen = picks();
+    for (const id of overrides.keys())
+      if (!chosen.some((a) => a.id === id)) overrides.delete(id);
     const duplicate = new Set(chosen.map((a) => a.id)).size !== chosen.length;
     const invalid = isDept() && (chosen.length < 2 || chosen.length > 5);
     const skills = new Map(catalog.skills.map((s) => [s.id, s.name]));
@@ -3499,8 +3607,11 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
             " · " +
             (g.model || tr("默认模型"));
           const names = g.people
-            .map((p) => p.agent.name)
+            .map(({ agent }) => agent.name)
             .join(english ? ", " : "、");
+          const changed = g.people
+            .filter(({ agent }) => agent.route)
+            .map(({ agent }) => agent.name);
           const count = english
             ? g.base +
               (g.base === 1 ? " call" : " calls") +
@@ -3509,10 +3620,20 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
           return (
             '<section class="routeCard"><div class="routeHead"><div><strong>' +
             esc(provider) +
-            '</strong><small role="status"></small></div>' +
-            '<button type="button" class="secondary">' +
+            "</strong>" +
+            (changed.length
+              ? '<span class="jobModelBadge">' +
+                tr("仅本单") +
+                " · " +
+                esc(changed.join(english ? ", " : "、")) +
+                "</span>"
+              : "") +
+            '<small role="status"></small></div>' +
+            '<div class="modelActions"><button type="button" class="secondary probeRoute">' +
             tr("实测此模型") +
-            '</button></div><small class="routeHint" hidden></small>' +
+            '</button><button type="button" aria-haspopup="dialog" class="secondary changeModel">' +
+            tr("本单换模型") +
+            '</button></div></div><small class="routeHint" hidden></small>' +
             "<details><summary>" +
             esc(names) +
             (groups.length > 1 ? " · " + count : "") +
@@ -3538,12 +3659,40 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
         g.people.some(({ agent }) =>
           agent.skills.some((id) => !skills.has(id)),
         );
-      const button = card.querySelector("button");
+      const button = card.querySelector(".probeRoute");
       button.setAttribute(
         "aria-label",
         button.textContent + " · " + card.querySelector("strong").textContent,
       );
       button.onclick = () => testRoute(g, button);
+      const change = card.querySelector(".changeModel");
+      const people = g.people.map((p) => p.agent);
+      change.setAttribute(
+        "aria-label",
+        change.textContent + " · " + people.map((a) => a.name).join(", "),
+      );
+      change.onclick = () => {
+        if (testing || posting) return;
+        pickModel(people, refreshChecks, (ids, route) => {
+          if (!routeList.isConnected) return;
+          for (const id of ids) {
+            const employee = members.find((a) => a.id === id);
+            if (
+              !route ||
+              (employee.provider === route.provider &&
+                employee.model === route.model)
+            )
+              overrides.delete(id);
+            else overrides.set(id, route);
+          }
+          failedCheck = null;
+          routes();
+          const next = currentRoutes.findIndex((group) =>
+            group.people.some((p) => p.agent.id === ids[0]),
+          );
+          routeList.children[next]?.querySelector(".changeModel")?.focus();
+        });
+      };
     });
     currentRoutes = groups;
     refreshChecks();
@@ -3681,7 +3830,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       sourceStamp,
       department: isDept() ? selected.id : undefined,
       useTools: $("#useTools").checked,
-      team: picks().map(({ id, revision }) => ({ id, revision })),
+      team: picks().map(({ id, revision, route }) => ({ id, revision, route })),
     });
   };
 }
@@ -3890,7 +4039,11 @@ document.onclick = async (e) => {
         parent: j.id,
         department: j.department?.id,
         feedback: $("#revision textarea").value,
-        team: j.team.map(({ id, revision }) => ({ id, revision })),
+        team: j.team.map(({ id, revision, route }) => ({
+          id,
+          revision,
+          route,
+        })),
         at: Date.now(),
         useTools: j.useTools,
         sourceId: j.sourceId,

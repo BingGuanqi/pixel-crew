@@ -5,6 +5,19 @@ export const locale = english ? "en-US" : "zh-CN";
 document.documentElement.lang = locale;
 document.title = english ? "Pixel Crew · Office" : "Pixel Crew · 总经理办公室";
 const translations = {
+  "本单模型不可用，请重新选择通道和模型。":
+    "Invalid job model. Choose a provider and model again.",
+  本单换模型: "Change model",
+  仅本单: "This job only",
+  恢复员工默认模型: "Use staff defaults",
+  应用到本单: "Apply to job",
+  适用员工: "Apply to",
+  本组全部员工: "Everyone in this group",
+  "确认派发后，新模型会收到任务、岗位说明及所选技能和工具回执。返工沿用此模型，员工默认设置不变。":
+    "When you dispatch, the new model receives the task, role instructions, selected skills and tool receipts. Revisions use this model. Staff defaults stay the same.",
+  "模型 ID 无效，请检查开头字符。": "Model IDs cannot start with a dash.",
+  "实测只发送随机码，可能产生费用。":
+    "Tests send a random code only. Charges may apply.",
   "构建记录已变化，请重新选择运行记录":
     "The run has changed. Reopen the CI record and choose the attempt again.",
   "记录已更新，请重新打开后核对":
@@ -46,8 +59,8 @@ const translations = {
     "Check the manifest or plans file, then refresh your sources in Settings.",
   "确认模型命令已安装，并在启动办公室的终端中可用。":
     "Check that the model CLI is installed and available in the terminal that started Pixel Crew.",
-  "在员工管理中实测对应模型，检查登录状态、模型名称和网络。":
-    "Test the model in Team settings. Check sign-in, model ID and connectivity.",
+  "点「重新编辑」实测本单模型，检查登录状态、模型名称和网络，或给本单换模型。":
+    "Test the model under Edit and rerun. Check sign-in, model ID and connectivity, or change the model for this job.",
   "员工配置已更新。请核对当前模型、技能和工具后再派发。":
     "Agent settings changed. Review the current models, skills and tools before sending.",
   "沿用原分工。确认后将新建工单，启动时间需重新设置。":

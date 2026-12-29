@@ -184,9 +184,10 @@ export function inboxLane(r) {
 // Restore identities in their original order. Never pick a replacement for a
 // missing employee, lead or source owner from the current roster.
 export function draftRoute(job, state, sources) {
-  const team = job.team?.map((a) =>
-    state.staff.find((current) => current.id === a.id),
-  );
+  const team = job.team?.map((a) => {
+    const employee = state.staff.find((current) => current.id === a.id);
+    return employee && a.route ? { ...employee, route: a.route } : employee;
+  });
   if (!team?.length || team.some((a) => !a)) return null;
   const unit = job.department?.id;
   if (unit) {

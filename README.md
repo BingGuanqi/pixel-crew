@@ -128,7 +128,7 @@ For example, comparing Pixel Crew [v0.2.0 and v0.4.0](https://github.com/BingGua
 | Onboarding tip | QA lead + two reviewers | 4 | +3 |
 | Project handover | Engineering lead + one engineer | 3 | +2 |
 
-[Check the model and preview each employee’s inputs](docs/setup.md#check-before-dispatch) without leaving your draft. Tests run separately from jobs. A provider can retry a request, so the call estimate is not a spending limit.
+In the [main branch ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip), you can also change the model for one job and keep staff defaults. [Check the model and preview each employee’s inputs](docs/setup.md#check-before-dispatch) without leaving your draft. Tests run separately from jobs. A provider can retry a request, so the call estimate is not a spending limit.
 
 Both templates send read-only manifest receipts to the selected models when you confirm. Check the skills and tools in the preview. Calls can incur costs. If a template is unavailable, check that the project has a readable package.json and that the lead and required teammates each have only the manifest tool enabled.
 

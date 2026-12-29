@@ -32,6 +32,16 @@ In [v0.8.0 or newer](../README.md#quick-start), open **Inputs** on a model card.
 
 Use **Test model** without leaving your draft. Each test sends a random code through one provider and model combination, with no goal, staff instructions, skills or receipts. An exact match records the time of the check. Testing can incur a separate charge. You can still change employees or cancel. In v0.7.2, test from the employee editor before opening a draft.
 
+**Change the model for one job** · [Download the main branch](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip). The v0.9.0 release uses staff defaults.
+
+1. On a model card, choose **Change model**. Pick one person or everyone on that card. Select the provider and model, then test if needed.
+2. Choose **Apply to job**. The draft keeps your goal, start time and tools. Check the names marked **This job only** and open **Inputs** before dispatch. To undo, open **Change model** again and choose **Use staff defaults**.
+3. Dispatch when ready. Revisions keep that model. New jobs and automatic follow-ups keep the original staff settings. There is no automatic fallback if a provider fails.
+
+![Codex CLI passing a check in the job model picker](job-model.png)
+
+In a clean office, we switched the assistant from Claude Code to Codex CLI for one job. The initial delivery and the revision each recorded one Codex call and one project receipt. The revision clarified that the manifest did not prove either script ran. The employee profile still pointed to Claude Code.
+
 **What happened while you waited?** Claude Code tests show when the CLI starts and how many retries it reports. In this check the CLI reported two retries, the last with HTTP 500. The 75-second limit ended the check. We kept the draft and sent no job. A later retry can still succeed if the correct code arrives in time. The count tracks retry notices, not billable requests.
 
 ![Claude Code test timed out after two retries, last status HTTP 500](retry-en.png)
@@ -134,6 +144,16 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 点「实测此模型」可以在草稿里校验通道。每次单独发起一次随机码校验，不带工单目标、岗位说明、技能正文或工具回执，可能产生费用。状态只代表当次结果。v0.7.2 请在员工配置里实测，再打开派单页。
 
 [查看多模型派单截图](dispatch-team.png) · 这次实测里，质量主管和审查 A 共用 Codex CLI，审查 B 使用 Claude Code。预计正式派单调用 4 次，其中 3 次发给 Codex、1 次发给 Claude。后者当次校验超时，因此没有派出这张多人单。
+
+**只给这张工单换模型** · 使用 [main 源码包](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)。v0.9.0 发布包仍使用员工默认设置。
+
+1. 在模型卡片上点「本单换模型」。可以选一名员工，或选这张卡片上的全部员工。切换通道和模型后，可先点「实测此模型」。
+2. 点「应用到本单」，目标、启动时间和工具选项都会保留。核对「仅本单」旁的员工姓名，展开「接收范围」。如需撤销，重新打开「本单换模型」，选择「恢复员工默认模型」。
+3. 确认派发后，返工沿用本单模型。新工单和自动跟进仍使用员工默认配置。通道失败时不会自动切换。
+
+![手机宽度下的派单草稿，经营助理仅本单使用 Codex CLI](job-model-zh.png)
+
+这次在独立办公室里，把经营助理从 Claude Code 临时切到 Codex CLI。首次交付与返工各记录了 1 次 Codex 调用和 1 份项目回执。返工补充说明了清单无法证明脚本是否执行。回读员工档案，默认通道仍是 Claude Code。
 
 **等待期间发生了什么？** 实测时会显示 Claude Code 是否已启动和它报告的重试次数。下图这次复测收到了两次重试通知，最后一次是 HTTP 500。75 秒到期时校验仍未通过，草稿保留，未派单。只要在超时前收到匹配的校验码，重试后也能通过。重试次数不能直接换算成计费请求数。
 

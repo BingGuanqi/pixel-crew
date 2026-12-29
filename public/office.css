@@ -558,6 +558,34 @@ button:disabled {
   gap: 10px;
   padding: 12px;
 }
+.jobModelBadge {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #eeeaff;
+  color: #443199;
+  font-size: 12px;
+  font-weight: 600;
+}
+.modelActions {
+  display: grid;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.routeHead > div:first-child {
+  min-width: 0;
+}
+.routeHead .changeModel {
+  background: transparent;
+  color: #4636a2;
+}
+#orderModel {
+  overflow-wrap: anywhere;
+}
+#orderModel .group {
+  flex-wrap: wrap;
+}
 .routeHead strong {
   display: block;
   font-size: 14px;

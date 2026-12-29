@@ -220,6 +220,20 @@ export async function listLocalModels(p) {
   }
 }
 
+export function validateModel({ provider, model }, catalog) {
+  const p = resolveProvider(catalog, provider);
+  if (
+    !p ||
+    typeof model !== "string" ||
+    model.length > 160 ||
+    (!model.trim() && p.url) ||
+    model.trim().startsWith("-") ||
+    /[\r\n\0]/.test(model)
+  )
+    throw Error();
+  return { provider: p.id, model: model.trim() };
+}
+
 export function validateAgent(a, catalog, prior) {
   const str = (v, max) => {
     if (typeof v !== "string" || v.length > max) throw Error();
@@ -227,15 +241,10 @@ export function validateAgent(a, catalog, prior) {
   };
   const name = str(a.name, 24),
     role = str(a.role, 36) || name,
-    model = str(a.model, 160),
+    { provider, model } = validateModel(a, catalog),
     instructions = str(a.instructions, 2000);
-  const p = resolveProvider(catalog, a.provider);
   if (
     !name ||
-    !p ||
-    (!model && p.url) ||
-    model.startsWith("-") ||
-    /[\r\n\0]/.test(model) ||
     !Number.isInteger(a.avatar) ||
     a.avatar < 0 ||
     a.avatar > 7 ||
@@ -252,7 +261,7 @@ export function validateAgent(a, catalog, prior) {
     role,
     instructions,
     model,
-    provider: p.id,
+    provider,
     avatar: a.avatar,
     skills: [...new Set(a.skills)],
   };

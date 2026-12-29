@@ -128,7 +128,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew
 
 确认后，模型会收到项目清单回执，调用可能产生费用。请先核对已选技能和工具。若模板不可用，请检查项目的 package.json 是否可读，以及组长和所需组员是否都只开启了项目清单工具。
 
-可在草稿里[实测模型、查看每名员工接收哪些回执](docs/setup.md#派单前核对)。实测与工单分别发起。模型通道可能重试，预计调用次数不能用来限定费用。
+[main 源码包](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)支持只给本单换模型，保留员工默认配置。可在草稿里[实测模型、查看每名员工接收哪些回执](docs/setup.md#派单前核对)。实测与工单分别发起。模型通道可能重试，预计调用次数不能用来限定费用。
 
 ## 哪些工作是同时进行的？
 

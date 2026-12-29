@@ -140,9 +140,22 @@ test(
     await page.waitForFunction(() =>
       document.querySelector("#routeState")?.textContent.includes("HTTP 429"),
     );
-    assert.match(await page.innerText("#routeState"), /额度/);
+    assert.match(
+      await page.innerText("#routeState"),
+      /请求受限.*额度.*稍后重试/,
+    );
+    assert.equal(await page.inputValue("[name=provider]"), target.id);
+    assert.equal(await page.inputValue("[name=model]"), "bad");
+    assert(await page.isEnabled("#probe"));
     await page.fill("[name=model]", "one");
     assert.match(await page.innerText("#routeState"), /通过/);
+    // Test again instead of accepting a cached successful result.
+    const priorChecks = seen.length;
+    await page.click("#probe");
+    await page.waitForSelector("#routeState.ok");
+    assert.equal(seen.length, priorChecks + 1);
+    assert.equal(seen.at(-1).model, "one");
+    assert.doesNotMatch(await page.innerText("#routeState"), /429|请求受限/);
     assert.equal(
       await page.inputValue("[name=instructions]"),
       "不得放入实测的岗位说明",
@@ -159,6 +172,30 @@ test(
     const draft = "Draft stays local";
     await page.fill("#dispatch textarea", draft);
     await page.check("#useTools");
+    // One person can leave and rejoin a shared group without a probe or dispatch.
+    const shared = cards.filter({ hasText: "Codex CLI" });
+    await shared.locator(".changeModel").click();
+    await page.selectOption("[name=targetId]", "staff-1");
+    await page.selectOption("[name=provider]", target.id);
+    await page.fill("[name=model]", "two");
+    await page.click("#orderModel .primary");
+    assert.equal(await cards.count(), 3);
+    const changed = cards.filter({ hasText: "仅本单" });
+    assert.match(await changed.innerText(), /two/);
+    await changed.locator(".changeModel").click();
+    await page.click("#defaults");
+    assert.equal(await cards.count(), 2);
+    await shared.locator(".changeModel").click();
+    await page.selectOption("[name=provider]", target.id);
+    await page.click("#orderModel .primary");
+    assert.equal(await cards.count(), 1);
+    assert.equal(
+      (await cards.locator(".jobModelBadge").innerText()).split("、").length,
+      4,
+    );
+    await cards.locator(".changeModel").click();
+    await page.click("#defaults");
+    assert.equal(await cards.count(), 2);
     assert.equal(seen.length, before);
     let unblock;
     const gate = new Promise((resolve) => {
@@ -172,7 +209,7 @@ test(
       }
       await route.continue();
     });
-    await local.locator("button").click();
+    await local.locator(".probeRoute").click();
     await page.waitForSelector("#dispatch .primary:disabled");
     assert.match(await local.innerText(), /请求模型中/);
     await local.getByText(/\d+ \/ 75 秒/).waitFor();
@@ -195,11 +232,33 @@ test(
     // A failed check must not submit or erase the draft.
     const codex = cards.filter({ hasText: "Codex CLI" });
     await page.selectOption("#picks select", "staff-1");
-    await codex.locator("button").press("Enter");
+    await codex.locator(".probeRoute").press("Enter");
     await codex.locator("small.no").waitFor();
     assert(await codex.locator(".routeHint").isVisible());
     assert.equal(await page.inputValue("#dispatch textarea"), draft);
     assert.equal(await page.locator("#dispatch .primary").isEnabled(), true);
+
+    const time = "#dispatch input[type=datetime-local]";
+    await page.fill(time, "2032-02-14T10:24");
+    await codex.locator(".changeModel").press("Enter");
+    await page.selectOption("[name=provider]", target.id);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".changeModel:focus").count(), 1);
+    await codex.locator(".changeModel").click();
+    await page.selectOption("[name=provider]", target.id);
+    await page.fill("[name=model]", "two");
+    await page.click("#probe");
+    await page.waitForSelector("#routeState.ok");
+    assert(!seen.at(-1).txt.includes(draft));
+    await page.click("#orderModel .primary");
+    assert.equal(await page.inputValue(time), "2032-02-14T10:24");
+    assert.equal(await page.inputValue("#dispatch textarea"), draft);
+    assert(await page.isChecked("#useTools"));
+    assert.match(await cards.innerText(), /校验通过/);
+    assert.match(await cards.innerText(), /仅本单/);
+    await page.selectOption("#picks select", "staff-0");
+    await page.selectOption("#picks select", "staff-1");
+    assert.match(await cards.innerText(), /Codex CLI/);
 
     // Closing during a check must not write into a newly opened form.
     const pending = Promise.withResolvers();
@@ -209,7 +268,7 @@ test(
     });
     await page.selectOption("#picks select", "staff-0");
     const done = page.waitForResponse((r) => r.request().method() === "POST");
-    await local.locator("button").click();
+    await local.locator(".probeRoute").click();
     await page.waitForSelector("#dispatch .primary:disabled");
     await page.click("dialog .group [data-a=close]");
     await page.click("#new");
