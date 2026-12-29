@@ -1,6 +1,6 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
@@ -18,7 +18,7 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -26,10 +26,10 @@ After a successful query, open **Assign this repository to the QA lead**. Review
 
 ### Inspect one attempt
 
-Use the [main source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) and Node.js 24. The v0.8.0 releases predate this feature. In the extracted folder run
+Use [v0.9.0 or later](../README.md#quick-start) with Node.js 24. From the extracted desktop ZIP, run the command below. In a source checkout replace `office/cli.mjs` with `cli.mjs`.
 
 ```sh
-node cli.mjs --github BingGuanqi/pixel-crew --open
+node office/cli.mjs --github BingGuanqi/pixel-crew --open
 ```
 
 In **Plans**, open a run and click **Inspect jobs**. This makes one public request for up to 100 jobs from that exact attempt. Check the count for partial coverage. Select a job to open its GitHub record. The office reads job and step metadata without fetching logs.
@@ -40,6 +40,8 @@ In **Plans**, open a run and click **Inspect jobs**. This makes one public reque
 
 - **Draft review with these jobs** puts public names, results, links and timestamps into editable text. Failed and cancelled steps are listed when available. Check for omissions in long drafts. Tools start off. Only confirming dispatch sends the draft to a configured model.
 - **Ask owner** and **Delegate to lead** save the selected run summary when queued. If a retry replaces the run while you are editing, reopen the record. Queued work and revisions keep their original source receipt. Other configured tools can read newer data at execution time.
+
+**Upgrading a GitHub office** · Finish queued manual reviews before upgrading. Older queued reviews without an attempt identity stop before a model call. Select the intended run again to create a new review.
 
 ### Read a release check at a glance
 
@@ -72,7 +74,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.2.1/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
@@ -102,13 +104,13 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ### 查看单次运行
 
-下载 [main 源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)，解压后用 Node.js 24 在项目目录运行以下命令。v0.8.0 发行包还没有这个功能。
+下载 [v0.9.0 或更新版本](../README.zh-CN.md#先跑一张真实工单)，用 Node.js 24 在桌面版解压目录运行以下命令。源码版请将 `office/cli.mjs` 换成 `cli.mjs`。
 
 ```sh
-node cli.mjs --github BingGuanqi/pixel-crew --open
+node office/cli.mjs --github BingGuanqi/pixel-crew --open
 ```
 
-在「计划」里打开一条记录，点「查看作业」。每次点击只查询所选运行的一次尝试，最多返回 100 个作业。先核对已显示数量和总数，再点击作业名打开 GitHub 原始记录。办公室只读取作业与步骤信息，不抓取日志。
+在「自动化」里打开一条记录，点「查看作业」。每次点击只查询所选运行的一次尝试，最多返回 100 个作业。先核对已显示数量和总数，再点击作业名打开 GitHub 原始记录。办公室只读取作业与步骤信息，不抓取日志。
 
 ![工作流失败，唯一的 macOS 作业已取消，没有步骤记录](attempt-zh.png)
 
@@ -116,6 +118,8 @@ node cli.mjs --github BingGuanqi/pixel-crew --open
 
 - 「用作业记录起草核验单」把公开名称、结果、链接、时间和已报告的失败或取消步骤写入可编辑正文。长列表会截短，请先核对。工具默认关闭，确认派发后才把正文发给模型。
 - 「交负责人核验」和「交组长调度」在入队时保存所选运行的摘要。若编辑期间出现重跑，请重新打开记录。排队和返工都保留原始回执，其他已配置工具仍可能在执行时读取更新的数据。
+
+**升级 GitHub 办公室**　升级前请先处理排队中的手动核验单。旧版排队单若无法确定所选运行，会在模型调用前停止。请重新选择目标运行并派单。
 
 ### 怎样看清当前版本的检查结果？
 
@@ -131,7 +135,7 @@ node cli.mjs --github BingGuanqi/pixel-crew --open
 
 成功查询后，展开「交给本地办公室的质量主管」，检查并复制命令，在已安装 Node.js 24 的终端里运行。已解压桌面 ZIP 的用户可以直接运行 `node office/cli.mjs --github OWNER/REPO`。看板只将公开仓库名放进命令，办公室独立查询。
 
-打开终端打印的网址（默认 `http://127.0.0.1:4322`），点「生成简报」→「生成工作单」→「批准完成」。进入计划页打开记录，可查看 GitHub 原始运行、转交或标记核对。回执代表已读取状态，不表示构建通过。按 Ctrl+C 停止。
+打开终端打印的网址（默认 `http://127.0.0.1:4322`），点「生成简报」→「生成工作单」→「批准完成」。进入「自动化」打开记录，可查看 GitHub 原始运行、转交或标记核对。回执代表已读取状态，不表示构建通过。按 Ctrl+C 停止。
 
 每三分钟匿名读取最近最多 50 条运行记录。按工作流、来源仓库、分支和事件分组，分别保留最新创建的已完成记录和未完成记录。手动刷新会复用缓存，限流时会延后更新。短时间内多次执行可能遗漏中间结果。默认不调用模型。开启自动跟进会把该组后续已完成的结果（包括成功记录）连同工具和技能信息发给模型，可能产生费用。不会重新运行工作流或向 GitHub 发评论。
 

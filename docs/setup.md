@@ -44,7 +44,7 @@ We ran the prompt above through Codex CLI. The check took one request. The job t
 
 ## Local chat
 
-Use the [main source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) for this editor option. On v0.8.0 desktop or npx, use [providers.json](#provider-options) below.
+Use [v0.9.0 or later](../README.md#quick-start) for this editor option. On older versions use [providers.json](#provider-options) below.
 
 1. Start a trusted, keyless Chat Completions service on this computer. In the employee editor, choose **Local chat**. If the base URL is `http://127.0.0.1:11434/v1`, enter **11434**.
 2. Click **List models** to request `GET /v1/models` on that port. Choose a model or type its ID directly if the service has no list. Only the first 200 distinct valid IDs appear.
@@ -101,8 +101,8 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 先[启动办公室](../README.zh-CN.md#先跑一张真实工单)。在「员工管理」中选择一名员工，点「配置」。每位员工可以单独选模型。
 
 - **Codex CLI 或 Claude Code** 需要事先在启动办公室的环境中安装并登录。可留空模型 ID 使用默认模型。
-- **本机模型** 使用 main 源码版时，可以[直接填端口](#本机模型)。
-- **其他 HTTP 模型和 v0.8.0** 使用[上方的 JSON 配置示例](#provider-options)。npx 和离线 ZIP 默认读取 `~/.pixel-crew/providers.json`，源码版读取仓库里的 `.data/providers.json`。通过 `--github` 启动时请使用[该仓库的独立目录](actions.md#用像素办公室查看-github-actions)。把示例的模型 ID 换成实际名称，保存后点「重新采集」。通道未出现时，[按提示检查对应条目](help.md#中文排查指南)。
+- **本机模型** 从 v0.9.0 起可以[直接填端口](#本机模型)。
+- **其他 HTTP 模型和旧版本** 使用[上方的 JSON 配置示例](#provider-options)。npx 和离线 ZIP 默认读取 `~/.pixel-crew/providers.json`，源码版读取仓库里的 `.data/providers.json`。通过 `--github` 启动时请使用[该仓库的独立目录](actions.md#用像素办公室查看-github-actions)。把示例的模型 ID 换成实际名称，保存后点「重新采集」。通道未出现时，[按提示检查对应条目](help.md#中文排查指南)。
 
 `baseUrl` 填基础地址，不含最终接口路径。按服务选择 `chat`、`responses` 或 `messages`。远程服务请用 HTTPS，将 `keyEnv` 设为存放密钥的环境变量名称。密钥只在启动服务的环境中设置，不要写进仓库。修改环境变量后重启服务。
 
@@ -115,7 +115,7 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 
 ### 本机模型
 
-使用 [main 源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) 启动办公室。v0.8.0 桌面包和 npx 版仍需[配置文件](#provider-options)。
+使用 [v0.9.0 或更新版本](../README.zh-CN.md#先跑一张真实工单)启动办公室。旧版本仍需[配置文件](#provider-options)。
 
 1. 在本机启动可信、免密钥的 Chat Completions 服务。在员工配置中选「本机模型 · Chat」。如果服务地址是 `http://127.0.0.1:11434/v1`，只填端口 **11434**。
 2. 点「读取模型列表」才会向这个端口请求 `GET /v1/models`。列表最多显示 200 个不同的有效 ID。没有列表接口时可手填模型 ID。

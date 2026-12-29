@@ -18,7 +18,7 @@
 | A model test times out | Check the [retry details](setup.md#check-before-dispatch). An HTTP 5xx during a retry points to a service or gateway error. Try again later. For 429, check rate limits and quota. For 401 or 403, check sign-in and model permissions. A timeout alone does not identify the cause. |
 | A model test works but a task fails | A test checks a short response. A job may need structured output or longer context. Try one agent with a short public task, no skills and tools off. [Check protocol and model settings](setup.md#provider-options). |
 
-**Review by keyboard on [main](../README.md#quick-start).** In Jobs, use Tab to reach a job and Enter to open it. Close gets focus first. Tab to the timeline or receipts and press Space to expand them. Press Esc to return to the job list without approving anything. If another window approves the job while you have Approve selected, focus moves to Close.
+**Review by keyboard in [v0.9.0 or later](../README.md#quick-start).** In Jobs, use Tab to reach a job and Enter to open it. Close gets focus first. Tab to the timeline or receipts and press Space to expand them. Press Esc to return to the job list without approving anything. If another window approves the job while you have Approve selected, focus moves to Close.
 
 **Before sending again**, check the selected people, tools and planned calls. Editing and rerunning creates a new job. It does not resume the failed step. Use Request changes on a pending delivery to send feedback to its team.
 
@@ -42,7 +42,7 @@
 | 模型实测超时 | 查看[重试详情](setup.md#派单前核对)。重试时出现 HTTP 5xx 表示服务或网关报错，建议稍后再试。429 先查频率和额度，401 或 403 先查登录和模型权限。只有超时提示时，还不能判断原因。 |
 | 模型实测通过，任务仍失败 | 短回复测试不能覆盖结构化输出和长上下文。先用单名员工、公开短任务、无技能和关闭工具的组合排查，再核对[协议和模型配置](setup.md#provider-options)。 |
 
-**[main 源码版](../README.zh-CN.md#先跑一张真实工单)的键盘验收操作**。在工单列表按 Tab 选中工单，按 Enter 打开。焦点先停在「关闭」。按 Tab 移到时间线或回执，按空格展开。按 Esc 返回列表，工单保持原状态。若焦点停在「批准完成」时其他窗口已验收，焦点会移到「关闭」。
+**[v0.9.0 及更新版本](../README.zh-CN.md#先跑一张真实工单)的键盘验收操作**。在工单列表按 Tab 选中工单，按 Enter 打开。焦点先停在「关闭」。按 Tab 移到时间线或回执，按空格展开。按 Esc 返回列表，工单保持原状态。若焦点停在「批准完成」时其他窗口已验收，焦点会移到「关闭」。
 
 **重新派发前**，核对员工、工具和预计调用次数。「重新编辑」确认后会创建新工单，从头执行。若要带着修改意见交回原团队，请在待验收的工单上点「退回修改」。
 

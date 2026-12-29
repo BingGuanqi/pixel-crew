@@ -2,7 +2,7 @@
 
 **Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
-[中文说明](README.zh-CN.md) · [Download v0.8.0 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文说明](README.zh-CN.md) · [Download v0.9.0 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
 Run Codex CLI, Claude Code and compatible HTTP models side by side. A department lead assigns the work and checks each delivery. You can approve it or send it back with instructions.
 
@@ -50,9 +50,9 @@ The team made the requested edit. The manifest alone cannot prove a successful r
 | What do you want to do? | Start here |
 | --- | --- |
 | Approve a local job | [Open the office](#quick-start) with Node.js 24. No model needed. |
-| Connect a local model | [Choose a port and test in the editor](docs/setup.md#local-chat) with the main source ZIP. |
+| Connect a local model | [Choose a port and test in the editor](docs/setup.md#local-chat) without editing a configuration file. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
-| Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
+| Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) and open it in a browser. |
 
 ## Quick start
@@ -61,7 +61,7 @@ Install **Node.js 24**. Your first snapshot works offline without a model, accou
 
 | Download | What happens when you start |
 | --- | --- |
-| [Desktop ZIP · v0.8.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
+| [Desktop ZIP · v0.9.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
 | [Source ZIP · main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) | The **Code → Download ZIP** option. Each extracted folder has its own `.data/`. Back it up before deleting the folder. |
 
 **Either ZIP** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The launcher opens the local URL in your browser. No npm install or build step.
@@ -71,7 +71,7 @@ The scripts are unsigned. If blocked, review the files. To start manually from a
 **Start from a terminal with internet access** · The URL may need a connection again on restart. For offline use, download the desktop ZIP while connected.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew.tgz
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew.tgz
 ```
 
 **Windows** · In Command Prompt or PowerShell, use `npx.cmd` in place of `npx`. Open `%USERPROFILE%\.pixel-crew` in File Explorer to find your office data.
@@ -80,9 +80,11 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 1. If the browser didn’t open, visit the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
 2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
-3. For the bundled project, check the report against the [v0.8.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.8.0/package.json). Look for `pixel-crew · 0.8.0` and the scripts `start` and `test`, then click **Approve**.
+3. For the bundled project, check the report against the [v0.9.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.9.0/package.json). Look for `pixel-crew · 0.9.0` and the scripts `start` and `test`, then click **Approve**.
 
-**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.8.0)
+**Upgrading?** Stop the old office, back up your data directory and extract the new ZIP into a fresh folder. Keep the same account and data options. [Check your data location](docs/setup.md#find-your-data).
+
+**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.9.0)
 
 **Need help offline?** Open `START-HERE.html` in the extracted folder, or choose **Offline guide** in Settings. The ZIP includes screenshots, replays and setup notes under `office/docs/`. The CLI package keeps the text and links to the media on GitHub.
 
@@ -104,12 +106,12 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)
 
-**Which step failed?** [Inspect a single attempt and draft a QA review](docs/actions.md#inspect-one-attempt) in the main source ZIP. See why a failed run can have zero failed test steps.
+**Which step failed?** [Inspect a single attempt and draft a QA review](docs/actions.md#inspect-one-attempt) in v0.9.0. See why a failed run can have zero failed test steps.
 
 ## What changed since you approved the project?
 

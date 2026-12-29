@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -15,6 +16,67 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+
+// Keep simulated model traffic in this test process. A packaged office has
+// to perform discovery, a fresh challenge and persistence through the real UI.
+async function checkLocalRoute(page, previousPort) {
+  await page.click("nav [data-a=view0]");
+  await page.click("[data-a=personstaff-0]");
+  await page.click("[data-a=editstaff-0]");
+  if (previousPort) {
+    assert.equal(await page.inputValue("[name=provider]"), "local");
+    assert.equal(await page.inputValue("[name=port]"), previousPort);
+    assert.equal(await page.inputValue("[name=model]"), "package-test");
+    await page.waitForSelector("#routeState.ok");
+    await page.click("#editor [data-a=close]");
+    await page.click("[data-a=personstaff-0]");
+    await page.click("[data-a=assignstaff-0]");
+    assert.equal(await page.inputValue("#picks select"), "staff-0");
+    assert.match(await page.innerText(".routeCard"), /package-test/);
+    await page.waitForSelector(".routeCard small.ok");
+    await page.click("#dispatch [data-a=close]");
+    return previousPort;
+  }
+  const requests = [];
+  const fixture = createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    requests.push([req.method, req.url]);
+    assert.equal(req.headers.authorization, undefined);
+    if (req.method === "GET")
+      return res.end(JSON.stringify({ data: [{ id: "package-test" }] }));
+    const { model, messages } = JSON.parse(raw);
+    assert.equal(model, "package-test");
+    const text = messages[0].content.match(/PC-[a-f0-9]{10}/)?.[0];
+    assert(text);
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ text }) } }],
+      }),
+    );
+  });
+  fixture.listen(0, "127.0.0.1");
+  await once(fixture, "listening");
+  const localPort = String(fixture.address().port);
+  try {
+    await page.selectOption("[name=provider]", "local");
+    await page.fill("[name=port]", localPort);
+    await page.click("#loadModels");
+    await page.selectOption("#localChoice", "package-test");
+    await page.click("#probe");
+    await page.waitForSelector("#routeState.ok");
+    await page.click("#editor button[type=submit]");
+    await page.waitForSelector("dialog", { state: "hidden" });
+    assert.deepEqual(requests, [
+      ["GET", "/v1/models"],
+      ["POST", "/v1/chat/completions"],
+    ]);
+    return localPort;
+  } finally {
+    fixture.closeAllConnections();
+    fixture.close();
+  }
+}
 
 const win = process.platform === "win32";
 const python = win ? "python" : "python3";
@@ -147,11 +209,22 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      const summary = guide.locator("main:visible summary").first();
+      const summary = guide.locator("main:visible .localSetup summary");
       await summary.press("Enter");
       assert.equal(
         await guide.locator("main:visible details[open]").count(),
         1,
+      );
+      assert.match(await guide.innerText("main:visible .localSetup"), /11434/);
+      await guide.locator("main:visible .runSetup summary").press("Enter");
+      assert.equal(
+        await guide.innerText("main:visible .runSetup .cmd"),
+        "node office/cli.mjs --github BingGuanqi/pixel-crew --open",
+      );
+      assert(
+        await guide.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
       );
       await guide.locator("header a:visible").click();
     }
@@ -172,7 +245,7 @@ try {
     runs.push({ locale: "en-US", folder: source });
   }
   const hook = pathToFileURL(resolve("tools/desktop/opener.mjs")).href;
-  let approved;
+  let approved, checkedPort;
   for (const { locale, folder } of runs) {
     const fromSource = folder !== dir;
     const [cmd, ...args] = win
@@ -247,6 +320,14 @@ try {
         await page.click("[data-a=rundaily]");
         await page.click("[data-a=accept]");
         await page.waitForSelector("dialog", { state: "hidden" });
+      }
+      if (verifyVersion && !fromSource) {
+        checkedPort = await checkLocalRoute(page, checkedPort);
+        console.log(
+          "Local chat fixture",
+          locale,
+          approved ? "restored" : "checked and saved",
+        );
       }
       const { jobs } = await (await fetch(url + "/api")).json();
       assert.equal(jobs.length, 1);

@@ -313,6 +313,35 @@
         已指定自己的项目时，请对照该项目的
         package.json。顶栏齿轮面板底部显示办公室自身的版本。
       </aside>
+      <h2>下一张工单</h2>
+      <details class="localSetup">
+        <summary>给一名员工接入本机模型</summary>
+        <p>
+          先启动可信、免密钥的 Chat Completions
+          服务。返回「总经理室」，点一名员工，进入「配置」，选择「本机模型 ·
+          Chat」。地址为
+          <code>http://127.0.0.1:11434/v1</code> 时，只填端口
+          <code>11434</code>。点「读取模型列表」或手填模型 ID。
+        </p>
+        <p>
+          点「实测此模型」发送随机码。核对通过后保存，再点该员工，选择「派任务」。先检查目标、技能和工具。网关可能将数据转发到外部，调用可能产生费用。
+        </p>
+      </details>
+      <details class="runSetup">
+        <summary>查看 GitHub 构建失败在哪一步</summary>
+        <p>
+          联网后，从桌面版解压目录执行以下命令。源码版将
+          <code>office/cli.mjs</code> 换成
+          <code>cli.mjs</code>。可以换成自己的公开仓库。
+        </p>
+        <code class="cmd"
+          >node office/cli.mjs --github BingGuanqi/pixel-crew --open</code
+        >
+        <p>
+          在「自动化」里选择构建，点「查看作业」。读取公开状态无需模型。未记录步骤时，请到
+          GitHub 查看原始记录。
+        </p>
+      </details>
       <h2>遇到问题？</h2>
       <details>
         <summary>找不到 Node.js，或端口已被占用</summary>
@@ -413,6 +442,40 @@
         If you selected your own project, compare the snapshot with its
         package.json. The gear panel shows the office version at the bottom.
       </aside>
+      <h2>Choose your next job</h2>
+      <details class="localSetup">
+        <summary>Connect one agent to a local model</summary>
+        <p>
+          Start a trusted, keyless Chat Completions service. Return to
+          <strong>Office</strong>, click a desk, open
+          <strong>Settings</strong> and choose <strong>Local chat</strong>. For
+          <code>http://127.0.0.1:11434/v1</code> enter just the port
+          <code>11434</code>. Click <strong>List models</strong> or type a model
+          ID.
+        </p>
+        <p>
+          Use <strong>Test model</strong> to send a random challenge. After it
+          passes, save the employee, reopen their desk and click
+          <strong>Assign</strong>. Check the goal, skills and tools first. A
+          gateway may forward data upstream and charge for requests.
+        </p>
+      </details>
+      <details class="runSetup">
+        <summary>Find the step that failed on GitHub</summary>
+        <p>
+          Go online and run this from the extracted desktop ZIP. In a source
+          checkout, replace <code>office/cli.mjs</code> with
+          <code>cli.mjs</code>. You can substitute your own public repository.
+        </p>
+        <code class="cmd"
+          >node office/cli.mjs --github BingGuanqi/pixel-crew --open</code
+        >
+        <p>
+          In <strong>Plans</strong>, open a run and click
+          <strong>Inspect jobs</strong>. No model is needed to read public
+          results. If there are no steps, open the original record on GitHub.
+        </p>
+      </details>
       <h2>Need help?</h2>
       <details>
         <summary>Node is missing or the port is busy</summary>
