@@ -3297,6 +3297,17 @@ dialog:has(.alreadySent:not([hidden]))
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+#reviewInputs.warn span,
+.routeHead .warn,
+.probeBox .warn {
+  color: #92400e;
+}
+#reviewInputs.warn span {
+  background: #fff1d6;
+  border-radius: 5px;
+  padding: 2px 5px;
+  white-space: normal;
+}
 #reviewInputs:hover {
   color: #2e158a;
 }

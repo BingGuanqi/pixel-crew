@@ -63,6 +63,10 @@ One solo dispatch uses one model call. A department of two reviewers plus one le
 
 ### Check before dispatch
 
+**Missing CLI?** In v0.21.0, the office checks for the Codex and Claude executables when loading the provider list. A missing command appears next to **Dispatch**. Select that warning, then **Change model**. Choose a configured provider or **Set up local chat** if you already run a compatible service. **Apply to job** keeps the draft and leaves staff defaults alone.
+
+The file check runs no commands and sends no model requests. It cannot confirm sign-in or model access. If you install a CLI or change PATH, restart Pixel Crew in that terminal and choose **Test model**. Older checks show past results. The warning does not block dispatch.
+
 In [v0.8.0 or newer](../README.md#quick-start), open **Inputs** on a model card. You can see each employee’s skills and whose tool receipts they may receive. For example, a department lead can review both workers’ receipts. The workers each see their own receipts and the lead’s. The preview lists sources, not the future results. Tools read fresh data when a job runs.
 
 Use **Test model** without leaving your draft. Each test sends a random code through one provider and model combination, with no goal, staff instructions, skills or receipts. An exact match records the time of the check. Testing can incur a separate charge. You can still change employees or cancel. In v0.7.2, test from the employee editor before opening a draft.
@@ -206,6 +210,10 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 | [![已验收脚本名和预计调用次数](brief-draft.png)](brief-draft.png) | [![两行交接说明和待核实事项](brief-result.png)](brief-result.png) |
 
 ## 第一张模型工单
+
+**提示「未找到 codex」或「未找到 claude」时**，点「确认派发」旁的提示，选择「本单换模型」。可以选已配置的通道，或在已有兼容服务时点「配置本机模型」。点「应用到本单」保留草稿，员工默认设置不变。
+
+从 v0.21.0 起，办公室加载通道列表时检查命令文件，不运行命令，不调用模型。此检查无法确认登录状态和模型权限。安装命令或修改 PATH 后，在对应终端重启办公室，再点「实测此模型」。历史实测只代表当时的结果，缺失提示不会阻止派单。
 
 先[启动办公室](../README.zh-CN.md#先跑一张真实工单)。在「员工管理」中选择一名员工，点「配置」。每位员工可以单独选模型。
 

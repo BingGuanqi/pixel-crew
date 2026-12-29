@@ -150,6 +150,9 @@ test("Local chat from discovery through isolated check, restart, project receipt
   await page.fill("[name=instructions]", "local instructions");
   // Only the isolated store is on PATH. Neither CLI should run on the host.
   await page.selectOption("[name=provider]", "claude");
+  assert.match(await page.innerText("#routeState"), /claude not found/);
+  assert.equal(await page.innerText("#routeState code"), "claude --version");
+  assert.ok(await page.isVisible("#editor .tryLocal"));
   await page.click("#probe");
   await page.waitForSelector("#routeState.no");
   assert.equal(await page.innerText("#routeState code"), "claude --version");
@@ -382,6 +385,15 @@ test("Snapshot draft sends only the edited goal and employee context to one loca
   const draft = p.locator("#dispatch textarea");
   assert.match(await draft.inputValue(), /^全部脚本名/);
   await draft.fill("Use only the approved name start.");
+  assert.match(await p.innerText("#reviewInputs.warn"), /未找到 codex/);
+  assert.equal(await p.innerText(".routeHint code"), "codex --version");
+  await p.click(".changeModel");
+  await p.click("#orderModel .tryLocal");
+  assert.equal(await p.inputValue("[name=provider]"), "local");
+  await p.click("#dismissModel");
+  assert.equal(await draft.inputValue(), "Use only the approved name start.");
+  assert.deepEqual((await api()).checks, before.checks);
+  assert.equal((await api()).jobs.length, before.jobs.length);
   await p.click(".probeRoute");
   await p.waitForSelector(".routeCard small.no");
   assert.equal(await p.innerText(".routeHint code"), "codex --version");
@@ -394,6 +406,8 @@ test("Snapshot draft sends only the edited goal and employee context to one loca
   await p.fill("[name=port]", port);
   await p.fill("[name=model]", "small");
   await p.click("#orderModel .primary");
+  assert.equal(await p.locator("#reviewInputs.warn").count(), 0);
+  assert.match(await p.innerText("#reviewInputs"), /核对模型与输入/);
   assert.deepEqual(prompts, []);
   await p.click("#dispatch .primary");
   await p.waitForSelector("[data-a=accept]");

@@ -5,9 +5,38 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { discover, publicCatalog } from "../lib/staff.mjs";
+import { cliMissing, discover, publicCatalog } from "../lib/staff.mjs";
 import processes, { spawn } from "node:child_process";
 import { syncBuiltinESMExports } from "node:module";
+import { delimiter, dirname, join } from "node:path";
+import { existsSync } from "node:fs";
+
+test("CLI discovery checks files without running a command or publishing paths", (t) => {
+  const dir = mkdtempSync(tmpdir() + "/missing cli ");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const env = { PATH: dir };
+  assert.equal(cliMissing("chat", env), undefined);
+  assert.equal(cliMissing("codex", env), "codex");
+  assert.equal(cliMissing("claude", env), "claude");
+  assert.equal(cliMissing("codex", { PATH: "." }), undefined);
+  const marker = join(dir, "ran");
+  const cmd = join(dir, process.platform === "win32" ? "codex.exe" : "codex");
+  writeFileSync(cmd, `#!/bin/sh\necho ran > "${marker}"\n`, { mode: 0o755 });
+  assert.equal(
+    cliMissing("codex", { PATH: dirname(process.execPath) + delimiter + dir }),
+    undefined,
+  );
+  assert.equal(
+    cliMissing("codex", { ...env, CREW_CLI: process.execPath }),
+    undefined,
+  );
+  assert.equal(
+    cliMissing("codex", { ...env, CREW_CLI: join(dir, "not here") }),
+    "CREW_CLI",
+  );
+  assert.equal(cliMissing("claude", { ...env, CREW_CLI: cmd }), "claude");
+  assert.equal(existsSync(marker), false);
+});
 import { probe } from "../lib/probes.mjs";
 
 test(
@@ -234,6 +263,9 @@ test(
     await page.check("#useTools");
     // One person can leave and rejoin a shared group without a probe or dispatch.
     const shared = cards.filter({ hasText: "Codex CLI" });
+    assert.match(await shared.innerText(), /未找到 CREW_CLI/);
+    assert.doesNotMatch(await shared.innerText(), /unavailable-cli/);
+    assert.match(await page.innerText("#reviewInputs"), /CREW_CLI/);
     await shared.locator(".changeModel").click();
     await page.selectOption("[name=targetId]", "staff-1");
     await page.selectOption("[name=provider]", target.id);

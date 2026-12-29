@@ -288,6 +288,25 @@ function retryNote(retry) {
       : "（上次重试原因为 HTTP " + retry.status + "）")
   );
 }
+function missingCommand(id, check) {
+  const provider = channel(id);
+  if (!provider?.missing) return "";
+  // A newer model response is better evidence than the catalog snapshot.
+  if (check?.time >= provider.checkedAt && !launchFailure(check)) return "";
+  return provider.missing;
+}
+function missingLabel(command) {
+  return english ? `${command} not found` : `未找到 ${command}`;
+}
+function commandTip(command) {
+  if (command === "CREW_CLI")
+    return english
+      ? "Check the executable set by CREW_CLI, then restart Pixel Crew and test again."
+      : "请检查 CREW_CLI 指向的程序能否运行，重启办公室后再实测。";
+  return english
+    ? `Run ${command} --version in the launch terminal. Check installation and PATH, then restart Pixel Crew and test again.`
+    : `在启动办公室的终端运行 ${command} --version。检查安装和 PATH，重启办公室后再实测。`;
+}
 function launchFailure(check) {
   return !check?.ok && /^无法启动 (codex|claude|CREW_CLI)$/.test(check?.info);
 }
@@ -302,16 +321,7 @@ function renderLaunchTip(node, text) {
   node.append(code, end);
 }
 function checkHint(check, provider) {
-  if (launchFailure(check)) {
-    if (check.info === "无法启动 CREW_CLI")
-      return english
-        ? "Check the executable set by CREW_CLI, then restart Pixel Crew and test again."
-        : "请检查 CREW_CLI 指向的程序能否运行，重启办公室后再实测。";
-    const command = check.info === "无法启动 claude" ? "claude" : "codex";
-    return english
-      ? `Run ${command} --version in the launch terminal. If it fails, check installation and PATH. Restart Pixel Crew and test again.`
-      : `在启动办公室的终端运行 ${command} --version。若失败，检查安装和 PATH。重启办公室后再实测。`;
-  }
+  if (launchFailure(check)) return commandTip(check.info.split(" ")[1]);
   // A retry describes an earlier attempt. Prefer the final HTTP or CLI diagnostic.
   const reason = (check.info || "").replace(/^退出码 \d+ · /, "");
   const http = Number(reason.match(/^(?:HTTP )?(\d{3})$/)?.[1]);
@@ -3962,8 +3972,10 @@ function bindModel(form, person, temporary = false) {
       model.startsWith("-") ? tr("模型 ID 无效，请检查开头字符。") : "",
     );
     const result = modelCheck(id, model);
-    tryLocal.hidden = !launchFailure(result);
+    const missing = missingCommand(id, result);
+    tryLocal.hidden = !missing && !launchFailure(result);
     status.textContent =
+      (missing && !launchFailure(result) ? missingLabel(missing) + " · " : "") +
       checkLabel(id, model) +
       (result && !result.ok && tryLocal.hidden
         ? " · " + checkHint(result, id)
@@ -3971,10 +3983,20 @@ function bindModel(form, person, temporary = false) {
     if (!tryLocal.hidden) {
       const tip = document.createElement("span");
       tip.className = "launchTip";
-      renderLaunchTip(tip, checkHint(result, id));
+      renderLaunchTip(
+        tip,
+        missing ? commandTip(missing) : checkHint(result, id),
+      );
       status.append(tip);
     }
-    status.className = result ? (result.ok ? "ok" : "no") : "";
+    status.className =
+      missing && !launchFailure(result)
+        ? "warn"
+        : result
+          ? result.ok
+            ? "ok"
+            : "no"
+          : "";
     test.disabled =
       !id || model.startsWith("-") || (!model && fields.model.required);
   }
@@ -4570,12 +4592,20 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       return route ? { ...a, ...route, route } : a;
     });
   const reviewInputs = $("#reviewInputs");
+  const label = reviewInputs.querySelector("span");
+  const defaultLabel = label.textContent;
   reviewInputs.onclick = () => {
     for (const panel of routeList.querySelectorAll(".routeCard details"))
       panel.open = true;
-    const estimate = $("#estimate");
-    estimate.focus({ preventScroll: true });
-    estimate.scrollIntoView({ block: "start" });
+    const index = currentRoutes.findIndex((group) =>
+      missingCommand(group.provider, modelCheck(group.provider, group.model)),
+    );
+    const target =
+      index > 0
+        ? routeList.children[index].querySelector(".changeModel")
+        : $("#estimate");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: index > 0 ? "center" : "start" });
   };
   const routeList = $("#route"),
     submit = $("#dispatch .primary");
@@ -4586,12 +4616,15 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
     canSend = false;
   function refreshChecks() {
     submit.disabled = !!testing || !canSend;
+    const missingCommands = new Set();
     currentRoutes.forEach((g, i) => {
       const card = routeList.children[i];
       const status = card.querySelector('[role="status"]');
       const button = card.querySelector(".probeRoute");
       const available = channel(g.provider);
       const check = modelCheck(g.provider, g.model);
+      const missing = missingCommand(g.provider, check);
+      if (missing) missingCommands.add(missing);
       const pending = testing === g.key;
       const error = failedCheck?.key === g.key ? failedCheck.message : "";
       status.textContent = !available
@@ -4610,14 +4643,33 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       button.disabled = !available || !!testing;
       card.querySelector(".changeModel").disabled = !!testing;
       const hint = card.querySelector(".routeHint");
-      hint.hidden = !available || pending || !check || check.ok || !!error;
-      if (!hint.hidden) {
+      const warn = missing && !pending && !error && !launchFailure(check);
+      hint.hidden =
+        !warn && (!available || pending || !check || check.ok || !!error);
+      if (warn) {
+        status.textContent =
+          missingLabel(missing) + " · " + checkLabel(g.provider, g.model);
+        status.className = "warn";
+        hint.classList.add("launchTip");
+        renderLaunchTip(hint, commandTip(missing));
+      } else if (!hint.hidden) {
         const advice = checkHint(check, g.provider);
         hint.classList.toggle("launchTip", launchFailure(check));
         if (launchFailure(check)) renderLaunchTip(hint, advice);
         else hint.textContent = advice;
       }
     });
+    reviewInputs.classList.toggle("warn", missingCommands.size > 0);
+    label.textContent =
+      missingCommands.size === 0
+        ? defaultLabel
+        : missingCommands.size === 1
+          ? missingLabel([...missingCommands][0]) + " ↓"
+          : english
+            ? "Missing CLIs ↓"
+            : "缺少多个命令 ↓";
+    if (missingCommands.size) reviewInputs.title = defaultLabel;
+    else reviewInputs.removeAttribute("title");
   }
   async function testRoute(group, button) {
     if (testing || button.disabled) return;
