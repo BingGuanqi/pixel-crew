@@ -26,7 +26,23 @@ jobs:
       - run: npm ci
       - if: runner.os == 'Linux'
         run: npx playwright install-deps chromium
-      - run: npx playwright install --only-shell chromium
+      - name: Install Chromium for browser tests
+        shell: bash
+        run: |
+          log=$(mktemp)
+          if npx playwright install --only-shell chromium 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          # These tests do not record video. Require a working browser even
+          # when Playwright times out fetching its optional recorder.
+          grep -Eq 'ffmpeg.*timed out' "$log" || exit 1
+          grep -Fq 'Failed to download FFmpeg (' "$log" || exit 1
+          node --input-type=module -e '
+            import { chromium } from "playwright";
+            const browser = await chromium.launch();
+            await browser.close();
+          '
+          echo "::warning::FFmpeg download timed out. Chromium started successfully. Running all tests."
       - run: npm test
       - if: github.event_name != 'release'
         run: node tools/desktop/check.mjs
