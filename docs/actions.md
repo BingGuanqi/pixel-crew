@@ -1,6 +1,6 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
@@ -15,6 +15,43 @@ Windows started first. Ubuntu joined at 16 s and macOS at 24 s. From 16 s throug
 - A run URL opens the most recent attempt. A link ending in `/attempts/1` opens the first one. Compare [the cancelled job in attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1) with [the passing retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2).
 - A direct check reads the run, then up to 100 jobs from that attempt. Only finished jobs with both timestamps count. Skipped jobs are excluded. Check the timed count before drawing conclusions. **Check latest runs** returns to repository mode, where you can filter by branch or save a PNG.
 - **Preview anonymous Markdown** shows relative times in chart order. Check the table before copying. The board leaves out names, IDs and links and never posts anything. To copy fresh data after a failed refresh, retry the check first.
+
+## Review a package in a pull request
+
+See which scripts or dependencies a PR would change, even when their names stay the same. Pixel Crew writes a job summary on GitHub. No local office, model, project install or PR comment is needed.
+
+**[Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · [Source diff](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · The dependency `lucide-static` went from `^1.96.0` to `1.96.0`. The version and file list of Pixel Crew also changed. Only one declaration counts.
+
+| Section | Added | Changed | Removed |
+| --- | ---: | ---: | ---: |
+| `scripts` | 0 | 0 | 0 |
+| `dependencies` | 0 | 1 | 0 |
+| `devDependencies` | 0 | 0 | 0 |
+
+Save the workflow below as `.github/workflows/package-review.yml`. Open a PR that changes the root `package.json`. In **Actions → Review package changes**, open the run and scroll to the job summary. It compares the PR base commit with GitHub’s proposed merge.
+
+```yaml
+name: Review package changes
+on:
+  pull_request:
+    paths: ['package.json']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+```
+
+- **Names are off by default.** Add `with: { names: 'true' }` under the Pixel Crew step to show up to 24 short names, as in the linked run. Check that you can share them with workflow readers. The action omits commands and dependency values.
+- **One package at a time.** To review `apps/web/package.json`, set both the path filter and the action’s `manifest` input to that path. A new or deleted file counts all its declarations. A move across sections counts as a removal and an addition. Lockfiles and installed versions are outside this check.
+- **Use the counts.** Give the step `id: review` to read `steps.review.outputs.total`, `added`, `changed` and `removed`. A change alone does not fail the job. A missing commit, a file absent from both revisions, invalid input or a manifest over 1 MiB fails the check.
+- **Compare two revisions.** Supply full commit SHAs as `base` and `head`. Both commits must be in the checkout. [Inspect the pinned code](https://github.com/BingGuanqi/pixel-crew/blob/51b0e02ccbeed9cb666dc5804da8efd929d5ba2a/tools/manifest-action.mjs) · [See the working example](https://github.com/BingGuanqi/pixel-crew/blob/2d7ea3538f3fde3b9bdf0f0fdea088d573f39be0/.github/workflows/manifest.yml).
 
 ## Check a repository
 
@@ -89,7 +126,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
@@ -104,6 +141,43 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 - 普通运行链接打开最新批次，以 `/attempts/1` 结尾的链接固定查看首次尝试。可对照[首次被取消的任务](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1)与[重跑通过的记录](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2)。
 - 看板先查指定运行，再查该批次的前 100 个任务。只统计已结束且起止时间完整的任务，已跳过的任务不计入。先核对时间线右上角的覆盖数。点「查看最近运行」可回到仓库模式，筛选分支或保存 PNG。
 - 「预览匿名 Markdown」按图中顺序展示相对时间，省略名称、编号原值和链接。核对表格后再复制，看板不会自动发布。刷新失败时请先重新查询。
+
+### 在 PR 里看清单变化
+
+想知道一个 PR 改了哪些启动脚本或依赖，可以直接看 GitHub 运行摘要。整个过程无需运行本地办公室、调用模型或安装项目依赖，也不会自动评论。
+
+**[真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · [原始差异](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · `lucide-static` 的名称没变，版本从 `^1.96.0` 改成了 `1.96.0`。Pixel Crew 自身的版本号和打包文件列表也有变化，但只有这一项属于对比范围。
+
+| 分组 | 新增 | 修改 | 删除 |
+| --- | ---: | ---: | ---: |
+| `scripts` | 0 | 0 | 0 |
+| `dependencies` | 0 | 1 | 0 |
+| `devDependencies` | 0 | 0 | 0 |
+
+把下面的内容保存为 `.github/workflows/package-review.yml`。提交一个修改根目录 `package.json` 的 PR，在 **Actions → Review package changes** 打开对应运行，向下查看作业摘要。比较的是 PR 的基线提交和 GitHub 生成的预合并结果。
+
+```yaml
+name: Review package changes
+on:
+  pull_request:
+    paths: ['package.json']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: BingGuanqi/pixel-crew@51b0e02ccbeed9cb666dc5804da8efd929d5ba2a
+```
+
+- **默认只列数量。** 在 Pixel Crew 步骤下加 `with: { names: 'true' }`，即可像上面的真实运行一样，展示最多 24 个短名称。请确认名称可以向工作流读者公开。脚本正文和依赖值不会出现在报告里。
+- **每次比较一个包。** 子项目需要同时修改路径过滤条件和 `manifest` 输入，例如 `apps/web/package.json`。整份清单新增或删除时，计入其中的全部声明。跨组移动计为一次删除和一次新增。对比不涉及锁文件或实际安装版本。
+- **继续使用统计结果。** 给步骤设置 `id: review`，后续即可读取 `steps.review.outputs.total` 和同级的 `added`、`changed`、`removed`。有变化仍可通过检查。提交缺失、两边都找不到清单、输入无效或清单超过 1 MiB 时，检查会失败。
+- **指定两个版本。** 通过 `base` 和 `head` 传入完整提交 SHA，本地检出必须包含这两次提交。[查看固定版本源码](https://github.com/BingGuanqi/pixel-crew/blob/51b0e02ccbeed9cb666dc5804da8efd929d5ba2a/tools/manifest-action.mjs) · [查看运行实例配置](https://github.com/BingGuanqi/pixel-crew/blob/2d7ea3538f3fde3b9bdf0f0fdea088d573f39be0/.github/workflows/manifest.yml)。
 
 ### 查看仓库
 
