@@ -433,6 +433,94 @@
         display: block;
         font-size: clamp(16px, 2.1vw, 22px);
       }
+      .limits {
+        margin-top: 3px;
+        color: #625e7c;
+        font-size: 13px;
+      }
+      .coverage .metrics {
+        margin: 10px 0;
+      }
+      .coverage .metrics span:before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        margin-right: 5px;
+      }
+      .phase1,
+      .coverage .metrics div:first-child span:before {
+        background: #7152d3;
+      }
+      .phase2,
+      .coverage .metrics div:nth-child(2) span:before {
+        background: #118668;
+      }
+      .phase0,
+      .coverage .metrics div:last-child span:before {
+        background: repeating-linear-gradient(
+          -45deg,
+          #ffedc9 0 4px,
+          #d7913a 4px 6px
+        );
+      }
+      .phaseStrip {
+        display: flex;
+        height: 18px;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .phaseStrip span {
+        flex-shrink: 0;
+      }
+      .phaseStrip .selected {
+        box-shadow: inset 0 0 0 2px #974f0c;
+        border-radius: 3px;
+      }
+      .gapPanel {
+        margin: 12px 0 4px;
+        padding: 10px 12px;
+        background: #fffbf1;
+        border: 1px solid #f3dbb0;
+        border-radius: 10px;
+        color: #77430c;
+        overflow-wrap: anywhere;
+      }
+      .gapControls,
+      .gapBounds > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 10px;
+        flex-wrap: wrap;
+      }
+      .gapControls select {
+        font-size: 13px;
+        color: #734007;
+        border-color: #dfc39b;
+        padding: 6px 9px;
+      }
+      .gapBounds {
+        margin: 8px 0;
+        font-size: 13px;
+      }
+      .gapBounds > div {
+        justify-content: flex-start;
+        padding: 3px 0;
+      }
+      .gapBounds span {
+        min-width: 115px;
+        font-variant-numeric: tabular-nums;
+      }
+      .details .gapBounds a {
+        margin: 0;
+        min-width: 0;
+      }
+      .gapNote {
+        font-size: 12px;
+        line-height: 1.55;
+      }
       .lane {
         display: grid;
         align-items: center;

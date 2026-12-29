@@ -47,39 +47,3 @@ export function validJobs(run, result) {
     )
   );
 }
-
-// Use only closed spans. A cancellation may include runner allocation
-// time. The chart describes API timestamps, never billable runner time.
-export function jobSpans(jobs) {
-  const lanes = [];
-  const events = [];
-  for (const job of jobs) {
-    if (job.status !== "completed" || job.conclusion === "skipped") continue;
-    const start = Date.parse(job.started_at),
-      end = Date.parse(job.completed_at);
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start)
-      continue;
-    lanes.push({ job, start, end, length: end - start });
-    events.push([start, 1], [end, -1]);
-  }
-  if (!lanes.length) return null;
-  lanes.sort(
-    (a, b) => a.start - b.start || b.length - a.length || a.job.id - b.job.id,
-  );
-  const start = lanes[0].start;
-  let previous = start,
-    active = 0,
-    overlap = 0;
-  for (const [time, delta] of events.sort((a, b) => a[0] - b[0])) {
-    if (active >= 2) overlap += time - previous;
-    active += delta;
-    previous = time;
-  }
-  return {
-    start,
-    elapsed: previous - start,
-    overlap,
-    longest: Math.max(...lanes.map((x) => x.length)),
-    lanes,
-  };
-}

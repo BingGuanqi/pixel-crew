@@ -7,6 +7,116 @@ function jobLink(repo, run, job, cls) {
   return a;
 }
 
+function metricsFor(items, seconds) {
+  const metrics = make("div", "metrics");
+  for (const [label, ms] of items) {
+    const stat = make("div");
+    stat.append(make("span", "", label), make("b", "", seconds(ms)));
+    metrics.append(stat);
+  }
+  return metrics;
+}
+
+function coverage(repo, run, spans, seconds) {
+  const { elapsed, start, phases, solo, overlap, gap, gaps, lanes, longest } =
+    spans;
+  const area = make("div", "coverage");
+  area.append(
+    make(
+      "div",
+      "limits",
+      tr("Window ", "时间跨度 ") +
+        seconds(elapsed) +
+        "  ·  " +
+        tr("Longest job ", "最长单项 ") +
+        seconds(longest),
+    ),
+  );
+  const metrics = metricsFor(
+    [
+      [tr("One job", "单项运行"), solo],
+      [tr("2+ jobs", "并行运行"), overlap],
+      [tr("Gaps", "计时空档"), gap],
+    ],
+    seconds,
+  );
+  area.append(metrics);
+  if (!elapsed) return area;
+  const strip = make("div", "phaseStrip");
+  strip.setAttribute("aria-hidden", "true");
+  for (const phase of phases) {
+    const mark = make("span", "phase" + phase.level);
+    mark.style.width = ((phase.end - phase.start) / elapsed) * 100 + "%";
+    strip.append(mark);
+  }
+  area.append(strip);
+  if (!gaps.length) return area;
+
+  const panel = make("div", "gapPanel");
+  const controls = make("div", "gapControls");
+  const title = make("b");
+  const select = make("select");
+  select.setAttribute(
+    "aria-label",
+    tr("Inspect gap by duration", "按时长查看空档"),
+  );
+  gaps.forEach((item, i) => {
+    const option = make(
+      "option",
+      "",
+      i + 1 + " / " + gaps.length + " · " + seconds(item.length),
+    );
+    option.value = String(i);
+    select.append(option);
+  });
+  controls.append(title);
+  if (gaps.length > 1) controls.append(select);
+  const bounds = make("div", "gapBounds");
+  bounds.setAttribute("aria-live", "polite");
+  const choose = () => {
+    const index = Number(select.value),
+      item = gaps[index];
+    title.textContent =
+      (index === 0 ? tr("Longest gap", "最长空档") : tr("Gap", "计时空档")) +
+      " · " +
+      seconds(item.length);
+    for (const [i, phase] of phases.entries()) {
+      strip.children[i].classList.toggle(
+        "selected",
+        phase.level === 0 && phase.start - start === item.from,
+      );
+    }
+    bounds.replaceChildren();
+    for (const [which, at, text] of [
+      [item.before, item.from, tr("Ended", "结束")],
+      [item.after, item.to, tr("Started", "开始")],
+    ]) {
+      const row = make("div");
+      row.append(
+        make("span", "", text + " +" + seconds(at)),
+        jobLink(repo, run, lanes[which].job, ""),
+      );
+      bounds.append(row);
+    }
+  };
+  select.onchange = choose;
+  choose();
+  panel.append(
+    controls,
+    bounds,
+    make(
+      "div",
+      "gapNote",
+      tr(
+        "No timed job covers this interval. Open the adjacent job logs to investigate.",
+        "这段时间没有计时任务覆盖，点开前后任务的日志可进一步核对。",
+      ),
+    ),
+  );
+  area.append(panel);
+  return area;
+}
+
 function drawLanes(box, repo, run, result) {
   const spans = jobSpans(result.jobs);
   if (!spans) {
@@ -36,17 +146,20 @@ function drawLanes(box, repo, run, result) {
     ),
   );
   section.append(top);
-  const metrics = make("div", "metrics");
-  for (const [label, ms] of [
-    [tr("Window", "时间跨度"), elapsed],
-    [tr("Overlap", "重叠时间"), overlap],
-    [tr("Longest", "最长单项"), longest],
-  ]) {
-    const stat = make("div");
-    stat.append(make("span", "", label), make("b", "", seconds(ms)));
-    metrics.append(stat);
+  if (result.jobs.length === n) {
+    section.append(coverage(repo, run, spans, seconds));
+  } else {
+    section.append(
+      metricsFor(
+        [
+          [tr("Window", "时间跨度"), elapsed],
+          [tr("Overlap", "重叠时间"), overlap],
+          [tr("Longest", "最长单项"), longest],
+        ],
+        seconds,
+      ),
+    );
   }
-  section.append(metrics);
   const drawn = make("div", "tracks");
   const rest = make("details");
   if (lanes.length > 6)
@@ -119,13 +232,18 @@ function drawLanes(box, repo, run, result) {
         ),
       ),
     );
-  if (!problem && !busy) section.append(timelineMarkdown(spans, n));
+  if (!problem && !busy)
+    section.append(timelineMarkdown(spans, n, result.jobs.length === n));
   box.append(section);
 }
 
 // Give each lane an ordinal and use relative times only. No API strings,
 // absolute times, workflow IDs or links are copied into the Markdown.
-function timelineMarkdown({ start, elapsed, overlap, lanes }, total) {
+function timelineMarkdown(
+  { start, elapsed, overlap, lanes, solo, gap, gaps },
+  total,
+  complete,
+) {
   const sec = (ms) => ms / 1000 + tr(" s", " 秒");
   const lines = [
     tr(
@@ -163,6 +281,35 @@ function timelineMarkdown({ start, elapsed, overlap, lanes }, total) {
       "相对首项的开始时间。两项及以上重叠的时段只计一次，时长可能包含等待。",
     ),
   ];
+  if (complete) {
+    lines.push(
+      "",
+      tr("One job ", "单项运行 ") +
+        sec(solo) +
+        " · " +
+        tr("No timed job ", "计时空档 ") +
+        sec(gap),
+    );
+    if (gaps.length) {
+      const first = gaps[0];
+      lines.push(
+        "",
+        tr("Longest gap", "最长空档") +
+          " · " +
+          sec(first.length) +
+          " (" +
+          first.from / 1000 +
+          " → " +
+          sec(first.to) +
+          ") · " +
+          tr("Job ", "任务 ") +
+          (first.before + 1) +
+          " → " +
+          tr("Job ", "任务 ") +
+          (first.after + 1),
+      );
+    }
+  }
   if (lanes.length !== total)
     lines.push(
       "",

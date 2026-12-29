@@ -42,7 +42,10 @@ test("A job summary times one attempt and keeps names, logs, links and absolute 
     job(16, 0, 130000, { started_at: null }),
   ];
   const { markdown, outputs } = await read(data);
-  assert.equal(outputs, "timed=3\nwindow-ms=100000\noverlap-ms=64000\n");
+  assert.equal(
+    outputs,
+    "timed=3\nwindow-ms=100000\noverlap-ms=64000\nsolo-ms=36000\ngap-ms=0\n",
+  );
   assert.match(markdown, /3\/6 jobs timed/);
   const rows = markdown.split("\n").filter((line) => line.startsWith("| "));
   assert.equal(rows.length, 5);
@@ -79,7 +82,8 @@ test("Exclude idle gaps, tied finishes and missing pages from last-job claims", 
   assert.match(tie.markdown, /2<br>Pass .*█.*0.001 s/);
   const subset = await read([a, b], {}, 101);
   assert.match(subset.markdown, /Partial list.*2 of 101/);
-  assert.doesNotMatch(subset.markdown, /ran alone/);
+  assert.doesNotMatch(subset.markdown, /ran alone|Longest gap|No timed job/);
+  assert.match(subset.outputs, /solo-ms=\ngap-ms=\n$/);
 });
 
 test("Distinguish no data from a genuine zero-length job", async () => {
@@ -87,12 +91,18 @@ test("Distinguish no data from a genuine zero-length job", async () => {
     job(1, 4000, 2000),
     job(2, 0, 50, { completed_at: null }),
   ]);
-  assert.equal(missing.outputs, "timed=0\nwindow-ms=\noverlap-ms=\n");
+  assert.equal(
+    missing.outputs,
+    "timed=0\nwindow-ms=\noverlap-ms=\nsolo-ms=\ngap-ms=\n",
+  );
   assert.match(missing.markdown, /No completed job/);
   const instant = await read([
     job(1, 0, 0, { conclusion: "unexpected | status" }),
   ]);
-  assert.equal(instant.outputs, "timed=1\nwindow-ms=0\noverlap-ms=0\n");
+  assert.equal(
+    instant.outputs,
+    "timed=1\nwindow-ms=0\noverlap-ms=0\nsolo-ms=0\ngap-ms=0\n",
+  );
   assert.doesNotMatch(instant.markdown, /█|unexpected/);
 });
 
@@ -119,5 +129,37 @@ test("Reject a different attempt, mixed runs, duplicate jobs and invalid action 
   await assert.rejects(
     timeline(env, async () => new Response("", { status: 403 })),
     /Jobs unavailable/,
+  );
+});
+
+test("Show the gap between the actual boundary jobs and preserve the last job's duration", async () => {
+  const jobs = [
+    job(3, 300000, 412000),
+    job(2, 4000, 65000),
+    job(1, 0, 89000),
+    job(4, 434000, 440000, { status: "in_progress" }),
+  ];
+  const active = await read(jobs);
+  assert.match(
+    active.outputs,
+    /window-ms=412000\noverlap-ms=61000\nsolo-ms=140000\ngap-ms=211000/,
+  );
+  assert.match(
+    active.markdown,
+    /Longest gap · \*\*211 s\*\* \(89 → 300 s\) · Job 1 → Job 3/,
+  );
+  assert.match(active.markdown, /final \*\*112 s/);
+  assert.doesNotMatch(active.markdown, /https|local name|2026/);
+  const done = await read([...jobs.slice(0, 3), job(4, 434000, 440000)], {
+    INPUT_LINKS: "true",
+    INPUT_LANGUAGE: "zh",
+  });
+  assert.match(
+    done.outputs,
+    /window-ms=440000\noverlap-ms=61000\nsolo-ms=146000\ngap-ms=233000/,
+  );
+  assert.match(
+    done.markdown,
+    /最长空档 · \*\*211 秒\*\*.*任务 1.*job\/1\) → .*任务 3.*job\/3\)/,
   );
 });

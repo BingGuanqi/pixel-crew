@@ -1,4 +1,5 @@
-import { validJobs, jobSpans } from "../tools/actions/run.js";
+import { jobSpans } from "../public/job-spans.js";
+import { validJobs } from "../tools/actions/run.js";
 
 // Keep the chart narrow enough to fit next to the exact times in a summary.
 // Scale offsets before rounding so even a short job gets one cell.
@@ -26,10 +27,13 @@ function report(data, zh, link) {
   const { jobs, total_count: total } = data;
   const spans = jobSpans(jobs);
   const timed = spans?.lanes.length ?? 0;
+  const complete = jobs.length === total;
   const outputs = [
     "timed=" + timed,
     "window-ms=" + (spans?.elapsed ?? ""),
     "overlap-ms=" + (spans?.overlap ?? ""),
+    "solo-ms=" + (complete && spans ? spans.solo : ""),
+    "gap-ms=" + (complete && spans ? spans.gap : ""),
     "",
   ].join("\n");
   const lines = ["## Pixel Crew · " + tr("Job timeline", "任务时间线"), ""];
@@ -99,8 +103,40 @@ function report(data, zh, link) {
           " |",
       );
     });
+    if (complete) {
+      lines.push(
+        "",
+        tr("One job ", "单项运行 ") +
+          sec(spans.solo) +
+          " · " +
+          tr("No timed job ", "计时空档 ") +
+          sec(spans.gap),
+      );
+      const gap = spans.gaps[0];
+      if (gap) {
+        const range = gap.from / 1000 + " → " + sec(gap.to);
+        lines.push(
+          "",
+          tr("Longest gap", "最长空档") +
+            " · **" +
+            sec(gap.length) +
+            "** (" +
+            range +
+            ") · " +
+            label(gap.before) +
+            " → " +
+            label(gap.after) +
+            ".",
+          "",
+          tr(
+            "No timed job covers this interval. The timestamps alone cannot tell us why.",
+            "这段时间没有计时任务覆盖，仅凭时间戳无法判断原因。",
+          ),
+        );
+      }
+    }
     // If the final job started after the others ended, exclude the gap.
-    if (timed > 1 && jobs.length === total) {
+    if (timed > 1 && complete) {
       const [last, prior] = [...lanes].sort((a, b) => b.end - a.end);
       const alone = last.end - Math.max(last.start, prior.end);
       if (alone > 0)

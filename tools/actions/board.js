@@ -670,7 +670,7 @@ $("all").onclick = () => {
 $("branch").onchange = paint;
 $("example").onclick = () => {
   $("repo").value =
-    "https://github.com/BingGuanqi/pixel-crew/actions/runs/52478429547/attempts/1";
+    "https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1";
   check();
 };
 $("sample").onclick = () => {

@@ -1,9 +1,5 @@
-import {
-  jobSpans,
-  runTarget,
-  validJobs,
-  matchesRun,
-} from "../tools/actions/run.js";
+import { jobSpans } from "../public/job-spans.js";
+import { runTarget, validJobs, matchesRun } from "../tools/actions/run.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -463,6 +459,7 @@ test("Single-run board inspects older attempts, isolates retries and exports onl
     "16 s",
   ]);
   assert.match(await p.innerText(".lanes"), /3 \/ 102 timed/);
+  assert.equal(await p.locator(".coverage").count(), 0);
   assert.match(await p.innerText(".partial"), /excluded/);
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -585,4 +582,87 @@ test("The last available request keeps its result and delays follow-up requests"
   await p.click("#go");
   await p.waitForSelector("#go:enabled");
   assert.equal(requests.length, 4);
+});
+
+test("Job windows partition exactly and point events do not split a gap", () => {
+  const spans = jobSpans([
+    timed(5, 13, 17),
+    timed(3, 7, 7),
+    timed(1, 0, 5),
+    timed(2, 1, 3),
+    timed(4, 10, 12),
+  ]);
+  assert.deepEqual([spans.solo, spans.overlap, spans.gap], [9000, 2000, 6000]);
+  assert.deepEqual(spans.gaps, [
+    { from: 5000, to: 10000, length: 5000, before: 0, after: 3 },
+    { from: 12000, to: 13000, length: 1000, before: 3, after: 4 },
+  ]);
+  const tied = jobSpans([timed(11, 0, 1), timed(12, 3, 6), timed(13, 8, 10)]);
+  assert.deepEqual(
+    tied.gaps.map((g) => g.from),
+    [1000, 6000],
+  );
+  const noGap = jobSpans([timed(1, 0, 8), timed(2, 8, 11)]);
+  assert.equal(noGap.phases.length, 1);
+  assert.equal(noGap.solo, noGap.elapsed);
+  const point = jobSpans([timed(1, 0, 0), timed(2, 3, 3)]);
+  assert.deepEqual([point.solo, point.overlap, point.gap], [0, 0, 3000]);
+});
+
+test("Inspect gaps without another request and export relative boundaries only", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "gaps-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const file = join(root, "actions.html");
+  execFileSync(process.execPath, ["tools/actions/build.mjs", file]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 800 },
+  });
+  p.setDefaultTimeout(6000);
+  const jobs = [
+    timed(12, 4, 65),
+    timed(11, 0, 89),
+    timed(13, 300, 412, { name: "x".repeat(240) }),
+    timed(14, 434, 440),
+  ];
+  const urls = [];
+  await p.route("https://**/*", (r) => {
+    urls.push(r.request().url());
+    return r.fulfill({
+      json: r.request().url().includes("/jobs?")
+        ? { total_count: jobs.length, jobs }
+        : sampleRun,
+    });
+  });
+  await p.goto(pathToFileURL(file).href);
+  await p.fill("#repo", runURL);
+  await p.click("#go");
+  await p.waitForSelector(".gapControls select");
+  assert.deepEqual(await p.locator(".metrics b").allTextContents(), [
+    "146 s",
+    "61 s",
+    "233 s",
+  ]);
+  const links = () =>
+    p.locator(".gapBounds a").evaluateAll((a) => a.map((el) => el.href));
+  assert.deepEqual(await links(), [runURL + "/job/11", runURL + "/job/13"]);
+  assert.match(await p.innerText(".gapPanel"), /Longest gap · 211 s/);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.selectOption(".gapControls select", "1");
+  assert.deepEqual(await links(), [runURL + "/job/13", runURL + "/job/14"]);
+  assert.equal(await p.locator(".phase0.selected").count(), 1);
+  assert.match(await p.innerText(".gapBounds"), /412 s/);
+  const md = await p.inputValue(".exportTimeline textarea");
+  assert.match(md, /Longest gap · 211 s \(89 → 300 s\) · Job 1 → Job 3/);
+  assert.doesNotMatch(md, /private|xxx|2026|https|Org/);
+  await p.click("#lang");
+  assert.match(
+    await p.inputValue(".exportTimeline textarea"),
+    /计时空档 233 秒/,
+  );
+  assert.equal(urls.length, 2);
 });
