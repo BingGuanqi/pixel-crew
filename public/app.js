@@ -1473,7 +1473,13 @@ function providerWarnings() {
 }
 function helpLinks() {
   return (
-    '<div class="helpLinks"><a href="https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md" target="_blank" rel="noreferrer noopener">' +
+    '<div class="helpLinks">' +
+    (state.officeVersion
+      ? '<strong class="officeVersion">Pixel Crew v' +
+        esc(state.officeVersion) +
+        "</strong>"
+      : "") +
+    '<a href="https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md" target="_blank" rel="noreferrer noopener">' +
     tr("排查指南") +
     ' ↗</a><a href="https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md" target="_blank" rel="noreferrer noopener">' +
     tr("在 GitHub 反馈") +

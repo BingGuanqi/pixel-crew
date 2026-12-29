@@ -38,6 +38,7 @@ import {
   renameSync,
 } from "node:fs";
 import { fileURLToPath } from "node:url";
+import officePackage from "./package.json" with { type: "json" };
 import icons from "./icons.json" with { type: "json" };
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT || 4321),
@@ -177,6 +178,7 @@ function payload() {
     toolNames,
     checks: checks(),
     generation: boot + "-" + generation,
+    officeVersion: officePackage.version,
     version: snapshot.time,
     warning: snapshot.error,
   };

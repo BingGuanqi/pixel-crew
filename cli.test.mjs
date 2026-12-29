@@ -64,6 +64,12 @@ test(
       execFileSync(process.execPath, [bin, "--help"], options).toString(),
       /--project/,
     );
+    for (const flag of ["--version", "-v"]) {
+      assert.equal(
+        execFileSync(process.execPath, [bin, flag], options).toString().trim(),
+        pkg.version,
+      );
+    }
     const data = join(home, ".pixel-crew");
     assert(!existsSync(data));
     const port = String(31000 + (process.pid % 5000));
@@ -135,6 +141,18 @@ test(
       return (await (await fetch(url + "/api")).json()).jobs.at(-1);
     };
     const first = await load();
+    await first.click("#tools [data-a=settings]");
+    assert.equal(
+      await first.innerText("dialog .officeVersion"),
+      "Pixel Crew v" + pkg.version,
+    );
+    assert.equal(
+      await first
+        .locator("dialog")
+        .evaluate((d) => d.scrollWidth <= d.clientWidth),
+      true,
+    );
+    await first.click("dialog [data-a=close]");
     const before = await run(first);
     assert.equal(before.comparison.baseline, null);
     await first.click("[data-a=accept]");

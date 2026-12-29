@@ -62,6 +62,20 @@ try {
   if (win) execFileSync(python, ["-m", "zipfile", "-e", launchZip, root]);
   else execFileSync("unzip", ["-q", launchZip, "-d", root]);
   const pkg = JSON.parse(readFileSync(join(dir, "office/package.json")));
+  // An explicit tarball may predate the version flag and settings label.
+  const verifyVersion = !process.argv[2] || Boolean(release);
+  if (verifyVersion)
+    assert.equal(
+      execFileSync(
+        process.execPath,
+        [join(dir, "office/cli.mjs"), "--version"],
+        {
+          encoding: "utf8",
+          cwd: dir,
+        },
+      ).trim(),
+      pkg.version,
+    );
   browser = await chromium.launch();
   let approved;
   for (const locale of ["zh-CN", "en-US"]) {
@@ -108,6 +122,14 @@ try {
       });
       await page.goto(url);
       await page.waitForSelector("nav [data-a=view5]");
+      if (verifyVersion) {
+        await page.click("#tools [data-a=settings]");
+        assert.equal(
+          await page.innerText("dialog .officeVersion"),
+          "Pixel Crew v" + pkg.version,
+        );
+        await page.click("dialog [data-a=close]");
+      }
       if (!approved) {
         await page.click("#current [data-a=flowdaily]");
         await page.click("[data-a=rundaily]");

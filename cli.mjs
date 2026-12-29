@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { publicRepo } from "./github.mjs";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { resolve, join } from "node:path";
 import { parseArgs } from "node:util";
@@ -13,6 +14,7 @@ function usage(error) {
   --data     Store settings and jobs here (default: ~/.pixel-crew)
   --port     Listen on 127.0.0.1 (default: 4321)
   --github   Read public Actions runs in a separate office (default port 4322)
+  --version  Print the installed Pixel Crew version without starting the server
   --help     Show this help without starting the server
 
 --github ignores CREW_PROJECT and CREW_DATA. Use --project to opt in.
@@ -28,6 +30,7 @@ try {
       data: { type: "string" },
       port: { type: "string" },
       github: { type: "string" },
+      version: { type: "boolean", short: "v" },
       help: { type: "boolean", short: "h" },
     },
   }).values;
@@ -35,6 +38,10 @@ try {
   usage(error.message);
 }
 if (options.help) usage();
+if (options.version) {
+  console.log(createRequire(import.meta.url)("./package.json").version);
+  process.exit(0);
+}
 if (Number(process.versions.node.split(".")[0]) < 24)
   usage("Please install Node.js 24 or newer.");
 delete process.env.PIXEL_CREW_GITHUB;

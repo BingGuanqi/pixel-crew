@@ -1750,6 +1750,11 @@ html:lang(en) .slot > div:first-child b {
   padding-top: 12px;
   margin-top: 16px;
 }
+.helpLinks .officeVersion {
+  font-size: 14px;
+  color: #444160;
+  margin-right: auto;
+}
 .helpLinks a {
   font-size: 14px;
   font-weight: 600;

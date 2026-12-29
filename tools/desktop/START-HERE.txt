@@ -15,6 +15,14 @@ package.json. It runs locally without a model account or API key.
 点击「生成快照」→「生成工作单」→「批准完成」。首单只读取随包附带的
 package.json，无需账号、模型或密钥。
 
+Check the installed office version without starting it
+在解压目录执行以下命令即可查看办公室版本，无需启动服务
+  node office/cli.mjs --version
+
+If the port is busy, choose a free port from the extracted folder
+如果端口已占用，可在解压目录运行以下命令，换用空闲端口
+  node office/cli.mjs --port 4323
+
 Stop with Ctrl+C. To inspect your own project, run in this folder
 按 Ctrl+C 停止服务。查看自己的项目时，在本目录执行以下命令并替换路径
   node office/cli.mjs --project "../my project"
