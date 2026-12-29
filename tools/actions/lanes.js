@@ -1,0 +1,206 @@
+function jobLink(repo, run, job, cls) {
+  const a = make("a", cls, job.name || "#" + job.id);
+  a.href =
+    "https://github.com/" + repo + "/actions/runs/" + run.id + "/job/" + job.id;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function drawLanes(box, repo, run, result) {
+  const spans = jobSpans(result.jobs);
+  if (!spans) {
+    box.append(
+      make(
+        "p",
+        "meta",
+        tr(
+          "No completed job with usable start and end times.",
+          "暂无起止时间完整的已结束任务。",
+        ),
+      ),
+    );
+    return;
+  }
+  const { start, elapsed, overlap, longest, lanes } = spans;
+  const seconds = (ms) => ms / 1000 + tr(" s", " 秒");
+  const section = make("section", "lanes");
+  const top = make("div", "spanHead");
+  const n = result.total_count;
+  top.append(
+    make("b", "", tr("Job timeline", "任务时间线")),
+    make(
+      "span",
+      "",
+      lanes.length + " / " + (n ?? "?") + tr(" timed", " 项有时间记录"),
+    ),
+  );
+  section.append(top);
+  const metrics = make("div", "metrics");
+  for (const [label, ms] of [
+    [tr("Window", "时间跨度"), elapsed],
+    [tr("Overlap", "重叠时间"), overlap],
+    [tr("Longest", "最长单项"), longest],
+  ]) {
+    const stat = make("div");
+    stat.append(make("span", "", label), make("b", "", seconds(ms)));
+    metrics.append(stat);
+  }
+  section.append(metrics);
+  const drawn = make("div", "tracks");
+  const rest = make("details");
+  if (lanes.length > 6)
+    rest.append(
+      make(
+        "summary",
+        "",
+        tr("More timed jobs", "其余有时间记录的任务") +
+          " (" +
+          (lanes.length - 6) +
+          ")",
+      ),
+    );
+  lanes.forEach(({ job, start: at, length }, i) => {
+    const row = make("div", "lane");
+    const a = jobLink(repo, run, job, "");
+    const person = make("canvas", "worker");
+    person.setAttribute("aria-hidden", "true");
+    avatar(person, [4, 1, 5, 3, 7, 2][i % 6]);
+    a.prepend(person);
+    const group = indexOfRun(job);
+    const status = job.conclusion || job.status;
+    const title = make("div", "laneTitle");
+    title.append(
+      a,
+      make(
+        "span",
+        "",
+        zh && Object.hasOwn(labelsCN, status) ? labelsCN[status] : status,
+      ),
+    );
+    const track = make("div", "rail");
+    const bar = make("span", "ink");
+    bar.style.backgroundColor = ["#3187d0", "#bd4a27", "#17816a", "#736d91"][
+      group
+    ];
+    bar.style.left =
+      "min(calc(100% - 2px), " + ((at - start) / (elapsed || 1)) * 100 + "%)";
+    bar.style.width = (length / (elapsed || 1)) * 100 + "%";
+    track.append(bar);
+    const times = make("div", "laneTime");
+    times.append(
+      make("span", "", "+" + seconds(at - start)),
+      make("b", "", seconds(length)),
+    );
+    if (length === longest && longest > 0) times.classList.add("longest");
+    row.append(title, track, times);
+    (i < 6 ? drawn : rest).append(row);
+  });
+  section.append(drawn);
+  if (lanes.length > 6) section.append(rest);
+  section.append(
+    make(
+      "p",
+      "meta",
+      tr(
+        "Offsets start at the first timed job. Overlap counts time with 2+ jobs once. Recorded spans can include waiting.",
+        "从首项开始计时。两项或以上重叠的时段只统计一次。记录时长可能包含等待。",
+      ),
+    ),
+  );
+  if (lanes.length !== n)
+    section.append(
+      make(
+        "p",
+        "partial",
+        tr(
+          "Only the timed jobs shown are included. Open, skipped or missing jobs are excluded.",
+          "仅统计列出的时间段，未结束、已跳过或缺少记录的任务不计入。",
+        ),
+      ),
+    );
+  if (!problem && !busy) section.append(timelineMarkdown(spans, n));
+  box.append(section);
+}
+
+// Give each lane an ordinal and use relative times only. No API strings,
+// absolute times, workflow IDs or links are copied into the Markdown.
+function timelineMarkdown({ start, elapsed, overlap, lanes }, total) {
+  const sec = (ms) => ms / 1000 + tr(" s", " 秒");
+  const lines = [
+    tr(
+      "**Pixel Crew · GitHub Actions timeline**",
+      "**Pixel Crew · GitHub Actions 时间线**",
+    ),
+    "",
+    lanes.length +
+      "/" +
+      (total ?? "?") +
+      tr(" timed jobs", " 项有时间记录") +
+      " · " +
+      tr("Window ", "跨度 ") +
+      sec(elapsed) +
+      " · " +
+      tr("Overlap ", "重叠 ") +
+      sec(overlap),
+    "",
+    tr(
+      "| Job | Start (s) | End (s) | Duration (s) |",
+      "| 任务 | 开始（秒） | 结束（秒） | 耗时（秒） |",
+    ),
+    "| --- | ---: | ---: | ---: |",
+    ...lanes.map(
+      ({ start: at, end, length }, i) =>
+        "| " +
+        [i + 1, (at - start) / 1000, (end - start) / 1000, length / 1000].join(
+          " | ",
+        ) +
+        " |",
+    ),
+    "",
+    tr(
+      "Relative to the first timed job. Overlap counts time with 2+ jobs once. Spans can include waiting.",
+      "相对首项的开始时间。两项及以上重叠的时段只计一次，时长可能包含等待。",
+    ),
+  ];
+  if (lanes.length !== total)
+    lines.push(
+      "",
+      tr(
+        "Partial view. Only jobs with complete timing are included.",
+        "仅统计部分任务，限起止时间完整的记录。",
+      ),
+    );
+  const panel = make("details", "exportTimeline");
+  const label = tr("Preview anonymous Markdown", "预览匿名 Markdown");
+  const output = make("textarea");
+  output.setAttribute("aria-label", label);
+  output.readOnly = true;
+  output.spellcheck = false;
+  output.value = lines.join("\n");
+  const copy = make("button", "", tr("Copy Markdown", "复制 Markdown"));
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(output.value);
+      copy.textContent = tr("Copied", "已复制");
+    } catch {
+      output.focus();
+      output.select();
+      copy.textContent = tr("Selected · copy manually", "已选中，请手动复制");
+    }
+  };
+  panel.append(
+    make("summary", "", label),
+    make(
+      "p",
+      "meta",
+      tr(
+        "Job numbers follow the chart order. Only counts and relative times are included. Nothing is posted.",
+        "按图中顺序编号，仅包含数量和相对时间。复制后不会自动发布。",
+      ),
+    ),
+    output,
+    copy,
+  );
+  return panel;
+}

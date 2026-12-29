@@ -1,3 +1,9 @@
+import {
+  jobSpans,
+  runTarget,
+  validJobs,
+  matchesRun,
+} from "../tools/actions/run.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -65,18 +71,24 @@ test("Actions board queries only on demand and keeps run and attempt identities"
               ? [
                   {
                     id: 13,
+                    run_id: 100,
+                    run_attempt: 3,
                     name: "Windows",
                     status: "completed",
                     conclusion: "success",
                   },
                   {
                     id: 14,
+                    run_id: 100,
+                    run_attempt: 3,
                     name: "Linux",
                     status: "completed",
                     conclusion: "success",
                   },
                   {
                     id: 15,
+                    run_id: 100,
+                    run_attempt: 3,
                     name: "macOS",
                     status: "completed",
                     conclusion: "cancelled",
@@ -86,6 +98,8 @@ test("Actions board queries only on demand and keeps run and attempt identities"
               : [
                   {
                     id: 5,
+                    run_id: 100,
+                    run_attempt: 3,
                     status: "completed",
                     conclusion: "failure",
                     name: "test (windows)",
@@ -289,5 +303,220 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   await page.getByText("cancelled · No steps reported").waitFor();
   assert.equal(requests.length, total + 1);
   assert.equal(await page.locator("#state .wait").count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+const runURL = "https://github.com/Org/Repo/actions/runs/100";
+const sampleRun = {
+  id: 100,
+  repository: { full_name: "org/repo" },
+  run_attempt: 2,
+  name: "private-workflow",
+  head_branch: "private-branch",
+  status: "completed",
+  conclusion: "success",
+  run_number: 23,
+  updated_at: "2026-01-01T01:23:45Z",
+};
+function timed(id, start, end, extra = {}) {
+  const at = (sec) => new Date(Date.UTC(2026, 0, 1, 1, 23, sec)).toISOString();
+  return {
+    id,
+    run_id: 100,
+    run_attempt: 2,
+    status: "completed",
+    conclusion: "success",
+    name: "private | <tag>" + id,
+    started_at: at(start),
+    completed_at: at(end),
+    ...extra,
+  };
+}
+
+test("Run URLs preserve exact identities and never send a pasted query or fragment", () => {
+  const t = runTarget(runURL + "/attempts/2/?check_suite_focus=true#job");
+  assert.deepEqual(t, {
+    repo: "Org/Repo",
+    run: 100,
+    attempt: 2,
+    path: "Org/Repo/actions/runs/100/attempts/2",
+  });
+  for (const url of [
+    "Org/Repo/actions/runs/100",
+    runURL + "/job/12",
+    runURL + "/attempts/0",
+    runURL + "/attempts/9007199254740992",
+    runURL + "suffix",
+    runURL.replace("github.com", "github.com.example"),
+    runURL.replace("Org/Repo", "Org/.."),
+  ])
+    assert.equal(runTarget(url), null, url);
+  assert.ok(matchesRun(t, sampleRun));
+  for (const change of [
+    { repository: { full_name: "org/other" } },
+    { id: 101 },
+    { run_attempt: 1 },
+  ])
+    assert.ok(!matchesRun(t, { ...sampleRun, ...change }));
+  const j = timed(3, 1, 10);
+  for (const jobs of [
+    [j, j],
+    [{ ...j, run_attempt: 1 }],
+    [{ ...j, run_id: 101 }],
+    [null],
+  ])
+    assert.ok(!validJobs(sampleRun, { jobs }));
+  assert.ok(!validJobs(sampleRun, { jobs: [j], total_count: 0 }));
+});
+
+test("Job timeline counts triple overlap once, leaves gaps and omits incomplete or skipped spans", () => {
+  const a = timed(1, 0, 20),
+    b = timed(2, 10, 22),
+    c = timed(3, 15, 25);
+  const omitted = [
+    timed(4, 0, 50, { conclusion: "skipped" }),
+    timed(5, 1, 50, { status: "in_progress" }),
+    timed(6, 9, 1),
+    timed(7, 0, 50, { completed_at: null }),
+  ];
+  const result = jobSpans([
+    c,
+    b,
+    a,
+    ...omitted,
+    timed(8, 27, 29),
+    timed(9, 29, 30),
+  ]);
+  assert.equal(result.elapsed, 30000);
+  assert.equal(result.overlap, 12000);
+  assert.equal(result.longest, 20000);
+  assert.deepEqual(
+    result.lanes.map((l) => l.job.id),
+    [1, 2, 3, 8, 9],
+  );
+  assert.equal(jobSpans(omitted), null);
+  assert.equal(jobSpans([timed(1, 0, 0)]).elapsed, 0);
+});
+
+test("Single-run board inspects older attempts, isolates retries and exports only relative times", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "attempt-"));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const file = join(root, "actions.html");
+  execFileSync(process.execPath, ["tools/actions/build.mjs", file]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 700 },
+  });
+  p.setDefaultTimeout(6000);
+  const errors = [],
+    urls = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const jobs = [
+    timed(2, 1, 17),
+    timed(1, 0, 15),
+    timed(3, 2, 12, { name: "x".repeat(300) }),
+    timed(4, 0, 20, { status: "in_progress" }),
+  ];
+  let mode = "ok";
+  await p.route("https://**/*", (r) => {
+    const url = r.request().url();
+    urls.push(url);
+    if (mode === "offline") return r.abort();
+    if (mode === "404") return r.fulfill({ status: 404, body: "" });
+    if (url.includes("/jobs?")) {
+      if (mode === "badJob")
+        return r.fulfill({
+          json: { jobs: [timed(1, 1, 2, { run_attempt: 1 })] },
+        });
+      if (mode === "limited") return r.fulfill({ status: 429, body: "" });
+      return r.fulfill({ json: { jobs, total_count: 102 } });
+    }
+    if (url.endsWith("/runs?per_page=50"))
+      return r.fulfill({ json: { workflow_runs: [sampleRun] } });
+    return r.fulfill({ json: sampleRun });
+  });
+  await p.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (value) => (window.copied = value) },
+    }),
+  );
+  await p.goto(pathToFileURL(file).href);
+  const query = async (value) => {
+    await p.fill("#repo", value);
+    await p.click("#go");
+    await p.waitForSelector("#go:enabled");
+  };
+  const pinned = runURL + "/attempts/2";
+  await query(pinned + "?ignored=true#private");
+  const api = "https://api.github.com/repos/Org/Repo/actions/runs/100";
+  assert.deepEqual(urls, [
+    api + "/attempts/2",
+    api + "/attempts/2/jobs?per_page=100",
+  ]);
+  assert.equal(await p.getAttribute("a.run", "href"), pinned);
+  assert.ok(await p.isHidden("#preview"));
+  assert.deepEqual(await p.locator(".metrics b").allTextContents(), [
+    "17 s",
+    "14 s",
+    "16 s",
+  ]);
+  assert.match(await p.innerText(".lanes"), /3 \/ 102 timed/);
+  assert.match(await p.innerText(".partial"), /excluded/);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.click(".exportTimeline summary");
+  const md = await p.inputValue(".exportTimeline textarea");
+  assert.doesNotMatch(md, /private|Org|Repo|http|2026|<tag>|xxxx|01:23/);
+  assert.match(md, /\| 2 \| 1 \| 17 \| 16 \|/);
+  assert.match(md, /Partial view/);
+  await p.click(".exportTimeline button");
+  assert.equal(await p.evaluate(() => window.copied), md);
+  await p.click("#lang");
+  assert.match(await p.inputValue(".exportTimeline textarea"), /重叠 14 秒/);
+  await p.click(".inspect");
+  await p.click(".inspect");
+  assert.equal(urls.length, 2);
+  mode = "offline";
+  await query(pinned);
+  assert.match(await p.innerText("#state"), /上次结果/);
+  assert.equal(await p.locator(".lane").count(), 3);
+  assert.equal(await p.locator(".exportTimeline").count(), 0);
+  await query(runURL + "/attempts/1");
+  assert.equal(await p.locator(".lane").count(), 0);
+  mode = "ok";
+  await query(runURL + "/attempts/1");
+  assert.equal(urls.at(-1), api + "/attempts/1");
+  assert.match(await p.innerText("#state"), /不一致/);
+  assert.equal(await p.inputValue("#command"), "");
+  mode = "404";
+  await query(pinned);
+  assert.equal(await p.getAttribute("#state a", "href"), pinned);
+  mode = "badJob";
+  await query(runURL);
+  assert.equal(urls.at(-2), api);
+  assert.equal(urls.at(-1), api + "/attempts/2/jobs?per_page=100");
+  assert.match(await p.innerText(".details"), /无法核对/);
+  assert.equal(await p.locator(".lane").count(), 0);
+  mode = "ok";
+  await p.click(".inspect");
+  await p.waitForSelector(".lane");
+  await p.click("#all");
+  await p.waitForSelector("#preview");
+  assert.equal(await p.inputValue("#repo"), "Org/Repo");
+  assert.equal(await p.locator(".lane").count(), 0);
+  await p.click(".inspect");
+  await p.waitForSelector(".lane");
+  mode = "limited";
+  await p.fill("#repo", pinned);
+  await p.click("#go");
+  await p.waitForSelector("#state .wait");
+  assert.ok(await p.isDisabled("#example"));
+  assert.ok(await p.isDisabled("#all"));
+  assert.ok(await p.isDisabled("#go"));
+  assert.ok(await p.isDisabled(".inspect"));
+  assert.equal(await p.locator(".lane").count(), 0);
   assert.deepEqual(errors, []);
 });

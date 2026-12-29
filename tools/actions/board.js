@@ -7,10 +7,11 @@ const make = (tag, cls = "", str = "") => {
 };
 let zh = navigator.language.toLowerCase().startsWith("zh");
 const tr = (en, cn) => (zh ? cn : en);
-let data = null,
+let loadingJobs = false,
+  data = null,
   selected = -1,
   problem = "",
-  checkedRepo = "",
+  checkedPath = "",
   retryAt = 0,
   busy = false;
 const colors = ["#d8edff", "#ffe2ce", "#d1f4e2", "#ebe8fa"];
@@ -109,25 +110,41 @@ function hold(response) {
 function paint() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("lang").textContent = zh ? "English" : "中文";
-  $("headline").textContent = tr(
-    "Which builds need you?",
-    "哪些构建需要你过目？",
+  const direct = !!data?.target.run;
+  $("headline").textContent = direct
+    ? tr("Where did the time go?", "构建时间花在哪？")
+    : tr("Which builds need you?", "哪些构建需要你过目？");
+  $("list").classList.toggle("single", direct);
+  const office = $("office");
+  if (direct && office.previousElementSibling !== $("list"))
+    $("list").after(office);
+  if (!direct && office.nextElementSibling !== document.querySelector(".bar"))
+    document.querySelector(".bar").before(office);
+  $("rooms").hidden = direct;
+  $("branch").hidden = direct;
+  $("preview").hidden = direct;
+  $("example").disabled = busy || waiting();
+  $("example").textContent = tr("Inspect a real run", "查看一次真实构建");
+  $("repo").placeholder = tr(
+    "owner/repo or Actions run URL",
+    "owner/repo 或运行链接",
   );
   $("repo").setAttribute(
     "aria-label",
-    tr("Public GitHub repository", "GitHub 公开仓库"),
+    tr(
+      "Public GitHub repository, run or attempt URL",
+      "公开 GitHub 仓库、运行或重跑链接",
+    ),
   );
-  $("go").textContent = busy
-    ? tr("Checking…", "查询中…")
-    : tr("Check runs", "查询运行记录");
+  $("go").textContent = busy ? tr("Checking…", "查询中…") : tr("Check", "查询");
   $("sample").textContent = tr("Check Pixel Crew", "查看 Pixel Crew");
   $("go").disabled = $("sample").disabled = busy || waiting();
   $("preview").disabled = busy;
   $("repo").readOnly = busy;
   $("branch").disabled = busy;
   $("privacy").textContent = tr(
-    "Public repos only. Checks send the repo name and requested run IDs to GitHub’s API without credentials. No background refresh.",
-    "仅限公开仓库。点击查询会将仓库名及所选运行编号发送到 GitHub API，不带登录凭据，不在后台刷新。",
+    "Public only. A run link reads the run and its jobs. Only the repo and requested IDs go to GitHub’s API. No sign-in or polling.",
+    "仅限公开仓库。运行链接会查询该次运行和任务明细。只向 GitHub API 发送仓库名和所查编号，不带登录凭据，不在后台刷新。",
   );
   $("more").textContent = tr(
     "Run the full Pixel Crew office ↗",
@@ -169,8 +186,12 @@ function paint() {
   $("hideLabel").textContent = tr("Hide repository name", "隐藏仓库名");
   $("save").textContent = tr("Download PNG", "下载 PNG");
   $("dismiss").textContent = tr("Close", "关闭");
-  $("all").textContent = tr("All runs", "全部记录");
-  $("all").setAttribute("aria-pressed", selected === -1);
+  $("all").textContent = direct
+    ? tr("Check latest runs", "查看最近运行")
+    : tr("All runs", "全部记录");
+  $("all").disabled = direct && (busy || waiting());
+  if (direct) $("all").removeAttribute("aria-pressed");
+  else $("all").setAttribute("aria-pressed", selected === -1);
   $("branch").setAttribute("aria-label", tr("Branch", "分支"));
   if ($("branch").options.length)
     $("branch").options[0].text = tr("All branches", "所有分支");
@@ -197,10 +218,19 @@ function paint() {
   });
   document.querySelector(".bar").hidden = !data?.rows.length;
   $("list").replaceChildren();
+
   const errors = {
     input: tr(
-      "Enter owner/repo or a public github.com repository URL.",
-      "请输入 owner/repo 或公开 GitHub 仓库网址。",
+      "Enter owner/repo or a public github.com repository, run or attempt URL.",
+      "请输入 owner/repo 或 GitHub 公开仓库、运行或重跑链接。",
+    ),
+    mismatch: tr(
+      "The response did not match this run. Open the original on GitHub.",
+      "返回记录与指定运行不一致，请查看 GitHub 原页。",
+    ),
+    absent: tr(
+      "Run unavailable. Check the run number, attempt and public access.",
+      "无法读取运行记录，请核对运行编号、重跑批次和公开访问权限。",
     ),
     missing: tr(
       "Repository unavailable. Check spelling and public access.",
@@ -218,7 +248,9 @@ function paint() {
   const state = $("state");
   state.classList.toggle("warning", Boolean(problem));
   state.textContent = busy
-    ? tr("Checking GitHub…", "正在查询 GitHub…")
+    ? loadingJobs
+      ? tr("Reading jobs…", "正在读取任务明细…")
+      : tr("Checking GitHub…", "正在查询 GitHub…")
     : errors[problem] ||
       (data
         ? ""
@@ -229,7 +261,7 @@ function paint() {
       "",
       tr("Open Actions on GitHub ↗", "在 GitHub 查看运行记录 ↗"),
     );
-    link.href = "https://github.com/" + checkedRepo + "/actions";
+    link.href = "https://github.com/" + checkedPath;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     state.append(" ", link);
@@ -252,7 +284,9 @@ function paint() {
   }
   if (data) {
     const label =
-      busy || problem ? tr("Previous results · ", "上次结果 · ") : "";
+      problem || (busy && !loadingJobs)
+        ? tr("Previous results · ", "上次结果 · ")
+        : "";
     state.append(
       make(
         "div",
@@ -261,19 +295,24 @@ function paint() {
       ),
     );
   }
-  $("hint").textContent = data
+  $("hint").textContent = direct
     ? tr(
-        "Latest " +
-          data.rows.length +
-          " runs across branches (up to 50). Pick a room to filter or open a run on GitHub. Cancelled and skipped runs appear under All runs.",
-        "最近 " +
-          data.rows.length +
-          " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。已取消和跳过的记录在「全部记录」中。",
+        "One run only. The QA office checks the latest runs in this repository separately.",
+        "当前仅显示一次运行。交给质量主管时，办公室会另查该仓库最近的运行。",
       )
-    : tr(
-        "Try the Pixel Crew repository or enter your own. Each room filters real workflow runs.",
-        "可查询 Pixel Crew 自身或你的公开仓库。每间办公室按真实运行状态筛选。",
-      );
+    : data
+      ? tr(
+          "Latest " +
+            data.rows.length +
+            " runs across branches (up to 50). Pick a room to filter or open a run on GitHub. Cancelled and skipped runs appear under All runs.",
+          "最近 " +
+            data.rows.length +
+            " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。已取消和跳过的记录在「全部记录」中。",
+        )
+      : tr(
+          "Try the Pixel Crew repository or enter your own. Each room filters real workflow runs.",
+          "可查询 Pixel Crew 自身或你的公开仓库。每间办公室按真实运行状态筛选。",
+        );
   if (!data) return;
   for (const run of rows) {
     const group = indexOfRun(run);
@@ -304,18 +343,22 @@ function paint() {
       make(
         "span",
         "meta line",
-        [run.name, run.head_branch, run.event, "#" + run.run_number]
+        [
+          run.name,
+          run.head_branch,
+          run.event,
+          "#" + run.run_number,
+          positive(run.run_attempt)
+            ? tr("Attempt ", "第 ") + run.run_attempt + tr("", " 次")
+            : "",
+        ]
           .filter(Boolean)
           .join(" · "),
       ),
     );
     a.append(tag, copy, make("span", "meta", fmt(run.updated_at) + " ↗"));
     $("list").append(a);
-    if (
-      (group === 1 || run.conclusion === "cancelled") &&
-      Number.isSafeInteger(run.run_attempt)
-    )
-      addDetails(run);
+    if (positive(run.run_attempt)) addDetails(run);
   }
   if (!$("list").children.length)
     $("list").append(
@@ -345,7 +388,7 @@ function addDetails(run) {
     button.textContent =
       result === "pending"
         ? tr("Reading jobs…", "读取中…")
-        : result === "error" || result === "limit"
+        : result === "error" || result === "limit" || result === "mismatch"
           ? tr("Retry job check", "重试查询")
           : result
             ? tr("Hide jobs", "收起任务")
@@ -359,6 +402,17 @@ function addDetails(run) {
           tr(
             "GitHub limited the job check. The run list is unchanged.",
             "作业明细查询已限流。运行列表保持不变。",
+          ),
+        ),
+      );
+    if (result === "mismatch")
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "Could not verify the jobs for this attempt. Open the original run.",
+            "无法核对该批次的任务明细，请查看原记录。",
           ),
         ),
       );
@@ -406,7 +460,8 @@ function addDetails(run) {
         counts + (other ? tr(" · Other ", " · 其他 ") + other : ""),
       ),
     );
-    if (!failed.length && run.conclusion !== "cancelled")
+
+    if (!failed.length && indexOfRun(run) === 1)
       box.append(
         make(
           "span",
@@ -417,23 +472,15 @@ function addDetails(run) {
           ),
         ),
       );
+    drawLanes(box, view.repo, run, result);
     const rest = make("details");
     if (jobs.length > failed.length + cancelled.length) {
-      rest.append(make("summary", "", tr("Other jobs", "其余任务")));
+      rest.append(make("summary", "", tr("More job details", "更多任务明细")));
     }
     for (const job of jobs) {
       const target =
         indexOfRun(job) === 1 || job.conclusion === "cancelled" ? box : rest;
-      const a = make("a", "line", job.name + " ↗");
-      a.href =
-        "https://github.com/" +
-        view.repo +
-        "/actions/runs/" +
-        run.id +
-        "/job/" +
-        job.id;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
+      const a = jobLink(view.repo, run, job, "line");
       const status = job.conclusion || job.status;
       const state =
         zh && Object.hasOwn(labelsCN, status) ? labelsCN[status] : status;
@@ -475,54 +522,48 @@ function addDetails(run) {
       draw();
       return;
     }
-    if (waiting() || busy) return;
+    if (waiting() || busy || view.details.get(run.id) === "pending") return;
     view.details.set(run.id, "pending");
     draw();
-    try {
-      const res = await request(
-        view.repo +
-          "/actions/runs/" +
-          run.id +
-          "/attempts/" +
-          run.run_attempt +
-          "/jobs?per_page=100",
-      );
-      if (!res.ok) {
-        const limited = hold(res);
-        if (view === data)
-          view.details.set(run.id, limited ? "limit" : "error");
-        paint();
-        return;
-      }
-      const result = await res.json();
-      if (
-        !Array.isArray(result.jobs) ||
-        result.jobs.some(
-          (j) => !Number.isSafeInteger(j.id) || !Array.isArray(j.steps ?? []),
-        )
-      )
-        throw Error();
-      view.details.set(run.id, result);
-    } catch {
-      view.details.set(run.id, "error");
-    }
-    if (view === data) {
-      if (retryAt && !waiting() && !problem) {
-        retryAt = 0;
-        paint();
-      } else if (box.isConnected) draw();
-      else paint();
-    }
+    const hadWait = !!retryAt;
+    await loadJobs(view, run);
+    if (view === data && box.isConnected && !hadWait && !retryAt) draw();
+    else paint();
   };
+}
+
+async function loadJobs(view, run) {
+  if (retryAt && !waiting() && !problem) retryAt = 0;
+  try {
+    const res = await request(
+      view.repo +
+        "/actions/runs/" +
+        run.id +
+        "/attempts/" +
+        run.run_attempt +
+        "/jobs?per_page=100",
+    );
+    if (!res.ok) {
+      const limited = hold(res);
+      if (view === data) view.details.set(run.id, limited ? "limit" : "error");
+      return;
+    }
+    const result = await res.json();
+    if (!validJobs(run, result)) {
+      view.details.set(run.id, "mismatch");
+      return;
+    }
+    view.details.set(run.id, result);
+  } catch {
+    view.details.set(run.id, "error");
+  }
 }
 
 async function check() {
   if (busy || waiting()) return;
-  const repo = $("repo")
-    .value.trim()
-    .replace(/^https:\/\/github\.com\//i, "")
-    .replace(/\/$/, "");
-  const same = data?.repo.toLowerCase() === repo.toLowerCase();
+  const target = runTarget($("repo").value);
+  const same =
+    !!target && data?.target.path.toLowerCase() === target.path.toLowerCase();
   const branch = same ? $("branch").value : "";
   const clear = () => {
     data = null;
@@ -532,34 +573,38 @@ async function check() {
   if (!same) clear();
   problem = "";
   retryAt = 0;
-  if (
-    !/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i.test(repo) ||
-    /\/\.{1,2}$/.test(repo)
-  ) {
+  if (!target) {
     problem = "input";
     paint();
     return;
   }
-  checkedRepo = repo;
+  const { repo, path } = target;
+  checkedPath = target.run ? path : repo + "/actions";
   busy = true;
   paint();
   try {
-    const res = await request(repo + "/actions/runs?per_page=50");
+    const res = await request(path + (target.run ? "" : "?per_page=50"));
     if (!res.ok) {
       if (res.status === 404) clear();
       problem = hold(res)
         ? "limit"
         : [403, 404].includes(res.status)
-          ? "missing"
+          ? target.run
+            ? "absent"
+            : "missing"
           : "network";
       return;
     }
-    const rows = (await res.json()).workflow_runs;
+    const body = await res.json();
+    if (target.run && !matchesRun(target, body)) {
+      clear();
+      problem = "mismatch";
+      return;
+    }
+    const rows = target.run ? [body] : body.workflow_runs;
     if (
       !Array.isArray(rows) ||
-      rows.some(
-        (r) => !Number.isSafeInteger(r.id) || typeof r.status !== "string",
-      )
+      rows.some((r) => !positive(r?.id) || typeof r.status !== "string")
     )
       throw Error();
     $("branch").replaceChildren(new Option("", ""));
@@ -570,15 +615,24 @@ async function check() {
     if (branch && rows.some((r) => r.head_branch === branch))
       $("branch").value = branch;
     data = {
+      target,
       repo,
       rows,
       at: Date.now(),
       details: new Map(),
       hidden: new Set(),
     };
+    if (target.run) {
+      loadingJobs = true;
+      data.details.set(body.id, "pending");
+      paint();
+      if (waiting()) data.details.delete(body.id);
+      else await loadJobs(data, body);
+    }
   } catch {
     problem = "network";
   } finally {
+    loadingJobs = false;
     busy = false;
     paint();
   }
@@ -603,10 +657,20 @@ $("lang").onclick = () => {
   paint();
 };
 $("all").onclick = () => {
+  if (data?.target.run) {
+    $("repo").value = data.repo;
+    check();
+    return;
+  }
   selected = -1;
   paint();
 };
 $("branch").onchange = paint;
+$("example").onclick = () => {
+  $("repo").value =
+    "https://github.com/BingGuanqi/pixel-crew/actions/runs/52478429547/attempts/1";
+  check();
+};
 $("sample").onclick = () => {
   $("repo").value = "BingGuanqi/pixel-crew";
   check();

@@ -6,7 +6,7 @@ function checkReleaseLinks(file, shipped, version) {
   const repo = "https://github.com/BingGuanqi/pixel-crew";
   const base = `${repo}/releases/download/v${version}`;
   const required = [
-    `${base}/pixel-crew-actions.html`,
+    `${repo}/releases/download/actions-v1.0.0/pixel-crew-actions.html`,
     `${base}/pixel-crew-desktop.zip`,
   ];
   if (file.startsWith("README")) {

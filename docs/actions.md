@@ -1,8 +1,22 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.12.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
+
+## Time one run
+
+In **Actions Board 1.0**, click **Inspect a real run** or paste a public Actions run URL and click **Check**. Try [run #105](https://github.com/BingGuanqi/pixel-crew/actions/runs/52478429547/attempts/1) even if it has left the latest 50.
+
+![Three overlapping jobs in run 105. The Mac job ends last, 154 seconds after Windows started.](actions-timeline-en.png)
+
+Windows started first. Ubuntu joined at 16 s and macOS at 24 s. From 16 s through 81 s at least two jobs overlapped. That gives **65 s of overlap** in a **154 s window**. The longest job took 130 s. These timestamps can include waiting. They do not measure billed time.
+
+- A run URL opens the most recent attempt. A link ending in `/attempts/1` opens the first one. Compare [the cancelled job in attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1) with [the passing retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2).
+- A direct check reads the run, then up to 100 jobs from that attempt. Only finished jobs with both timestamps count. Skipped jobs are excluded. Check the timed count before drawing conclusions. **Check latest runs** returns to repository mode, where you can filter by branch or save a PNG.
+- **Preview anonymous Markdown** shows relative times in chart order. Check the table before copying. The board leaves out names, IDs and links and never posts anything. To copy fresh data after a failed refresh, retry the check first.
+
+## Check a repository
 
 Select a branch, then **Needs review → Inspect jobs**. Click the job name to see GitHub’s original record. The screenshot below shows [an actual Windows test failure](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700). Step 7 ran `npm test`. The [job record](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357) contains the installation timeout. The board identifies the step. Diagnosing the cause still requires the logs.
 
@@ -67,24 +81,38 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ![Pixel Crew snapshot from 25 real GitHub Actions runs](actions-card.png)
 
-- **Scope.** One query reads up to 50 recent runs across branches. Branch filters apply to these results. In flight includes queued runs. Needs review includes failures, timeouts, startup failures and action-required runs. Cancelled, neutral and skipped runs remain in All runs. Counts describe historical runs, including failures superseded by later successes.
-- **Network.** Opening the file makes no API calls. Querying sends the repository name to GitHub. Expanding a failure reads up to 100 jobs from the selected attempt. No credentials, logs or automated retries. Data stays in memory until you refresh or close the page. GitHub can rate-limit anonymous requests.
-- **If a check fails**, use the direct GitHub link. During a rate limit, the board pauses both run and job requests. It shows the retry time in your time zone and waits for your next click. If GitHub gives no usable time, the board waits one minute. On a rate limit or connection error for the same repository, **Previous results** keeps the original check time, filters and loaded jobs. The PNG and filename also flag previous results. A failed job lookup alone does not invalidate the run list. Reopening job details costs no request until the next successful check. Checking a different repo or getting a 404 clears previous results.
+- **Scope.** A repository query reads up to 50 recent runs across branches. Branch filters apply to these results. In flight includes queued runs. Needs review includes failures, timeouts, startup failures and action-required runs. Cancelled, neutral and skipped runs remain in All runs. Counts describe historical runs, including failures superseded by later successes.
+- **Network.** Opening the file makes no API calls. Querying sends the repository name to GitHub. Inspecting a run reads up to 100 jobs from the selected attempt. No credentials, logs or automated retries. Data stays in memory until you refresh or close the page. GitHub can rate-limit anonymous requests.
+- **If a check fails**, use the direct GitHub link. During a rate limit, the board pauses both run and job requests. It shows the retry time in your time zone and waits for your next click. If GitHub gives no usable time, the board waits one minute. On a rate limit or connection error for the same target, **Previous results** keeps the original check time, filters and loaded jobs. The PNG and filename also flag previous results. A failed job lookup alone does not invalidate the run list. Reopening job details costs no request until the next successful check. Checking a different repo, run or attempt, or getting a 404 clears previous results.
 - **Build.** Run `node tools/actions/build.mjs` from the repository root. The generated HTML includes the office and avatar renderers and the MIT license. Use `node --test tests/actions.test.mjs` with Playwright Chromium for the deterministic offline tests.
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.12.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
-选择分支，点「需关注」→「查看任务明细」，再点击任务名打开 GitHub 原始记录。上图来自[一次真实的 Windows 测试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700)。看板定位到第 7 步 `Run npm test`，结合原始日志才能确认包安装超时。
+### 看一次运行的耗时
+
+在 **Actions Board 1.0** 中点「查看一次真实构建」，或粘贴 GitHub 公开运行链接后点「查询」。可以试试[第 105 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52478429547/attempts/1)，即使它已经排在最近 50 条之外。
+
+![第 105 次运行的三条时间线。Windows 最先开始，154 秒后 Mac 最后结束。](actions-timeline-zh.png)
+
+Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入。从第 16 秒到第 81 秒，至少有两项任务同时进行。在 **154 秒**的时间跨度里，重叠时段共 **65 秒**，最长单项耗时 130 秒。记录可能包含等待，无法据此计算费用。
+
+- 普通运行链接打开最新批次，以 `/attempts/1` 结尾的链接固定查看首次尝试。可对照[首次被取消的任务](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1)与[重跑通过的记录](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2)。
+- 看板先查指定运行，再查该批次的前 100 个任务。只统计已结束且起止时间完整的任务，已跳过的任务不计入。先核对时间线右上角的覆盖数。点「查看最近运行」可回到仓库模式，筛选分支或保存 PNG。
+- 「预览匿名 Markdown」按图中顺序展示相对时间，省略名称、编号原值和链接。核对表格后再复制，看板不会自动发布。刷新失败时请先重新查询。
+
+### 查看仓库
+
+选择分支，点「需关注」→「查看任务明细」，再点击任务名打开 GitHub 原始记录。下例来自[一次真实的 Windows 测试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52269447357/job/161642491700)。看板定位到第 7 步 `Run npm test`，结合原始日志才能确认包安装超时。
 
 每次读取最近最多 50 条跨分支记录，分支筛选仅作用于这批结果。进行中包含排队记录，需关注包含失败、超时、启动失败和需要操作的记录。取消、中立和跳过的记录在「全部记录」中。历史失败会保留，即便后续构建已经通过。
 
 打开文件时不联网。主动查询会把仓库名发送给 GitHub，展开详情会按对应的运行编号和重跑批次查询前 100 个任务。看板不带登录凭据、不读取日志、不后台轮询。刷新或关闭页面会清空结果。匿名请求可能受 GitHub 限流。
 
-查询失败时，可点链接直接查看 GitHub Actions。遇到限流时，看板会暂停查询运行记录和作业明细，按本地时区显示最早重试时间，到点后可手动再查。若未收到有效时间，默认等待一分钟。同一仓库遇到限流或断网时，「上次结果」会保留原查询时间、筛选和已加载的任务明细。导出的图片和文件名也会标记为上次结果。单独查询明细失败时，运行列表仍然有效。在下次成功查询前，收起再展开明细不会重复请求。查询其他仓库或收到 404 时，会清空上次结果。
+查询失败时，可点链接直接查看 GitHub Actions。遇到限流时，看板会暂停查询运行记录和作业明细，按本地时区显示最早重试时间，到点后可手动再查。若未收到有效时间，默认等待一分钟。同一查询目标遇到限流或断网时，「上次结果」会保留原查询时间、筛选和已加载的任务明细。导出的图片和文件名也会标记为上次结果。单独查询明细失败时，运行列表仍然有效。在下次成功查询前，收起再展开明细不会重复请求。切换仓库、运行、重跑批次或收到 404 时，会清空上次结果。
 
 
 ### 保存状态图
