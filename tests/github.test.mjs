@@ -528,3 +528,97 @@ test("Job inspector rejects a different attempt and bounds editable review text"
   );
   assert.deepEqual(limited, { error: "limit" });
 });
+
+test("GitHub waits for both applicable headers without leaking the response", async () => {
+  const start = Date.parse("2026-01-01T00:00:00Z");
+  let now = start,
+    calls = 0;
+  const read = githubFeed(
+    "org/repo",
+    async () => {
+      calls++;
+      if (calls === 1)
+        return new Response("private", {
+          status: 403,
+          headers: {
+            "Retry-After": "1800",
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": String(start / 1000 + 2000),
+          },
+        });
+      return Response.json({ workflow_runs: [run(2)] });
+    },
+    () => now,
+  );
+  const retryAt = start + 2000000;
+  await assert.rejects(read, {
+    reason: "limit",
+    retryAt,
+    message: "GitHub unavailable",
+  });
+  now = retryAt - 1;
+  await assert.rejects(read, { reason: "limit", retryAt });
+  assert.deepEqual(await read.inspect({ runId: 2, attempt: 1 }), {
+    error: "limit",
+    retryAt,
+  });
+  assert.equal(calls, 1);
+  now++;
+  assert.equal((await read()).rows[0].runId, 2);
+  assert.equal(calls, 2);
+});
+test("Attempt delays cover both endpoints and do not extend the list cache", async () => {
+  for (const status of [429, 503]) {
+    let now = Date.parse("2026-01-01T00:00:00Z"),
+      calls = 0;
+    const retryAt = now + 1800000;
+    const read = githubFeed(
+      "org/repo",
+      async (url) => {
+        calls++;
+        if (url.includes("/jobs?"))
+          return new Response("", {
+            status,
+            headers: {
+              "Retry-After": new Date(retryAt).toUTCString(),
+              "X-RateLimit-Remaining": "1",
+              "X-RateLimit-Reset": String(retryAt / 1000 + 999),
+            },
+          });
+        return Response.json({ workflow_runs: [run(calls)] });
+      },
+      () => now,
+    );
+    const a = await read();
+    const expected = {
+      error: status === 429 ? "limit" : "unavailable",
+      retryAt,
+    };
+    assert.deepEqual(await read.inspect(a.rows[0]), expected);
+    assert.equal(await read(), a);
+    now = retryAt - 1;
+    await assert.rejects(read, {
+      reason: status === 429 ? "limit" : "network",
+      retryAt,
+    });
+    assert.deepEqual(await read.inspect(a.rows[0]), expected);
+    assert.equal(calls, 2);
+    now++;
+    assert.equal((await read()).rows[0].runId, 3);
+  }
+});
+test("A permission failure and invalid quota hints cannot stall the feed forever", async () => {
+  const read = githubFeed(
+    "org/repo",
+    async () =>
+      new Response("", {
+        status: 403,
+        headers: {
+          "Retry-After": "9".repeat(360),
+          "X-RateLimit-Reset": "tomorrow",
+        },
+      }),
+    () => 1000,
+  );
+  await assert.rejects(read, { reason: "access", retryAt: 181000 });
+});

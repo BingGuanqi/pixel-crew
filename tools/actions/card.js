@@ -48,7 +48,19 @@ function drawCard() {
   write("/  GitHub Actions", 300, 58, 26, 650, muted);
   const stamp =
     new Date(data.at).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-  write(stamp, 1152, 56, 23, 600, muted, "right");
+  const stampLabel = problem
+    ? tr("Previous results · ", "上次结果 · ") + stamp
+    : stamp;
+  write(
+    stampLabel,
+    1152,
+    56,
+    23,
+    600,
+    problem ? "#98480f" : muted,
+    "right",
+    558,
+  );
   const name = $("hideName").checked
     ? tr("Workflow snapshot", "工作流快照")
     : data.repo;
@@ -84,8 +96,10 @@ function drawCard() {
   }
   write(
     tr(
-      "Latest " + data.rows.length + " runs · All branches",
-      "最近 " + data.rows.length + " 次运行 · 全部分支",
+      (problem ? "Saved " : "Latest ") +
+        data.rows.length +
+        " runs · All branches",
+      (problem ? "已保存 " : "最近 ") + data.rows.length + " 次运行 · 全部分支",
     ),
     48,
     505,
@@ -133,7 +147,7 @@ function drawCard() {
     "aria-label",
     name +
       " · " +
-      stamp +
+      stampLabel +
       " · " +
       labels()
         .map((label, i) => label + " " + counts[i])
@@ -149,7 +163,7 @@ $("dismiss").onclick = () => $("sheet").close();
 $("save").onclick = () => {
   const a = make("a");
   a.download =
-    "pixel-crew-actions-" +
+    (problem ? "pixel-crew-actions-previous-" : "pixel-crew-actions-") +
     new Date(data.at).toISOString().slice(0, 10) +
     ".png";
   a.href = $("card").toDataURL("image/png");

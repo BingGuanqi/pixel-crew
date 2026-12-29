@@ -86,6 +86,26 @@ const buttons = [0, 1, 2].map((i) => {
   return btn;
 });
 avatar($("logo"), 8);
+
+// No automatic API retries. The timer only re-enables controls. Both
+// manual endpoints use the same anonymous GitHub API allowance.
+let wake;
+const waiting = () => retryAt > Date.now();
+function hold(response) {
+  const now = Date.now();
+  const { limited, retryAt: deadline } = githubWait(response, now);
+  retryAt = Math.max(retryAt, deadline || (limited ? now + 60000 : 0));
+  if (waiting()) {
+    clearTimeout(wake);
+    const resume = () => {
+      if (waiting())
+        wake = setTimeout(resume, Math.min(retryAt - Date.now(), 2147483647));
+      else paint();
+    };
+    resume();
+  }
+  return limited;
+}
 function paint() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("lang").textContent = zh ? "English" : "中文";
@@ -101,7 +121,8 @@ function paint() {
     ? tr("Checking…", "查询中…")
     : tr("Check runs", "查询运行记录");
   $("sample").textContent = tr("Check Pixel Crew", "查看 Pixel Crew");
-  $("go").disabled = $("sample").disabled = busy;
+  $("go").disabled = $("sample").disabled = busy || waiting();
+  $("preview").disabled = busy;
   $("repo").readOnly = busy;
   $("branch").disabled = busy;
   $("privacy").textContent = tr(
@@ -138,7 +159,9 @@ function paint() {
     : "";
   $("copyCommand").textContent = tr("Copy command", "复制命令");
   $("preview").textContent = tr("Snapshot PNG", "生成状态图");
-  $("heading").textContent = tr("Preview snapshot", "预览状态图");
+  $("heading").textContent = problem
+    ? tr("Previous results", "上次结果")
+    : tr("Preview snapshot", "预览状态图");
   $("explain").textContent = tr(
     "Includes all branches and outcomes from this check, regardless of filters. The image stays on your device.",
     "汇总本次查询的全部分支和运行结果，不受筛选影响。图片只在本机生成。",
@@ -201,8 +224,6 @@ function paint() {
         ? ""
         : tr("Start with a public repository", "选择一个公开仓库开始"));
   if (problem && problem !== "input") {
-    if (retryAt > Date.now())
-      state.append(tr(" Retry after ", " 建议重试时间 ") + fmt(retryAt));
     const link = make(
       "a",
       "",
@@ -212,6 +233,22 @@ function paint() {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     state.append(" ", link);
+  }
+  if (waiting()) {
+    state.classList.add("warning");
+    state.append(
+      make(
+        "div",
+        "wait",
+        tr("Retry after ", "建议重试时间 ") +
+          fmt(retryAt) +
+          tr(" · Checks paused", " · 查询已暂停"),
+      ),
+    );
+  } else if (retryAt && !busy) {
+    state.append(
+      make("div", "wait", tr("Ready to check again", "可以重新查询")),
+    );
   }
   if (data) {
     const label =
@@ -302,16 +339,29 @@ function addDetails(run) {
   const draw = () => {
     box.replaceChildren(button);
     const result = view.hidden.has(run.id) ? null : view.details.get(run.id);
-    button.disabled = result === "pending";
+    button.disabled =
+      result === "pending" ||
+      (!view.details.get(run.id)?.jobs && (waiting() || busy));
     button.textContent =
       result === "pending"
         ? tr("Reading jobs…", "读取中…")
-        : result === "error"
+        : result === "error" || result === "limit"
           ? tr("Retry job check", "重试查询")
           : result
             ? tr("Hide jobs", "收起任务")
             : tr("Inspect jobs", "查看任务明细");
     button.setAttribute("aria-expanded", !!result);
+    if (result === "limit")
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "GitHub limited the job check. The run list is unchanged.",
+            "作业明细查询已限流。运行列表保持不变。",
+          ),
+        ),
+      );
     if (result === "error")
       box.append(
         make(
@@ -425,6 +475,7 @@ function addDetails(run) {
       draw();
       return;
     }
+    if (waiting() || busy) return;
     view.details.set(run.id, "pending");
     draw();
     try {
@@ -436,7 +487,13 @@ function addDetails(run) {
           run.run_attempt +
           "/jobs?per_page=100",
       );
-      if (!res.ok) throw Error();
+      if (!res.ok) {
+        const limited = hold(res);
+        if (view === data)
+          view.details.set(run.id, limited ? "limit" : "error");
+        paint();
+        return;
+      }
       const result = await res.json();
       if (
         !Array.isArray(result.jobs) ||
@@ -450,14 +507,17 @@ function addDetails(run) {
       view.details.set(run.id, "error");
     }
     if (view === data) {
-      if (box.isConnected) draw();
+      if (retryAt && !waiting() && !problem) {
+        retryAt = 0;
+        paint();
+      } else if (box.isConnected) draw();
       else paint();
     }
   };
 }
 
 async function check() {
-  if (busy) return;
+  if (busy || waiting()) return;
   const repo = $("repo")
     .value.trim()
     .replace(/^https:\/\/github\.com\//i, "")
@@ -487,19 +547,11 @@ async function check() {
     const res = await request(repo + "/actions/runs?per_page=50");
     if (!res.ok) {
       if (res.status === 404) clear();
-      if (res.status === 403 || res.status === 429) {
-        const seconds = Number(res.headers.get("retry-after"));
-        if (seconds > 0 && Number.isSafeInteger(seconds))
-          retryAt = Date.now() + seconds * 1000;
-        else if (res.headers.get("x-ratelimit-remaining") === "0")
-          retryAt = Number(res.headers.get("x-ratelimit-reset")) * 1000;
-      }
-      problem =
-        res.status === 404
+      problem = hold(res)
+        ? "limit"
+        : [403, 404].includes(res.status)
           ? "missing"
-          : [403, 429].includes(res.status)
-            ? "limit"
-            : "network";
+          : "network";
       return;
     }
     const rows = (await res.json()).workflow_runs;

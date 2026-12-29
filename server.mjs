@@ -4,7 +4,7 @@ import {
   changeReport,
   latestApproval,
 } from "./lib/manifest.mjs";
-import { actionsOverview, inspectAttempt } from "./lib/github.mjs";
+import { actionsOverview } from "./lib/github.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { probe, recordProbe } from "./lib/probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
@@ -29,6 +29,7 @@ import {
 import {
   snapshot,
   github,
+  feed,
   refresh,
   report,
   workflows,
@@ -598,7 +599,7 @@ office
         if (!row || reviewStamp(row) !== sourceStamp)
           return send(409, { error: "changed" });
         try {
-          return send(200, await inspectAttempt(github, row));
+          return send(200, await feed.inspect(row));
         } catch {
           return send(502, { error: "unavailable" });
         }

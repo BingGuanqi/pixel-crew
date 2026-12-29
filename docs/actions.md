@@ -1,6 +1,6 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.12.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
@@ -18,7 +18,7 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.12.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -55,7 +55,7 @@ The first three entries are ordered by creation time within the grouped results.
 
 ![The QA lead receives a Windows test failure in the local office](github-office.png)
 
-**Coverage.** An anonymous request reads up to 50 recent runs every three minutes while the office is open. Manual refreshes reuse this cache. Rate limits can delay updates. For each group the office keeps the most recently created completed run and the most recently created unfinished run in that sample. A pending build can coexist with a failure. Older runs and intermediate changes may be missed. The board lists individual runs, so its counts can differ. The office stores metadata such as workflow names, branch names, event, status, timestamps and links in local receipts. It does not fetch step logs or clone the repository.
+**Coverage.** An anonymous request reads up to 50 recent runs every three minutes while the office is open. Manual refreshes reuse this cache. If a refresh fails, the office shows the last successful check (when available) and the earliest retry time. It excludes unavailable runs from the current inbox. A rate limit without a retry time pauses list refreshes for 15 minutes. For each group the office keeps the most recently created completed run and the most recently created unfinished run in that sample. A pending build can coexist with a failure. Older runs and intermediate changes may be missed. The board lists individual runs, so its counts can differ. The office stores metadata such as workflow names, branch names, event, status, timestamps and links in local receipts. It does not fetch step logs or clone the repository.
 
 **Isolation.** With `--github`, data lives in `~/.pixel-crew-actions/repo-owner/repo-name/` using lowercase names. This mode replaces the plans feed, ignores CREW_DATA and CREW_PROJECT, and cannot be combined with `--data`. The optional project reader still reads the bundled manifest unless you explicitly pass `--project`. Ordinary launches keep the existing data path and do not poll GitHub.
 
@@ -69,12 +69,12 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 - **Scope.** One query reads up to 50 recent runs across branches. Branch filters apply to these results. In flight includes queued runs. Needs review includes failures, timeouts, startup failures and action-required runs. Cancelled, neutral and skipped runs remain in All runs. Counts describe historical runs, including failures superseded by later successes.
 - **Network.** Opening the file makes no API calls. Querying sends the repository name to GitHub. Expanding a failure reads up to 100 jobs from the selected attempt. No credentials, logs or automated retries. Data stays in memory until you refresh or close the page. GitHub can rate-limit anonymous requests.
-- **If a check fails**, use the direct GitHub link. When GitHub exposes a retry time, the board shows it in your local time. On a rate limit or connection error for the same repository, **Previous results** keeps the original check time, filters and loaded jobs. Reopening job details costs no request until the next successful check. Checking a different repo or getting a 404 clears previous results.
+- **If a check fails**, use the direct GitHub link. During a rate limit, the board pauses both run and job requests. It shows the retry time in your time zone and waits for your next click. If GitHub gives no usable time, the board waits one minute. On a rate limit or connection error for the same repository, **Previous results** keeps the original check time, filters and loaded jobs. The PNG and filename also flag previous results. A failed job lookup alone does not invalidate the run list. Reopening job details costs no request until the next successful check. Checking a different repo or getting a 404 clears previous results.
 - **Build.** Run `node tools/actions/build.mjs` from the repository root. The generated HTML includes the office and avatar renderers and the MIT license. Use `node --test tests/actions.test.mjs` with Playwright Chromium for the deterministic offline tests.
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.12.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
@@ -84,7 +84,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 打开文件时不联网。主动查询会把仓库名发送给 GitHub，展开详情会按对应的运行编号和重跑批次查询前 100 个任务。看板不带登录凭据、不读取日志、不后台轮询。刷新或关闭页面会清空结果。匿名请求可能受 GitHub 限流。
 
-查询失败时，可点链接直接查看 GitHub Actions。若 GitHub 提供可读取的重试时间，看板会按本地时区显示。同一仓库遇到限流或断网时，「上次结果」会保留原查询时间、筛选和已加载的任务明细。在下次成功查询前，收起再展开明细不会重复请求。查询其他仓库或收到 404 时，会清空上次结果。
+查询失败时，可点链接直接查看 GitHub Actions。遇到限流时，看板会暂停查询运行记录和作业明细，按本地时区显示最早重试时间，到点后可手动再查。若未收到有效时间，默认等待一分钟。同一仓库遇到限流或断网时，「上次结果」会保留原查询时间、筛选和已加载的任务明细。导出的图片和文件名也会标记为上次结果。单独查询明细失败时，运行列表仍然有效。在下次成功查询前，收起再展开明细不会重复请求。查询其他仓库或收到 404 时，会清空上次结果。
 
 
 ### 保存状态图
@@ -137,6 +137,6 @@ node office/cli.mjs --github BingGuanqi/pixel-crew --open
 
 打开终端打印的网址（默认 `http://127.0.0.1:4322`），点「生成简报」→「生成工作单」→「批准完成」。进入「自动化」打开记录，可查看 GitHub 原始运行、转交或标记核对。回执代表已读取状态，不表示构建通过。按 Ctrl+C 停止。
 
-每三分钟匿名读取最近最多 50 条运行记录。按工作流、来源仓库、分支和事件分组，分别保留最新创建的已完成记录和未完成记录。手动刷新会复用缓存，限流时会延后更新。短时间内多次执行可能遗漏中间结果。默认不调用模型。开启自动跟进会把该组后续已完成的结果（包括成功记录）连同工具和技能信息发给模型，可能产生费用。不会重新运行工作流或向 GitHub 发评论。
+每三分钟匿名读取最近最多 50 条运行记录。按工作流、来源仓库、分支和事件分组，分别保留最新创建的已完成记录和未完成记录。手动刷新会复用缓存。刷新失败时，办公室会显示最早重试时间和已有的上次成功时间，当次收件箱不计入不可用的运行记录。列表查询遇到限流且无有效重试时间时，默认等待 15 分钟。短时间内多次执行可能遗漏中间结果。默认不调用模型。开启自动跟进会把该组后续已完成的结果（包括成功记录）连同工具和技能信息发给模型，可能产生费用。不会重新运行工作流或向 GitHub 发评论。
 
 数据目录为 `~/.pixel-crew-actions/repo-所有者/repo-仓库名/`，名称使用小写。本模式不读取普通办公室的 plans.json、CREW_DATA 或 CREW_PROJECT，不能同时指定 `--data`。项目清单仍默认读取安装包自身，除非显式指定 `--project`。本地回执会保存工作流名、分支名、事件、状态、时间和原始链接，不克隆仓库、不读取日志。

@@ -103,7 +103,8 @@ test("Actions board queries only on demand and keeps run and attempt identities"
         : { workflow_runs: runs },
     });
   });
-  await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
+  await page.clock.install({ time: new Date("2026-01-01T11:59:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T12:00:00Z"));
   await page.goto(pathToFileURL(file).href);
   await page.fill("#repo", "https://example.com/foo/bar");
   await page.click("#go");
@@ -199,7 +200,7 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   await page.getByText("已取消 · 无步骤记录").waitFor();
   assert.equal(requests.length, 4);
   await page.selectOption("#branch", "changed");
-  await page.clock.setFixedTime(new Date("2026-01-01T12:00:30Z"));
+  await page.clock.fastForward(30000);
   await page.fill("#repo", "https://github.com/example/other/");
   mode = 429;
   await page.click("#go");
@@ -216,6 +217,30 @@ test("Actions board queries only on demand and keeps run and attempt identities"
     ),
   );
   await page.click("#lang");
+  assert.ok(await page.isDisabled("#go"));
+  assert.ok(await page.isDisabled("#sample"));
+  await page.locator("form").evaluate((f) => f.requestSubmit());
+  await page.click(".inspect");
+  await page.click(".inspect");
+  assert.match(await box.innerText(), /cancelled · No steps reported/);
+  await page.click("#lang");
+  await page.click("#preview");
+  assert.equal(await page.innerText("#heading"), "上次结果");
+  assert.match(await card.getAttribute("aria-label"), /上次结果/);
+  assert.ok(await card.evaluate((c, prior) => c.toDataURL() !== prior, png));
+  const stale = page.waitForEvent("download");
+  await page.click("#save");
+  assert.match(
+    (await stale).suggestedFilename(),
+    /^pixel-crew-actions-previous-2026-01-01\.png$/,
+  );
+  await page.click("#dismiss");
+  await page.click("#lang");
+  await page.clock.fastForward(59999);
+  assert.ok(await page.isDisabled("#go"));
+  await page.clock.fastForward(1);
+  assert.ok(await page.isEnabled("#go"));
+  assert.equal(requests.length, 5);
   mode = 503;
   await page.click("#go");
   await page.getByText(/Check your network/).waitFor();
@@ -246,5 +271,23 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   );
   assert.equal(await page.locator(".run").count(), 0);
   assert.equal(await page.inputValue("#command"), "");
+  await page.clock.fastForward(30000);
+  mode = 200;
+  await page.click("#go");
+  await page.waitForSelector("a.run");
+  mode = 429;
+  await page.locator(".inspect").first().click();
+  await page.getByText(/limited the job check/).waitFor();
+  const total = requests.length;
+  assert.ok(await page.isDisabled("#go"));
+  assert.ok(await page.locator(".inspect").last().isDisabled());
+  assert.doesNotMatch(await page.innerText("#state"), /Previous results/);
+  await page.clock.fastForward(60000);
+  assert.equal(requests.length, total);
+  mode = 200;
+  await page.locator(".inspect").first().click();
+  await page.getByText("cancelled · No steps reported").waitFor();
+  assert.equal(requests.length, total + 1);
+  assert.equal(await page.locator("#state .wait").count(), 0);
   assert.deepEqual(errors, []);
 });

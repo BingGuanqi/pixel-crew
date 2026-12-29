@@ -92,7 +92,7 @@ To add a Skill, create `.data/skills/my-skill/SKILL.md`, refresh, then select it
 
 ## Local queue
 
-In v0.11.1, open **Plans** to see upcoming local jobs by date. Once a job is due, it leaves the calendar grid. Select the card above the grid to see the ready queue. **Jobs** shows each position in the full queue, even when you search. Waiting time starts when the job is both submitted and due.
+From v0.11.1, open **Plans** to see upcoming local jobs by date. Once a job is due, it leaves the calendar grid. Select the card above the grid to see the ready queue. **Jobs** shows each position in the full queue, even when you search. Waiting time starts when the job is both submitted and due.
 
 Pixel Crew starts one local job at a time. Among due jobs, nudged jobs go first, then earlier start times, then submission order for ties. A nudge cannot start a future job early or interrupt an active job. The employee desk shows that employee’s next eligible job.
 
@@ -108,7 +108,7 @@ An external scheduler can write an array to `.data/plans.json`. Each entry needs
 ]
 ```
 
-On the main branch, **Yesterday** keeps external runs scheduled just before midnight on their original date. If the recorded time is more than 15 minutes past, the entry moves to **Overdue**. This only describes the schedule in the file. Check the external scheduler for the actual result.
+**Yesterday** keeps external runs scheduled just before midnight on their original date. If the recorded time is more than 15 minutes past, the entry moves to **Overdue**. This only describes the schedule in the file. Check the external scheduler for the actual result.
 
 The server reads the file every minute. Write the full file atomically. Invalid rows invalidate the batch. A missing file means no feed is connected. The calendar shows one next run per enabled plan. To trigger a model review when a later result arrives, explicitly enable **Auto-review new runs…** for that plan. Update time only for a new result. Disabled or in-progress entries do not trigger model reviews. The original scheduler remains responsible for execution.
 
@@ -175,7 +175,7 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 
 从 v0.11.1 起，「自动化」日历按日期显示未到时间的本地工单。到点后，工单移到日历上方的队列。点首单可查看全部待执行工单。「任务记录」搜索结果保留整条队列的排位。等待时间从提交和计划时间中较晚的那个时刻开始计算。
 
-在主分支中，零点前刚到期的外部计划单列在「昨日计划」，超过计划时间 15 分钟后移至「已过期」。这些分组依据文件记录的计划时间，实际执行结果请查看原调度器。
+零点前刚到期的外部计划单列在「昨日计划」，超过计划时间 15 分钟后移至「已过期」。这些分组依据文件记录的计划时间，实际执行结果请查看原调度器。
 
 本地一次执行一张工单。已到时间的工单中，催办单优先，同级按计划时间排序，时间相同按提交先后执行。催办不会让未来工单提前启动，也不会打断运行中的工单。员工电脑按同样的顺序显示该员工下一张待执行工单。
 

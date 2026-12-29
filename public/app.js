@@ -849,6 +849,31 @@ const actions = () =>
   Object.entries(state.workflows)
     .map(([k, v]) => btn("flow" + k, icon("file-text") + v, "secondary"))
     .join("");
+function githubNotice() {
+  const { reason, retryAt } = data.githubFailure;
+  const last = data.lastSuccess?.["GitHub Actions"];
+  const title =
+    reason === "limit"
+      ? tr("GitHub 请求已限流")
+      : reason === "access"
+        ? tr("无法访问公开仓库")
+        : tr("GitHub 暂不可用");
+  return (
+    '<section class="wide githubNotice" role="status"><div><strong>' +
+    title +
+    "</strong><small>" +
+    (last ? tr("上次成功") + " " + date(last) : tr("暂无成功记录")) +
+    " · " +
+    (retryAt > Date.now()
+      ? tr("最早重试时间") + " " + date(retryAt)
+      : tr("可重新采集")) +
+    '</small></div><a target="_blank" rel="noreferrer noopener" href="https://github.com/' +
+    esc(data.github) +
+    '/actions">GitHub Actions ↗</a>' +
+    btn("settings", tr("检查来源"), "link") +
+    "</section>"
+  );
+}
 function sourceList() {
   return data.sources
     .map(
@@ -1275,7 +1300,12 @@ function browser() {
     filtered
       .slice(0, page * 40)
       .map((r) => entry(r))
-      .join("") || empty(tr("没有匹配的记录"));
+      .join("") ||
+    empty(
+      view === 1 && data.githubFailure
+        ? tr("本次未取得运行记录")
+        : tr("没有匹配的记录"),
+    );
   return panel(
     "list-filter",
     view === 1
@@ -1318,6 +1348,8 @@ function render() {
     else if (r.next + 900001 > now)
       nextBoundary = Math.min(nextBoundary, r.next + 900001);
   }
+  if (data.githubFailure?.retryAt > now)
+    nextBoundary = Math.min(nextBoundary, data.githubFailure.retryAt);
   const focused = $(".search input:focus");
   const caret = focused ? [focused.selectionStart, focused.selectionEnd] : null;
   list = state.jobs;
@@ -1423,7 +1455,7 @@ function render() {
     [tr("工作中"), staff().filter(running).length, "view5", "monitor-dot"],
     [
       data.github ? tr("构建记录") : tr("启用计划"),
-      enabled.length,
+      data.githubFailure ? "—" : enabled.length,
       "go启用",
       "calendar-clock",
     ],
@@ -1509,15 +1541,21 @@ function render() {
       "",
       true,
     );
+  const otherMissing = missing.filter(
+    (name) => !data.githubFailure || name !== "GitHub Actions",
+  );
   $("#columns").innerHTML =
-    (warn
+    (data.githubFailure ? githubNotice() : "") +
+    (state.warning || otherMissing.length
       ? '<section class="wide note">' +
         esc(
-          state.warning || tr("本轮未计入") + " " + missing.join("、") + "。",
+          state.warning ||
+            tr("本轮未计入") + " " + otherMissing.join("、") + "。",
         ) +
         btn("settings", tr("检查来源"), "link") +
         "</section>"
-      : "") + body;
+      : "") +
+    body;
   const input = $(".search input");
   if (input) {
     input.value = query;
@@ -1597,6 +1635,9 @@ function wireInspection(row) {
             : english
               ? "Unable to read jobs. Open the run or try again."
               : "作业读取失败，请打开原记录或重试。";
+      if (result.retryAt > Date.now())
+        status.textContent +=
+          " " + tr("最早重试时间") + " " + date(result.retryAt);
       return;
     }
     const jobs = result.jobs;

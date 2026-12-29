@@ -17,6 +17,7 @@ const bundle = [
   "const officeVersion=" +
     JSON.stringify(JSON.parse(read("../../package.json")).version) +
     ";",
+  read("../../public/github-wait.js").replace("export function ", "function "),
   read("board.js"),
   read("card.js"),
 ].join("\n");
