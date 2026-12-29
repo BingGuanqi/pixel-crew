@@ -216,6 +216,8 @@ node cli.mjs --data .data --open
 
 ## 让质量主管跟进 GitHub Actions
 
+**Mac 真跑了 15 分钟测试吗？** [下载独立看板 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.3.0/pixel-crew-actions.html)，用浏览器打开，点「看看一次真实重跑 → 对比上次 · 第 1 次」。[查看为什么 901 秒的任务没有步骤记录](docs/actions.md#对比两次运行)。
+
 **从真实构建入手**　[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.18.0/pixel-crew-actions.html)，用浏览器打开，点「查看一次真实构建」。[查看 440 秒里的两段空档](docs/actions.md#看一次运行的耗时) 无需安装或登录。
 
 **只核验这一次。** 在看板展开「把这次运行交给本地办公室」。办公室已启动时，在「派发任务 → GitHub Actions」粘贴链接。[查看作业并起草核验单](docs/actions.md#交给质量主管)，确认后再决定是否调用模型。

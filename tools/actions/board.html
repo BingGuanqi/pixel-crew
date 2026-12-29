@@ -669,6 +669,100 @@
           margin-top: 10px;
         }
       }
+
+      .retryExample {
+        padding: 2px;
+        border: 0;
+        background: transparent;
+        color: #5131c3;
+      }
+      .compareAttempts {
+        clear: both;
+        padding-top: 12px;
+        overflow-wrap: anywhere;
+      }
+      .pairToggle {
+        color: #5131c3;
+        padding: 7px 12px;
+      }
+      .pairToggle[aria-disabled="true"] {
+        opacity: 0.6;
+      }
+      .pairStatus {
+        margin-top: 6px;
+        color: #625e7c;
+        font-size: 13px;
+      }
+      .attemptReport {
+        color: #262246;
+        border: 1px solid #d9d4f9;
+        padding: 14px;
+        border-radius: 14px;
+        background: white;
+      }
+      .attemptReport p {
+        margin: 8px 0 0;
+      }
+      .pairTitle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+      }
+      .pairRow {
+        border-top: 1px solid #eceaf7;
+        margin-top: 12px;
+        padding-top: 12px;
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(
+            0,
+            1fr
+          );
+        gap: 10px;
+        font-size: 14px;
+      }
+      .details .attemptSide {
+        margin: 0;
+        display: grid;
+        gap: 3px;
+        align-content: center;
+        background: var(--tint);
+        padding: 10px;
+        border-radius: 10px;
+        color: inherit;
+        font-size: 13px;
+        text-decoration: none;
+        align-self: stretch;
+        font-variant-numeric: tabular-nums;
+      }
+      .attemptSide b {
+        font-size: 15px;
+        text-transform: capitalize;
+      }
+      .attemptSide:hover b,
+      .attemptSide:focus-visible b {
+        text-decoration: underline;
+      }
+      .samePairs summary {
+        color: #5131c3;
+        padding: 6px 0;
+      }
+      @media (max-width: 670px) {
+        .pairRow {
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          gap: 6px;
+        }
+        .pairName {
+          grid-column: 1/-1;
+        }
+        .details .attemptSide {
+          padding: 7px;
+        }
+        .attemptReport {
+          padding: 10px;
+        }
+      }
       .exportTimeline {
         border-top: 1px solid #eeedf6;
         padding-top: 10px;

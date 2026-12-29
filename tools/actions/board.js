@@ -311,8 +311,8 @@ function paint() {
   }
   $("hint").textContent = direct
     ? tr(
-        "One run only. The office link keeps this exact attempt, even after a retry.",
-        "当前仅显示一次运行。即使后续重跑，交给办公室的链接仍指向这一次。",
+        "The office link keeps this exact attempt, even when comparing two attempts.",
+        "即使对比两次结果，交给办公室的链接仍指向本次。",
       )
     : data
       ? tr(
@@ -327,7 +327,22 @@ function paint() {
           "Try the Pixel Crew repository or enter your own. Each room filters real workflow runs.",
           "可查询 Pixel Crew 自身或你的公开仓库。每间办公室按真实运行状态筛选。",
         );
-  if (!data) return;
+  if (!data) {
+    if (!problem && !busy) {
+      const example = make(
+        "button",
+        "retryExample",
+        tr("Explore a real retry →", "看看一次真实重跑 →"),
+      );
+      example.onclick = () => {
+        $("repo").value =
+          "https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2";
+        check();
+      };
+      $("hint").append(" ", example);
+    }
+    return;
+  }
   for (const run of rows) {
     const group = indexOfRun(run);
     if (selected !== -1 && selected !== group) continue;
@@ -488,6 +503,7 @@ function addDetails(run) {
           ),
         ),
       );
+    compareAttempts(box, view, run, result);
     drawLanes(box, view.repo, run, result);
     const rest = make("details");
     if (jobs.length > failed.length + cancelled.length) {
@@ -549,7 +565,7 @@ function addDetails(run) {
   };
 }
 
-async function loadJobs(view, run) {
+async function loadJobs(view, run, destination = view.details) {
   if (retryAt && !waiting() && !problem) retryAt = 0;
   try {
     const res = await request(
@@ -562,17 +578,17 @@ async function loadJobs(view, run) {
     );
     if (!res.ok) {
       const limited = hold(res);
-      if (view === data) view.details.set(run.id, limited ? "limit" : "error");
+      if (view === data) destination.set(run.id, limited ? "limit" : "error");
       return;
     }
     const result = await res.json();
     if (!validJobs(run, result)) {
-      view.details.set(run.id, "mismatch");
+      destination.set(run.id, "mismatch");
       return;
     }
-    view.details.set(run.id, result);
+    destination.set(run.id, result);
   } catch {
-    view.details.set(run.id, "error");
+    destination.set(run.id, "error");
   }
 }
 
@@ -637,6 +653,8 @@ async function check() {
       rows,
       at: Date.now(),
       details: new Map(),
+      previous: new Map(),
+      collapsed: new Set(),
       hidden: new Set(),
     };
     if (target.run) {

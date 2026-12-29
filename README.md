@@ -216,6 +216,8 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 
 ## Put the QA lead on GitHub Actions duty
 
+**Did the tests actually run?** [Open Actions Board 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.3.0/pixel-crew-actions.html) in your browser. Choose **Explore a real retry → Compare with attempt 1**. [Check why a 901-second Mac job has no steps](docs/actions.md#compare-two-attempts).
+
 **Try a real build.** [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.18.0/pixel-crew-actions.html), open it in a browser and select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
 
 **Hand off that exact attempt.** Open **Review this attempt in Pixel Crew** on the board. If your office is running, paste the link under **New job → GitHub Actions**. [Inspect the jobs and draft a review](docs/actions.md#hand-off-to-the-qa-lead) before deciding whether to call a model.

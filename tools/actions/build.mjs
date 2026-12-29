@@ -21,6 +21,7 @@ const bundle = [
   read("../../public/job-spans.js").replaceAll("export function ", "function "),
   read("../../public/run.js").replaceAll("export function ", "function "),
   read("lanes.js"),
+  read("attempts.js"),
   read("board.js"),
   read("card.js"),
 ].join("\n");

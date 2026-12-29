@@ -4,6 +4,20 @@
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
+## Compare two attempts
+
+[Download Actions Board 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.3.0/pixel-crew-actions.html) and open the HTML in a browser. Choose **Explore a real retry → Compare with attempt 1**. This uses public GitHub records. No token, Node.js or model is needed.
+
+![The Mac job changed from cancelled with no recorded steps to a passing 63-second retry.](attempt-pair-en.png)
+
+Did the Mac run tests for 15 minutes? [Attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/1) has a 901-second timestamp span but no steps for the cancelled job. The annotation reports that no runner picked it up. [Attempt 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2) recorded 13 steps and passed in 63 seconds. Click either status to open its job. The board reads job records only. Check annotations on GitHub for the cause.
+
+Try [a Windows retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2). Open **Same status**. Two passing results predate the retry. They appear as **Earlier result** without adding their old durations to this attempt.
+
+- Each comparison reads the preceding attempt once. Reopening the comparison uses the loaded records. Refreshing the run clears them.
+- Only names that appear exactly once on each side are paired. A shared label does not prove the tasks ran the same commands. If either list is incomplete, the board skips the comparison.
+- The anonymous Markdown and the command for your QA lead still refer to the selected attempt alone.
+
 ## Time one run
 
 Open the board from v0.18.0 and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
@@ -233,6 +247,20 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.18.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
+
+### 对比两次运行
+
+[下载独立看板 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.3.0/pixel-crew-actions.html)，用浏览器打开 HTML，依次点「看看一次真实重跑 → 对比上次 · 第 1 次」。数据来自 GitHub 公开记录，无需登录、安装 Node.js 或配置模型。
+
+![Mac 任务第一次取消且没有步骤记录，重跑后 63 秒通过。](attempt-pair-zh.png)
+
+Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/1)的起止时间相差 901 秒，任务已取消，没有步骤记录。GitHub 注解显示未分配到机器。[第二次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2)记录了 13 个步骤，63 秒通过。点任一状态可打开对应任务。看板只读取任务记录，具体原因请查看 GitHub 注解。
+
+再试试[这次 Windows 重跑](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2)。展开「状态未变」，有两项通过记录在重跑前就已结束。看板会标出「早期结果」，不把这两项耗时计入本次。
+
+- 点对比时额外查询一次上次任务。收起再展开复用现有记录，重新查询运行后清空。
+- 只配对两边名称完全一致且各出现一次的任务。同名不能证明执行的命令相同。任一列表不完整时跳过对比。
+- 匿名 Markdown 和交给质量主管的启动命令依然只对应当前选定的批次。
 
 ### 看一次运行的耗时
 

@@ -467,6 +467,7 @@ test("Single-run board inspects older attempts, isolates retries and exports onl
     "16 s",
   ]);
   assert.match(await p.innerText(".lanes"), /3 \/ 102 timed/);
+  assert.equal(await p.locator(".pairToggle").count(), 0);
   assert.equal(await p.locator(".coverage").count(), 0);
   assert.match(await p.innerText(".partial"), /excluded/);
   assert.ok(
@@ -681,6 +682,163 @@ test("Inspect gaps without another request and export relative boundaries only",
   assert.match(
     await p.inputValue(".exportTimeline textarea"),
     /计时空档 233 秒/,
+  );
+  assert.equal(urls.length, 2);
+});
+
+test("Compare verified adjacent attempts on demand without changing the current report or handoff", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "retry-"));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const file = join(root, "actions.html");
+  execFileSync(process.execPath, ["tools/actions/build.mjs", file]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 720 },
+  });
+  p.setDefaultTimeout(6000);
+  const errors = [],
+    urls = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const current = [
+    timed(1, 0, 20, { name: "worker A" }),
+    timed(2, 1, 15, { name: "worker B", created_at: "2026-01-01T01:24:00Z" }),
+    timed(3, 2, 12, { name: "repeat" }),
+    timed(4, 0, 25, { name: "repeat" }),
+    timed(5, 2, 10, { name: "x".repeat(300) }),
+  ];
+  const previous = [
+    timed(11, 1, 5, { name: "worker B", run_attempt: 1 }),
+    timed(12, 1, 902, {
+      name: "worker A",
+      run_attempt: 1,
+      conclusion: "cancelled",
+      steps: [],
+    }),
+    timed(13, 1, 4, { name: "repeat", run_attempt: 1 }),
+    timed(14, 0, 2, {
+      name: "x".repeat(300),
+      run_attempt: 1,
+      conclusion: "failure",
+    }),
+  ];
+  let mode = "ok";
+  await p.route("https://**/*", (r) => {
+    const url = r.request().url();
+    urls.push(url);
+    if (!url.includes("/jobs?")) return r.fulfill({ json: sampleRun });
+    if (url.includes("/attempts/2/"))
+      return r.fulfill({
+        json: { jobs: current, total_count: current.length },
+      });
+    if (mode === "offline") return r.abort();
+    if (mode === "limit") return r.fulfill({ status: 429, body: "" });
+    const jobs = mode === "mismatch" ? current : previous;
+    return r.fulfill({
+      json: { jobs, total_count: mode === "partial" ? 101 : jobs.length },
+    });
+  });
+  await p.goto(pathToFileURL(file).href);
+  const go = async () => {
+    await p.fill("#repo", runURL + "/attempts/2");
+    await p.click("#go");
+    await p.waitForSelector(".pairToggle:enabled");
+  };
+  await go();
+  const markdown = () => p.inputValue(".exportTimeline textarea");
+  const command = () => p.inputValue("#command");
+  const initial = [await markdown(), await command()];
+  assert.equal(urls.length, 2);
+  const toggle = p.locator(".pairToggle");
+  await toggle.press("Enter");
+  const report = p.locator(".attemptReport");
+  await report.waitFor();
+  assert.equal(await p.locator(".pairToggle:focus").count(), 1);
+  assert.equal(
+    urls[2],
+    "https://api.github.com/repos/Org/Repo/actions/runs/100/attempts/1/jobs?per_page=100",
+  );
+  assert.match(await report.innerText(), /2 of 3 matched/);
+  assert.match(await report.innerText(), /Unpaired by name .*1 \/ 2/);
+  assert.doesNotMatch(await report.textContent(), /repeat|901 s/);
+  assert.match(await report.innerText(), /No steps reported/);
+  const a = report.locator(".pairRow").first();
+  assert.deepEqual(
+    await a.locator("a").evaluateAll((rows) => rows.map((row) => row.href)),
+    [runURL + "/job/12", runURL + "/job/1"],
+  );
+  await p.click(".samePairs summary");
+  assert.match(await report.innerText(), /Earlier result/);
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  assert.deepEqual([await markdown(), await command()], initial);
+  await toggle.press("Enter");
+  await toggle.press("Enter");
+  await p.click("#lang");
+  assert.match(await report.innerText(), /状态变化 2 项 · 配对 3 项/);
+  assert.match(await report.innerText(), /无步骤记录/);
+  assert.match(await report.innerText(), /早期结果 · 1/);
+  await p.click("#lang");
+  assert.equal(urls.length, 3);
+  for (const [behavior, expected] of [
+    ["partial", "Incomplete job lists"],
+    ["mismatch", "did not match"],
+    ["offline", "Previous jobs unavailable"],
+    ["limit", "Previous jobs unavailable"],
+  ]) {
+    mode = behavior;
+    await go();
+    await toggle.click();
+    await p.locator(".pairStatus").filter({ hasText: expected }).waitFor();
+    assert.equal(await p.locator(".pairRow").count(), 0);
+    assert.deepEqual([await markdown(), await command()], initial);
+  }
+  assert(await toggle.isDisabled());
+  assert(await p.isDisabled("#go"));
+  assert.deepEqual(errors, []);
+});
+
+test("Mark cancellations with no steps in the chart and anonymous copy without fetching another attempt", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "no-steps-"));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const file = join(root, "actions.html");
+  execFileSync(process.execPath, ["tools/actions/build.mjs", file]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({ locale: "en-US" });
+  p.setDefaultTimeout(5000);
+  const urls = [];
+  const jobs = [
+    timed(61, 0, 901, { conclusion: "cancelled", run_attempt: 1, steps: [] }),
+    timed(62, 906, 909, { run_attempt: 1 }),
+  ];
+  await p.route("https://**/*", (r) => {
+    urls.push(r.request().url());
+    return r.fulfill({
+      json: r.request().url().includes("/jobs?")
+        ? { jobs, total_count: 2 }
+        : { ...sampleRun, run_attempt: 1, conclusion: "failure" },
+    });
+  });
+  await p.goto(pathToFileURL(file).href);
+  await p.fill("#repo", runURL + "/attempts/1");
+  await p.click("#go");
+  await p.waitForSelector(".lanes");
+  assert.equal(await p.locator(".pairToggle").count(), 0);
+  assert.match(
+    await p.innerText(".lanes"),
+    /Cancelled without step records · 1\./,
+  );
+  const md = await p.inputValue(".exportTimeline textarea");
+  assert.match(md, /Cancelled without step records · 1\./);
+  assert.match(md, /Window 909 s/);
+  assert.doesNotMatch(md, /private|https|Repo/);
+  await p.click("#lang");
+  assert.match(
+    await p.inputValue(".exportTimeline textarea"),
+    /已取消且无步骤记录 · 1。/,
   );
   assert.equal(urls.length, 2);
 });

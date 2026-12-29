@@ -117,6 +117,21 @@ function coverage(repo, run, spans, seconds) {
   return area;
 }
 
+function cancellationNote(lanes) {
+  const indices = lanes.flatMap(({ job }, i) =>
+    job.conclusion === "cancelled" && !job.steps?.length ? [i + 1] : [],
+  );
+  if (!indices.length) return "";
+  return (
+    tr("Cancelled without step records · ", "已取消且无步骤记录 · ") +
+    indices.join(", ") +
+    tr(
+      ". The timeline includes these spans, but they do not prove a runner started.",
+      "。时间线包含对应时段，无法据此确认执行机器已启动。",
+    )
+  );
+}
+
 function drawLanes(box, repo, run, result) {
   const spans = jobSpans(result.jobs);
   const prior = result.jobs.filter(earlierJob).length;
@@ -161,6 +176,8 @@ function drawLanes(box, repo, run, result) {
     ),
   );
   section.append(top);
+  const notice = cancellationNote(lanes);
+  if (notice) section.append(make("p", "partial", notice));
   if (result.jobs.length === n) {
     section.append(coverage(repo, run, spans, seconds));
   } else {
@@ -297,6 +314,8 @@ function timelineMarkdown(
       "相对首项的开始时间。两项及以上重叠的时段只计一次，时长可能包含等待。",
     ),
   ];
+  const notice = cancellationNote(lanes);
+  if (notice) lines.push("", notice);
   if (complete) {
     lines.push(
       "",
@@ -365,8 +384,8 @@ function timelineMarkdown(
       "p",
       "meta",
       tr(
-        "Job numbers follow the chart order. Only counts and relative times are included. Nothing is posted.",
-        "按图中顺序编号，仅包含数量和相对时间。复制后不会自动发布。",
+        "Job numbers follow the chart order. Only counts, relative times and timing caveats are included. Nothing is posted.",
+        "按图中顺序编号，只含数量、相对时间和计时说明。复制后不会自动发布。",
       ),
     ),
     output,
