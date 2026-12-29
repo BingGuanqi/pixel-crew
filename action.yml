@@ -1,0 +1,29 @@
+name: Pixel Crew package review
+description: Summarize changes to scripts and dependencies between two local Git commits.
+author: Pixel Crew
+branding:
+  icon: clipboard
+  color: green
+inputs:
+  base:
+    description: Full commit SHA before the change. Defaults to the pull request base or the previous push tip.
+  head:
+    description: Full commit SHA after the change. Defaults to GITHUB_SHA, the merge result for pull_request.
+  manifest:
+    description: Repository-relative path to one package.json.
+    default: package.json
+  names:
+    description: Include up to 24 displayable entry names in the summary.
+    default: 'false'
+outputs:
+  added:
+    description: Number of new declarations.
+  changed:
+    description: Number of existing declarations whose values changed.
+  removed:
+    description: Number of deleted declarations.
+  total:
+    description: Sum of added, changed and removed.
+runs:
+  using: node24
+  main: tools/manifest-action.mjs
