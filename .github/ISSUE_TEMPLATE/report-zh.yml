@@ -17,6 +17,7 @@ body:
         - 配置员工、模型或技能
         - 派单或定时调度
         - 查看交付、退回或验收
+        - 回放时间图或导入匿名 Markdown
         - GitHub Actions 简报或离线看板
         - 其他
     validations:

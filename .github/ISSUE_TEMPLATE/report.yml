@@ -17,6 +17,7 @@ body:
         - Set up an agent, model or skill
         - Assign or schedule work
         - Inspect, return or approve a job
+        - Replay a timeline or import anonymous Markdown
         - GitHub Actions report or offline board
         - Other
     validations:

@@ -58,6 +58,10 @@ The integration tests use temporary directories, a local HTTP fixture and a stub
 
 Keep pull requests focused. Include the problem, the steps to verify the change and any impact on stored jobs. Do not add network calls on startup, commit local state or change a user's chosen provider without their action.
 
+## Offline replay
+
+Run `node tools/replay/build.mjs` to generate `pixel-crew-replay.html`. The build checks that both READMEs describe the same recording, embeds its numeric timing and reuses the office renderer. Run `node --test tests/offline-replay.test.mjs` with Chromium installed to check offline imports, exports and language switching. Keep real job files out of the repository.
+
 ## Standalone manifest comparison
 
 Run `node tools/build-compare.mjs` from the repository root to generate `pixel-crew-compare.html`. The build inlines the same comparison logic and avatar renderer used by the office. Open the generated file directly in a browser. The HTML template under `tools/` needs the build step.

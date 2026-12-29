@@ -17,6 +17,14 @@ Times are relative to the start of this job. The two reviewer calls overlapped f
 
 The three read-only tool receipts came from **one shared snapshot**. It listed the script names `start` and `test`, runtime dependency `lucide-static`, and development dependencies `playwright` and `prettier`. The tool did not run either script. The approval sequence came from the request.
 
+## Offline player
+
+[Download the player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) and open the HTML file in a browser. Try **Two or more active → ›** to catch the last millisecond of B1. The three rows divide the whole delivery into time with zero, one or multiple active calls. A gap only means no model call was recorded then.
+
+To inspect another run, open a delivered job in Pixel Crew and choose **Call timeline → Preview anonymous Markdown for GitHub → Download .md**. In the player, open that file or paste the complete Markdown source. Use a single unedited report, up to 64 KiB and 256 calls. A rendered table or an entire README won't work. If the report doesn't match, the previous replay stays open.
+
+The player checks that the numbers agree with the table and chart. It cannot confirm who generated a report or whether the job succeeded. Imported jobs show timing only. Switch languages to export Markdown, animated SVG or a still PNG with the same relative times. Check the file before you share it.
+
 ## Replay a handoff
 
 In [v0.10.0 or later](../README.md#quick-start), open **Jobs → a delivered model job → Call timeline**. For the job above, **Parallel time** jumps to 14.147 s, the first instant both reviewers were active. **Longest call** jumps three milliseconds earlier, when Review A started. Select the lead twice from the start to see the two separate calls that add up to 28.878 s.
@@ -75,6 +83,14 @@ The comparison runs locally without model calls. It checks the full text of the 
 交付物说明启动脚本名是 `start`，操作顺序为「生成快照 → 生成工作单 → 批准完成」。录制结束时组长复核已通过，仍待总经理验收。打开「任务记录」可核对工具和模型回执。证据不足时可点「退回修改」，写明需要补充的检查。返工可能产生额外模型费用。
 
 想用自己的项目复现，可以在 Node 项目目录中给[启动命令](../README.zh-CN.md#先跑一张真实工单)加上 `--project .`。配置质量保障部的模型，点击「派发任务 → 新手指引」。确认前请检查技能与工具范围，确保允许把清单信息发送到所选通道。
+
+## 离线回放器
+
+[下载回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)，直接用浏览器打开 HTML 文件。点「多人并行」，再点「›」，就能看到 B1 最后 1 毫秒。三行统计按同时调用模型的人数划分整段交付时间。没有调用记录的时段也可能在执行其他工作。
+
+要看自己的工单，在 Pixel Crew 的已交付工单里依次点「协作时间图 → 预览匿名 Markdown → 下载 .md」。在回放器选择该文件，或粘贴完整 Markdown 源码。每次导入一张原样导出的回执，上限 64 KiB、256 次调用。请勿粘贴渲染后的表格或整份 README。导入失败会保留原回放。
+
+回放器核对时间表、合计和图表是否一致，无法确认回执来源和工单质量。导入的工单只显示时间数据。切换语言后可以重新导出 Markdown、SVG 动画或 PNG 静态图，分享前请检查文件。
 
 ## 回放一次交接
 

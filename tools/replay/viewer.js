@@ -1,0 +1,244 @@
+const byId = (id) => document.getElementById(id);
+const player = document.querySelector(".callReplay");
+const screenPanel = document.querySelector(".screen");
+let english = !navigator.language.toLowerCase().startsWith("zh");
+let current = recording,
+  stop,
+  revision = 0,
+  message = "";
+const tr = (zh, en) => (english ? en : zh);
+const format = (ms) => (ms / 1000).toFixed(3) + " s";
+const set = (id, text) => {
+  byId(id).textContent = text;
+};
+function jump(at) {
+  screenPanel.open = true;
+  const slider = player.querySelector("input");
+  slider.value = at;
+  slider.dispatchEvent(new Event("input"));
+  slider.focus();
+}
+function status(key) {
+  message = key;
+  byId("feedback").className = key && key !== "ok" ? "error" : "";
+  set(
+    "feedback",
+    {
+      ok: tr("已载入，回放已更新。", "Loaded. Replay updated."),
+      size: tr(
+        "文件过大，请只选一张工单的回放，最大 64 KiB。",
+        "Choose a single report up to 64 KiB.",
+      ),
+      invalid: tr(
+        "请使用完整的匿名 Markdown 源码，最多 256 次调用。当前回放已保留。",
+        "Use one complete anonymous Markdown export with up to 256 calls. Current replay kept.",
+      ),
+      failed: tr(
+        "无法读取文件，请重新选择或粘贴源码。",
+        "Can't read the file. Try again or paste the source.",
+      ),
+    }[key] || "",
+  );
+}
+function render(position = 0) {
+  stop?.();
+  player.replaceChildren();
+  const original = current === recording;
+  document.documentElement.lang = english ? "en" : "zh-CN";
+  set("lang", tr("English", "中文"));
+  set("brand", tr("离线回放", "Offline replay"));
+  document.title = "Pixel Crew · " + byId("brand").textContent;
+  const { elapsed, count, rows } = current;
+  const agents = rows.length;
+  set(
+    "title",
+    tr(
+      agents + " 人 · " + count + " 次模型调用",
+      agents +
+        (agents === 1 ? " agent" : " agents") +
+        " · " +
+        count +
+        (count === 1 ? " model call" : " model calls"),
+    ),
+  );
+  set(
+    "source",
+    original
+      ? tr("首页实录 · 质量保障部", "README · Recorded QA job")
+      : tr("导入的匿名回执", "Imported report"),
+  );
+  set(
+    "elapsed",
+    tr(
+      (elapsed / 1000).toFixed(3) + " 秒交付",
+      format(elapsed) + " to delivery",
+    ),
+  );
+  set(
+    "context",
+    original
+      ? tr(
+          "组长把新手指南拆成两项。两位审查员各自核对启动脚本和验收步骤，再由组长汇总。",
+          "The lead split an onboarding tip into two checks. Reviewers checked the script name and approval steps before the lead wrote the tip.",
+        )
+      : tr(
+          "仅显示相对时间和调用次数，字母与导入的报告一致。",
+          "Letters match the report. Times are relative to job start.",
+        ),
+  );
+  byId("answer").hidden = !original;
+  set(
+    "answerTitle",
+    tr("组长交付 · 新手提示", "Lead’s delivery · Onboarding tip"),
+  );
+  set(
+    "result",
+    tr(
+      "启动脚本是 start。点击「生成快照 → 生成工作单 → 批准完成」。",
+      "The startup script is start. Click Create snapshot → Run → Approve.",
+    ),
+  );
+  set(
+    "scope",
+    tr(
+      "项目快照确认了脚本名。操作步骤来自派单要求，没有实际执行脚本。",
+      "The snapshot confirmed the script name. The request supplied the steps. No script was run.",
+    ),
+  );
+  const people = original
+    ? [
+        tr("质量主管", "QA lead"),
+        tr("代码审查 A", "Review A"),
+        tr("代码审查 B", "Review B"),
+      ].map((name) => ({ name }))
+    : [];
+  stop = mountReplay(player, current, people, english, position);
+  const parts = occupancy(current);
+  byId("parts").replaceChildren();
+  byId("bar").replaceChildren();
+  for (const index of [2, 1, 0]) {
+    const { total, first } = parts[index];
+    const strip = document.createElement("span");
+    strip.style.width = (100 * total) / elapsed + "%";
+    byId("bar").append(strip);
+    const part = document.createElement("button");
+    part.className = "part";
+    const name = document.createElement("span");
+    name.textContent = [
+      tr("无模型调用", "No calls"),
+      tr("单人调用", "One active"),
+      tr("多人并行", "Two or more active"),
+    ][index];
+    name.prepend(document.createElement("i"));
+    const duration = document.createElement("b");
+    duration.textContent = format(total) + (total ? " ↗" : "");
+    part.append(name, duration);
+    part.disabled = first === null;
+    if (first !== null) part.onclick = () => jump(first);
+    byId("parts").append(part);
+  }
+  set(
+    "hint",
+    tr(
+      "每段时间只计一次。点一行跳到首次出现的位置。",
+      "Each instant counts once. Select a row to jump to its first occurrence.",
+    ),
+  );
+  set("share", tr("导出这张回执", "Export this replay"));
+  set(
+    "notice",
+    tr(
+      "只含代号、时间和次数。分享前请核对文件。",
+      "Only aliases, timings and counts. Check the file before sharing.",
+    ),
+  );
+  set("label", tr("回放自己的工单", "Replay your own job"));
+  set(
+    "instructions",
+    tr(
+      "在工单的「协作时间图」展开「预览匿名 Markdown」，下载文件或复制完整源码。",
+      "Open the job’s call timeline, expand Preview anonymous Markdown, then download or copy the full source.",
+    ),
+  );
+  byId("paste").placeholder = tr(
+    "在此粘贴 Markdown 源码",
+    "Paste Markdown source",
+  );
+  set("load", tr("载入粘贴内容", "Load pasted text"));
+  set("pick", tr("选择 .md 文件", "Open .md file"));
+  set("reset", tr("恢复首页实录", "Restore README recording"));
+  byId("reset").hidden = original;
+  set(
+    "footer",
+    tr(
+      "文件在本页处理。回放不会调用模型或执行工具。",
+      "Files stay on this page. Playback runs no models or tools.",
+    ),
+  );
+  status(message);
+}
+byId("lang").onclick = () => {
+  english = !english;
+  render(player.querySelector("input").valueAsNumber);
+};
+function replaceTrace(trace) {
+  revision++;
+  current = trace;
+  byId("paste").value = "";
+  message = trace === recording ? "" : "ok";
+  screenPanel.open = true;
+  render();
+  player.querySelector(".replayPlay").focus();
+}
+function loadReport(raw) {
+  if (raw.length > maxBytes || new Blob([raw]).size > maxBytes)
+    return status("size");
+  const trace = readReport(raw);
+  if (!trace) return status("invalid");
+  replaceTrace(trace);
+}
+byId("reset").onclick = () => replaceTrace(recording);
+byId("load").onclick = () => {
+  revision++;
+  loadReport(byId("paste").value);
+};
+byId("paste").oninput = () => {
+  revision++;
+  status("");
+};
+byId("pick").onclick = () => byId("file").click();
+byId("file").onchange = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const id = ++revision;
+  event.target.value = "";
+  if (file.size > maxBytes) return status("size");
+  try {
+    const raw = await file.text();
+    if (id === revision) loadReport(raw);
+  } catch {
+    if (id === revision) status("failed");
+  }
+};
+function save(ext, body, type) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([body], { type }));
+  link.download = "pixel-crew-replay." + ext;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+byId("md").onclick = () =>
+  save("md", timingMarkdown(current, english), "text/markdown;charset=utf-8");
+byId("svg").onclick = () =>
+  save("svg", timingSVG(current, english), "image/svg+xml");
+byId("png").onclick = () => {
+  const canvas = document.createElement("canvas");
+  // A detached canvas does not inherit the document’s CJK font selection.
+  canvas.lang = document.documentElement.lang;
+  drawTiming(canvas, current, english);
+  canvas.toBlob((blob) => {
+    if (blob) save("png", blob, "image/png");
+  });
+};
+avatar(byId("mark"), 5);
+render();

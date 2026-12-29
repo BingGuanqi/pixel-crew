@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Pixel Crew · Replay</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f4fb;
+        color: #201f3d;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1030px;
+        margin: auto;
+        padding: 22px 28px 44px;
+      }
+      button,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+      }
+      button:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #5b41e3;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      header,
+      .line,
+      .choices,
+      .brand,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 22px;
+      }
+      .brand {
+        font-weight: 850;
+        letter-spacing: -0.04em;
+        font-size: 23px;
+      }
+      .brand canvas {
+        width: 42px;
+        image-rendering: pixelated;
+      }
+      .tag {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: #6150c0;
+        font-weight: 750;
+        text-transform: uppercase;
+      }
+      #lang,
+      .action {
+        font-size: 14px;
+        background: white;
+        padding: 9px 14px;
+        border: 1px solid #d7d6f0;
+        border-radius: 10px;
+        color: #4e3dac;
+        font-weight: 650;
+      }
+      #lang:hover,
+      .action:hover {
+        background: #eeeaff;
+        border-color: #b7aff4;
+      }
+      .action.primary {
+        background: #5741d8;
+        color: white;
+        border-color: #5741d8;
+      }
+      .action.primary:hover {
+        background: #4430bd;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .card {
+        border-radius: 19px;
+        border: 1px solid #e1e1f1;
+        background: white;
+        padding: 20px;
+        box-shadow: 0 4px 14px #28245605;
+      }
+      main .screen {
+        border-radius: 19px;
+        background: #201f3d;
+        color: white;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        box-shadow: 0 8px 24px #201f3d15;
+      }
+      .screen summary {
+        cursor: pointer;
+        padding: 16px 18px;
+        font-size: 16px;
+        font-weight: 700;
+        list-style-position: inside;
+        background: #302f52;
+      }
+      .screen summary:focus-visible {
+        outline-offset: -4px;
+        outline-color: #c2abff;
+      }
+      .screen .callReplay {
+        margin: 0;
+      }
+      .stack {
+        display: grid;
+        gap: 14px;
+        min-width: 0;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 24px;
+        letter-spacing: -0.035em;
+        line-height: 1.25;
+        margin: 6px 0;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      p {
+        color: #565878;
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      #bar {
+        margin: 18px 0 10px;
+        height: 10px;
+        border-radius: 4px;
+        overflow: hidden;
+        display: flex;
+        background: #f3f4fb;
+      }
+      #bar span,
+      .part i {
+        background: var(--shade);
+      }
+      .part {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        gap: 8px;
+        border-radius: 8px;
+        padding: 7px 4px;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .part:enabled:hover {
+        background: #f2f0ff;
+      }
+      .part:disabled {
+        color: #666785;
+      }
+      .part span {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .part i {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .part b {
+        white-space: nowrap;
+      }
+      #bar span:nth-child(1),
+      .part:nth-child(1) {
+        --shade: #16a588;
+      }
+      #bar span:nth-child(2),
+      .part:nth-child(2) {
+        --shade: #7556eb;
+      }
+      #bar span:nth-child(3),
+      .part:nth-child(3) {
+        --shade: #a8adc5;
+      }
+      #hint {
+        font-size: 13px;
+      }
+      .choices {
+        margin-top: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .choices button {
+        flex: auto;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d5d5eb;
+        font:
+          13px/1.45 ui-monospace,
+          monospace;
+        resize: vertical;
+      }
+      .actions {
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      #feedback {
+        font-size: 14px;
+        color: #1a6756;
+      }
+      #feedback:not(:empty) {
+        margin-top: 9px;
+      }
+      #feedback.error {
+        color: #a12c47;
+      }
+      #reset {
+        color: #5243b1;
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        margin-top: 14px;
+      }
+      footer {
+        font-size: 13px;
+        text-align: center;
+        color: #606281;
+        margin-top: 18px;
+      }
+      @media (max-width: 800px) {
+        main {
+          max-width: 570px;
+          padding: 14px 12px 32px;
+        }
+        header {
+          margin: 0 4px 14px;
+        }
+        .grid {
+          grid-template-columns: 100%;
+          gap: 14px;
+        }
+        .card {
+          padding: 16px;
+        }
+        .brand {
+          font-size: 20px;
+        }
+        .brand canvas {
+          width: 34px;
+        }
+      }
+      @media (max-width: 370px) {
+        .brand .tag {
+          display: none;
+        }
+        .action {
+          padding: 10px;
+        }
+        .screen summary {
+          font-size: 14px;
+        }
+      }
+      #answer {
+        border-left: 3px solid #7556eb;
+        background: #f5f4ff;
+        padding: 11px 14px;
+        margin-top: 14px;
+        border-radius: 0 10px 10px 0;
+        font-size: 14px;
+      }
+      #answer b {
+        font-size: 13px;
+        color: #5143ab;
+      }
+      #answer p {
+        color: #292946;
+      }
+      #answer small {
+        display: block;
+        margin-top: 7px;
+        color: #5e607c;
+        font-size: 13px;
+      }
+      @media (max-width: 800px) {
+        .grid > .stack:first-child {
+          display: contents;
+        }
+        .grid > .stack:first-child > .card {
+          order: 3;
+        }
+      }
+      /* player styles */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <canvas id="mark" aria-hidden="true"></canvas>Pixel Crew
+          <span class="tag" id="brand"></span>
+        </div>
+        <button id="lang" type="button"></button>
+      </header>
+      <div class="grid">
+        <div class="stack">
+          <details open class="screen">
+            <summary id="title"></summary>
+            <div class="callReplay"></div>
+          </details>
+          <section class="card">
+            <h2 id="share"></h2>
+            <div class="choices">
+              <button class="action" id="md">Markdown</button>
+              <button class="action" id="svg">SVG</button>
+              <button class="action" id="png">PNG</button>
+            </div>
+            <p id="notice"></p>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="card">
+            <div class="tag" id="source"></div>
+            <h1 id="elapsed"></h1>
+            <p id="context"></p>
+            <div id="bar" aria-hidden="true"></div>
+            <div id="parts"></div>
+            <p id="hint"></p>
+            <div id="answer">
+              <b id="answerTitle"></b>
+              <p id="result"></p>
+              <small id="scope"></small>
+            </div>
+          </section>
+          <section class="card">
+            <h2><label id="label" for="paste"></label></h2>
+            <p id="instructions"></p>
+            <textarea
+              id="paste"
+              spellcheck="false"
+              autocomplete="off"
+              rows="2"
+              aria-describedby="instructions"
+              autocapitalize="off"
+            ></textarea>
+            <div class="actions">
+              <button id="load" class="action primary"></button>
+              <button id="pick" class="action"></button>
+              <input
+                type="file"
+                id="file"
+                hidden
+                accept=".md,.markdown,text/markdown,text/plain"
+              />
+            </div>
+            <div id="feedback" role="status"></div>
+            <button hidden id="reset"></button>
+          </section>
+        </div>
+      </div>
+      <footer id="footer"></footer>
+    </main>
+    <script>
+      /* player code */
+    </script>
+  </body>
+</html>

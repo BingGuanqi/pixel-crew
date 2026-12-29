@@ -4,6 +4,8 @@
 
 [English](README.md) · [下载 v0.11.1 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.1/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
+**[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)** · 用浏览器打开这一个 HTML 文件，点「并行时间」跳到第 14.147 秒，看两位审查员同时工作。离线可用，免安装，无需模型。[导入自己的回执](docs/handoff.md#离线回放器)
+
 ## 先跑一张真实工单
 
 使用 **Node.js 24**，第一张快照无需模型或密钥。Windows 请把 `npx` 换成 `npx.cmd`。

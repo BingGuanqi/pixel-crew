@@ -6,6 +6,8 @@
 
 A department lead splits the job across Codex CLI, Claude Code or compatible HTTP models. Return a delivery with instructions if it needs more work.
 
+**[Try the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)** · Download one HTML file and open it offline. Choose **Parallel time** to see both reviewers working at 14.147 s. No installation or model needed. [Use your own report](docs/handoff.md#offline-player)
+
 ## Quick start
 
 Use **Node.js 24**. The first snapshot needs no model or API key. On Windows use `npx.cmd`.
