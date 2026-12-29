@@ -1154,6 +1154,101 @@ function briefCard() {
     "</b></button>"
   );
 }
+// Only offer the team when the same people would be preselected by the
+// template. The accepted script draft and the live tool read are distinct.
+function firstChoices() {
+  const brief = state.approvedScripts;
+  if (!brief) return "";
+  const [agent] = briefStaff();
+  const recipe = starters.find((s) => s.id === "onboarding");
+  const team = starterTeam(recipe);
+  if (!team.length) return briefCard();
+
+  const solo = agent && brief.names.length;
+  const { base, extra } = dispatchPlan(team, true, true);
+  const skillCount = team.reduce((n, person) => n + person.skills.length, 0);
+  const current = list.find((job) => job.id === brief.id);
+  const first = current?.approvalCheck?.override;
+  function choice(action, cls, label, title, people, note, cost, edit) {
+    return (
+      '<button type="button" data-a="' +
+      action +
+      '" class="draftChoice ' +
+      cls +
+      '">' +
+      '<span class="choiceHead"><small>' +
+      label +
+      "</small><span>" +
+      cost +
+      "</span></span>" +
+      "<strong>" +
+      title +
+      '</strong><span class="choiceCrew">' +
+      people
+        .map(
+          (person, i) =>
+            (i === 1
+              ? '<span class="dispatchArrow" aria-hidden="true">' +
+                arrow +
+                "</span>"
+              : "") +
+            '<span class="choicePerson">' +
+            face(person.avatar) +
+            "<span>" +
+            esc(person.name) +
+            "</span></span>",
+        )
+        .join("") +
+      '</span><span class="choiceFooter"><span>' +
+      note +
+      "</span><b>" +
+      edit +
+      arrow +
+      "</b></span></button>"
+    );
+  }
+  return (
+    '<div class="firstChoices">' +
+    (solo
+      ? choice(
+          "brief-" + brief.id,
+          "briefCard",
+          english ? "One agent" : "单人交付",
+          english ? "Draft a project handoff" : "写一份项目交接说明",
+          [agent],
+          (first
+            ? english
+              ? "Saved snapshot"
+              : "沿用原快照"
+            : english
+              ? "Approved script names"
+              : "已验收的脚本名") +
+            (english ? " · No tools or skills" : " · 不带工具或技能"),
+          english ? "1 model call" : "预计 1 次模型调用",
+          english ? "Edit draft" : "编辑草稿",
+        )
+      : "") +
+    choice(
+      "start-" + recipe.id,
+      "teamChoice",
+      english ? "Parallel review" : "组长分派 · 并行审查",
+      english ? "Write a two-line onboarding tip" : "协作写两行新手指引",
+      team,
+      (english ? "Reads package.json at run time" : "执行时读取 package.json") +
+        (skillCount
+          ? english
+            ? " · Includes skills"
+            : " · 含已绑定技能"
+          : ""),
+      english
+        ? base + " calls · +" + extra + " if revised"
+        : "预计 " + base + " 次 · 返工 +" + extra + " 次",
+      english ? "Preview team" : "预览分工",
+    ) +
+    "</div>"
+  );
+}
+
 function briefGoal({ names, total }) {
   const scope =
     names.length === total
@@ -1196,7 +1291,7 @@ function jobBoard() {
     "list-ordered",
     tr("本地任务"),
     (!query.trim() && filter === "全部" && list.every((j) => j.workflow)
-      ? briefCard()
+      ? firstChoices()
       : "") +
       (!query.trim() && ["全部", "ready"].includes(filter)
         ? queueHead(buckets.ready)
@@ -4173,9 +4268,14 @@ const starters = [
 ];
 function starterTeam(recipe) {
   const unit = dept(recipe.unit);
-  if (!unit) return [];
+  if (
+    !unit ||
+    !data.sources.some(([name, , ok]) => name === "package.json" && ok)
+  )
+    return [];
   const members = group(unit).slice(0, recipe.workers + 1);
   return members.length === recipe.workers + 1 &&
+    members[0].id === unit.lead &&
     members.every((a) => a.tools.length === 1 && a.tools[0] === "project")
     ? members
     : [];
@@ -4198,9 +4298,7 @@ function jobMenu() {
       starters
         .map((recipe) => {
           const team = starterTeam(recipe);
-          const available =
-            team.length &&
-            data.sources.some(([name, , ok]) => name === "package.json" && ok);
+          const available = team.length;
           return (
             '<button type="button" class="starter" data-a="start-' +
             recipe.id +
@@ -4322,9 +4420,12 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
           '</small><label class="withTools"><input id="useTools" type="checkbox">' +
           tr("运行所选员工的只读工具") +
           "</label>") +
-      '<div id="estimate" aria-live="polite"></div><div id="route"></div><small>' +
+      '<div id="estimate" aria-live="polite" tabindex="-1"></div><div id="route"></div><small>' +
       (state.paused ? tr("当前已暂停。") : "") +
       '</small><div class="group">' +
+      '<button type="button" id="reviewInputs" aria-controls="estimate route"><strong></strong><span>' +
+      (english ? "Models & inputs ↓" : "核对模型与输入 ↓") +
+      "</span></button>" +
       btn("close", tr("取消"), "secondary") +
       '<button type="submit" class="primary">' +
       tr("确认派发") +
@@ -4343,6 +4444,14 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       const route = overrides.get(a.id);
       return route ? { ...a, ...route, route } : a;
     });
+  const reviewInputs = $("#reviewInputs");
+  reviewInputs.onclick = () => {
+    for (const panel of routeList.querySelectorAll(".routeCard details"))
+      panel.open = true;
+    const estimate = $("#estimate");
+    estimate.focus({ preventScroll: true });
+    estimate.scrollIntoView({ block: "start" });
+  };
   const routeList = $("#route"),
     submit = $("#dispatch .primary");
   let testing = null,
@@ -4433,6 +4542,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       chosen.every(
         (a) => channel(a.provider) && a.skills.every((id) => skills.has(id)),
       );
+    reviewInputs.hidden = duplicate || invalid;
     if (duplicate || invalid) {
       currentRoutes = [];
       refreshChecks();
@@ -4451,6 +4561,11 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       tools,
       sourceId,
     );
+    reviewInputs.querySelector("strong").textContent = english
+      ? base +
+        (base === 1 ? " call" : " calls") +
+        (extra ? " · +" + extra + " if revised" : "")
+      : "预计 " + base + " 次" + (extra ? " · 返工 +" + extra : "");
     $("#estimate").textContent = english
       ? "Planned model calls · " +
         base +
@@ -4675,10 +4790,11 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
           choose();
         } else {
           if (
-            draft &&
             !sourceId &&
             e.target.checked &&
-            !draft.team.some((a) => a.id === e.target.value)
+            ((draft && !draft.team.some((a) => a.id === e.target.value)) ||
+              (recipe &&
+                !starterTeam(recipe).some((a) => a.id === e.target.value)))
           )
             $("#useTools").checked = false;
           update();

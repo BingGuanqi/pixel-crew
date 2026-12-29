@@ -3143,3 +3143,209 @@ dialog:has(.alreadySent:not([hidden]))
   ) {
   display: none;
 }
+
+.firstChoices {
+  margin: 0 14px 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr));
+  gap: 12px;
+}
+.firstChoices .draftChoice {
+  --choice: #5a40ce;
+  --edge: #d5cffa;
+  --paper: #f3f1ff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 17px 19px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, var(--paper), #fff 150%);
+  border: 1px solid var(--edge);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: #23233e;
+}
+.firstChoices .teamChoice {
+  --choice: #087267;
+  --edge: #ade3d6;
+  --paper: #e6faf3;
+}
+.firstChoices .draftChoice:hover,
+.firstChoices .draftChoice:focus-visible {
+  border-color: var(--choice);
+  box-shadow: 0 3px 10px #38366310;
+  filter: none;
+}
+.firstChoices .choiceHead,
+.firstChoices .choiceFooter,
+.choiceCrew,
+.choicePerson,
+.choiceFooter b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.firstChoices .choiceHead,
+.firstChoices .choiceFooter {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.firstChoices .choiceHead small,
+.choiceHead span {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--choice);
+}
+.firstChoices .draftChoice strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+.firstChoices .choiceCrew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-content: center;
+}
+.choiceCrew .choicePerson {
+  gap: 3px;
+  max-width: 100%;
+}
+.firstChoices .choicePerson span {
+  font-size: 13px;
+  color: #31354e;
+  font-weight: 600;
+}
+.firstChoices .choicePerson canvas {
+  width: 38px;
+  flex: none;
+  image-rendering: pixelated;
+}
+.choiceCrew .dispatchArrow {
+  color: var(--choice);
+  display: inline-flex;
+}
+.firstChoices .choiceFooter {
+  border-top: 1px solid var(--edge);
+  padding-top: 10px;
+}
+.firstChoices .choiceFooter > span {
+  color: #555875;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.firstChoices .choiceFooter b {
+  background: var(--choice);
+  white-space: nowrap;
+  border-radius: 9px;
+  padding: 8px 11px;
+  color: white;
+  font-size: 13px;
+  gap: 4px;
+}
+@media (max-width: 540px) {
+  .firstChoices .draftChoice {
+    padding: 12px;
+    gap: 6px;
+  }
+  .firstChoices .choiceCrew {
+    gap: 4px;
+  }
+  .firstChoices .choicePerson {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+    flex: 1;
+  }
+  .firstChoices .choicePerson:only-child {
+    display: flex;
+    gap: 6px;
+  }
+  .firstChoices .choicePerson span {
+    font-size: 12px;
+    text-align: center;
+  }
+  .firstChoices .choiceFooter {
+    padding-top: 8px;
+  }
+  .firstChoices .choiceFooter > span {
+    flex: 1;
+    min-width: 100px;
+    font-size: 12px;
+  }
+}
+
+#reviewInputs {
+  display: grid;
+  color: #4d3bb2;
+  text-align: left;
+  justify-content: start;
+  margin-right: auto;
+  padding: 3px 0;
+  min-width: 0;
+  gap: 3px;
+  line-height: 1.35;
+  white-space: normal;
+  font-size: 13px;
+}
+#reviewInputs span {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#reviewInputs:hover {
+  color: #2e158a;
+}
+#estimate:focus-visible,
+#reviewInputs:focus-visible,
+.draftChoice:focus-visible {
+  outline: 3px solid #533ed2;
+  outline-offset: 2px;
+}
+#estimate {
+  scroll-margin-top: 10px;
+}
+dialog:has(#dispatch) {
+  scroll-padding-bottom: 88px;
+}
+@media (max-width: 450px) {
+  #dispatch .group {
+    gap: 6px;
+  }
+  #reviewInputs {
+    flex: 1;
+    font-size: 12px;
+  }
+  #dispatch .group button:not(#reviewInputs) {
+    padding: 9px 10px;
+  }
+}
+#reviewInputs strong {
+  font-size: 13px;
+}
+@media (max-width: 398px) {
+  #dispatch .group {
+    padding-block: 8px;
+  }
+  #reviewInputs {
+    flex: 1 0 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    align-items: center;
+  }
+  #reviewInputs strong,
+  #reviewInputs span {
+    font-size: 12px;
+  }
+  #reviewInputs span {
+    white-space: nowrap;
+  }
+  dialog:has(#dispatch) {
+    scroll-padding-bottom: 106px;
+  }
+}

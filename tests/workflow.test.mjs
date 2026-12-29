@@ -1088,3 +1088,113 @@ test(
     assert.deepEqual(errors, []);
   },
 );
+
+test(
+  "After approval, preview the actual QA roster and opt in again for an extra teammate",
+  { timeout: 40000 },
+  async (t) => {
+    const { browser, api, url } = await queueOffice(t);
+    const p = await browser.newPage({
+      locale: "zh-CN",
+      viewport: { width: 320, height: 720 },
+    });
+    p.setDefaultTimeout(8000);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(url);
+    await p.click("#current [data-a=flowdaily]");
+    await p.click("[data-a=rundaily]");
+    await p.waitForSelector("[data-a=accept]");
+    assert.equal(await p.locator(".teamChoice").count(), 0);
+    await p.click("[data-a=accept]");
+    const card = p.locator(".teamChoice");
+    await card.waitFor();
+    const before = await api();
+    const posts = [];
+    p.on("request", (r) => {
+      if (r.method() === "POST") posts.push(r.postDataJSON().action);
+    });
+    assert.deepEqual(await card.locator(".choicePerson").allTextContents(), [
+      "质量主管",
+      "代码审查 A",
+      "代码审查 B",
+    ]);
+    assert.match(await card.innerText(), /4.*3/);
+    assert.match(await card.innerText(), /package.json/);
+    await card.press("Enter");
+    assert.equal(await p.inputValue("#strategy"), "department");
+    assert.equal(await p.inputValue("#dept"), "qa");
+    assert.equal(await p.isChecked("#useTools"), true);
+    assert.equal(await p.locator("#picks input:checked").count(), 2);
+    assert.match(await p.innerText("#estimate"), /4.*3/);
+    await p.locator("#reviewInputs").press("Enter");
+    assert.ok(await p.locator("#estimate:focus").count());
+    assert.equal(
+      await p.locator(".routeCard details[open] .routePerson").count(),
+      3,
+    );
+    assert.match(
+      await p.locator(".routePerson").first().innerText(),
+      /package.json/,
+    );
+    assert.deepEqual(posts, []);
+    assert(
+      await p
+        .locator("dialog")
+        .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+    );
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(".teamChoice:focus");
+    assert.deepEqual((await api()).jobs, before.jobs);
+    const initial = before.staff.find((a) => a.id === "review-b");
+    const name = "新任主管 <B>";
+    await api({
+      action: "saveStaff",
+      id: initial.id,
+      revision: initial.revision,
+      employee: { ...initial, name },
+    });
+    await api({ action: "lead", id: initial.id, department: "qa" });
+    const updated = await api({
+      action: "saveStaff",
+      employee: { ...initial, name: "审查 C" },
+    });
+    const extra = updated.staff.find((a) => a.name === "审查 C");
+    await p.reload();
+    await card.waitFor();
+    assert.equal(
+      await card.locator(".choicePerson").first().textContent(),
+      name,
+    );
+    assert.equal(await card.locator(".choicePerson").count(), 3);
+    assert.doesNotMatch(await card.innerText(), /审查 C/);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await card.click();
+    assert.match(await p.innerText("#picks b"), /新任主管 <B>/);
+    assert(await p.isChecked("#useTools"));
+    await p.check('#picks input[value="' + extra.id + '"]');
+    assert.equal(await p.isChecked("#useTools"), false);
+    assert.match(await p.innerText("#reviewInputs"), /5.*4/);
+    assert.match(await p.innerText("#estimate"), /5.*4/);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(".teamChoice:focus");
+    const lead = updated.staff.find((a) => a.id === initial.id);
+    await api({
+      action: "saveStaff",
+      id: lead.id,
+      revision: lead.revision,
+      employee: { ...lead, tools: [] },
+    });
+    await p.reload();
+    await p.waitForSelector("#columns .briefCard");
+    assert.equal(await card.count(), 0);
+    await p.click("#new");
+    assert(await p.isDisabled("[data-a=start-onboarding]"));
+    assert.deepEqual(posts, []);
+    assert.deepEqual(errors, []);
+  },
+);

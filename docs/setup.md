@@ -30,6 +30,14 @@ The check runs locally without a model. It reads package identity, the package v
 
 ## Delegate from a snapshot
 
+**Two ways to start.** After you approve a project snapshot, open **Jobs → All** with the search cleared. Until your first model job, you can preview either available draft. Later, use **New job** to find them again.
+
+- **Edit draft** starts with approved script names and one agent. Tools and skills stay off. Expect one model call.
+- **Preview team** opens the **Onboarding tip** template. The QA lead divides the work, two reviewers work in parallel and the lead checks their replies. Expect four calls, plus three if the lead requests a revision. Enabled tools read the current manifest at execution time, so it may differ from the approved copy. This option needs a readable manifest and a QA lead and two teammates whose only tool is the project reader.
+- **Models & inputs** beside **Dispatch** opens each route and shows which employees receive which receipts. No request goes to a model just by opening this preview. Adding a teammate outside the template clears the tool checkbox. Check the new roster before enabling it again. Providers can retry, so estimates are not spending limits.
+
+### One-agent handoff
+
 After you approve the bundled snapshot, choose **Jobs → Edit draft**. Later, use **New job → Draft a project handoff**. The draft asks one employee to write two lines for a new contributor.
 
 1. Check the script names and remove anything private. The list comes from the most recently approved snapshot of this project. Changes to the file or later approvals do not rewrite an open draft.
@@ -158,6 +166,14 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 核对只在本机进行，不调用模型。检查项目身份、版本号和 `scripts`、`dependencies`、`devDependencies` 三组声明。v0.15.0 以前的快照没有版本号指纹，仅改版本号不会触发旧单提示。核对反映读取时的状态，不锁定文件、不运行脚本、不检查安装结果，也不会改写已打开的草稿。
 
 ## 从快照派一张单
+
+**两种起步方式。** 验收项目快照后，在「任务记录 → 全部」清空搜索。首次使用模型派单前，这里显示可用的草稿入口。之后仍可从「派发任务」找到对应模板。
+
+- 「编辑草稿」把验收过的脚本名交给一名员工，不带工具和技能，预计调用一次模型。
+- 「预览分工」打开「新手指引」模板。质量主管拆单，两位组员并行处理，主管汇总复核。预计调用四次，自动返工另加三次。启用工具后，执行时会重新读取项目清单，内容可能与已验收快照不同。项目清单需可读，质量主管和两位默认组员都应只配置项目清单工具。
+- 点「确认派发」旁的「核对模型与输入」，可以展开每个通道的员工名单和回执范围，不会调用模型。选入模板以外的组员会取消只读工具勾选，请核对后再决定是否开启。通道可能重试，预估次数不代表费用上限。
+
+### 单人交接
 
 验收自带项目快照后，在「任务记录」点「编辑草稿」。以后也可以从「派发任务 → 请员工写一份项目交接说明」进入。
 
