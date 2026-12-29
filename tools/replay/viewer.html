@@ -572,6 +572,190 @@
         min-height: 80px;
       }
       /* player styles */
+      #openBar,
+      .setLine,
+      #setActions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #openBar {
+        margin: 0 0 14px;
+      }
+      #collection {
+        margin: 0 0 18px;
+        border-top: 4px solid #6047df;
+        padding: 16px 20px;
+      }
+      .setLine {
+        justify-content: space-between;
+      }
+      #collection h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      #collection small {
+        color: #565576;
+        line-height: 1.5;
+      }
+      #jobs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+        gap: 4px;
+        margin: 12px 0;
+      }
+      #jobs button {
+        background: #f0f0fa;
+        color: #494477;
+        border-radius: 9px;
+        min-width: 0;
+        padding: 8px 0 5px;
+        font-size: 12px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        border: 2px solid transparent;
+      }
+      #jobs button:hover,
+      #jobs button.base {
+        border-color: #7966ea;
+      }
+      #jobs button[aria-pressed="true"] {
+        background: #38316f;
+        color: white;
+      }
+      #jobs .height {
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        height: 43px;
+        margin: 0 auto 4px;
+        width: 70%;
+        max-width: 68px;
+      }
+      #jobs .height i {
+        display: block;
+        background: #9382f6;
+      }
+      #jobs .height i:first-child {
+        border-radius: 3px 3px 0 0;
+      }
+      #jobs .height i:last-child {
+        background: #1ab995;
+      }
+      #jobs [aria-pressed="true"] .height i:last-child {
+        background: #5bf4cd;
+      }
+      #difference {
+        line-height: 1.5;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+      }
+      #difference span {
+        display: inline-block;
+        margin: 2px 14px 2px 0;
+      }
+      #difference i {
+        background: #9382f6;
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        margin-right: 5px;
+      }
+      #difference span:last-child i {
+        background: #1ab995;
+      }
+      #loadError:not(:empty) {
+        padding: 12px;
+        border-radius: 10px;
+        background: #fff0e8;
+        color: #8a3026;
+        margin: 0 0 12px;
+      }
+      #setActions {
+        margin: 12px 0 8px;
+      }
+      #setActions .action,
+      #openBar .action {
+        line-height: 20px;
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+      #setActions button:disabled {
+        color: #6d6d8f;
+        background: #f8f8fe;
+      }
+      @media (max-width: 560px) {
+        #collection {
+          padding: 12px;
+        }
+        #openBar .action,
+        #setActions .action {
+          font-size: 12px;
+          padding: 8px;
+        }
+        #jobs {
+          grid-template-columns: repeat(auto-fit, minmax(28px, 1fr));
+          gap: 4px;
+        }
+        #difference {
+          font-size: 13px;
+        }
+      }
+      #openBar:has(button[hidden]:only-child) {
+        display: none;
+      }
+      .setLine #setCounts {
+        margin-right: auto;
+      }
+      .setLine .action {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      #jobs.compact {
+        grid-template-columns: repeat(auto-fit, minmax(min(118px, 100%), 1fr));
+        gap: 8px;
+      }
+      #jobs.compact button {
+        padding: 10px;
+      }
+      #jobs.compact button span:first-child {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      #jobs.compact b {
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      #jobs.compact .height {
+        width: 100%;
+        margin: 10px 0 0;
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        height: 10px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #77749333;
+        max-width: none;
+      }
+      #jobs.compact .height i {
+        border-radius: 0;
+      }
+      #jobs.compact [aria-pressed="true"] .height {
+        background: #ffffff2b;
+      }
+      @media (max-width: 420px) {
+        #jobs.compact b {
+          font-size: 13px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -584,6 +768,25 @@
         <button id="showKit" type="button" aria-controls="kit">README ↓</button>
         <button id="lang" type="button"></button>
       </header>
+      <div id="openBar">
+        <button class="action primary" id="compare"></button>
+        <button class="action" id="pickSet"></button>
+      </div>
+      <section class="card" id="collection" hidden aria-labelledby="setName">
+        <div class="setLine">
+          <h2 id="setName"></h2>
+          <small id="setCounts"></small>
+        </div>
+        <div id="jobs"></div>
+        <div id="difference" role="status"></div>
+        <div id="setActions">
+          <button id="pin" class="action"></button>
+          <button id="saveAll" class="action primary"></button>
+          <button id="clearSet" class="action"></button>
+        </div>
+        <small id="setTip"></small>
+      </section>
+      <div id="loadError" role="alert"></div>
       <div class="grid">
         <div class="stack">
           <details open class="screen">
@@ -611,6 +814,7 @@
               <button class="action" id="md">Markdown</button>
               <button class="action" id="svg">SVG</button>
               <button class="action" id="png">PNG</button>
+              <button class="action" id="html">HTML</button>
             </div>
             <p id="notice"></p>
             <details id="kit">
@@ -673,6 +877,7 @@
               <button id="pick" class="action"></button>
               <input
                 type="file"
+                multiple
                 id="file"
                 hidden
                 accept=".md,.markdown,text/markdown,text/plain"
@@ -685,6 +890,9 @@
       </div>
       <footer id="footer"></footer>
     </main>
+    <script type="application/json" id="jobData">
+      /* job data */
+    </script>
     <script>
       /* player code */
     </script>

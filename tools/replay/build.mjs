@@ -40,9 +40,20 @@ function bundle(file, names) {
     "};})();\n"
   );
 }
+const second = recording("../../docs/handoff.md");
+deepStrictEqual(second.rows, [
+  [
+    [2, 10145],
+    [17831, 25228],
+  ],
+  [[10148, 16698]],
+  [[10150, 17830]],
+]);
 const script =
   '"use strict";\nconst recording=' +
   JSON.stringify(trace) +
+  ", comparisonJob=" +
+  JSON.stringify(second) +
   ";\n" +
   bundle("../../public/art.js", "avatar") +
   bundle(
@@ -58,15 +69,26 @@ const script =
   bundle("share.js", "deskFiles, deskZip") +
   read("desks.js") +
   "\n" +
+  read("set.js") +
+  "\n" +
   read("viewer.js");
 const css = read("../../public/office.css").match(
   /^\.callReplay \{[^]*?(?=^\.shareMarkdown textarea)/m,
 )?.[0];
 ok(css && css.includes(".replayTrack") && !/<\/style|url\(/i.test(css));
 ok(!/<\/script/i.test(script));
+// Keep a clean template in the program. Exporting never serializes the
+// open page, including the paste buffer, file input or previous collection.
+const shell = read("viewer.html").replace("/* player styles */", () => css);
+const code =
+  script +
+  "\nconst shell = " +
+  JSON.stringify(shell).replaceAll("<", "\\u003c") +
+  ';\nopenSet(JSON.parse(byId("jobData").textContent));';
+ok(!/<\/script/i.test(code));
 writeFileSync(
   process.argv[2] || "pixel-crew-replay.html",
-  read("viewer.html")
-    .replace("/* player styles */", () => css)
-    .replace("/* player code */", () => script),
+  shell
+    .replace("/* job data */", "null")
+    .replace("/* player code */", () => code.trim()),
 );

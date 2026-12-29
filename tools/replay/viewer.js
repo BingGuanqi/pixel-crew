@@ -23,16 +23,20 @@ function jump(at, focus = true) {
     screenPanel.scrollIntoView({ block: "start" });
   }
 }
-function status(key) {
+function status(key, index = 0) {
+  badFile = index;
   message = key;
   byId("feedback").className = key && key !== "ok" ? "error" : "";
-  set(
-    "feedback",
+  const explanation =
     {
+      many: tr(
+        "每次最多选择 24 份文件。本次未导入。",
+        "Choose up to 24 files. Nothing imported.",
+      ),
       ok: tr("已载入，回放已更新。", "Loaded. Replay updated."),
       size: tr(
-        "文件过大，请只选一张工单的回放，最大 64 KiB。",
-        "Choose a single report up to 64 KiB.",
+        "文件过大，每份最大 64 KiB。",
+        "Each report must be at most 64 KiB.",
       ),
       invalid: tr(
         "请使用完整的匿名 Markdown 源码，最多 256 次调用。当前回放已保留。",
@@ -42,8 +46,16 @@ function status(key) {
         "无法读取文件，请重新选择或粘贴源码。",
         "Can't read the file. Try again or paste the source.",
       ),
-    }[key] || "",
-  );
+    }[key] || "";
+  const text =
+    (index
+      ? tr(
+          "第 " + index + " 份文件 · 本次未导入。",
+          "File " + index + " · Nothing imported. ",
+        )
+      : "") + explanation;
+  set("feedback", text);
+  set("loadError", index || key === "many" ? text : "");
 }
 function render(position = 0, selection) {
   stop?.();
@@ -226,8 +238,8 @@ function render(position = 0, selection) {
   set(
     "notice",
     tr(
-      "只含代号、时间和次数。分享前请核对文件。",
-      "Only aliases, timings and counts. Check the file before sharing.",
+      "HTML 包含离线回放器和当前工单的相对时间数据。分享前请核对文件。",
+      "The HTML includes the offline player and only this job’s timing data. Check before sharing.",
     ),
   );
   set("label", tr("回放自己的工单", "Replay your own job"));
@@ -245,7 +257,7 @@ function render(position = 0, selection) {
   set("load", tr("载入粘贴内容", "Load pasted text"));
   set("pick", tr("选择 .md 文件", "Open .md file"));
   set("reset", tr("恢复首页实录", "Restore README recording"));
-  byId("reset").hidden = original;
+  byId("reset").hidden = original || batch.length > 1;
   set(
     "footer",
     tr(
@@ -253,7 +265,8 @@ function render(position = 0, selection) {
       "Files stay on this page. Playback runs no models or tools.",
     ),
   );
-  status(message);
+  drawSet();
+  status(message, badFile);
 }
 byId("lang").onclick = () => {
   english = !english;
@@ -263,6 +276,7 @@ function replaceTrace(trace) {
   revision++;
   current = trace;
   byId("paste").value = "";
+  badFile = 0;
   message = trace === recording ? "" : "ok";
   screenPanel.open = true;
   render();
@@ -273,9 +287,20 @@ function loadReport(raw) {
     return status("size");
   const trace = readReport(raw);
   if (!trace) return status("invalid");
-  replaceTrace(trace);
+  selectSet([trace]);
 }
-byId("reset").onclick = () => replaceTrace(recording);
+byId("reset").onclick = byId("clearSet").onclick = () => selectSet([recording]);
+byId("compare").onclick = () => {
+  selectSet([recording, comparisonJob], 1);
+  jump(occupancy(comparisonJob)[2].first, false);
+};
+byId("pin").onclick = () => {
+  baseline = selected;
+  drawSet();
+  byId("jobs").children[selected].focus({ preventScroll: true });
+};
+byId("saveAll").onclick = () => savePlayer(true);
+byId("html").onclick = () => savePlayer(false);
 byId("load").onclick = () => {
   revision++;
   loadReport(byId("paste").value);
@@ -284,24 +309,12 @@ byId("paste").oninput = () => {
   revision++;
   status("");
 };
-byId("pick").onclick = () => byId("file").click();
-byId("file").onchange = async (event) => {
-  const file = event.target.files[0];
-  if (!file) return;
-  const id = ++revision;
-  event.target.value = "";
-  if (file.size > maxBytes) return status("size");
-  try {
-    const raw = await file.text();
-    if (id === revision) loadReport(raw);
-  } catch {
-    if (id === revision) status("failed");
-  }
-};
-function save(ext, url) {
+byId("pickSet").onclick = byId("pick").onclick = () => byId("file").click();
+byId("file").onchange = loadFiles;
+function save(ext, url, prefix = "pixel-crew-replay") {
   const link = document.createElement("a");
+  link.download = prefix + "." + ext;
   link.href = url;
-  link.download = "pixel-crew-replay." + ext;
   link.click();
 }
 byId("md").onclick = () =>
@@ -373,4 +386,3 @@ byId("embed").onfocus = () => byId("embed").select();
 
 skyline(byId("skyline"));
 avatar(byId("mark"), 5);
-render();

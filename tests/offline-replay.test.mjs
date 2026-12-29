@@ -451,3 +451,108 @@ test("README ZIP follows the imported trace, including gaps and instantaneous ca
   assert.match(await page.inputValue("#embed"), /33\.677/);
   assert.deepEqual(errors, []);
 });
+
+test("Compare offline deliveries and carry only selected times into a clean HTML player", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-set-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const file = join(dir, "initial.html");
+  execFileSync(process.execPath, ["tools/replay/build.mjs", file]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({
+    locale: "en-US",
+    offline: true,
+    viewport: { width: 320, height: 840 },
+  });
+  const errors = [];
+  p.on("request", (r) => {
+    if (!r.url().startsWith("file:")) errors.push(r.url());
+  });
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.setDefaultTimeout(8500);
+  const load = async (file) => p.goto(pathToFileURL(file).href);
+  const save = async (key, to) => {
+    const pending = p.waitForEvent("download");
+    await p.click("#" + key);
+    const saved = await pending;
+    assert.equal(
+      saved.suggestedFilename(),
+      key === "saveAll" ? "pixel-crew-jobs.html" : "pixel-crew-replay.html",
+    );
+    await saved.saveAs(to);
+    const raw = readFileSync(to, "utf8");
+    assert.doesNotMatch(raw, /private-filename|private-draft|private-value/);
+    return raw;
+  };
+  await load(file);
+  await p.click("#compare");
+  assert.match(await p.innerText("#difference"), /−37\.337 s.*−27\.129 s/);
+  assert.equal(await p.inputValue(".replayScrub"), "10150");
+  assert.equal(await p.locator(".isCalling").count(), 2);
+  await p.click("#pin");
+  await p.locator("#jobs button").first().press("Enter");
+  await p.click("#lang");
+  assert.match(await p.innerText("#difference"), /基准 02.*\+37\.337 s/);
+  assert.equal(await p.isVisible("#answer"), true);
+  const row = timingMarkdown(sample, true);
+  const other = timingMarkdown(
+    timing({
+      startedAt: 0,
+      deliveredAt: 987654,
+      calls: [{ i: 0, start: 0, end: 987654 }],
+    }),
+    false,
+  );
+  const pick = async (...items) =>
+    p.setInputFiles(
+      "#file",
+      items.map((text, i) => ({
+        name: "private-filename-" + i + ".md",
+        mimeType: "text/markdown",
+        buffer: Buffer.from(text),
+      })),
+    );
+  await pick(...Array(25).fill(row));
+  await p.waitForSelector("#loadError:not(:empty)");
+  assert.match(await p.innerText("#loadError"), /24/);
+  await pick(row, "private-value", other);
+  await p.locator("#loadError").filter({ hasText: "第 2 份" }).waitFor();
+  assert.match(await p.innerText("#difference"), /基准 02.*\+37\.337 s/);
+  await pick(other, ...Array(23).fill(row));
+  await p.waitForFunction(
+    () => document.querySelectorAll("#jobs button").length === 24,
+  );
+  assert.equal(await p.innerText("#loadError"), "");
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  assert.equal(
+    await p.locator("#jobs button[aria-pressed=true]").innerText(),
+    "24",
+  );
+  await p.locator("#jobs button").nth(2).click();
+  await p.click("#pin");
+  await p.locator("#jobs button").last().click();
+  await p.fill("#paste", "private-draft");
+  const all = join(dir, "group.html");
+  const raw = await save("saveAll", all);
+  assert.match(raw, /987654/);
+  await load(all);
+  assert.equal(await p.innerText("#jobs .base"), "03");
+  assert.equal(await p.innerText("#jobs [aria-pressed=true]"), "24");
+  assert.match(await p.innerText("#difference"), /same/);
+  assert.equal(await p.inputValue("#paste"), "");
+  assert.equal(await p.isVisible("#answer"), false);
+  assert.equal(await save("saveAll", join(dir, "again.html")), raw);
+  const one = join(dir, "single.html");
+  const selected = await save("html", one);
+  assert.doesNotMatch(selected, /987654/);
+  await load(one);
+  assert.equal(await p.isVisible("#collection"), false);
+  assert.equal(await p.isVisible("#answer"), false);
+  assert.deepEqual(await p.evaluate(() => current), sample);
+  await p.click("#reset");
+  assert.equal(await p.isVisible("#answer"), true);
+  assert.deepEqual(errors, []);
+});
