@@ -563,8 +563,13 @@ function map() {
     btn("full", icon(document.fullscreenElement ? "minimize" : "maximize"));
   $("#controls button").title = tr("同步本机与员工配置");
   $("#controls button:last-child").title = tr("切换全屏");
+  const task = $("#current");
+  if (!state.generation) {
+    task.textContent = tr("读取中");
+    return;
+  }
   const j = current;
-  $("#current").innerHTML = j
+  const card = j
     ? tile(j.status === "review" ? "stamp" : "activity") +
       '<div class="txt"><div class="status"><strong class="cut">' +
       esc(j.goal) +
@@ -637,6 +642,11 @@ function map() {
               tr("暂无待审批任务") +
               "</div>" +
               btn("new", tr("派发任务") + arrow, "link");
+  // Preserve focus and in-flight clicks when only the room has changed.
+  if (task.layout !== card) {
+    task.layout = card;
+    task.innerHTML = card;
+  }
 }
 const tag = (j) =>
   (j.urgent && ["queued", "running"].includes(j.status)

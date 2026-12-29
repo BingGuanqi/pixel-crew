@@ -106,10 +106,39 @@ test(
     t.after(() => b.close());
     const p = await b.newPage({ locale: "en-US" });
     p.setDefaultTimeout(8000);
-    await p.goto(url);
-    assert.match(await (await fetch(url + "/icons/users.svg")).text(), /<svg/);
     const firstJob = p.locator("#current [data-a=flowdaily]");
+    // A slow first read must not offer a new job before the office knows
+    // whether this user already has one waiting for review.
+    const pending = Promise.withResolvers();
+    const requested = Promise.withResolvers();
+    await p.route(
+      "**/api",
+      async (route) => {
+        requested.resolve();
+        await pending.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    await p.goto(url, { waitUntil: "domcontentloaded" });
+    await requested.promise;
+    const initial = await firstJob.count();
+    pending.resolve();
+    assert.equal(
+      initial,
+      0,
+      "No snapshot button while the first API read is in flight",
+    );
+    assert.match(await (await fetch(url + "/icons/users.svg")).text(), /<svg/);
     await firstJob.waitFor();
+    await firstJob.focus();
+    await p.evaluate(() =>
+      document.dispatchEvent(new Event("fullscreenchange")),
+    );
+    assert(
+      await firstJob.evaluate((el) => el === document.activeElement),
+      "Unchanged job actions keep focus across office redraws",
+    );
     for (const [width, height] of [
       [1280, 720],
       [390, 844],
