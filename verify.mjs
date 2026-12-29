@@ -1,5 +1,5 @@
-import { discover } from "./staff.mjs";
-import { probe, recordProbe } from "./probes.mjs";
+import { discover } from "./lib/staff.mjs";
+import { probe, recordProbe } from "./lib/probes.mjs";
 import { mkdirSync } from "node:fs";
 const dir = process.env.CREW_DATA || ".data";
 mkdirSync(dir, { recursive: true, mode: 0o700 });

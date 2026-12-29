@@ -3,20 +3,20 @@ import {
   compareApproved,
   changeReport,
   latestApproval,
-} from "./manifest.mjs";
-import { actionsOverview, inspectAttempt } from "./github.mjs";
+} from "./lib/manifest.mjs";
+import { actionsOverview, inspectAttempt } from "./lib/github.mjs";
 import { DatabaseSync } from "node:sqlite";
-import { probe, recordProbe } from "./probes.mjs";
+import { probe, recordProbe } from "./lib/probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
-import { organize, repair, validRoute } from "./departments.mjs";
-import { reconcile, assignable } from "./duties.mjs";
+import { organize, repair, validRoute } from "./lib/departments.mjs";
+import { reconcile, assignable } from "./lib/duties.mjs";
 import {
   toolNames,
   defaults,
   execute,
   usesCollection,
 } from "./skills/crew-audit/tools.mjs";
-import { ask } from "./inference.mjs";
+import { ask } from "./lib/inference.mjs";
 import {
   initial,
   discover,
@@ -25,7 +25,7 @@ import {
   validateAgent,
   resolveProvider,
   listLocalModels,
-} from "./staff.mjs";
+} from "./lib/staff.mjs";
 import {
   snapshot,
   github,
@@ -33,7 +33,7 @@ import {
   report,
   workflows,
   missingSources,
-} from "./personal.mjs";
+} from "./lib/personal.mjs";
 import http from "node:http";
 import { once } from "node:events";
 
@@ -48,7 +48,7 @@ import {
 } from "node:fs";
 import { fileURLToPath } from "node:url";
 import officePackage from "./package.json" with { type: "json" };
-import icons from "./icons.json" with { type: "json" };
+import icons from "./lib/icons.json" with { type: "json" };
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT || 4321),
   host = "127.0.0.1:" + port;

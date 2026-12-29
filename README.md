@@ -4,7 +4,17 @@
 
 [中文说明](README.zh-CN.md) · [Download v0.10.0 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
-Run Codex CLI, Claude Code and compatible HTTP models side by side. A department lead assigns the work and checks each delivery. You can approve it or send it back with instructions.
+A department lead splits the job across Codex CLI, Claude Code or compatible HTTP models. Return a delivery with instructions if it needs more work.
+
+## Quick start
+
+Use **Node.js 24**. The first snapshot needs no model or API key. On Windows use `npx.cmd`.
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew.tgz --open
+```
+
+Choose **Create snapshot → Run**. Check the bundled project lists `start` and `test`, then **Approve**. [Install, stop or upgrade](#installation-and-upgrades)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
@@ -56,7 +66,7 @@ The team made the requested edit. The manifest alone cannot prove a successful r
 | Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) and open it in a browser. |
 
-## Quick start
+## Installation and upgrades
 
 Install **Node.js 24**. Your first snapshot works offline without a model, account or API key. The desktop ZIP and npx share one office. Stop it with Ctrl+C before switching.
 
@@ -69,11 +79,7 @@ Install **Node.js 24**. Your first snapshot works offline without a model, accou
 
 The scripts are unsigned. If blocked, review the files. To start manually from a trusted folder, run `node office/cli.mjs` for the desktop ZIP or `node cli.mjs --data .data` for source.
 
-**Start from a terminal with internet access** · The URL may need a connection again on restart. For offline use, download the desktop ZIP while connected.
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew.tgz
-```
+**[Start with npx](#quick-start)** · Restarting may require an internet connection. For offline use, download the desktop ZIP while connected.
 
 **Windows** · In Command Prompt or PowerShell, use `npx.cmd` in place of `npx`. Open `%USERPROFILE%\.pixel-crew` in File Explorer to find your office data.
 

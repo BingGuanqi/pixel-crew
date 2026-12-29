@@ -11,7 +11,7 @@ import {
   mkdirSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { checkDocs } from "./tools/desktop/docs.mjs";
+import { checkDocs } from "../tools/desktop/docs.mjs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
@@ -35,15 +35,19 @@ test(
       npm("pack", "--ignore-scripts", "--json", "--pack-destination", home),
     );
     const included = new Set(pkg.files.map(({ path }) => path));
-    const docs = JSON.parse(readFileSync("package.json", "utf8")).files.filter(
-      (name) => /^docs\/[a-z0-9-]+\.(md|png|gif|svg)$/.test(name),
+    const listed = JSON.parse(
+      readFileSync("package.json", "utf8"),
+    ).files.filter(
+      (name) =>
+        /^lib\/(?:[a-z]+\.mjs|icons\.json)$/.test(name) ||
+        /^docs\/[a-z0-9-]+\.(md|png|gif|svg)$/.test(name),
     );
-    for (const doc of docs) assert(included.has(doc), doc);
+    for (const name of listed) assert(included.has(name), name);
     for (const { path } of pkg.files) {
-      if (docs.includes(path)) continue;
+      if (listed.includes(path)) continue;
       assert.match(
         path,
-        /^(CONTRIBUTING\.md|LICENSE|LUCIDE-LICENSE\.txt|icons\.json|README(\.zh-CN)?\.md|package\.json|[a-z]+\.mjs|public\/[\w.-]+\.(css|html|js)|skills\/crew-audit\/(SKILL.md|tools.mjs))$/,
+        /^(CONTRIBUTING\.md|LICENSE|LUCIDE-LICENSE\.txt|README(\.zh-CN)?\.md|package\.json|(cli|server|verify)\.mjs|public\/[\w.-]+\.(css|html|js)|skills\/crew-audit\/(SKILL.md|tools.mjs))$/,
       );
     }
     npm(

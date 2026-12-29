@@ -13,10 +13,10 @@ import {
   githubRows,
   githubFeed,
   publicRepo,
-} from "./github.mjs";
-import { reviewGoal } from "./public/attempt.js";
-import { reviewStamp, draftRoute } from "./public/planning.js";
-import { reconcile } from "./duties.mjs";
+} from "../lib/github.mjs";
+import { reviewGoal } from "../public/attempt.js";
+import { reviewStamp, draftRoute } from "../public/planning.js";
+import { reconcile } from "../lib/duties.mjs";
 
 const check = {
   id: 11,

@@ -6,7 +6,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolveProvider, listLocalModels } from "./staff.mjs";
+import { resolveProvider, listLocalModels } from "../lib/staff.mjs";
 
 async function listen(t, handler) {
   const server = createServer(handler);

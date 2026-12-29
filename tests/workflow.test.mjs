@@ -8,8 +8,8 @@ import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { parsePlans } from "./personal.mjs";
-import { stageRows, orderedJobs, draftRoute } from "./public/planning.js";
+import { parsePlans } from "../lib/personal.mjs";
+import { stageRows, orderedJobs, draftRoute } from "../public/planning.js";
 
 test("Reject partial or ambiguous plan imports", () => {
   const row = { id: "build", title: "Build", next: 1 };

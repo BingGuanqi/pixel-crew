@@ -19,18 +19,18 @@ Choose **Create snapshot → Run → Approve**, stop the server with Ctrl+C and 
 These tests run from the source tree before installing packages. They use local files and loopback fixtures. Pick one file or run the group.
 
 ```sh
-node --test startup.test.mjs manifest.test.mjs dispatch.test.mjs timing.test.mjs revision.test.mjs
+node --test tests/startup.test.mjs tests/manifest.test.mjs tests/dispatch.test.mjs tests/timing.test.mjs tests/revision.test.mjs
 ```
 
 | What you changed | Source to inspect | Focused test |
 | --- | --- | --- |
-| Busy ports and stored jobs | `cli.mjs`, `server.mjs` | `startup.test.mjs` |
-| Snapshot comparisons | `manifest.mjs` | `manifest.test.mjs` |
-| Who receives which tool results | `public/dispatch.js`, `inference.mjs` | `dispatch.test.mjs` |
-| Overlapping model calls | `public/timing.js` | `timing.test.mjs` |
-| Revisions and blank lines | `public/revision.js` | `revision.test.mjs` |
+| Busy ports and stored jobs | `cli.mjs`, `server.mjs` | `tests/startup.test.mjs` |
+| Snapshot comparisons | `lib/manifest.mjs` | `tests/manifest.test.mjs` |
+| Who receives which tool results | `public/dispatch.js`, `lib/inference.mjs` | `tests/dispatch.test.mjs` |
+| Overlapping model calls | `public/timing.js` | `tests/timing.test.mjs` |
+| Revisions and blank lines | `public/revision.js` | `tests/revision.test.mjs` |
 
-For example, change a test fixture to make three calls overlap. The timeline should count that interval once. Check with `node --test timing.test.mjs`.
+For example, change a test fixture to make three calls overlap. The timeline should count that interval once. Check with `node --test tests/timing.test.mjs`.
 
 ## 中文贡献指南
 
@@ -38,7 +38,7 @@ For example, change a test fixture to make three calls overlap. The timeline sho
 
 点「生成快照 → 生成工作单 → 批准完成」，按 Ctrl+C 停止，再用同一命令打开。在「任务记录」中查找刚才批准的快照。[反馈使用问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)时写清操作、预期、实际结果、系统、浏览器和 Node 版本。有同类问题时可在原帖补充复现条件。也可以[提出使用建议](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。公开文字和截图中请移除私人数据、提示词、员工名、凭据、模型地址、路径和原始日志。
 
-[上方五组测试](#test-a-change-with-node-alone)无需安装依赖，依次检查端口占用、快照对比、工具回执分发、并行计时和返工差异。例如同时有三次模型调用时，重叠的时段只应计一次，可用 `node --test timing.test.mjs` 验证。修改界面请按下文安装依赖，使用全新办公室和公开输入，在桌面端及 390 像素宽度检查截图。提交 PR 时说明对历史工单和模型输入的影响。
+[上方五组测试](#test-a-change-with-node-alone)无需安装依赖，依次检查端口占用、快照对比、工具回执分发、并行计时和返工差异。例如同时有三次模型调用时，重叠的时段只应计一次，可用 `node --test tests/timing.test.mjs` 验证。修改界面请按下文安装依赖，使用全新办公室和公开输入，在桌面端及 390 像素宽度检查截图。提交 PR 时说明对历史工单和模型输入的影响。
 
 ## Browser tests
 
@@ -50,7 +50,7 @@ npx playwright install chromium
 npm test
 ```
 
-To focus on one browser workflow after setup, use `node --test local.test.mjs probe.test.mjs` for providers, `node --test github.test.mjs actions.test.mjs` for GitHub, or `node --test workflow.test.mjs` for dispatch and approval. Run `npm test` to include packaging and the icon check.
+To focus on one browser workflow after setup, use `node --test tests/local.test.mjs tests/probe.test.mjs` for providers, `node --test tests/github.test.mjs tests/actions.test.mjs` for GitHub, or `node --test tests/workflow.test.mjs` for dispatch and approval. Run `npm test` to include packaging and the icon check.
 
 The release tarball ships a small Lucide subset and its license. After changing icon names in `public/app.js`, run `node tools/build-icons.mjs` and commit the refreshed files. Keep icon names as double-quoted literals so the generator can find them.
 
@@ -62,7 +62,7 @@ Keep pull requests focused. Include the problem, the steps to verify the change 
 
 Run `node tools/build-compare.mjs` from the repository root to generate `pixel-crew-compare.html`. The build inlines the same comparison logic and avatar renderer used by the office. Open the generated file directly in a browser. The HTML template under `tools/` needs the build step.
 
-Run `node --test compare.test.mjs` with Playwright Chromium installed to check offline use, language switching, invalid inputs and exported data. The report includes entry names, which may themselves be private.
+Run `node --test tests/compare.test.mjs` with Playwright Chromium installed to check offline use, language switching, invalid inputs and exported data. The report includes entry names, which may themselves be private.
 
 ## Offline desktop ZIP
 

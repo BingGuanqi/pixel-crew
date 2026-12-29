@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { publicRepo } from "./github.mjs";
+import { publicRepo } from "./lib/github.mjs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { resolve, join } from "node:path";

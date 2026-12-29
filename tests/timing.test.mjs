@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { callsAt, replayPlan } from "./public/replay.js";
-import { timing, replayDuration } from "./public/timing.js";
+import { callsAt, replayPlan } from "../public/replay.js";
+import { timing, replayDuration } from "../public/timing.js";
 
 test("A handoff uses wall time, not a sum of pairwise overlaps", () => {
   const job = {

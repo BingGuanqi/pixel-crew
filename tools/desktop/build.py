@@ -11,16 +11,17 @@ from compact import compact_archive, compact_text
 HERE = Path(__file__).resolve().parent
 FILES = re.compile(
     r'package/(?:CONTRIBUTING\.md|LICENSE|LUCIDE-LICENSE\.txt|README(?:\.zh-CN)?\.md|'
-    r'(?:icons|package)\.json|[a-z]+\.mjs|public/[\w-]+\.(?:js|html|css)|'
+    r'package\.json|(?:cli|server|verify)\.mjs|public/[\w-]+\.(?:js|html|css)|'
     r'skills/crew-audit/(?:SKILL\.md|tools\.mjs))'
 )
 
 
 # Use the checked-out package allowlist, never the downloaded package's file list.
-DOCS = {
+LISTED = {
     "package/" + item
     for item in json.loads((HERE.parent.parent / "package.json").read_text(encoding="utf8"))["files"]
-    if re.fullmatch(r"docs/[a-z0-9-]+\.(md|png|gif|svg)", item)
+    if re.fullmatch(r"lib/(?:[a-z]+\.mjs|icons\.json)", item)
+    or re.fullmatch(r"docs/[a-z0-9-]+\.(md|png|gif|svg)", item)
 }
 
 
@@ -30,7 +31,7 @@ def build(source, output, digest, cli=None):
     entries, modes = {}, {}
     with tarfile.open(source, 'r:gz') as archive:
         for member in archive:
-            if not member.isfile() or (member.name not in DOCS and not FILES.fullmatch(member.name)):
+            if not member.isfile() or (member.name not in LISTED and not FILES.fullmatch(member.name)):
                 raise ValueError(member.name)
             name = member.name.removeprefix('package/')
             if name in entries:
@@ -44,7 +45,7 @@ def build(source, output, digest, cli=None):
         # Rebuilding a desktop ZIP from the lightweight CLI archive requires
         # matching, explicitly listed docs in this checkout.
         for name in ['README.md', 'README.zh-CN.md', *sorted(
-            item.removeprefix('package/') for item in DOCS
+            item.removeprefix('package/') for item in LISTED if item.startswith("package/docs/")
         )]:
             full = (HERE.parent.parent / name).read_bytes()
             if name.endswith('.md'):

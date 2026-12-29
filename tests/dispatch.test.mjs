@@ -1,9 +1,9 @@
 import { createServer } from "node:http";
 import { once } from "node:events";
-import { ask } from "./inference.mjs";
+import { ask } from "../lib/inference.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dispatchPlan } from "./public/dispatch.js";
+import { dispatchPlan } from "../public/dispatch.js";
 
 const team = ["project", "plans", "project", "plans", "project"].map(
   (tool, i) => ({

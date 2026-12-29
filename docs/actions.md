@@ -70,7 +70,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 - **Scope.** One query reads up to 50 recent runs across branches. Branch filters apply to these results. In flight includes queued runs. Needs review includes failures, timeouts, startup failures and action-required runs. Cancelled, neutral and skipped runs remain in All runs. Counts describe historical runs, including failures superseded by later successes.
 - **Network.** Opening the file makes no API calls. Querying sends the repository name to GitHub. Expanding a failure reads up to 100 jobs from the selected attempt. No credentials, logs or automated retries. Data stays in memory until you refresh or close the page. GitHub can rate-limit anonymous requests.
 - **If a check fails**, use the direct GitHub link. When GitHub exposes a retry time, the board shows it in your local time. On a rate limit or connection error for the same repository, **Previous results** keeps the original check time, filters and loaded jobs. Reopening job details costs no request until the next successful check. Checking a different repo or getting a 404 clears previous results.
-- **Build.** Run `node tools/actions/build.mjs` from the repository root. The generated HTML includes the office and avatar renderers and the MIT license. Use `node --test actions.test.mjs` with Playwright Chromium for the deterministic offline tests.
+- **Build.** Run `node tools/actions/build.mjs` from the repository root. The generated HTML includes the office and avatar renderers and the MIT license. Use `node --test tests/actions.test.mjs` with Playwright Chromium for the deterministic offline tests.
 
 ## 用像素办公室查看 GitHub Actions
 

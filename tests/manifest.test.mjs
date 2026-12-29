@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { captureManifest, compareApproved, changeReport } from "./manifest.mjs";
+import {
+  captureManifest,
+  compareApproved,
+  changeReport,
+} from "../lib/manifest.mjs";
 const pkg = {
   name: "alpha",
   version: "1",

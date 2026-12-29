@@ -19,7 +19,7 @@ for (const file of readdirSync(join(library, "icons")).sort()) {
 for (const [, name] of ui.matchAll(/(?:icon\(|icon: )"([a-z0-9-]+)"/g))
   assert.ok(icons["/icons/" + name + ".svg"], "Missing icon " + name);
 for (const [name, content] of Object.entries({
-  "icons.json": JSON.stringify(icons, null, 2) + "\n",
+  "lib/icons.json": JSON.stringify(icons, null, 2) + "\n",
   "LUCIDE-LICENSE.txt": read(join(library, "LICENSE")),
 })) {
   const dest = join(root, "..", name);

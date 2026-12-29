@@ -5,10 +5,10 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { discover, publicCatalog } from "./staff.mjs";
+import { discover, publicCatalog } from "../lib/staff.mjs";
 import processes, { spawn } from "node:child_process";
 import { syncBuiltinESMExports } from "node:module";
-import { probe } from "./probes.mjs";
+import { probe } from "../lib/probes.mjs";
 
 test(
   "模型实测区分模型与协议、校验随机码、超时与部分回复",

@@ -1,8 +1,18 @@
 # Pixel Crew · 像素办公室
 
-**把任务交给组长，点开工位看进度，最后由你验收。**
+**把任务交给组长，点开工位看进度，最后由你验收。** 支持 Codex CLI、Claude Code 和兼容的 HTTP 模型。
 
 [English](README.md) · [下载 v0.10.0 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+
+## 先跑一张真实工单
+
+使用 **Node.js 24**，第一张快照无需模型或密钥。Windows 请把 `npx` 换成 `npx.cmd`。
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew.tgz --open
+```
+
+点「生成快照 → 生成工作单」，核对自带项目的脚本名 `start` 和 `test`，再点「批准完成」。[安装、停止与升级](#安装与升级)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
@@ -54,7 +64,7 @@
 | 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) · 浏览器本地处理，无需联网 |
 
-## 先跑一张真实工单
+## 安装与升级
 
 需要 **Node.js 24**。第一张项目快照无需账号、模型或密钥。切换启动方式前，先按 Ctrl+C 停止旧服务。
 
@@ -67,11 +77,7 @@
 
 脚本未签名。若系统阻止启动，请先检查文件，确认可信后在解压目录手动运行。桌面版用 `node office/cli.mjs`，源码版用 `node cli.mjs --data .data`。
 
-**联网从终端启动** · 下次用这个网址重启时，npm 可能仍需联网。需要离线使用时，请提前下载上面的 ZIP。桌面版和 npx 默认读取同一个数据目录。
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew.tgz
-```
+**[用 npx 启动](#先跑一张真实工单)** · 重启时，npm 可能仍需联网。需要离线使用时，请提前下载上面的 ZIP。桌面版和 npx 默认读取同一个数据目录。
 
 **Windows** · 在命令提示符或 PowerShell 里，把命令开头的 `npx` 换成 `npx.cmd`。在资源管理器地址栏输入 `%USERPROFILE%\.pixel-crew` 即可查看办公室数据。
 
