@@ -166,7 +166,7 @@ C  .....+############+.....
 
 **从旧版升级**　先停止旧服务，备份[数据目录](docs/setup.md#find-your-data)。把新版 ZIP 解压到新目录，沿用原来的账号和数据目录参数。
 
-**确认办公室版本**　点击顶栏齿轮，底部会显示正在运行的 Pixel Crew 版本。查看其他项目时，快照里的版本号属于该项目。也可以在 ZIP 解压目录执行 `node office/cli.mjs --version`，无需启动服务。[版本说明](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.17.1)
+**确认办公室版本**　点击顶栏齿轮，底部会显示正在运行的 Pixel Crew 版本。查看其他项目时，快照里的版本号属于该项目。也可以在 ZIP 解压目录执行 `node office/cli.mjs --version`，无需启动服务。[版本说明](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.17.1) · [核验发布附件和查看测试结果](CONTRIBUTING.md#verify-a-published-office)
 
 **离线查看指南**　双击解压目录里的 `START-HERE.html`，或在设置里点「离线指南」。截图、回放和配置说明都在 ZIP 的 `office/docs/` 目录里。命令行包保留文字说明，点击图片链接时才会访问 GitHub。
 

@@ -1,4 +1,5 @@
 name: Verify published office
+run-name: Verify ${{ inputs.tag || github.event.release.tag_name }} · ${{ inputs.platform || 'ubuntu-latest' }}
 on:
   release:
     types: [published]
@@ -8,27 +9,43 @@ on:
         description: Published office tag (v0.7.0 or newer)
         required: true
         type: string
+      platform:
+        description: Runner for this independent check
+        required: false
+        default: ubuntu-latest
+        type: choice
+        options:
+          - ubuntu-latest
+          - macos-15
+          - macos-26
 permissions:
   contents: read
 jobs:
   verify:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.platform == 'macos-26' && 'macos-26' || inputs.platform == 'macos-15' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 10
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+      suite: ${{ steps.suite.outcome }}
+      download: ${{ steps.download.outcome }}
+      launch: ${{ steps.launch.outcome }}
     steps:
       - name: Check release tag
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-      - uses: actions/checkout@v7.0.1
+      - id: source
+        uses: actions/checkout@v7.0.1
         with:
           ref: refs/tags/${{ env.TAG }}
           persist-credentials: false
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
-      - name: Download all three public assets
+      - id: download
+        name: Download all three public assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -36,6 +53,24 @@ jobs:
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
           gh release download "$TAG" -D "$RUNNER_TEMP/office" -p pixel-crew.tgz -p pixel-crew-desktop.zip -p pixel-crew-actions.html
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - name: Compare package, desktop ZIP and board, then launch the public ZIP
+      - if: runner.os == 'Linux'
+        run: npx playwright install-deps chromium
+      - if: runner.os == 'macOS'
+        run: test "$(node -p process.arch)" = arm64
+      - run: npx playwright install --only-shell chromium
+      - id: suite
+        if: github.event_name == 'workflow_dispatch'
+        run: npm test
+      - id: launch
+        name: Compare package, desktop ZIP and board, then launch the public ZIP
         run: node tools/desktop/check.mjs --release "$RUNNER_TEMP/office"
+
+  release-receipt:
+    needs: verify
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')) }}
+    permissions: {}
+    uses: ./.github/workflows/release-receipt.yml
+    with:
+      tag: ${{ inputs.tag || github.event.release.tag_name }}
+      platform: ${{ inputs.platform || 'ubuntu-latest' }}
+      verification: ${{ toJSON(needs.verify) }}

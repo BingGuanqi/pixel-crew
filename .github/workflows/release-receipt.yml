@@ -1,0 +1,67 @@
+name: Published office checks
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      platform:
+        required: true
+        type: string
+      verification:
+        required: true
+        type: string
+permissions: {}
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Show what actually ran
+        env:
+          TAG: ${{ inputs.tag }}
+          PLATFORM: ${{ inputs.platform }}
+          VERIFICATION: ${{ inputs.verification }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+
+          tag, platform = os.environ["TAG"], os.environ["PLATFORM"]
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+              raise SystemExit("Invalid office tag")
+          if platform not in ("ubuntu-latest", "macos-15", "macos-26"):
+              raise SystemExit("Unexpected runner label")
+          verification = json.loads(os.environ["VERIFICATION"])
+          steps = verification.get("outputs") or {}
+          names = {"success": "Passed", "failure": "Failed",
+                   "skipped": "Skipped", "cancelled": "Cancelled"}
+
+          def label(value):
+              return names.get(value, "No result")
+
+          base = os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              def write(text=""):
+                  print(text, file=out)
+
+              write(f"## Pixel Crew · [{tag}]({base}/releases/tag/{tag}) · {platform}")
+              write(f"Verification job · **{label(verification.get('result'))}**")
+              sha = steps.get("commit", "")
+              if re.fullmatch("[a-f0-9]{40}", sha):
+                  write(f" · [Checked source {sha[:12]}]({base}/tree/{sha})")
+              write()
+              write("| Check | Result |")
+              write("| --- | --- |")
+              for key, title in (("suite", "Source tests"), ("download", "Download three release files"),
+                                 ("launch", "Compare all three files and launch the desktop ZIP")):
+                  write(f"| {title} | {label(steps.get(key))} |")
+              write()
+              if not any(steps.get(key) for key in ("suite", "download", "launch")):
+                  write("No check reported a result. Inspect the job annotations for scheduling or setup errors. "
+                        "缺少执行记录，请查看作业注释，核对调度与环境准备情况。")
+              elif steps.get("launch") == "success":
+                  write("The browser check uses a local model fixture. 浏览器检查使用本地模型测试程序。")
+              if steps.get("launch") != "success" or verification.get("result") != "success":
+                  write(f"\n[Verify this tag again]({base}/actions/workflows/verify-release.yml) · "
+                        "Keep the tag and choose the platform. 复验请选择同一标签，并核对运行平台。")
+          PY
