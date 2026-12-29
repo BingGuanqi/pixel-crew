@@ -2231,12 +2231,68 @@ dialog[data-job] .dialogHead h2 {
   height: 30px;
   cursor: ew-resize;
 }
-.replayState {
-  font-weight: 650;
-  padding-bottom: 7px;
-  color: #92eed7;
-  min-height: 26px;
+.replayNav {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  margin: 3px 0 9px;
+  padding: 4px;
+  background: #302f52;
+  border-radius: 13px;
+  gap: 4px;
+  align-items: center;
+}
+.replaySegment {
+  text-align: center;
   overflow-wrap: anywhere;
+}
+.replayStep {
+  transition: none;
+  height: 44px;
+  background: #48446e;
+  border-radius: 10px;
+  color: white;
+  font-size: 26px;
+  line-height: 1;
+}
+.replayStep[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: default;
+}
+.replayStep[aria-disabled="false"]:hover {
+  background: #635b94;
+  color: white;
+}
+.replayState {
+  font-weight: 700;
+  color: #e5e4f8;
+}
+.replaySegment[data-mode="parallel"] .replayState {
+  color: #92eed7;
+}
+.replayInterval {
+  font-size: 12px;
+  color: #cbc8e9;
+}
+.replayAnnounce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.replayLabel strong .replayAlias {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  min-height: 18px;
+  font:
+    700 11px/1 ui-monospace,
+    monospace;
+  margin-right: 6px;
+  border-radius: 5px;
+  background: var(--lane);
+  color: #201f3d;
+  vertical-align: 2px;
 }
 .replayLane {
   width: 100%;

@@ -33,6 +33,26 @@ export function replayPlan({ rows }) {
   return { calls, peak, atPeak, longest };
 }
 
+// One stop per timestamp, even when calls start and end together.
+// Include both ends of the job so a quiet lead-in or tail remains visible.
+export function replayStops(calls, elapsed) {
+  return [
+    ...new Set([0, ...calls.flatMap((c) => [c.start, c.end]), elapsed]),
+  ].sort((a, b) => a - b);
+}
+
+export function replayWindow(stops, position) {
+  const i = stops.findLastIndex((time) => time <= position);
+  const start = stops[i];
+  return {
+    start,
+    end: stops[i + 1] ?? start,
+    previous: position === start ? stops[i - 1] : start,
+    next: stops[i + 1],
+  };
+}
+
+const alias = (i) => String.fromCharCode(65 + i);
 const seconds = (ms) => (ms / 1000).toFixed(3) + " s";
 
 // This view is local. The downloadable canvas uses only the anonymous
@@ -42,6 +62,7 @@ export function mountReplay(root, trace, people, english, initial = 0) {
   const { elapsed, overlap, rows } = trace;
   const { calls, peak, atPeak, longest } = replayPlan(trace);
   const duration = replayDuration(elapsed);
+  const stops = replayStops(calls, elapsed);
   function node(tag, parent, cls, label) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -71,7 +92,35 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     "aria-label",
     tr("定位到交付前的相对时间", "Time since job start"),
   );
-  const readout = node("div", root, "replayState");
+  const nav = node("div", root, "replayNav");
+  function step(key, symbol, label) {
+    const el = button(nav, key, "replayStep");
+    el.textContent = symbol;
+    el.title = label;
+    el.setAttribute("aria-label", label);
+    el.onclick = () => {
+      const at = replayWindow(stops, position)[key];
+      if (at !== undefined) seek(at);
+    };
+    return el;
+  }
+  const previous = step(
+    "previous",
+    "‹",
+    tr("上一个时间点", "Previous call boundary"),
+  );
+  const segment = node("div", nav, "replaySegment");
+  segment.title = tr(
+    "这一时段内的活跃人数和时段长度",
+    "Active agents and duration of this interval",
+  );
+  const readout = node("div", segment, "replayState");
+  const interval = node("div", segment, "replayInterval");
+  const next = step("next", "›", tr("下一个时间点", "Next call boundary"));
+  const announcement = node("span", root, "replayAnnounce");
+  announcement.setAttribute("role", "status");
+  announcement.setAttribute("aria-atomic", "true");
+
   const lanes = rows.map((row, i) => {
     const employee = people[i];
     const lane = button(root, "lane" + i, "replayLane");
@@ -84,7 +133,10 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     sprite.setAttribute("aria-hidden", "true");
     avatar(sprite, employee?.avatar ?? i);
     const label = node("span", lane, "replayLabel");
-    node("strong", label, "", name);
+    const title = node("strong", label);
+    const code = node("span", title, "replayAlias", alias(i));
+    code.title = tr("导出代号 ", "Export ID ") + alias(i);
+    title.append(" ", name);
     const total = row.reduce((sum, [start, end]) => sum + (end - start), 0);
     const summary = node(
       "span",
@@ -105,7 +157,13 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     );
     lane.setAttribute(
       "aria-label",
-      name + " · " + summary.textContent + " · " + lane.title,
+      name +
+        " · " +
+        code.title +
+        " · " +
+        summary.textContent +
+        " · " +
+        lane.title,
     );
     const detail = node("span", lane, "replayInfo");
     lane.onclick = () =>
@@ -134,7 +192,11 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     "span",
     slow,
     "",
-    personName(longest.lane) + " #" + (longest.index + 1) + " ↗",
+    personName(longest.lane) +
+      " · " +
+      alias(longest.lane) +
+      (longest.index + 1) +
+      " ↗",
   );
   slow.onclick = () => seek(longest.start);
   node(
@@ -142,10 +204,10 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     root,
     "replayHint",
     tr(
-      "点员工查看每次调用。每行显示次数和累计用时。整单回放约 " +
+      "用左右按钮逐个查看调用的起止时间。点员工切换调用，字母对应导出代号。整单回放约 " +
         Math.round(duration / 1000) +
         " 秒。",
-      "Select an employee to cycle through calls. Rows show counts and totals. Full replay takes about " +
+      "Step between call starts and ends with the arrows. Select an agent to cycle through calls. Letters match exports. Replay takes about " +
         Math.round(duration / 1000) +
         " seconds.",
     ),
@@ -158,31 +220,52 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     now.textContent = seconds(position);
     root.style.setProperty("--cursor", (100 * position) / elapsed + "%");
     const active = callsAt(calls, position);
-    const text =
-      (position === elapsed
+    const range = replayWindow(stops, position);
+    const length = range.end - range.start;
+    const state =
+      position === elapsed
         ? tr("已交付", "Delivered")
         : active.length
           ? tr(active.length + " 人调用中", active.length + " active")
-          : tr("当前无调用", "No active calls")) +
-      " · " +
-      tr(
-        "共 " + calls.length + " 次调用",
-        calls.length + (calls.length === 1 ? " call" : " calls"),
-      );
-    if (readout.textContent !== text) readout.textContent = text;
-    scrub.setAttribute(
-      "aria-valuetext",
-      seconds(position) +
-        " · " +
-        text +
-        " " +
-        active.map((c) => personName(c.lane) + " #" + (c.index + 1)).join(", "),
+          : tr("无模型调用", "No calls");
+    const total = tr(
+      "共 " + calls.length + " 次调用",
+      calls.length + (calls.length === 1 ? " call" : " calls"),
     );
+    const text =
+      state +
+      " · " +
+      (position === elapsed
+        ? total
+        : length < 1000
+          ? length + " ms"
+          : seconds(length));
+    const bounds =
+      position === elapsed
+        ? seconds(elapsed)
+        : (range.start / 1000).toFixed(3) + " – " + seconds(range.end);
+    if (readout.textContent !== text) readout.textContent = text;
+    if (interval.textContent !== bounds) {
+      interval.textContent = bounds;
+      segment.dataset.mode =
+        active.length >= 2 ? "parallel" : active.length ? "solo" : "gap";
+    }
+    if (previous.getAttribute("aria-disabled") !== String(position === 0))
+      previous.setAttribute("aria-disabled", String(position === 0));
+    if (next.getAttribute("aria-disabled") !== String(position === elapsed))
+      next.setAttribute("aria-disabled", String(position === elapsed));
+    const description =
+      seconds(position) +
+      " · " +
+      text +
+      " " +
+      active.map((c) => personName(c.lane) + " #" + (c.index + 1)).join(", ");
+    scrub.setAttribute("aria-valuetext", description);
     lanes.forEach(({ lane, detail }, i) => {
       const call = active.find((c) => c.lane === i);
       lane.classList.toggle("isCalling", !!call);
       const info = call
-        ? "#" +
+        ? alias(i) +
           (call.index + 1) +
           "　" +
           seconds(call.start) +
@@ -204,6 +287,8 @@ export function mountReplay(root, trace, people, english, initial = 0) {
   function seek(ms) {
     paint(ms);
     stop();
+    if (nav.contains(document.activeElement))
+      announcement.textContent = scrub.getAttribute("aria-valuetext");
   }
   scrub.oninput = () => seek(scrub.valueAsNumber);
   play.onclick = () => {
@@ -252,7 +337,6 @@ function ribbon(row, elapsed) {
 function report(trace, english) {
   const { elapsed, overlap, rows, count } = trace;
   const { calls } = replayPlan(trace);
-  const label = (i) => String.fromCharCode(65 + i);
   const ms = (n) => (n / 1000).toFixed(3);
   const title = english
     ? count +
@@ -270,7 +354,7 @@ function report(trace, english) {
       " 秒";
   return {
     title,
-    chart: rows.map((row, i) => label(i) + "  " + ribbon(row, elapsed)),
+    chart: rows.map((row, i) => alias(i) + "  " + ribbon(row, elapsed)),
     legend: english
       ? "Each row is one agent. `#` full interval · `+` partial · `.` no call. Times below are seconds from job start."
       : "每行代表一名员工。`#` 全段调用 · `+` 部分时段调用 · `.` 无调用。下表从工单开始计时，单位为秒。",
@@ -278,7 +362,7 @@ function report(trace, english) {
       ? ["Call", "Start", "End", "Duration"]
       : ["调用", "开始", "结束", "耗时"],
     entries: calls.map((c) => [
-      label(c.lane) + (c.index + 1),
+      alias(c.lane) + (c.index + 1),
       ms(c.start),
       ms(c.end),
       ms(c.duration),

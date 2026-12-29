@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { callsAt, replayPlan, timingMarkdown } from "../public/replay.js";
+import {
+  callsAt,
+  replayPlan,
+  timingMarkdown,
+  replayStops,
+  replayWindow,
+} from "../public/replay.js";
 import { timing, replayDuration } from "../public/timing.js";
 
 test("A handoff uses wall time, not a sum of pairwise overlaps", () => {
@@ -192,4 +198,60 @@ test("Markdown contains no identifiers, wall times or free text even for one cal
     assert.ok(md.includes("| A1 | 0.000 | 0.001 | 0.001 |"));
     assert.ok(md.includes(english ? "1 model call ·" : "1 次模型调用"));
   }
+});
+
+test("Step through a one-millisecond handoff in either direction", () => {
+  const calls = [
+    { start: 2, end: 14141 },
+    { start: 14144, end: 47825 },
+    { start: 14147, end: 47824 },
+    { start: 47826, end: 62565 },
+  ];
+  const stops = replayStops(calls, 62567);
+  assert.deepEqual(
+    stops,
+    [0, 2, 14141, 14144, 14147, 47824, 47825, 47826, 62565, 62567],
+  );
+  let cursor = 0;
+  for (const at of stops.slice(1)) {
+    const next = replayWindow(stops, cursor).next;
+    assert.equal(next, at);
+    assert.equal(replayWindow(stops, next).previous, cursor);
+    cursor = next;
+  }
+  assert.equal(replayWindow(stops, 0).previous, undefined);
+  assert.equal(replayWindow(stops, cursor).next, undefined);
+  assert.deepEqual(replayWindow(stops, 15000), {
+    start: 14147,
+    end: 47824,
+    previous: 14147,
+    next: 47824,
+  });
+  assert.deepEqual(replayWindow(stops, 47824), {
+    start: 47824,
+    end: 47825,
+    previous: 14147,
+    next: 47825,
+  });
+  assert.deepEqual(callsAt(calls, 47824), [calls[1]]);
+  assert.deepEqual(callsAt(calls, 47825), []);
+});
+
+test("Simultaneous starts, ends and zero-duration receipts share one stop", () => {
+  const calls = [
+    { start: 7, end: 12 },
+    { start: 7, end: 7 },
+    { start: 0, end: 7 },
+    { start: 0, end: 7 },
+  ];
+  const stops = replayStops(calls, 12);
+  assert.deepEqual(stops, [0, 7, 12]);
+  assert.deepEqual(callsAt(calls, 7), [calls[0]]);
+  assert.deepEqual(replayWindow(stops, 12), {
+    start: 12,
+    end: 12,
+    previous: 7,
+    next: undefined,
+  });
+  assert.deepEqual(replayStops([{ start: 0, end: 0 }], 1), [0, 1]);
 });

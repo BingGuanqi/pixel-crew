@@ -278,6 +278,47 @@ test(
     assert.equal(await localReplay.locator(".replayLane").count(), 3);
     assert.match(await localReplay.innerText(), /Review A/);
     assert.equal(await slider.inputValue(), "0");
+    const backward = localReplay.getByRole("button", {
+      name: "Previous call boundary",
+    });
+    const forward = localReplay.getByRole("button", {
+      name: "Next call boundary",
+    });
+    const job = jobs[1];
+    const points = [
+      ...new Set([
+        0,
+        elapsed,
+        ...job.calls.flatMap((c) => [
+          c.start - job.startedAt,
+          c.end - job.startedAt,
+        ]),
+      ]),
+    ].sort((a, b) => a - b);
+    assert.deepEqual(
+      await localReplay.locator(".replayAlias").allTextContents(),
+      ["A", "B", "C"],
+    );
+    assert(await backward.isDisabled());
+    for (const point of points.slice(1)) {
+      await forward.press("Enter");
+      assert.equal(Number(await slider.inputValue()), point);
+      const active = job.calls.filter(
+        (c) =>
+          c.start <= point + job.startedAt && point + job.startedAt < c.end,
+      );
+      assert.equal(
+        await localReplay.locator(".isCalling").count(),
+        active.length,
+      );
+      assert.equal(
+        await localReplay.locator('[role="status"]').textContent(),
+        await slider.getAttribute("aria-valuetext"),
+      );
+    }
+    assert(await forward.isDisabled());
+    await backward.press("Space");
+    assert.equal(Number(await slider.inputValue()), points.at(-2));
     await slider.press("End");
     assert.equal(Number(await slider.inputValue()), elapsed);
     assert.match(await localReplay.innerText(), /Delivered/);
