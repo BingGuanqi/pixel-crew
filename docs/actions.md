@@ -1,12 +1,12 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 ## Time one run
 
-Open the board from v0.16.0 and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
+Open the board from v0.16.1 and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
 
 ![The first gap starts when Windows ends and closes when the Mac starts.](actions-timeline-en.png)
 
@@ -16,6 +16,10 @@ Open the board from v0.16.0 and choose **Inspect a real run**. It loads [run #13
 2. Choose **2 / 2**. The remaining **22 s** fell between the Mac finishing and the report starting. Use the two links to inspect the adjacent jobs. Switching gaps does not contact GitHub.
 
 These intervals describe completed jobs with usable times. Timestamps alone cannot establish a queue delay, cause or billed time. A truncated list has no gap breakdown.
+
+**Retried only the failed jobs?** Paste the link to [run 137, attempt 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2). GitHub carried over two passing results. Both jobs finished before their new records were created. The board keeps their results visible and excludes them from timing. Windows ran for 78 s, followed by a 7 s gap and a 5 s report. That makes **90 s**. The original report included earlier jobs and remains unchanged.
+
+On retries, the board, workflow summary and QA draft use this same strict timestamp check. Missing or equal timestamps cannot establish that a result came from an earlier attempt.
 
 - A run URL opens the most recent attempt. A link ending in `/attempts/1` opens the first one. Compare [the cancelled job in attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1) with [the passing retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2).
 - A direct check reads the run, then up to 100 jobs from that attempt. Only finished jobs with both timestamps count. Skipped jobs are excluded. Check the timed count before drawing conclusions. **Check latest runs** returns to repository mode, where you can filter by branch or save a PNG.
@@ -59,7 +63,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@986097cadc40094e7f6d6c110d10cfd6aaecc5b6
+      - uses: BingGuanqi/pixel-crew/timeline@6ad7e56efa7741095a164c4efb35d94a42cc4d03
         with:
           links: 'true'
 ```
@@ -136,7 +140,7 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 
 ## Hand off to the QA lead
 
-After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+After a successful query, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -156,7 +160,7 @@ In **Plans**, open a run and click **Inspect jobs**. This makes one public reque
 
 [Run #62](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/attempts/1) failed. Its [only job](https://github.com/BingGuanqi/pixel-crew/actions/runs/52442705294/job/162229455922) was cancelled with no recorded steps. In a real review with Codex CLI, the QA lead recommended checking the annotations before attributing the failure to a test. The manager has yet to approve that review.
 
-- In v0.16.0, a complete job list with timestamps includes the time breakdown. The editable draft includes the longest gap and its two boundary jobs when present. Check the logs before assigning a cause.
+- Since v0.16.0, a complete job list with timestamps includes the time breakdown. The editable draft includes the longest gap and its two boundary jobs when present. Check the logs before assigning a cause.
 - **Draft review with these jobs** puts public names, results, links and timestamps into editable text. Failed and cancelled steps are listed when available. Check for omissions in long drafts. Tools start off. Only confirming dispatch sends the draft to a configured model.
 - **Ask owner** and **Delegate to lead** save the selected run summary when queued. If a retry replaces the run while you are editing, reopen the record. Queued work and revisions keep their original source receipt. Other configured tools can read newer data at execution time.
 
@@ -194,13 +198,13 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.16.1/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
 ### 看一次运行的耗时
 
-用浏览器打开 v0.16.0 的看板，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
+用浏览器打开 v0.16.1 的看板，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
 
 ![最长空档从 Windows 结束到 Mac 开始，条纹标出了两段空档。](actions-timeline-zh.png)
 
@@ -210,6 +214,10 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 2. 切到「2 / 2」。剩下的 **22 秒** 位于 Mac 结束和报告开始之间。点开两侧任务的链接可以核对原始记录。切换空档无需重新查询。
 
 只统计已结束且起止时间有效的任务。仅凭这些时间戳无法判断排队时长、空档原因或计费时间。列表被截断时不展示空档分布。
+
+**只重跑了失败的任务？** 把[第 137 次运行的第二次尝试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2)链接粘到看板里。GitHub 沿用了两项已通过的结果，任务结束时间都早于本轮记录的创建时间。看板保留结果，计时只算本轮。Windows 运行 78 秒，空档 7 秒，报告 5 秒，合计 **90 秒**。当时生成的旧摘要包含早期任务，仍保留原值。
+
+看板、运行摘要和核验草稿采用同一判断。时间戳缺失或相等时，无法据此认定为早期结果。
 
 - 运行链接默认打开最近一次尝试，末尾的 `/attempts/1` 表示第一次。可以对比[已取消的第一次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/1)和[通过的重跑](https://github.com/BingGuanqi/pixel-crew/actions/runs/52461759764/attempts/2)。
 
@@ -252,7 +260,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
     permissions:
       actions: read
     steps:
-      - uses: BingGuanqi/pixel-crew/timeline@986097cadc40094e7f6d6c110d10cfd6aaecc5b6
+      - uses: BingGuanqi/pixel-crew/timeline@6ad7e56efa7741095a164c4efb35d94a42cc4d03
         with:
           links: 'true'
           language: zh

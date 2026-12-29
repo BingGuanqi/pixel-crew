@@ -2234,6 +2234,23 @@ html:lang(en) .slot > div:first-child b {
     600 12px system-ui,
     sans-serif;
 }
+.dialogHead .jumpReview {
+  flex: none;
+  min-height: 44px;
+  padding: 0 9px;
+  color: var(--purple);
+  background: #f2f0ff;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.dialogHead .jumpReview + .dismiss {
+  margin-left: 0;
+}
+.reviewActions:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 4px;
+  border-radius: 9px;
+}
 .dialogHead .dismiss:hover {
   background: #edebff;
   color: var(--purple);

@@ -2589,7 +2589,9 @@ function showJob(id) {
           : "") +
       (approvalPanel(j) ||
         (j.status === "review"
-          ? '<div class="group">' +
+          ? '<div class="group reviewActions" role="group" tabindex="-1" aria-label="' +
+            (english ? "Review actions" : "验收操作") +
+            '">' +
             (!j.workflow ? btn("revise", tr("退回修改"), "secondary") : "") +
             btn("accept", tr("批准完成"), "primary") +
             "</div>"
@@ -2625,6 +2627,20 @@ function showJob(id) {
     id,
   );
   if (!changed) return;
+  const actions = dialog.querySelector(".reviewActions");
+  if (actions) {
+    // Add this after opening so the close button keeps initial focus.
+    dialog
+      .querySelector(".dismiss")
+      .insertAdjacentHTML(
+        "beforebegin",
+        btn(
+          "jumpReview",
+          english ? "Actions ↓" : "跳到验收 ↓",
+          "jumpReview push",
+        ),
+      );
+  }
   dialog
     .querySelectorAll("details")
     .forEach((d) => (d.open = open.has(key(d))));
@@ -4436,6 +4452,13 @@ document.onclick = async (e) => {
   if (a === "close") {
     detail = null;
     closeDialog();
+  }
+  if (a === "jumpReview") {
+    // Focus the group, never the approval button. A second Enter must do nothing.
+    const actions = dialog.querySelector(".reviewActions");
+    actions?.focus({ preventScroll: true });
+    actions?.scrollIntoView({ block: "center" });
+    return;
   }
   if (a === "new") return jobMenu();
   if (a.startsWith("brief-")) {

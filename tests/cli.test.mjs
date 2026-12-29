@@ -175,6 +175,27 @@ test(
       (await (await fetch(url + "/api")).json()).approvedScripts,
       undefined,
     );
+    const jump = p.locator("dialog .jumpReview");
+    await jump.press("Enter");
+    await p.keyboard.press("Enter");
+    assert(
+      await p
+        .locator(".reviewActions")
+        .evaluate((el) => el === document.activeElement),
+    );
+    const accept = p.locator("[data-a=accept]");
+    const visible = await accept.boundingBox();
+    const header = await p.locator(".dialogHead").boundingBox();
+    assert(
+      visible.y >= header.y + header.height &&
+        visible.y + visible.height <= 568,
+    );
+    assert.equal(
+      (await (await fetch(url + "/api")).json()).jobs[0].status,
+      "review",
+    );
+    await p.keyboard.press("Tab");
+    assert(await accept.evaluate((el) => el === document.activeElement));
     await p.click("[data-a=accept]");
     await p.waitForSelector("dialog", { state: "hidden" });
     const card = p.locator("#columns .briefCard");
