@@ -9,7 +9,13 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  mkdtempSync,
+  writeFileSync,
+  rmSync,
+} from "node:fs";
 import { parsePlans } from "../lib/personal.mjs";
 import {
   stageRows,
@@ -1355,3 +1361,74 @@ test(
     assert.deepEqual(state.jobs, []);
   },
 );
+
+test("A broken plan feed preserves the last successful receipt without exposing stale work", async (t) => {
+  const { dir, url, api, browser } = await queueOffice(t);
+  const file = join(dir, "plans.json");
+  const row = {
+    id: "recurring",
+    title: "Build",
+    time: 1000,
+    summary: "Earlier",
+  };
+  const replace = (rows) => writeFileSync(file, JSON.stringify(rows));
+  const refresh = async () => {
+    const state = await api({ action: "refresh" });
+    const snapshot = await (await fetch(url + "/snapshot")).json();
+    const plans = snapshot.items.filter((r) => r.source === "plans.json");
+    return { state, snapshot, plans };
+  };
+  replace([row]);
+  const first = await refresh();
+  const { id } = first.plans[0];
+  const previous = first.snapshot.lastSuccess["plans.json"];
+  assert.ok(previous > 0);
+  assert.equal(first.state.receipts[id].checked, true);
+  const page = await browser.newPage({ locale: "en-US" });
+  page.setDefaultTimeout(8500);
+  const status = page.locator(".planSource");
+  const unavailable = async (kind, notice) => {
+    const { state, snapshot, plans } = await refresh();
+    assert.equal(snapshot.plansIssue.kind, kind);
+    assert.equal(snapshot.lastSuccess["plans.json"], previous);
+    // Keep historical evidence and ownership. Old rows must not be eligible
+    // for dispatch, and a partial batch must not create new assignments.
+    assert.deepEqual(plans, []);
+    assert.deepEqual(state.owners, first.state.owners);
+    assert.deepEqual(state.receipts, first.state.receipts);
+    assert.deepEqual(state.jobs, []);
+    await page.goto(url + "/#calendar");
+    await status.filter({ hasText: notice }).waitFor();
+    assert.equal(await page.locator(".search").count(), 0);
+  };
+  const update = { ...row, title: "Corrected build", summary: "Corrected" };
+  replace([update, { id: "new", title: "Extra" }, row]);
+  await unavailable("duplicate", "Duplicate id");
+  rmSync(file);
+  await unavailable("missing", "not connected");
+  // A directory is unreadable as a file even under elevated test accounts.
+  mkdirSync(file);
+  await unavailable("unreadable", "Cannot read");
+  rmSync(file, { recursive: true });
+  replace([update]);
+  const recovered = await refresh();
+  assert.equal(recovered.snapshot.plansIssue, undefined);
+  assert.ok(recovered.snapshot.lastSuccess["plans.json"] > previous);
+  assert.deepEqual(
+    recovered.plans.map((r) => r.id),
+    [id],
+  );
+  assert.deepEqual(recovered.state.owners, first.state.owners);
+  assert.deepEqual(recovered.state.jobs, []);
+  assert.equal(
+    matchesPlan(recovered.plans[0], recovered.state.receipts[id]),
+    true,
+  );
+  assert.equal(
+    recovered.state.receipts[id].results[0].value.schedule,
+    "Corrected",
+  );
+  await page.reload();
+  await status.filter({ hasText: "Enabled 1" }).waitFor();
+  await page.getByText(update.title, { exact: true }).first().waitFor();
+});
