@@ -1,16 +1,56 @@
 # Contributing to Pixel Crew
 
-Please report a reproducible workflow with the Node version, OS, browser and expected behavior. Remove private plans, model output, credentials and paths from examples and screenshots.
+[中文贡献指南](#中文贡献指南) · [Run the full suite](#browser-tests) · [Check the desktop ZIP](#offline-desktop-zip)
 
-To launch a source checkout with Node 24, run `node cli.mjs --data .data --open`. No packages need to be installed to start the office.
+## First contribution
 
-To develop and run tests, start in the repository root
+A useful first report can be as small as one step you could not complete. Try it in a fresh [source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) or checkout with Node.js 24. From the repository root, run
+
+```sh
+node cli.mjs --data .data/first-check --port 4323 --open
+```
+
+Choose **Create snapshot → Run → Approve**, stop the server with Ctrl+C and repeat the command. Open **Jobs**. Can you find the same approved snapshot? This uses the bundled public project and a separate office, with no model account required. Choose another unused directory under `.data/` if you already have a test office there.
+
+[Report a problem](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) with the step, expected and observed behavior, OS, browser and Node version. For an idea [describe your workflow](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md). If a report already matches your case, add any new reproduction details there. Keep private data, prompts, employee names, credentials, provider URLs, paths and raw logs out of public reports and screenshots.
+
+## Test a change with Node alone
+
+These tests run from the source tree before installing packages. They use local files and loopback fixtures. Pick one file or run the group.
+
+```sh
+node --test startup.test.mjs manifest.test.mjs dispatch.test.mjs timing.test.mjs revision.test.mjs
+```
+
+| What you changed | Source to inspect | Focused test |
+| --- | --- | --- |
+| Busy ports and stored jobs | `cli.mjs`, `server.mjs` | `startup.test.mjs` |
+| Snapshot comparisons | `manifest.mjs` | `manifest.test.mjs` |
+| Who receives which tool results | `public/dispatch.js`, `inference.mjs` | `dispatch.test.mjs` |
+| Overlapping model calls | `public/timing.js` | `timing.test.mjs` |
+| Revisions and blank lines | `public/revision.js` | `revision.test.mjs` |
+
+For example, change a test fixture to make three calls overlap. The timeline should count that interval once. Check with `node --test timing.test.mjs`.
+
+## 中文贡献指南
+
+用 Node.js 24 在新解压的[源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)或新检出的仓库根目录运行 `node cli.mjs --data .data/first-check --port 4323 --open`。若该目录已有数据，改用 `.data/` 下未使用的子目录。这次测试使用自带项目，无需模型账号。
+
+点「生成快照 → 生成工作单 → 批准完成」，按 Ctrl+C 停止，再用同一命令打开。在「任务记录」中查找刚才批准的快照。[反馈使用问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)时写清操作、预期、实际结果、系统、浏览器和 Node 版本。有同类问题时可在原帖补充复现条件。也可以[提出使用建议](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。公开文字和截图中请移除私人数据、提示词、员工名、凭据、模型地址、路径和原始日志。
+
+[上方五组测试](#test-a-change-with-node-alone)无需安装依赖，依次检查端口占用、快照对比、工具回执分发、并行计时和返工差异。例如同时有三次模型调用时，重叠的时段只应计一次，可用 `node --test timing.test.mjs` 验证。修改界面请按下文安装依赖，使用全新办公室和公开输入，在桌面端及 390 像素宽度检查截图。提交 PR 时说明对历史工单和模型输入的影响。
+
+## Browser tests
+
+Run the full suite from the repository root
 
 ```sh
 npm ci
 npx playwright install chromium
 npm test
 ```
+
+To focus on one browser workflow after setup, use `node --test local.test.mjs probe.test.mjs` for providers, `node --test github.test.mjs actions.test.mjs` for GitHub, or `node --test workflow.test.mjs` for dispatch and approval. Run `npm test` to include packaging and the icon check.
 
 The release tarball ships a small Lucide subset and its license. After changing icon names in `public/app.js`, run `node tools/build-icons.mjs` and commit the refreshed files. Keep icon names as double-quoted literals so the generator can find them.
 

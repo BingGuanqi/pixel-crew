@@ -159,4 +159,6 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.9.0/pixel-crew
 
 [反馈使用问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)只需选择卡住的步骤，写下预期和实际结果。想提建议，也可以[直接描述想做的事](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。反馈公开可见，请移除私人信息。
 
-[项目封面](docs/social-preview.png) · [MIT 许可](LICENSE) · [Lucide 图标许可](LUCIDE-LICENSE.txt) · [参与贡献](CONTRIBUTING.md)
+想参与开发？可以先[在独立办公室里复现首单](CONTRIBUTING.md#中文贡献指南)，或[仅用 Node 运行核心测试](CONTRIBUTING.md#test-a-change-with-node-alone)。
+
+[项目封面](docs/social-preview.png) · [MIT 许可](LICENSE) · [Lucide 图标许可](LUCIDE-LICENSE.txt) · [中文贡献指南](CONTRIBUTING.md#中文贡献指南)

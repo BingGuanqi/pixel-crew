@@ -161,6 +161,8 @@ The public build ships with two read-only tools. It does not edit repositories, 
 
 ## Help shape the next release
 
-Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) with the step, expected outcome and what you saw. Have an idea? [Describe the workflow you want](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md). Please redact private data. [Contributions](CONTRIBUTING.md) are welcome.
+Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) with the step, expected outcome and what you saw. Have an idea? [Describe the workflow you want](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md). Please redact private data.
+
+Want to contribute? [Reproduce a first job in a separate office](CONTRIBUTING.md#first-contribution) or [run the core tests with Node alone](CONTRIBUTING.md#test-a-change-with-node-alone).
 
 [Project cover](docs/social-preview.png) · [MIT](LICENSE) · Icons from [Lucide](https://lucide.dev) are bundled under [their original licenses](LUCIDE-LICENSE.txt).
