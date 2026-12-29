@@ -278,7 +278,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 [任务 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929) 在记录结束前单独运行了 **112 秒**。
 
-仅统计本次尝试。未结束的任务（含本报告）、已跳过或缺少时间的任务不计入。两项或更多任务同时运行的时段只统计一次。记录时长可能包含等待。
+仅统计本次尝试。未结束的任务（含本报告）、已跳过或缺少时间的任务不计入。两项或更多任务的记录重叠时只统计一次。记录时长可能包含等待。
 
 把下面的任务加到已有工作流的 `jobs:` 下，与测试任务同级。将 `needs: test` 替换成实际任务 ID 或列表，例如 `needs: [build, test]`。矩阵任务只需填它的 ID。报告会单独占用运行器，可能消耗 Actions 分钟数。
 

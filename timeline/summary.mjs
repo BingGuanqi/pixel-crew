@@ -22,6 +22,11 @@ const conclusions = new Map([
   ["stale", ["Stale", "已过期"]],
 ]);
 
+// A hosted job may be cancelled without reaching a runner. Its timestamps
+// still belong in the API span totals, but cannot prove any step ran.
+const noSteps = ({ job }) =>
+  job.conclusion === "cancelled" && !job.steps?.length;
+
 function report(data, zh, link) {
   const tr = (en, cn) => (zh ? cn : en);
   const { jobs, total_count: total } = data;
@@ -77,6 +82,7 @@ function report(data, zh, link) {
     );
   } else {
     const { lanes, start, elapsed, overlap } = spans;
+    const uncertain = lanes.some(noSteps);
     const sec = (ms) => ms / 1000 + tr(" s", " 秒");
     lines.push(
       "**" +
@@ -99,9 +105,10 @@ function report(data, zh, link) {
         ? "[" + prefix + (i + 1) + "](" + link + lanes[i].job.id + ")"
         : prefix + (i + 1);
     lanes.forEach((lane, i) => {
-      const status =
-        conclusions.get(lane.job.conclusion)?.[zh ? 1 : 0] ??
-        tr("Other", "其他");
+      const status = noSteps(lane)
+        ? tr("Cancelled · no steps reported", "取消 · 无步骤记录")
+        : (conclusions.get(lane.job.conclusion)?.[zh ? 1 : 0] ??
+          tr("Other", "其他"));
       const offsets =
         (lane.start - start) / 1000 + " → " + sec(lane.end - start);
       lines.push(
@@ -118,10 +125,20 @@ function report(data, zh, link) {
           " |",
       );
     });
+    if (uncertain)
+      lines.push(
+        "",
+        tr(
+          "GitHub reported no steps for a cancelled job. Its timestamps count toward the timeline, including overlap. Check the run annotations before treating this as execution time.",
+          "部分已取消的任务没有步骤记录。统计跨度和重叠时长时仍计入这些任务。请查看运行注释，确认是否实际执行。",
+        ),
+      );
     if (complete) {
       lines.push(
         "",
-        tr("One job ", "单项运行 ") +
+        (uncertain
+          ? tr("One recorded span ", "仅一项有记录 ")
+          : tr("One job ", "单项运行 ")) +
           sec(spans.solo) +
           " · " +
           tr("No timed job ", "计时空档 ") +
@@ -136,7 +153,9 @@ function report(data, zh, link) {
         const more = members.length - limit;
         lines.push(
           "",
-          tr("Peak · **", "并行峰值 · **") +
+          (uncertain
+            ? tr("Peak overlap · **", "重叠峰值 · **")
+            : tr("Peak · **", "并行峰值 · **")) +
             spans.peak +
             tr(" jobs** at +", " 项** · +") +
             sec(spans.peakAt) +
@@ -178,17 +197,28 @@ function report(data, zh, link) {
         .sort((a, b) => b.end - a.end);
       if (last && last.end === start + elapsed) {
         const alone = last.end - Math.max(last.start, prior?.end ?? start);
-        if (alone > 0)
+        if (alone > 0) {
+          const name = label(lanes.indexOf(last));
           lines.push(
             "",
-            label(lanes.indexOf(last)) +
-              tr(
-                " ran alone for the final **" +
-                  sec(alone) +
-                  "** of the timed jobs.",
-                " 在记录结束前单独运行了 **" + sec(alone) + "**。",
-              ),
+            last.job.conclusion === "cancelled"
+              ? tr(
+                  "Only " +
+                    name +
+                    " has a recorded span in the final **" +
+                    sec(alone) +
+                    "**.",
+                  "最后 **" + sec(alone) + "** 只有" + name + " 有时间记录。",
+                )
+              : name +
+                  tr(
+                    " ran alone for the final **" +
+                      sec(alone) +
+                      "** of the timed jobs.",
+                    " 在记录结束前单独运行了 **" + sec(alone) + "**。",
+                  ),
           );
+        }
       }
     }
   }
@@ -196,7 +226,7 @@ function report(data, zh, link) {
     "",
     tr(
       "This attempt only. Open jobs (including this report), skipped jobs and missing times are excluded. Overlap counts time with two or more jobs once. Spans can include waiting.",
-      "仅统计本次尝试。未结束的任务（含本报告）、已跳过或缺少时间的任务不计入。两项或更多任务同时运行的时段只统计一次。记录时长可能包含等待。",
+      "仅统计本次尝试。未结束的任务（含本报告）、已跳过或缺少时间的任务不计入。两项或更多任务的记录重叠时只统计一次。记录时长可能包含等待。",
     ),
     "",
   );

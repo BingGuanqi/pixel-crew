@@ -54,8 +54,14 @@ test("A job summary times one attempt and keeps names, logs, links and absolute 
     assert.equal(row.split("|").length, 5);
     assert.match(row, /[█·]{9}`<br>/);
   }
-  assert.match(markdown, /Job 2 ran alone for the final \*\*35 s/);
-  assert.match(markdown, /2<br>Cancelled .*1 → 100 s .*99 s/);
+  assert.match(
+    markdown,
+    /Only Job 2 has a recorded span in the final \*\*35 s/,
+  );
+  assert.match(
+    markdown,
+    /2<br>Cancelled · no steps reported .*1 → 100 s .*99 s/,
+  );
   assert.match(markdown, /3<br>Fail/);
   assert.doesNotMatch(
     markdown,
@@ -68,7 +74,7 @@ test("A job summary times one attempt and keeps names, logs, links and absolute 
     /任务 2\]\(https:\/\/github.com\/crew\/project\/actions\/runs\/1024\/job\/12\)/,
   );
   assert.match(zh.markdown, /重叠 64 秒/);
-  assert.match(zh.markdown, /单独运行了 \*\*35 秒/);
+  assert.match(zh.markdown, /最后 \*\*35 秒/);
 });
 
 test("Exclude idle gaps, tied finishes and missing pages from last-job claims", async () => {
@@ -310,4 +316,45 @@ test("The public README explains overlap using the three tests from run 159", as
     const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
     assert.ok(example.startsWith("**3/5 ") && text.includes(example), file);
   }
+});
+
+test("A cancelled job can cover the tail of a timeline without any step ever running", async () => {
+  const cancelled = job(1, 0, 901000, {
+    conclusion: "cancelled",
+    steps: [],
+    runner_id: 0,
+  });
+  const jobs = [cancelled, job(2, 2000, 80000), job(3, 8000, 69000)];
+  const report = await read(jobs);
+  assert.match(report.markdown, /Cancelled · no steps reported/);
+  assert.match(
+    report.markdown,
+    /Only Job 1 has a recorded span in the final \*\*821 s/,
+  );
+  assert.match(report.markdown, /Check the run annotations/);
+  assert.doesNotMatch(report.markdown, /ran alone|runner allocation failed/);
+  assert.match(
+    report.outputs,
+    /window-ms=901000\noverlap-ms=78000\nsolo-ms=823000\ngap-ms=0\npeak-jobs=3\npeak-at-ms=8000/,
+  );
+  const zh = await read(jobs, { INPUT_LANGUAGE: "zh" });
+  assert.match(zh.markdown, /取消 · 无步骤记录/);
+  assert.match(zh.markdown, /最后 \*\*821 秒\*\* 只有任务 1 有时间记录/);
+  assert.doesNotMatch(zh.markdown, /单独运行|未分配/);
+  const partial = await read(jobs, {}, 105);
+  assert.match(partial.markdown, /no steps reported/);
+  assert.doesNotMatch(partial.markdown, /final \*\*/);
+  const started = await read([
+    { ...cancelled, steps: [{ name: "local step" }] },
+    jobs[1],
+  ]);
+  assert.doesNotMatch(
+    started.markdown,
+    /no steps reported|local step|run annotations/,
+  );
+  const prior = await read([
+    { ...cancelled, created_at: timestamp(902000) },
+    jobs[1],
+  ]);
+  assert.doesNotMatch(prior.markdown, /no steps reported|run annotations/);
 });
