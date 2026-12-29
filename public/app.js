@@ -1684,6 +1684,7 @@ function render() {
   }
   faces();
   updatePC();
+  dispatchNotice();
   if (dialog.open) refreshSlot();
   if (detail && dialog.open && !dialog.querySelector("form")) showJob(detail);
 }
@@ -2120,6 +2121,90 @@ function workflow(k) {
   );
 }
 let submission, returnTo, jobMarkup;
+// Persist only the tab's unresolved request ID, never the form, team or route.
+// Save before sending so a reload during the POST can find the original job.
+const pendingKey = "pixel-crew.pendingDispatch";
+let pendingId;
+try {
+  const stored = sessionStorage.getItem(pendingKey);
+  if (/^[0-9a-f-]{36}$/i.test(stored)) pendingId = stored;
+} catch {
+  // Storage can be disabled. Keep in-tab recovery until the page is closed.
+}
+function rememberDispatch(id) {
+  pendingId = id;
+  try {
+    if (id) sessionStorage.setItem(pendingKey, id);
+    else sessionStorage.removeItem(pendingKey);
+  } catch {}
+}
+function recoveredJob() {
+  return pendingId && state.jobs.find((job) => job.requestId === pendingId);
+}
+function dispatchNotice(focus = false) {
+  const panel = $("#dispatchRecovery");
+  const modal = dialog.querySelector(".dispatchNotice");
+  const job = recoveredJob();
+  const retryHere = submission?.id === pendingId;
+  const text = (cn, en) => (english ? en : cn);
+  for (const box of [panel, modal]) {
+    if (!box) continue;
+    box.hidden = !pendingId;
+    if (!pendingId) {
+      box.replaceChildren();
+      delete box.dataset.key;
+      continue;
+    }
+    const key = [pendingId, job?.id, job ? true : online, retryHere].join(".");
+    if (box.dataset.key === key) continue;
+    box.dataset.key = key;
+    box.classList.toggle("found", !!job);
+    const original = job && retryHere && box === modal;
+    box.classList.toggle("alreadySent", !!original);
+    const title = job
+      ? text("已找到原工单", "Original job found")
+      : text("派单回执待确认", "Dispatch unconfirmed");
+    const hint = job
+      ? text(
+          "服务已收单，无需重发。",
+          "The office received this job. No need to resend.",
+        )
+      : !online
+        ? text(
+            "连接中断。恢复后自动核对，不会重发。",
+            "Connection lost. We’ll check again when connected without resending.",
+          )
+        : retryHere && box === modal
+          ? text(
+              "暂未找到原单。可在本表单重试，沿用原请求编号。",
+              "No match yet. Retrying this form reuses the original request ID.",
+            )
+          : text(
+              "暂未找到原单。请先核对任务记录，关闭提示后再派新单可能重复。",
+              "No match yet. Check Jobs before dismissing. A new dispatch could duplicate the original.",
+            );
+    const open = job
+      ? btn("job" + job.id, text("查看原单", "Open original"), "primary")
+      : btn("lookupDispatch", text("重新核对", "Check again"), "secondary");
+    box.innerHTML =
+      "<div><strong>" +
+      title +
+      "</strong><p>" +
+      hint +
+      '</p></div><div class="group">' +
+      open +
+      (original
+        ? ""
+        : btn("dismissDispatch", text("关闭提示", "Dismiss"), "link")) +
+      "</div>";
+  }
+  if (focus && pendingId) {
+    const box = dialog.open ? modal : panel;
+    box?.focus({ preventScroll: true });
+    box?.scrollIntoView({ block: "nearest" });
+  }
+}
+
 function show(title, html, jobId) {
   const updating = jobId && dialog.open && dialog.dataset.job === jobId;
   if (
@@ -2153,6 +2238,17 @@ function show(title, html, jobId) {
     "</button></div>" +
     html;
   faces();
+  if (
+    dialog.querySelector(
+      '#dispatch,#revision,[data-a^="run"],[data-a="freshSnapshot"]',
+    )
+  ) {
+    dialog.firstElementChild.insertAdjacentHTML(
+      "afterend",
+      '<section class="dispatchNotice" role="status" tabindex="-1" hidden></section>',
+    );
+  }
+  dispatchNotice();
   if (!dialog.open) dialog.showModal();
   else if (!updating)
     dialog.querySelector(".dismiss").focus({ preventScroll: true });
@@ -2644,6 +2740,7 @@ function jobFocusKey(el) {
 function showJob(id) {
   const j = list.find((j) => j.id === id);
   if (!j) return;
+  if (pendingId && pendingId === j.requestId) rememberDispatch();
   const trace = hasDelivery(j) ? timing(j) : null;
   const same = dialog.dataset.job === id && dialog.open;
   const chain = deliveryHistory(j, list);
@@ -4724,6 +4821,18 @@ document.onclick = async (e) => {
     detail = null;
     closeDialog();
   }
+  if (a === "lookupDispatch") {
+    apiTag = undefined;
+    await api();
+    dispatchNotice(true);
+    return;
+  }
+  if (a === "dismissDispatch") {
+    if (posting) return;
+    rememberDispatch();
+    dispatchNotice();
+    return;
+  }
   if (a === "jumpReview") {
     // Focus the group, never the approval button. A second Enter must do nothing.
     const actions = dialog.querySelector(".reviewActions");
@@ -5184,12 +5293,19 @@ async function api(payload, recheckProject = false) {
     return;
   }
   const origin = dialog.open ? dialog.firstElementChild : null;
-  if (payload?.action === "add") {
+  const adding = payload?.action === "add";
+  const retrying = adding && !!pendingId;
+  if (adding) {
+    if (pendingId && (submission?.id !== pendingId || recoveredJob())) {
+      dispatchNotice(true);
+      return;
+    }
     const timeInput = dialog.querySelector('input[type="datetime-local"]');
-    submission ??= { id: crypto.randomUUID(), at: payload.at };
+    submission ??= { id: crypto.randomUUID() };
     payload.language = english ? "en" : "zh";
     payload.requestId = submission.id;
-    if (!timeInput?.value) payload.at = submission.at;
+    rememberDispatch(submission.id);
+    if (!timeInput?.value) payload.at = submission.immediateAt ??= payload.at;
   }
   if (payload) posting = true;
   const id = ++version;
@@ -5201,6 +5317,7 @@ async function api(payload, recheckProject = false) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
+            ...(adding ? { signal: AbortSignal.timeout(15000) } : {}),
           }
         : {
             headers: apiTag ? { "If-None-Match": apiTag } : {},
@@ -5218,6 +5335,14 @@ async function api(payload, recheckProject = false) {
     if (!res.ok) {
       if (payload) {
         const problem = await res.json();
+        if (adding) {
+          if (res.status >= 500) throw Error();
+          if (!retrying) {
+            rememberDispatch();
+            submission = undefined;
+          }
+          dispatchNotice();
+        }
         if (
           res.status === 409 &&
           payload.action === "accept" &&
@@ -5249,6 +5374,9 @@ async function api(payload, recheckProject = false) {
     if (id !== version && !payload) return;
     let changed = str !== raw || !online;
     const parsed = displayState(JSON.parse(str));
+    const receipt =
+      adding && parsed.jobs.find((j) => j.requestId === payload.requestId);
+    if (adding && !receipt) throw Error();
     const updatedCatalog =
       parsed.generation !== state.generation
         ? await (
@@ -5286,16 +5414,14 @@ async function api(payload, recheckProject = false) {
       return;
     }
     if (payload) {
+      if (adding) rememberDispatch();
       closeDialog();
       detail = null;
-      if (payload.action === "add") {
+      if (adding) {
         clearTimeout(pollTimer);
         pollTimer = setTimeout(poll, 300);
         go(3);
-        showJob(
-          (list.find((x) => x.requestId === payload.requestId) || list.at(-1))
-            .id,
-        );
+        showJob(receipt.id);
       } else {
         render();
         if (payload.action === "saveStaff" && !payload.id && view !== 0) go(5);
@@ -5305,12 +5431,13 @@ async function api(payload, recheckProject = false) {
     if (!payload && id !== version) return;
     online = false;
     render();
-    if (payload) {
-      alert(
-        payload.action === "add"
-          ? tr("未收到回执。可在当前表单重试，同一张工单只派发一次。")
-          : tr("操作未确认，请检查服务和任务记录。"),
-      );
+    if (adding) {
+      apiTag = undefined;
+      if (dialog.firstElementChild === origin) dispatchNotice(true);
+      clearTimeout(pollTimer);
+      pollTimer = setTimeout(poll, 100);
+    } else if (payload) {
+      alert(tr("操作未确认，请检查服务和任务记录。"));
       if ($("form .primary")) $("form .primary").disabled = false;
     }
   } finally {

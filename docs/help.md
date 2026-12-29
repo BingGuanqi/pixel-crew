@@ -19,6 +19,10 @@
 | A model test times out | Check the [retry details](setup.md#check-before-dispatch). An HTTP 5xx during a retry points to a service or gateway error. Try again later. For 429, check rate limits and quota. For 401 or 403, check sign-in and model permissions. A timeout alone does not identify the cause. |
 | A model test works but a task fails | A test checks a short response. A job may need structured output or longer context. Try one agent with a short public task, no skills and tools off. [Check protocol and model settings](setup.md#provider-options). |
 
+**Did my dispatch arrive?** From v0.18.0, if a response is lost the office checks the request ID against Jobs. It never resends automatically. Use **Open original** to inspect the matching job, even if another arrived later. Finding the order does not mean it succeeded.
+
+**No match yet?** Select **Check again** to read the job list. If you still have the original form, retrying there reuses the request ID. Refreshing the same tab can recover an existing job, but cannot restore an unsent draft. With browser storage enabled, only the pending ID is saved in session storage. Closing the tab or choosing **Dismiss** ends the lookup without cancelling any job. Check Jobs before submitting again.
+
 **Review by keyboard in [v0.9.0 or later](../README.md#quick-start).** In Jobs, use Tab to reach a job and Enter to open it. Close gets focus first. Tab to the timeline or receipts and press Space to expand them. Press Esc to return to the job list without approving anything. If another window approves the job while you have Approve selected, focus moves to Close.
 
 **Before sending again**, check the selected people, tools and planned calls. Editing and rerunning creates a new job. It does not resume the failed step. Use Request changes on a pending delivery to send feedback to its team.
@@ -43,6 +47,10 @@
 | 模型任务失败 | 打开任务和执行时间线。命令找不到时在启动终端核对 `codex --version` 或 `claude --version`。进入「员工管理」中对应员工的配置，点击「实测此模型」。测试可能产生费用。 |
 | 模型实测超时 | 查看[重试详情](setup.md#派单前核对)。重试时出现 HTTP 5xx 表示服务或网关报错，建议稍后再试。429 先查频率和额度，401 或 403 先查登录和模型权限。只有超时提示时，还不能判断原因。 |
 | 模型实测通过，任务仍失败 | 短回复测试不能覆盖结构化输出和长上下文。先用单名员工、公开短任务、无技能和关闭工具的组合排查，再核对[协议和模型配置](setup.md#provider-options)。 |
+
+**派单成功了吗？** 从 v0.18.0 开始，响应丢失时，办公室会按请求编号核对任务记录，不会自动重发。即使后来又有其他工单，点「查看原单」也只打开编号匹配的那一张。找到工单只代表服务已收单，执行结果以工单状态为准。
+
+**暂未找到原单？** 点「重新核对」只会读取记录。原表单仍在时，重试沿用相同的请求编号。浏览器允许存储时，当前标签页的会话存储只保留待核对的编号，刷新可以找回已收单的任务，无法还原未提交的草稿。关闭标签页或点「关闭提示」会停止查找，不会取消工单。再次派发前请核对任务记录。
 
 **[v0.9.0 及更新版本](../README.zh-CN.md#先跑一张真实工单)的键盘验收操作**。在工单列表按 Tab 选中工单，按 Enter 打开。焦点先停在「关闭」。按 Tab 移到时间线或回执，按空格展开。按 Esc 返回列表，工单保持原状态。若焦点停在「批准完成」时其他窗口已验收，焦点会移到「关闭」。
 

@@ -858,55 +858,60 @@ test("Reopening never substitutes a different lead, owner or employee", () => {
   );
 });
 
+async function queueOffice(t) {
+  const dir = mkdtempSync(join(tmpdir(), "crew receipt "));
+  const port = 33000 + (process.pid % 1500);
+  const url = "http://127.0.0.1:" + port;
+  let child;
+  async function start() {
+    child = spawn(process.execPath, ["server.mjs"], {
+      env: {
+        HOME: dir,
+        USERPROFILE: dir,
+        PATH: process.env.PATH,
+        CREW_DATA: dir,
+        PORT: String(port),
+        CREW_CLI: process.execPath,
+      },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    await once(child.stdout, "data", { signal: AbortSignal.timeout(10000) });
+  }
+  async function stop() {
+    if (!child || child.exitCode !== null || child.signalCode) return;
+    const done = once(child, "exit");
+    child.kill();
+    await done;
+  }
+  const browser = await chromium.launch();
+  t.after(async () => {
+    await browser.close();
+    await stop();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  });
+  await start();
+  async function api(body) {
+    const r = await fetch(
+      url + "/api",
+      body
+        ? {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(body),
+          }
+        : {},
+    );
+    assert.equal(r.status, 200);
+    return r.json();
+  }
+  return { url, start, stop, browser, api };
+}
+
 test(
   "A paused office preserves queue order on restart and nudges the displayed job",
   { timeout: 40000 },
   async (t) => {
-    const dir = mkdtempSync(join(tmpdir(), "crew queue "));
-    const port = 31000 + (process.pid % 1500);
-    const url = "http://127.0.0.1:" + port;
-    let child;
-    async function start() {
-      child = spawn(process.execPath, ["server.mjs"], {
-        env: {
-          HOME: dir,
-          USERPROFILE: dir,
-          PATH: process.env.PATH,
-          CREW_DATA: dir,
-          PORT: String(port),
-          CREW_CLI: process.execPath,
-        },
-        stdio: ["ignore", "pipe", "inherit"],
-      });
-      await once(child.stdout, "data", { signal: AbortSignal.timeout(10000) });
-    }
-    async function stop() {
-      if (!child || child.exitCode !== null || child.signalCode) return;
-      const done = once(child, "exit");
-      child.kill();
-      await done;
-    }
-    const browser = await chromium.launch();
-    t.after(async () => {
-      await browser.close();
-      await stop();
-      rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
-    });
-    await start();
-    async function api(body) {
-      const r = await fetch(
-        url + "/api",
-        body
-          ? {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify(body),
-            }
-          : {},
-      );
-      assert.equal(r.status, 200);
-      return r.json();
-    }
+    const { url, start, stop, browser, api } = await queueOffice(t);
     const state = await api({ action: "pause", paused: true });
     const { id, revision } = state.staff[0];
     const due = Date.now() - 36 * 3600000,
@@ -979,6 +984,107 @@ test(
     );
     const [last, earliest] = (await api()).jobs.slice(-2);
     assert(earliest.finishedAt <= last.startedAt);
+    assert.deepEqual(errors, []);
+  },
+);
+
+test(
+  "Lost dispatch receipts survive reload and never open the newest unrelated job",
+  { timeout: 40000 },
+  async (t) => {
+    const { url, browser, api, stop, start } = await queueOffice(t);
+    await api({ action: "pause", paused: true });
+    const p = await browser.newPage({
+      locale: "en-US",
+      viewport: { width: 320, height: 700 },
+    });
+    p.setDefaultTimeout(8000);
+    const posted = [],
+      errors = [];
+    p.on("dialog", async (d) => {
+      errors.push(d.message());
+      await d.dismiss();
+    });
+    p.on("pageerror", (e) => errors.push(e.message));
+    const pending = () =>
+      p.evaluate(() => sessionStorage.getItem("pixel-crew.pendingDispatch"));
+    const send = async () => {
+      await p.click("#new");
+      await p.click("dialog [data-a=flowdaily]");
+      await p.click("[data-a=rundaily]");
+    };
+    const snapshot = {
+      action: "add",
+      workflow: "daily",
+      goal: "Snapshot",
+      at: Date.now(),
+    };
+    await p.route("**/api", async (r) => {
+      if (r.request().method() !== "POST") return r.continue();
+      const body = r.request().postDataJSON();
+      posted.push(body);
+      if (posted.length === 1) {
+        const res = await r.fetch();
+        assert.equal(res.status(), 200);
+        await api({ ...snapshot, requestId: randomUUID() });
+        return r.abort();
+      }
+      if (posted.length === 2) return r.abort();
+      if (posted.length === 4) return r.fulfill({ json: await api() });
+      return r.continue();
+    });
+    await p.goto(url);
+    await p.waitForSelector("#tools button");
+    await send();
+    await p.waitForSelector("dialog .dispatchNotice.found");
+    const [original, other] = (await api()).jobs;
+    assert.equal(original.requestId, posted[0].requestId);
+    assert.equal(await pending(), original.requestId);
+    assert.equal(await p.isVisible("[data-a=rundaily]"), false);
+    await stop();
+    await start();
+    await p.reload();
+    const notice = p.locator("#dispatchRecovery.found");
+    await notice.waitFor();
+    assert.equal(
+      await p.evaluate(() => document.documentElement.scrollWidth),
+      320,
+    );
+    assert.equal((await api()).jobs.length, 2);
+    assert.equal(posted.length, 1);
+    await notice.getByRole("button", { name: "Open original" }).press("Enter");
+    await p.waitForURL("**/#job=" + original.id);
+    assert.notEqual(original.id, other.id);
+    assert.equal(await pending(), null);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("dialog", { state: "hidden" });
+    // A failure before the office receives the POST is safe to retry in place.
+    await send();
+    await p.getByText(/Retrying this form/).waitFor();
+    assert.equal(posted.length, 2);
+    await p.click("dialog [data-a=lookupDispatch]");
+    assert.equal(posted.length, 2);
+    await p.click("[data-a=rundaily]");
+    await p.waitForURL("**/#job=*");
+    assert.deepEqual(posted[1], posted[2]);
+    const last = (await api()).jobs;
+    assert.equal(last.length, 3);
+    assert(p.url().endsWith(last[2].id));
+    assert.equal(await pending(), null);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("dialog", { state: "hidden" });
+    // An OK response without this request ID is not a receipt.
+    await send();
+    await p.getByText(/Retrying this form/).waitFor();
+    assert.equal(await pending(), posted[3].requestId);
+    assert(!p.url().includes("#job="));
+    await p.reload();
+    await p.waitForSelector("#dispatchRecovery:not([hidden])");
+    await send();
+    assert.equal(posted.length, 4);
+    await p.click("dialog [data-a=dismissDispatch]");
+    assert.equal(await pending(), null);
+    assert.equal((await api()).jobs.length, 3);
     assert.deepEqual(errors, []);
   },
 );

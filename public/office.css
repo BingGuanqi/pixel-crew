@@ -3093,3 +3093,53 @@ dialog[data-job] .dialogHead h2 {
 .approvalWarning li {
   border-top-color: #f2e6ce;
 }
+
+.dispatchNotice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 14px 16px;
+  background: #fff8e8;
+  color: #774113;
+  border: 1px solid #e9c99d;
+  border-left: 4px solid #ca791f;
+  border-radius: 13px;
+  scroll-margin-block: 110px 14px;
+}
+.dispatchNotice.found {
+  color: #175746;
+  background: #edfbf7;
+  border-color: #a7dfcf;
+  border-left-color: #26977c;
+}
+.dispatchNotice:focus-visible {
+  outline: 3px solid #7661ed;
+  outline-offset: 2px;
+}
+.dispatchNotice p {
+  color: inherit;
+  font-size: 13px;
+  margin: 4px 0 0;
+  line-height: 1.55;
+}
+.dispatchNotice .group {
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.dispatchNotice button {
+  min-height: 40px;
+}
+
+dialog:has(.alreadySent:not([hidden]))
+  :is(
+    #dispatch [type="submit"],
+    #revision [type="submit"],
+    [data-a^="run"],
+    [data-a="freshSnapshot"]
+  ) {
+  display: none;
+}

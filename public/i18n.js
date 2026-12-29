@@ -529,8 +529,6 @@ const translations = {
   "上一项操作正在提交，请稍后重试。":
     "A request is pending. Try again shortly.",
   操作失败: "Request failed",
-  "未收到回执。可在当前表单重试，同一张工单只派发一次。":
-    "No acknowledgement. Retry this form to retrieve the same job.",
   "操作未确认，请检查服务和任务记录。":
     "Unconfirmed. Check the server and job log.",
   经营调度部: "Operations",
