@@ -3,7 +3,7 @@ import { validJobs, jobSpans } from "../tools/actions/run.js";
 // Keep the chart narrow enough to fit next to the exact times in a summary.
 // Scale offsets before rounding so even a short job gets one cell.
 function bar(lane, start, elapsed) {
-  const width = 18;
+  const width = 9;
   if (!elapsed || !lane.length) return "·".repeat(width);
   const from = Math.floor(((lane.start - start) * width) / elapsed);
   const to = Math.ceil(((lane.end - start) * width) / elapsed);
@@ -11,8 +11,8 @@ function bar(lane, start, elapsed) {
 }
 
 const conclusions = new Map([
-  ["success", ["Passed", "成功"]],
-  ["failure", ["Failed", "失败"]],
+  ["success", ["Pass", "成功"]],
+  ["failure", ["Fail", "失败"]],
   ["cancelled", ["Cancelled", "取消"]],
   ["timed_out", ["Timed out", "超时"]],
   ["neutral", ["Neutral", "中性"]],
@@ -72,37 +72,30 @@ function report(data, zh, link) {
         tr("Overlap ", "重叠 ") +
         sec(overlap),
       "",
-      tr(
-        "| Job | Timeline | Start | Duration | Result |",
-        "| 任务 | 时间线 | 开始 | 时长 | 结果 |",
-      ),
-      "| --- | --- | ---: | ---: | --- |",
+      tr("| Job | Start → End | Time |", "| 任务 | 开始 → 结束 | 耗时 |"),
+      "| --- | :---: | ---: |",
     );
-    const label = (i) =>
+    const label = (i, prefix = tr("Job ", "任务 ")) =>
       link
-        ? "[" +
-          tr("Job ", "任务 ") +
-          (i + 1) +
-          "](" +
-          link +
-          lanes[i].job.id +
-          ")"
-        : tr("Job ", "任务 ") + (i + 1);
+        ? "[" + prefix + (i + 1) + "](" + link + lanes[i].job.id + ")"
+        : prefix + (i + 1);
     lanes.forEach((lane, i) => {
       const status =
         conclusions.get(lane.job.conclusion)?.[zh ? 1 : 0] ??
         tr("Other", "其他");
+      const offsets =
+        (lane.start - start) / 1000 + " → " + sec(lane.end - start);
       lines.push(
         "| " +
-          label(i) +
+          label(i, "") +
+          "<br>" +
+          status +
           " | `" +
           bar(lane, start, elapsed) +
-          "` | +" +
-          sec(lane.start - start) +
+          "`<br>" +
+          offsets +
           " | " +
           sec(lane.length) +
-          " | " +
-          status +
           " |",
       );
     });

@@ -44,9 +44,15 @@ test("A job summary times one attempt and keeps names, logs, links and absolute 
   const { markdown, outputs } = await read(data);
   assert.equal(outputs, "timed=3\nwindow-ms=100000\noverlap-ms=64000\n");
   assert.match(markdown, /3\/6 jobs timed/);
+  const rows = markdown.split("\n").filter((line) => line.startsWith("| "));
+  assert.equal(rows.length, 5);
+  for (const row of rows.slice(2)) {
+    assert.equal(row.split("|").length, 5);
+    assert.match(row, /[█·]{9}`<br>/);
+  }
   assert.match(markdown, /Job 2 ran alone for the final \*\*35 s/);
-  assert.match(markdown, /Job 2 .*\+1 s .*99 s .*Cancelled/);
-  assert.match(markdown, /Job 3 .*Failed/);
+  assert.match(markdown, /2<br>Cancelled .*1 → 100 s .*99 s/);
+  assert.match(markdown, /3<br>Fail/);
   assert.doesNotMatch(
     markdown,
     /local name|test-only|https|2026|1024|crew\/project/,
@@ -70,7 +76,7 @@ test("Exclude idle gaps, tied finishes and missing pages from last-job claims", 
   const tie = await read([a, job(3, 4999, 5000)]);
   assert.doesNotMatch(tie.markdown, /ran alone/);
   assert.match(tie.outputs, /overlap-ms=1\n/);
-  assert.match(tie.markdown, /Job 2 .*█.*0.001 s/);
+  assert.match(tie.markdown, /2<br>Pass .*█.*0.001 s/);
   const subset = await read([a, b], {}, 101);
   assert.match(subset.markdown, /Partial list.*2 of 101/);
   assert.doesNotMatch(subset.markdown, /ran alone/);
