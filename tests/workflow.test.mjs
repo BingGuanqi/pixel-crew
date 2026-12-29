@@ -9,7 +9,13 @@ import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { parsePlans } from "../lib/personal.mjs";
-import { stageRows, orderedJobs, draftRoute } from "../public/planning.js";
+import {
+  stageRows,
+  orderedJobs,
+  draftRoute,
+  schedule,
+  deskJob,
+} from "../public/planning.js";
 
 test("Reject partial or ambiguous plan imports", () => {
   const row = { id: "build", title: "Build", next: 1 };
@@ -18,6 +24,41 @@ test("Reject partial or ambiguous plan imports", () => {
   assert.equal(parsePlans([row], 1000000)[0].overdue, true);
   assert.equal(parsePlans([{ ...row, enabled: false }], 1000000)[0].next, 0);
 });
+test("Queue, employee desk and calendar agree at the due boundary", () => {
+  const now = new Date(2026, 3, 3, 12).getTime();
+  const job = (at, urgent = false) => ({ at, urgent, status: "queued" });
+  const old = job(now - 36 * 3600000),
+    first = job(now, true),
+    second = job(now, true),
+    later = job(now + 500, true);
+  const jobs = [old, first, second, later];
+  const plans = [
+    { enabled: true, next: now - 900001 },
+    { enabled: true, next: now + 100 },
+  ];
+  assert.equal(deskJob(jobs, now - 1), old);
+  const plan = schedule(plans, jobs, now);
+  assert.deepEqual(plan.ready, [first, second, old]);
+  assert.equal(deskJob(jobs, now), first);
+  assert.equal(plan.overdue[0].r, plans[0]);
+  assert.deepEqual(
+    plan.slots[0].rows.map((e) => e.j || e.r),
+    [plans[1], later],
+  );
+  assert.equal(schedule([], jobs, now + 500).slots[0].rows.length, 0);
+  assert.deepEqual(orderedJobs(jobs, now + 500).ready, [
+    first,
+    second,
+    later,
+    old,
+  ]);
+  const review = { status: "review" },
+    running = { status: "running" };
+  assert.equal(deskJob([review, first, running], now), running);
+  assert.equal(deskJob([{ status: "review" }, review, later], now), review);
+  assert.equal(deskJob([first, second], now - 1), first);
+});
+
 test("Future priorities stay scheduled and delegation is not approval", () => {
   const job = { status: "queued", at: 300, urgent: true };
   assert.deepEqual(orderedJobs([job], 200).ready, []);
@@ -661,3 +702,128 @@ test("Reopening never substitutes a different lead, owner or employee", () => {
     true,
   );
 });
+
+test(
+  "A paused office preserves queue order on restart and nudges the displayed job",
+  { timeout: 40000 },
+  async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "crew queue "));
+    const port = 31000 + (process.pid % 1500);
+    const url = "http://127.0.0.1:" + port;
+    let child;
+    async function start() {
+      child = spawn(process.execPath, ["server.mjs"], {
+        env: {
+          HOME: dir,
+          USERPROFILE: dir,
+          PATH: process.env.PATH,
+          CREW_DATA: dir,
+          PORT: String(port),
+          CREW_CLI: process.execPath,
+        },
+        stdio: ["ignore", "pipe", "inherit"],
+      });
+      await once(child.stdout, "data", { signal: AbortSignal.timeout(10000) });
+    }
+    async function stop() {
+      if (!child || child.exitCode !== null || child.signalCode) return;
+      const done = once(child, "exit");
+      child.kill();
+      await done;
+    }
+    const browser = await chromium.launch();
+    t.after(async () => {
+      await browser.close();
+      await stop();
+      rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    });
+    await start();
+    async function api(body) {
+      const r = await fetch(
+        url + "/api",
+        body
+          ? {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      assert.equal(r.status, 200);
+      return r.json();
+    }
+    const state = await api({ action: "pause", paused: true });
+    const { id, revision } = state.staff[0];
+    const due = Date.now() - 36 * 3600000,
+      future = Date.now() + 3600000;
+    for (const [goal, at] of [
+      ["First", due],
+      ["Second", due],
+      ["Future", future],
+    ]) {
+      await api({ action: "add", team: [{ id, revision }], goal, at });
+    }
+    const [first, second, later] = (await api()).jobs;
+    await api({ action: "nudge", id: later.id, owner: id });
+    await stop();
+    await start();
+    const p = await browser.newPage({
+      locale: "en-US",
+      viewport: { width: 390, height: 800 },
+    });
+    p.setDefaultTimeout(8000);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    const click = (a) =>
+      p
+        .locator('[data-a="' + a + '"]:visible')
+        .first()
+        .click();
+    await p.goto(url);
+    await p.waitForSelector("#current [data-a=job" + first.id + "]");
+    await click("view1");
+    assert.equal(await p.locator(".week .localBar").count(), 1);
+    await click("readyQueue");
+    const rows = p.locator("#columns .row");
+    assert.deepEqual(await rows.locator("strong").allTextContents(), [
+      "First",
+      "Second",
+    ]);
+    await p.fill(".search input", "Second");
+    assert.equal(await p.innerText(".queueRank"), "#2");
+    await rows.first().click();
+    assert.match(await p.innerText("dialog .timing"), /Position 2/);
+    await p.keyboard.press("Escape");
+    await click("view0");
+    await click("person" + id);
+    assert.equal(
+      await p.locator(".pcGoal").getAttribute("data-a"),
+      "job" + first.id,
+    );
+    await click("whip");
+    await p.waitForSelector('#pcHint:text("Nudged")');
+    const checked = await api();
+    assert(checked.paused);
+    assert.deepEqual(
+      checked.jobs.filter((j) => j.urgent).map((j) => j.id),
+      [first.id, later.id],
+    );
+    assert(checked.jobs.every((j) => j.status === "queued"));
+    for (const job of [first, second, later])
+      await api({ action: "cancel", id: job.id });
+    // Resume two model-free jobs in the opposite order from their submission.
+    for (const at of [due + 1, due])
+      await api({ action: "add", goal: "Snapshot", workflow: "daily", at });
+    const result = await api({ action: "pause", paused: false });
+    assert.equal(result.jobs.at(-1).status, "running");
+    assert.equal(result.jobs.at(-2).status, "queued");
+    await p.waitForFunction(async () =>
+      (await (await fetch("/api")).json()).jobs
+        .slice(-2)
+        .every((j) => j.status === "review"),
+    );
+    const [last, earliest] = (await api()).jobs.slice(-2);
+    assert(earliest.finishedAt <= last.startedAt);
+    assert.deepEqual(errors, []);
+  },
+);

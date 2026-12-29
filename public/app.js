@@ -8,7 +8,7 @@ import {
   orderedJobs,
   schedule,
   stageRows,
-  dueOrder,
+  deskJob,
   duration as formatTime,
   typicalRun,
 } from "./planning.js";
@@ -692,6 +692,27 @@ function map() {
     task.innerHTML = card;
   }
 }
+function queueStatus(j) {
+  if (j.status !== "queued") return labels[j.status];
+  if (j.at > Date.now()) return tr("已定时");
+  return state.paused ? tr("暂停等待") : labels.queued;
+}
+function queuePosition(rank) {
+  return english ? "Position " + rank : "队列第 " + rank + " 位";
+}
+// Time spent waiting starts when a job exists and is due, whichever is later.
+const eligibleAt = (j) => Math.max(j.at, j.created ?? j.at);
+function waited(j) {
+  const since = eligibleAt(j);
+  return (
+    tr("已等") +
+    ' <b data-time="' +
+    since +
+    '">' +
+    duration(Date.now() - since) +
+    "</b>"
+  );
+}
 const tag = (j) =>
   (j.urgent && ["queued", "running"].includes(j.status)
     ? '<span class="tag urgent">' + tr("已催办") + "</span>"
@@ -699,22 +720,27 @@ const tag = (j) =>
   '<span class="tag ' +
   j.status +
   '">' +
-  (j.status === "queued" && j.at > Date.now()
-    ? tr("已定时")
-    : labels[j.status]) +
+  queueStatus(j) +
   "</span>";
-function rows(items) {
+function rows(items, ready = []) {
+  const positions = new Map(ready.map((j, i) => [j.id, i + 1]));
   return (
     items
       .map((j, i) =>
         btn(
           "job" + j.id,
-          tile(
-            ["file-text", "chart-no-axes-combined", "palette", "code-xml"][
-              i % 4
-            ],
-            ["#4d8bef", "#9262f2", "#ea8b30", "#1ab693"][i % 4],
-          ) +
+          (positions.has(j.id)
+            ? '<span class="queueRank" title="' +
+              queuePosition(positions.get(j.id)) +
+              '">#' +
+              positions.get(j.id) +
+              "</span>"
+            : tile(
+                ["file-text", "chart-no-axes-combined", "palette", "code-xml"][
+                  i % 4
+                ],
+                ["#4d8bef", "#9262f2", "#ea8b30", "#1ab693"][i % 4],
+              )) +
             '<div class="txt"><strong class="cut">' +
             esc(j.goal) +
             "</strong><small>" +
@@ -722,8 +748,11 @@ function rows(items) {
             (j.team?.length
               ? esc(j.team.map((a) => a.name).join("、")) + " · "
               : "") +
-            (j.status === "queued" && j.at > Date.now()
-              ? tr("计划") + " " + date(j.at)
+            (j.status === "queued"
+              ? tr("计划") +
+                " " +
+                date(j.at) +
+                (positions.has(j.id) ? " · " + waited(j) : "")
               : tr("创建于") + " " + date(j.created)) +
             "</small></div>" +
             tag(j) +
@@ -840,6 +869,30 @@ function sourceList() {
     )
     .join("");
 }
+function queueHead(ready, calendar = false) {
+  const first = ready[0];
+  if (!first) return "";
+  const title = state.paused ? tr("恢复后首单") : tr("下一单");
+  const reason = first.urgent ? tr("已催办") : tr("按计划时间排队");
+  return btn(
+    calendar ? "readyQueue" : "job" + first.id,
+    (first.team?.length ? face(first.team[0].avatar) : tile("file-text")) +
+      '<span class="txt"><small>' +
+      title +
+      " · " +
+      reason +
+      '</small><strong class="cut">' +
+      esc(first.goal) +
+      "</strong></span>" +
+      '<span class="queueSize">' +
+      tr("待执行") +
+      " <b>" +
+      ready.length +
+      "</b></span>" +
+      arrow,
+    "queueHead",
+  );
+}
 function previewSchedule() {
   const plan = schedule(plans(), list, Date.now());
   const keys = [
@@ -901,7 +954,8 @@ function previewSchedule() {
   return panel(
     "calendar-days",
     tr("调度日历"),
-    '<div class="week">' +
+    queueHead(plan.ready, true) +
+      '<div class="week">' +
       cards +
       '</div><div class="calendarLegend"><span>' +
       tr("每个启用计划只显示已记录的下一次触发") +
@@ -928,10 +982,20 @@ function showSlot(key) {
         later: tr("更晚的计划"),
         unknown: tr("未记录触发时间"),
       }[key];
-  const entries = slot?.rows || plan[key] || [];
   if (!title) return;
   show(
     title,
+    '<div id="slotRows" data-slot="' +
+      esc(key) +
+      '">' +
+      slotRows(key, plan) +
+      "</div>",
+  );
+}
+function slotRows(key, plan) {
+  const entries =
+    plan.slots.find((x) => x.day === Number(key))?.rows || plan[key] || [];
+  return (
     entries
       .map(
         ({ time, r, j }) =>
@@ -941,8 +1005,23 @@ function showSlot(key) {
           (r ? entry(r) : rows([j])) +
           "</div>",
       )
-      .join("") || empty(tr("该日暂无已记录的触发时间")),
+      .join("") || empty(tr("该日暂无已记录的触发时间"))
   );
+}
+function refreshSlot() {
+  const root = $("#slotRows");
+  if (!root) return;
+  const html = slotRows(root.dataset.slot, schedule(plans(), list, Date.now()));
+  if (root.innerHTML === html) return;
+  const focus =
+    root.contains(document.activeElement) && document.activeElement.dataset.a;
+  root.innerHTML = html;
+  if (focus)
+    (
+      [...root.querySelectorAll("button")].find(
+        (el) => el.dataset.a === focus,
+      ) || dialog.querySelector(".dismiss")
+    ).focus({ preventScroll: true });
 }
 function jobBoard() {
   const buckets = orderedJobs(list, Date.now());
@@ -960,6 +1039,7 @@ function jobBoard() {
       j.goal,
       j.department?.name,
       labels[j.status],
+      queueStatus(j),
       ...(j.team || []).map((a) => a.name),
     ]
       .filter(Boolean)
@@ -970,7 +1050,10 @@ function jobBoard() {
   return panel(
     "list-ordered",
     tr("本地任务"),
-    '<div class="filters jobFilters">' +
+    (!query.trim() && ["全部", "ready"].includes(filter)
+      ? queueHead(buckets.ready)
+      : "") +
+      '<div class="filters jobFilters">' +
       [["全部", "全部"], ...groups]
         .map(([k, name]) =>
           btn(
@@ -991,7 +1074,7 @@ function jobBoard() {
           tr("本地派发已暂停。正在执行的工单继续处理，原调度器照常运行。") +
           "</div>"
         : "") +
-      rows(visible.slice(0, page * 30)) +
+      rows(visible.slice(0, page * 30), buckets.ready) +
       (visible.length > page * 30
         ? btn("more", tr("加载更多"), "secondary more")
         : ""),
@@ -1009,17 +1092,36 @@ function runInfo(j) {
     const i = sections.ready.indexOf(j);
     return (
       '<div class="timing">' +
-      (i === -1
-        ? tr("计划") + " " + date(j.at)
-        : tr("待执行队列第") + " " + (i + 1) + " " + tr("位")) +
+      tr("计划") +
+      " " +
+      date(j.at) +
+      (i === -1 ? "" : " · " + queuePosition(i + 1) + " · " + waited(j)) +
       (state.paused ? " " + tr("· 派发暂停") : "") +
       "</div>"
     );
   }
+  const wait = j.startedAt - eligibleAt(j);
+  const history =
+    Number.isFinite(wait) && (wait >= 1000 || j.at > j.created)
+      ? '<div class="timing queueHistory">' +
+        tr("计划时间") +
+        " " +
+        date(j.at) +
+        " · " +
+        tr("实际启动") +
+        " " +
+        date(j.startedAt) +
+        " · " +
+        tr("排队用时") +
+        " " +
+        duration(wait) +
+        "</div>"
+      : "";
   if (j.status !== "running") {
     const end = j.deliveredAt || j.finishedAt;
     return end && j.startedAt
-      ? '<div class="timing">' +
+      ? history +
+          '<div class="timing">' +
           tr("本次耗时") +
           " " +
           duration(end - j.startedAt) +
@@ -1030,6 +1132,7 @@ function runInfo(j) {
   }
   const ref = typicalRun(j, list);
   return (
+    history +
     '<div class="timing">' +
     tr("已运行") +
     ' <b data-time="' +
@@ -1419,6 +1522,7 @@ function render() {
   }
   faces();
   updatePC();
+  if (dialog.open) refreshSlot();
   if (detail && dialog.open && !dialog.querySelector("form")) showJob(detail);
 }
 let composing = false;
@@ -2323,18 +2427,7 @@ function roster() {
   );
 }
 let screenAnimation, noticeTimer;
-const pcJob = (a) => {
-  const jobs = assigned(a).reverse();
-  return (
-    jobs.find((j) => j.status === "running") ||
-    jobs
-      .filter((j) => j.status === "queued" && j.at <= Date.now())
-      .sort(dueOrder)[0] ||
-    jobs.find((j) => j.status === "review") ||
-    jobs.filter((j) => j.status === "queued").sort((a, b) => a.at - b.at)[0] ||
-    jobs[0]
-  );
-};
+const pcJob = (a) => deskJob(assigned(a), Date.now());
 function computer(a) {
   if (!a) return;
   detail = null;
@@ -2384,16 +2477,13 @@ function updatePC() {
         ? tr("等待协作")
         : tr("等待接棒")
       : queued
-        ? state.paused
-          ? tr("派发暂停")
-          : j.at > Date.now()
-            ? tr("已定时")
-            : tr("排队中")
+        ? queueStatus(j)
         : j?.status === "review"
           ? tr("待验收")
           : j?.status === "failed"
             ? tr("任务失败")
             : tr("待命");
+  const rank = queued ? orderedJobs(list, Date.now()).ready.indexOf(j) + 1 : 0;
   const agent = working || queued ? j.team[i] : a;
   const tab = Number(root.dataset.tab || 0);
   const logs = j?.events.filter((e) => e.i === i) || [];
@@ -2473,7 +2563,10 @@ function updatePC() {
           '<div class="pcProgress">' +
           esc(
             queued
-              ? tr("计划时间") + " " + date(j.at)
+              ? (rank ? queuePosition(rank) + " · " : "") +
+                  tr("计划时间") +
+                  " " +
+                  date(j.at)
               : active
                 ? (logs.find((e) => !e.msg.includes("总经理已催办"))?.label ??
                   logs.find((e) => !e.msg.includes("总经理已催办"))?.msg ??
@@ -4235,6 +4328,7 @@ document.onclick = async (e) => {
   }
   if (a.startsWith("view")) go(+a.slice(4));
   if (a.startsWith("go")) go(a === "go启用" ? 1 : 2, a.slice(2));
+  if (a === "readyQueue") return go(3, "ready");
   if (a.startsWith("slot")) return showSlot(a.slice(4));
   if (a.startsWith("lane")) {
     const index = Number(a.slice(4));

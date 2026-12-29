@@ -90,6 +90,14 @@ Model-free snapshots read package.json in this repository or the directory speci
 
 To add a Skill, create `.data/skills/my-skill/SKILL.md`, refresh, then select it in employee settings. Skills provide text instructions. They do not grant command execution. Avoid including secrets. The data directory defaults to `.data/` and can be replaced with CREW_DATA. Keep it outside version control. Each directory supports a single running server. PORT overrides 4321.
 
+## Local queue
+
+In v0.11.1, open **Plans** to see upcoming local jobs by date. Once a job is due, it leaves the calendar grid. Select the card above the grid to see the ready queue. **Jobs** shows each position in the full queue, even when you search. Waiting time starts when the job is both submitted and due.
+
+Pixel Crew starts one local job at a time. Among due jobs, nudged jobs go first, then earlier start times, then submission order for ties. A nudge cannot start a future job early or interrupt an active job. The employee desk shows that employee’s next eligible job.
+
+**Try without a model.** In a fresh office, select **Jobs → Pause queue**. Create a project snapshot with the start time blank. Check **On hold**, then select **Resume queue**. The snapshot runs and waits for your approval. Pausing persists across restarts. Active jobs and external schedulers continue during a pause.
+
 ## Optional automation feed
 
 An external scheduler can write an array to `.data/plans.json`. Each entry needs a unique stable string ID and title. Times are Unix milliseconds. A zero indicates no known timestamp.
@@ -160,3 +168,11 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 ![Claude Code 实测超时，重试两次，最后一次状态码为 HTTP 500](retry-zh.png)
 
 另一次使用上方公开题目的英文版，[派单前](dispatch.png)预计调用 1 次，[交付后](solo-delivery.png)确有 1 次模型调用，工具回执为 0。随机码校验另计 1 次。员工提出了检查取消记录和重新运行的建议，实际没有重跑，仍待总经理验收。
+
+## 本地队列
+
+从 v0.11.1 起，「自动化」日历按日期显示未到时间的本地工单。到点后，工单移到日历上方的队列。点首单可查看全部待执行工单。「任务记录」搜索结果保留整条队列的排位。等待时间从提交和计划时间中较晚的那个时刻开始计算。
+
+本地一次执行一张工单。已到时间的工单中，催办单优先，同级按计划时间排序，时间相同按提交先后执行。催办不会让未来工单提前启动，也不会打断运行中的工单。员工电脑按同样的顺序显示该员工下一张待执行工单。
+
+**无需模型即可验证。** 在新办公室点「任务记录 → 暂停本地派发」，创建项目快照，启动时间留空。在「暂停等待」中核对工单，点「恢复本地派发」，快照完成后由你验收。暂停状态在重启后保留。暂停期间正在执行的工单和外部调度器继续运行。

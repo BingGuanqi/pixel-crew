@@ -21,12 +21,19 @@ export function orderedJobs(jobs, now) {
     sections[bucket].push(j);
   }
   sections.ready.sort(dueOrder);
-  sections.scheduled.sort((a, b) => a.at - b.at);
+  sections.scheduled.sort((a, b) => a.at - b.at || dueOrder(a, b));
   sections.past.reverse();
   sections.review.reverse();
   return sections;
 }
+// Keep enqueue order for ties. Reverse only completed/review buckets.
+export function deskJob(jobs, now) {
+  const { running, ready, review, scheduled, past } = orderedJobs(jobs, now);
+  return running[0] || ready[0] || review[0] || scheduled[0] || past[0];
+}
+
 export function schedule(plans, jobs, now) {
+  const { ready, scheduled } = orderedJobs(jobs, now);
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
   const ticks = Array.from({ length: 9 }, (_, i) =>
@@ -46,9 +53,7 @@ export function schedule(plans, jobs, now) {
   const entries = plans
     .filter((r) => r.enabled)
     .map((r) => ({ time: r.next, r }))
-    .concat(
-      jobs.filter((j) => j.status === "queued").map((j) => ({ time: j.at, j })),
-    )
+    .concat(scheduled.map((j) => ({ time: j.at, j })))
     .sort((a, b) => (a.time || Infinity) - (b.time || Infinity));
   for (const e of entries) {
     if (!e.time) {
@@ -64,7 +69,7 @@ export function schedule(plans, jobs, now) {
     else if (e.time >= ticks[8]) later.push(e);
     else slots[0].rows.push(e);
   }
-  return { slots, later, overdue, unknown };
+  return { slots, later, overdue, unknown, ready };
 }
 export function stageRows(j) {
   if (!j.team?.length) return [];

@@ -486,8 +486,9 @@ async function run(j) {
 }
 function pump() {
   if (active || state.paused) return;
-  let next = jobs
-    .filter((j) => j.status === "queued" && j.at <= Date.now())
+  const now = Date.now();
+  const next = jobs
+    .filter((j) => j.status === "queued" && j.at <= now)
     .sort(dueOrder)[0];
   if (next) run(next);
 }
