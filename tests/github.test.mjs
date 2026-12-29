@@ -622,3 +622,45 @@ test("A permission failure and invalid quota hints cannot stall the feed forever
   );
   await assert.rejects(read, { reason: "access", retryAt: 181000 });
 });
+
+test("A successful last request preserves results and pauses both GitHub endpoints", async () => {
+  let now = Date.parse("2026-01-01T12:00:00Z"),
+    calls = 0;
+  const row = { runId: 2, attempt: 1 };
+  const read = githubFeed(
+    "org/repo",
+    async (url) => {
+      calls++;
+      return Response.json(
+        url.includes("/jobs?")
+          ? { total_count: 1, jobs: [check] }
+          : { workflow_runs: [run(2)] },
+        {
+          headers: {
+            "X-RateLimit-Remaining": calls === 3 ? "1" : "0",
+            "X-RateLimit-Reset": String(now / 1000 + 300),
+          },
+        },
+      );
+    },
+    () => now,
+  );
+  const first = await read();
+  assert.equal(first.rows[0].runId, 2);
+  assert.deepEqual(await read.inspect(row), {
+    error: "limit",
+    retryAt: now + 300000,
+  });
+  assert.equal(await read(), first);
+  now += 299999;
+  await assert.rejects(read, { reason: "limit", retryAt: now + 1 });
+  assert.equal(calls, 1);
+  now++;
+  assert.equal((await read.inspect(row)).jobs.length, 1);
+  await assert.rejects(read, { reason: "limit", retryAt: now + 300000 });
+  assert.equal(calls, 2);
+  now += 300000;
+  assert.equal((await read()).rows.length, 1);
+  assert.equal((await read.inspect(row)).jobs.length, 1);
+  assert.equal(calls, 4);
+});

@@ -1,6 +1,6 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
@@ -83,12 +83,13 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 - **Scope.** A repository query reads up to 50 recent runs across branches. Branch filters apply to these results. In flight includes queued runs. Needs review includes failures, timeouts, startup failures and action-required runs. Cancelled, neutral and skipped runs remain in All runs. Counts describe historical runs, including failures superseded by later successes.
 - **Network.** Opening the file makes no API calls. Querying sends the repository name to GitHub. Inspecting a run reads up to 100 jobs from the selected attempt. No credentials, logs or automated retries. Data stays in memory until you refresh or close the page. GitHub can rate-limit anonymous requests.
+- **Last available request.** If GitHub returns a successful run with zero requests left, the standalone board keeps the result and skips the automatic job lookup. After the reset, choose **Inspect jobs**. Already loaded jobs can still be opened offline. This applies to Board 1.0.1 and the source build. The copy bundled with office v0.13.0 predates this change.
 - **If a check fails**, use the direct GitHub link. During a rate limit, the board pauses both run and job requests. It shows the retry time in your time zone and waits for your next click. If GitHub gives no usable time, the board waits one minute. On a rate limit or connection error for the same target, **Previous results** keeps the original check time, filters and loaded jobs. The PNG and filename also flag previous results. A failed job lookup alone does not invalidate the run list. Reopening job details costs no request until the next successful check. Checking a different repo, run or attempt, or getting a 404 clears previous results.
 - **Build.** Run `node tools/actions/build.mjs` from the repository root. The generated HTML includes the office and avatar renderers and the MIT license. Use `node --test tests/actions.test.mjs` with Playwright Chromium for the deterministic offline tests.
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.0/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-v1.0.1/pixel-crew-actions.html) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
@@ -111,6 +112,8 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 每次读取最近最多 50 条跨分支记录，分支筛选仅作用于这批结果。进行中包含排队记录，需关注包含失败、超时、启动失败和需要操作的记录。取消、中立和跳过的记录在「全部记录」中。历史失败会保留，即便后续构建已经通过。
 
 打开文件时不联网。主动查询会把仓库名发送给 GitHub，展开详情会按对应的运行编号和重跑批次查询前 100 个任务。看板不带登录凭据、不读取日志、不后台轮询。刷新或关闭页面会清空结果。匿名请求可能受 GitHub 限流。
+
+如果 GitHub 返回运行结果并提示额度刚好用完，看板会保留结果，暂停自动查询作业明细。额度恢复后点「查看任务明细」即可。已经加载的明细仍可离线查看。此改动适用于独立看板 1.0.1 和源码版，办公室 v0.13.0 附带的看板仍是旧版。
 
 查询失败时，可点链接直接查看 GitHub Actions。遇到限流时，看板会暂停查询运行记录和作业明细，按本地时区显示最早重试时间，到点后可手动再查。若未收到有效时间，默认等待一分钟。同一查询目标遇到限流或断网时，「上次结果」会保留原查询时间、筛选和已加载的任务明细。导出的图片和文件名也会标记为上次结果。单独查询明细失败时，运行列表仍然有效。在下次成功查询前，收起再展开明细不会重复请求。切换仓库、运行、重跑批次或收到 404 时，会清空上次结果。
 

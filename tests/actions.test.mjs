@@ -520,3 +520,69 @@ test("Single-run board inspects older attempts, isolates retries and exports onl
   assert.equal(await p.locator(".lane").count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test("The last available request keeps its result and delays follow-up requests", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "actions-credit-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const file = join(root, "actions.html");
+  execFileSync(process.execPath, ["tools/actions/build.mjs", file]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    locale: "en-US",
+    timezoneId: "UTC",
+    viewport: { width: 320, height: 740 },
+  });
+  p.setDefaultTimeout(4000);
+  const now = Date.parse("2026-01-01T12:00:00Z");
+  await p.clock.install({ time: new Date(now - 1000) });
+  await p.clock.pauseAt(new Date(now));
+  const requests = [];
+  await p.route("https://**/*", (route) => {
+    const url = route.request().url();
+    requests.push(url);
+    const remaining = requests.length > 2 ? "1" : "0";
+    return route.fulfill({
+      headers: {
+        "Access-Control-Expose-Headers":
+          "X-RateLimit-Remaining, X-RateLimit-Reset",
+        "X-RateLimit-Remaining": remaining,
+        "X-RateLimit-Reset": String(now / 1000 + requests.length * 60),
+      },
+      json: url.includes("/jobs?")
+        ? { total_count: 1, jobs: [timed(1, 1, 2)] }
+        : sampleRun,
+    });
+  });
+  await p.goto(pathToFileURL(file).href);
+  await p.fill("#repo", runURL);
+  await p.click("#go");
+  await p.locator("a.run").waitFor();
+  await p.waitForFunction(
+    () => !document.getElementById("state").innerText.includes("Reading jobs"),
+    null,
+    { polling: 50 },
+  );
+  assert.equal(requests.length, 1);
+  assert.match(await p.innerText("#state"), /Retry after.*:01:00/);
+  assert.doesNotMatch(await p.innerText("#state"), /Previous results|denied/);
+  assert.ok(await p.isDisabled(".inspect"));
+  await p.clock.fastForward(59999);
+  assert.ok(await p.isDisabled("#go"));
+  await p.clock.fastForward(1);
+  assert.equal(requests.length, 1);
+  await p.click(".inspect");
+  await p.locator(".metrics").waitFor();
+  assert.equal(requests.length, 2);
+  assert.ok(await p.isDisabled("#go"));
+  await p.click(".inspect");
+  await p.click(".inspect");
+  assert.equal(requests.length, 2);
+  assert.ok(await p.isVisible(".metrics"));
+  await p.clock.fastForward(60000);
+  assert.ok(await p.isEnabled("#go"));
+  assert.equal(requests.length, 2);
+  await p.click("#go");
+  await p.waitForSelector("#go:enabled");
+  assert.equal(requests.length, 4);
+});

@@ -365,14 +365,16 @@ function paint() {
       make("div", "line run", tr("No matching runs", "没有匹配的运行记录")),
     );
 }
-function request(path) {
-  return fetch("https://api.github.com/repos/" + path, {
+async function request(path) {
+  const response = await fetch("https://api.github.com/repos/" + path, {
     credentials: "omit",
     referrerPolicy: "no-referrer",
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(18000),
   });
+  if (response.ok) hold(response);
+  return response;
 }
 function addDetails(run) {
   const view = data,
