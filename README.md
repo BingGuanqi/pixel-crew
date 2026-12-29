@@ -2,7 +2,7 @@
 
 **Run a local team of AI agents. Click a desk, inspect the evidence and approve the work.**
 
-[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[中文说明](README.zh-CN.md) · [Download ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-desktop.zip) · [Quick start](#quick-start) · [One agent](docs/setup.md#start-with-a-single-agent) · [Parallel team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 Run Codex CLI, Claude Code and compatible HTTP models side by side. A department lead assigns the work and checks each delivery. You can approve it or send it back with instructions.
 
@@ -11,7 +11,25 @@ Run Codex CLI, Claude Code and compatible HTTP models side by side. A department
   <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
 </picture>
 
-**15-second replay** · One real job, condensed from 63 seconds. Reviewer A checked the startup script name. Reviewer B explained the approval steps. Four Codex CLI calls and three read-only receipts later, the lead submitted a two-line tip for approval. [Inspect the four calls](docs/handoff.md) · [Still image](docs/office-en.png)
+**15-second replay** · The QA lead splits a real job. Two reviewers work in parallel and deliver a two-line tip in about 63 seconds. [Still image](docs/office-en.png)
+
+<details>
+<summary><strong>Your turn to review</strong> · Inspect this job on GitHub without installing anything</summary>
+
+The requester wanted the startup script name and the steps to approve a first snapshot. The lead delivered these two lines.
+
+> The startup script is `start`.
+>
+> Click Create snapshot → Run → Approve.
+
+**Would you approve it?** Check the [original manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8) and trace the [four model calls](docs/handoff.md).
+
+- **Approve the tip** if you needed the script name and instructions. The manifest lists `start`. The requester supplied the click sequence.
+- **Ask for evidence** if you need proof the app started. All three read-only receipts came from one snapshot. Nobody ran the script.
+
+This review leaves the recorded job unchanged. [Approve a local snapshot](#quick-start) or [give your team the same assignment](#try-the-handoff-from-the-replay).
+
+</details>
 
 | What do you want to do? | Start here |
 | --- | --- |

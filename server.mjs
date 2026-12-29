@@ -26,6 +26,7 @@ import {
   missingSources,
 } from "./personal.mjs";
 import http from "node:http";
+import { once } from "node:events";
 
 import { randomUUID } from "node:crypto";
 import {
@@ -41,6 +42,20 @@ import icons from "./icons.json" with { type: "json" };
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT || 4321),
   host = "127.0.0.1:" + port;
+// Claim the actual socket before opening the dispatcher or recovering jobs.
+// The request handler is attached synchronously before yielding again.
+const office = http.createServer().listen(port, "127.0.0.1");
+try {
+  await once(office, "listening");
+} catch (error) {
+  if (error.code !== "EADDRINUSE") throw error;
+  const other = port === 4322 ? 4323 : 4322;
+  console.error(
+    `Port ${port} is busy. Try --port ${other} with the CLI or set PORT=${other} for npm start. No office data changed.\n` +
+      `端口 ${port} 已占用。请在启动命令后加 --port ${other}，使用 npm start 时可设置环境变量 PORT=${other}。办公室数据未更改。`,
+  );
+  process.exit(1);
+}
 const dir = process.env.CREW_DATA || ".data";
 mkdirSync(dir, { recursive: true, mode: 0o700 });
 // Acquire a process-scoped SQLite lock before loading or recovering any jobs.
@@ -452,8 +467,8 @@ function pump() {
   if (next) run(next);
 }
 setInterval(pump, 1000);
-http
-  .createServer(async (req, res) => {
+office
+  .on("request", async (req, res) => {
     function send(code, data, type = "application/json") {
       res.writeHead(code, {
         "Content-Type": type + "; charset=utf-8",
@@ -860,12 +875,6 @@ http
     }
   })
   .on("error", (error) => {
-    if (error.code !== "EADDRINUSE") throw error;
-    console.error(
-      "Port " +
-        port +
-        " is busy. Set PORT to another number. / 端口已占用，请修改 PORT。",
-    );
-    process.exit(1);
-  })
-  .listen(port, "127.0.0.1", () => console.log("Pixel Crew http://" + host));
+    throw error;
+  });
+console.log("Pixel Crew http://" + host);

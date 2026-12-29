@@ -2,14 +2,32 @@
 
 **把任务交给组长，点开工位看进度，最后由你验收。**
 
-[English](README.md) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
+[English](README.md) · [下载 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.7.0/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
   <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
 </picture>
 
-**15 秒回放** · 这张真实工单耗时约 63 秒。A 核对启动脚本名，B 解释验收步骤。经过 4 次 Codex CLI 调用和 3 份只读工具回执，组长提交了两行新手提示，等待批准。[查看四次调用的时间线](docs/handoff.md#一张质量保障部工单) · [查看静态图](docs/office.png)
+**15 秒回放** · 质量主管拆单，A 和 B 并行审查，约 63 秒后交付两行新手提示。[查看静态图](docs/office.png)
+
+<details>
+<summary><strong>轮到你验收了</strong> · 查看这张真实工单的证据，无需安装</summary>
+
+派单人要知道启动脚本叫什么，以及怎样验收第一张快照。主管交付的原文如下。
+
+> The startup script is `start`.
+>
+> Click Create snapshot → Run → Approve.
+
+**可以批准吗？** 点开 [当时的项目清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8) 核对脚本名，再看[四次模型调用的时间线](docs/handoff.md#一张质量保障部工单)。
+
+- **批准这两行提示**。清单列出了 `start`，操作顺序来自派单人提供的步骤。
+- **如果还需要证明启动成功，就退回补证**。三份只读回执都来自同一份清单。没有人运行启动脚本，需要另附启动记录。
+
+这里只展示当时的交付，不会改变工单状态。[在本机验收第一张快照](#先跑一张真实工单) · [让自己的团队接同一张单](#复现首页协作流程)
+
+</details>
 
 | 想先试什么 | 从这里开始 |
 | --- | --- |
