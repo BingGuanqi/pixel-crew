@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolveProvider, listLocalModels } from "../lib/staff.mjs";
 
@@ -348,6 +348,13 @@ test("Snapshot draft sends only the edited goal and employee context to one loca
     );
   });
   const dir = mkdtempSync(tmpdir() + "/handoff-");
+  // A previous installation passed its check. The current one has no CLI.
+  writeFileSync(
+    dir + "/checks.json",
+    JSON.stringify({
+      codex: { ok: true, time: Date.now() - 60000, modelId: "", ms: 100 },
+    }),
+  );
   const url = "http://127.0.0.1:" + (45000 + (process.pid % 2000));
   const app = spawn(
     process.execPath,
@@ -386,6 +393,8 @@ test("Snapshot draft sends only the edited goal and employee context to one loca
   assert.match(await draft.inputValue(), /^全部脚本名/);
   await draft.fill("Use only the approved name start.");
   assert.match(await p.innerText("#reviewInputs.warn"), /未找到 codex/);
+  assert.match(await p.innerText(".routeCard .warn"), /未找到 codex.*上次实测/);
+  assert.doesNotMatch(await p.innerText(".routeCard"), /校验通过/);
   assert.equal(await p.innerText(".routeHint code"), "codex --version");
   await p.click(".changeModel");
   await p.click("#orderModel .tryLocal");

@@ -411,6 +411,13 @@ function checkInfo(info = "") {
 }
 function checkLabel(id, model) {
   const c = modelCheck(id, model);
+  const missing = missingCommand(id, c);
+  if (missing && !launchFailure(c)) {
+    const history = c
+      ? (english ? "Last test " : "上次实测 ") + date(c.time)
+      : tr("当前模型尚未实测");
+    return missingLabel(missing) + " · " + history;
+  }
   if (!c) return tr("当前模型尚未实测");
   const outcome = c.ok
     ? tr("校验通过")
@@ -3975,7 +3982,6 @@ function bindModel(form, person, temporary = false) {
     const missing = missingCommand(id, result);
     tryLocal.hidden = !missing && !launchFailure(result);
     status.textContent =
-      (missing && !launchFailure(result) ? missingLabel(missing) + " · " : "") +
       checkLabel(id, model) +
       (result && !result.ok && tryLocal.hidden
         ? " · " + checkHint(result, id)
@@ -4647,8 +4653,6 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       hint.hidden =
         !warn && (!available || pending || !check || check.ok || !!error);
       if (warn) {
-        status.textContent =
-          missingLabel(missing) + " · " + checkLabel(g.provider, g.model);
         status.className = "warn";
         hint.classList.add("launchTip");
         renderLaunchTip(hint, commandTip(missing));
