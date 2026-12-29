@@ -139,6 +139,80 @@ test(
       await page.inputValue("[name=instructions]"),
       "不得放入实测的岗位说明",
     );
+    await page.click("#editor button[type=submit]");
+    await page.waitForSelector("dialog", { state: "hidden" });
+    const before = seen.length;
+    await page.click("#new");
+    await page.click("dialog [data-a=custom]");
+    const cards = page.locator(".routeCard");
+    assert.equal(await cards.count(), 2);
+    const local = cards.filter({ hasText: "线下测试" });
+    assert.match(await local.innerText(), /校验通过/);
+    const draft = "Draft stays local";
+    await page.fill("#dispatch textarea", draft);
+    await page.check("#useTools");
+    assert.equal(seen.length, before);
+    let unblock;
+    const gate = new Promise((resolve) => {
+      unblock = resolve;
+    });
+    const payloads = [];
+    await page.route("**/api", async (route) => {
+      if (route.request().method() === "POST") {
+        payloads.push(route.request().postDataJSON());
+        await gate;
+      }
+      await route.continue();
+    });
+    await local.locator("button").click();
+    await page.waitForSelector("#dispatch .primary:disabled");
+    assert.match(await local.innerText(), /请求模型中/);
+    await page.selectOption("#strategy", "solo");
+    await page.selectOption("#picks select", "staff-1");
+    assert.equal(await cards.count(), 1);
+    assert.doesNotMatch(await cards.first().innerText(), /线下测试|校验通过/);
+    unblock();
+    await page.waitForSelector("#dispatch .primary:enabled");
+    assert.deepEqual(payloads, [
+      { action: "probe", provider: target.id, model: "one" },
+    ]);
+    assert.equal(seen.length, before + 1);
+    assert(!seen.at(-1).txt.includes(draft));
+    assert.equal(await page.inputValue("#dispatch textarea"), draft);
+    assert.equal(await page.isChecked("#useTools"), true);
+    await page.selectOption("#picks select", "staff-0");
+    assert.match(await local.innerText(), /校验通过/);
+    await page.unroute("**/api");
+    // A failed check must not submit or erase the draft.
+    const codex = cards.filter({ hasText: "Codex CLI" });
+    await page.selectOption("#picks select", "staff-1");
+    await codex.locator("button").press("Enter");
+    await codex.locator("small.no").waitFor();
+    assert(await codex.locator(".routeHint").isVisible());
+    assert.equal(await page.inputValue("#dispatch textarea"), draft);
+    assert.equal(await page.locator("#dispatch .primary").isEnabled(), true);
+
+    // Closing during a check must not write into a newly opened form.
+    const pending = Promise.withResolvers();
+    await page.route("**/api", async (route) => {
+      if (route.request().method() === "POST") await pending.promise;
+      await route.continue();
+    });
+    await page.selectOption("#picks select", "staff-0");
+    const done = page.waitForResponse((r) => r.request().method() === "POST");
+    await local.locator("button").click();
+    await page.waitForSelector("#dispatch .primary:disabled");
+    await page.click("dialog .group [data-a=close]");
+    await page.click("#new");
+    await page.click("[data-a=start-onboarding]");
+    const nextDraft = await page.inputValue("#dispatch textarea");
+    pending.resolve();
+    await (await done).finished();
+    assert.equal(await page.inputValue("#dispatch textarea"), nextDraft);
+    assert.equal(await local.count(), 0);
+    assert.equal(await page.locator("#dispatch .primary").isEnabled(), true);
+    await page.click("dialog .group [data-a=close]");
+    await page.unroute("**/api");
     const probe = (provider, model) =>
       fetch(url + "/api", {
         method: "POST",

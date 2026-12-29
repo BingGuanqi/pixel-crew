@@ -560,6 +560,17 @@ const translations = {
   拆分任务: "Plan",
   并行执行: "Parallel work",
   独立复核: "Review",
+  "员工独立交付，尚未经其他员工复核。":
+    "Delivered by one agent. No independent review yet.",
+  "75 秒超时": "Timed out after 75 seconds",
+  "已有线路正在验证，请稍后再试":
+    "A model test is already running. Try again shortly.",
+  "响应并非 JSON": "Response was not JSON",
+  未通过调用验证: "Model check failed",
+  模型未返回所需结构: "Unexpected response format",
+  模型输出被截断: "Model output was truncated",
+  通道未返回可读文本: "No readable response",
+  通道返回执行失败: "Provider reported a failure",
   校验码完全匹配: "Exact match",
   返回值不符: "Code mismatch",
   分: "m",
@@ -602,7 +613,8 @@ export function displayState(s) {
         receipt.agent = owner.name;
     }
     if (job.workflow) job.goal = s.workflows[job.workflow];
-    if (job.workflow && job.review) job.review.notes = t(job.review.notes);
+    if (job.review && (job.workflow || job.team?.length === 1))
+      job.review.notes = t(job.review.notes);
     for (const event of job.events) {
       const { msg, i } = event;
       const a = job.team?.[i];

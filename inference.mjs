@@ -1,3 +1,4 @@
+import { receivesReceipt } from "./public/dispatch.js";
 import { rules } from "./skills/crew-audit/tools.mjs";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -46,11 +47,7 @@ export function ask(j, i, instruction, keys, { catalog, signal, dir }) {
           ? j.team.map((x) => ({ role: x.role, tools: x.tools }))
           : undefined,
         toolReceipts: j.useTools
-          ? j.evidence.filter((e) =>
-              j.department
-                ? i === 0 || e.i === i || e.i === 0
-                : e.i === i || i === 4 || e.i < 2,
-            )
+          ? j.evidence.filter((e) => receivesReceipt(j.department, i, e.i))
           : undefined,
         revisionRequest: j.feedback || undefined,
         priorResult: j.previous || undefined,

@@ -1,3 +1,4 @@
+import { dispatchPlan } from "./dispatch.js";
 import {
   draftRoute,
   inboxLane,
@@ -254,10 +255,32 @@ function modelCheck(id, model) {
     )
   );
 }
+async function checkModel(provider, model) {
+  const response = await fetch("/api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "probe", provider, model }),
+    signal: AbortSignal.timeout(85000),
+  });
+  const result = await response.json();
+  if (!response.ok) return tr(result.error || "验证失败");
+  state.checks[provider] = result.latest;
+}
+function checkInfo(info = "") {
+  return english
+    ? tr(info)
+        .replace(/^无法启动 /, "Could not start ")
+        .replace(/^退出码 /, "Exit code ")
+        .replace(
+          "请核对登录、模型和网络",
+          "Check sign-in, model ID and network",
+        )
+    : info;
+}
 function checkLabel(id, model) {
   const c = modelCheck(id, model);
   return c
-    ? (c.ok ? tr("校验通过") : tr("未通过 ·") + " " + tr(c.info)) +
+    ? (c.ok ? tr("校验通过") : tr("未通过 ·") + " " + checkInfo(c.info)) +
         " · " +
         date(c.time) +
         " · " +
@@ -2515,18 +2538,11 @@ function edit(a, unit, copy) {
     status.textContent = tr("请求模型中 · 最长 75 秒");
     status.className = "";
     try {
-      const response = await fetch("/api", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "probe", provider, model }),
-        signal: AbortSignal.timeout(85000),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        status.textContent = result.error || tr("验证失败");
+      const error = await checkModel(provider, model);
+      if (error) {
+        status.textContent = error;
         return;
       }
-      state.checks[provider] = result.latest;
       routeState();
     } catch {
       status.textContent = tr("未收到验证结果，请检查本地服务");
@@ -2825,7 +2841,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       (teamEligible
         ? option("team", tr("五人协作 · 两路并行 + 独立复核"), !agent && !unit)
         : "") +
-      '</select></label><div id="picks"></div><div id="estimate" aria-live="polite"></div><p id="route"></p><label>' +
+      '</select></label><div id="picks"></div><label>' +
       tr("启动时间（留空立即排队）") +
       '<input type="datetime-local"></label><small>' +
       tr(
@@ -2835,7 +2851,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       tr("开启工具时会把对应回执发给模型，含项目依赖、脚本名称或计划信息。") +
       '</small><label class="withTools"><input id="useTools" type="checkbox">' +
       tr("运行所选员工的只读工具") +
-      "</label><small>" +
+      '</label><div id="estimate" aria-live="polite"></div><div id="route"></div><small>' +
       (state.paused ? tr("当前已暂停。") : "") +
       '</small><div class="group">' +
       btn("close", tr("取消"), "secondary") +
@@ -2849,64 +2865,215 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       : Array.from(document.querySelectorAll("#picks select"), (el) =>
           members.find((a) => a.id === el.value),
         );
+  const routeList = $("#route"),
+    submit = $("#dispatch .primary");
+  let testing = null,
+    failedCheck,
+    currentRoutes = [],
+    canSend = false;
+  function refreshChecks() {
+    submit.disabled = !!testing || !canSend;
+    currentRoutes.forEach((g, i) => {
+      const card = routeList.children[i];
+      const status = card.querySelector('[role="status"]');
+      const button = card.querySelector("button");
+      const available = channel(g.provider);
+      const check = modelCheck(g.provider, g.model);
+      const pending = testing === g.key;
+      const error = failedCheck?.key === g.key ? failedCheck.message : "";
+      status.textContent = !available
+        ? tr("通道不可用")
+        : pending
+          ? tr("请求模型中 · 最长 75 秒")
+          : error || checkLabel(g.provider, g.model);
+      status.className =
+        !available || error
+          ? "no"
+          : pending || !check
+            ? ""
+            : check.ok
+              ? "ok"
+              : "no";
+      button.disabled = !available || !!testing;
+      const hint = card.querySelector(".routeHint");
+      hint.hidden = !available || pending || !check || check.ok || !!error;
+      if (!hint.hidden)
+        hint.textContent = english
+          ? "Check sign-in, connection and model selection before dispatching, or choose a different agent."
+          : "派发前请检查登录、网络和模型设置，或换一名员工。";
+    });
+  }
+  async function testRoute(group, button) {
+    if (testing || button.disabled) return;
+    testing = group.key;
+    failedCheck = null;
+    const focused = document.activeElement === button;
+    refreshChecks();
+    try {
+      const error = await checkModel(group.provider, group.model);
+      if (error) failedCheck = { key: group.key, message: error };
+    } catch {
+      failedCheck = {
+        key: group.key,
+        message: tr("未收到验证结果，请检查本地服务"),
+      };
+    } finally {
+      testing = null;
+      if (routeList.isConnected) {
+        refreshChecks();
+        if (
+          focused &&
+          button.isConnected &&
+          document.activeElement === document.body
+        )
+          button.focus({ preventScroll: true });
+      }
+    }
+  }
   function routes() {
     const chosen = picks();
     const duplicate = new Set(chosen.map((a) => a.id)).size !== chosen.length;
-    $("#dispatch .primary").disabled =
-      (isDept() && (chosen.length < 2 || chosen.length > 5)) ||
-      duplicate ||
-      chosen.some(
-        (a) =>
-          !channel(a.provider) ||
-          a.skills.some((id) => !catalog.skills.some((s) => s.id === id)),
+    const invalid = isDept() && (chosen.length < 2 || chosen.length > 5);
+    const skills = new Map(catalog.skills.map((s) => [s.id, s.name]));
+    canSend =
+      !duplicate &&
+      !invalid &&
+      chosen.every(
+        (a) => channel(a.provider) && a.skills.every((id) => skills.has(id)),
       );
-    const solo = $("#strategy").value === "solo";
-    const base = isDept() ? chosen.length + 1 : solo ? 1 : 5;
-    const extra = isDept() ? chosen.length : solo ? 0 : 3;
-    $("#estimate").textContent =
-      duplicate || (isDept() && (chosen.length < 2 || chosen.length > 5))
-        ? ""
+    if (duplicate || invalid) {
+      currentRoutes = [];
+      refreshChecks();
+      $("#estimate").textContent = "";
+      routeList.textContent = duplicate
+        ? tr("请为每个岗位安排不同的员工")
         : english
-          ? "Planned model calls · " +
-            base +
-            (extra ? "  /  +" + extra + " if revised" : "")
-          : "预计模型调用 " +
-            base +
-            " 次" +
-            (extra ? " · 自动返工另加 " + extra + " 次" : "");
-    $("#route").textContent = duplicate
-      ? tr("请为每个岗位安排不同的员工")
-      : chosen
-          .map(
-            (a) =>
-              a.name +
-              " → " +
-              (channel(a.provider)?.label || tr("通道不可用")) +
-              " · " +
-              (a.model || tr("默认模型")) +
-              " · " +
-              (modelCheck(a.provider, a.model)?.ok
-                ? tr("历史校验通过")
-                : modelCheck(a.provider, a.model)
-                  ? tr("上次校验未通过")
-                  : tr("未实测")) +
-              " · " +
-              (a.skills.length
-                ? a.skills
-                    .map(
-                      (id) =>
-                        catalog.skills.find((s) => s.id === id)?.name ||
-                        tr("技能已失效"),
-                    )
-                    .join("、")
-                : tr("未绑定技能")) +
-              ($("#useTools").checked
-                ? " · " +
-                  (a.tools.map((t) => state.toolNames[t]).join("、") ||
-                    tr("无岗位工具"))
-                : ""),
-          )
-          .join("\n");
+          ? "Select 1–4 teammates."
+          : "请选择 1–4 位组员。";
+      return;
+    }
+    const tools = $("#useTools").checked;
+    const { base, extra, groups } = dispatchPlan(
+      chosen,
+      isDept(),
+      tools,
+      sourceId,
+    );
+    $("#estimate").textContent = english
+      ? "Planned model calls · " +
+        base +
+        (extra ? "  /  +" + extra + " if revised" : "")
+      : "预计模型调用 " +
+        base +
+        " 次" +
+        (extra ? " · 自动返工另加 " + extra + " 次" : "");
+    function person({ agent: a, index: i, receipts }) {
+      const role = isDept()
+        ? i
+          ? tr("· 组员")
+          : tr("· 组长")
+        : chosen.length === 1
+          ? tr("负责人")
+          : roles[i];
+      const names = a.skills.map((id) => skills.get(id) || tr("技能已失效"));
+      if (tools) names.unshift("crew-audit");
+      const inputs = new Map();
+      for (const r of receipts) {
+        const tool =
+          r.tool === "source"
+            ? english
+              ? "Assigned record"
+              : "指派的来源记录"
+            : state.toolNames[r.tool];
+        if (!inputs.has(tool)) inputs.set(tool, []);
+        inputs.get(tool).push(chosen[r.i].name);
+      }
+      const joiner = english ? ", " : "、";
+      return (
+        '<div class="routePerson"><b>' +
+        esc(a.name + (isDept() ? " " : " · ") + role) +
+        "</b><span>" +
+        (names.length
+          ? "Skills · " + esc(names.join(joiner))
+          : tr("未绑定技能")) +
+        "</span>" +
+        (inputs.size
+          ? [...inputs]
+              .map(
+                ([tool, owners]) =>
+                  "<span>" +
+                  esc(tool + " ← " + owners.join(joiner)) +
+                  "</span>",
+              )
+              .join("")
+          : "<span>" +
+            (english ? "No tool receipts" : "不接收工具回执") +
+            "</span>") +
+        "</div>"
+      );
+    }
+    const opened = new Set(
+      [...routeList.querySelectorAll("details[open]")].map(
+        (d) => d.dataset.key,
+      ),
+    );
+    routeList.innerHTML =
+      groups
+        .map((g) => {
+          const c = channel(g.provider);
+          const provider =
+            (c?.label || tr("通道不可用")) +
+            " · " +
+            (g.model || tr("默认模型"));
+          const names = g.people
+            .map((p) => p.agent.name)
+            .join(english ? ", " : "、");
+          const count = english
+            ? g.base +
+              (g.base === 1 ? " call" : " calls") +
+              (g.extra ? " · +" + g.extra + " if revised" : "")
+            : g.base + " 次" + (g.extra ? " · 返工 +" + g.extra : "");
+          return (
+            '<section class="routeCard"><div class="routeHead"><div><strong>' +
+            esc(provider) +
+            '</strong><small role="status"></small></div>' +
+            '<button type="button" class="secondary">' +
+            tr("实测此模型") +
+            '</button></div><small class="routeHint" hidden></small>' +
+            "<details><summary>" +
+            esc(names) +
+            (groups.length > 1 ? " · " + count : "") +
+            "<span>" +
+            (english ? "Inputs" : "接收范围") +
+            "</span></summary>" +
+            g.people.map(person).join("") +
+            "</details></section>"
+          );
+        })
+        .join("") +
+      "<small>" +
+      (english
+        ? "Testing uses one extra call with a random code. No job text, skills or receipts are sent. Charges may apply."
+        : "每次实测单独调用一次，发送随机校验码，不带工单、技能或回执，可能产生费用。") +
+      "</small>";
+    groups.forEach((g, index) => {
+      const card = routeList.children[index];
+      const details = card.querySelector("details");
+      details.dataset.key = g.key;
+      details.open =
+        opened.has(g.key) ||
+        g.people.some(({ agent }) =>
+          agent.skills.some((id) => !skills.has(id)),
+        );
+      const button = card.querySelector("button");
+      button.setAttribute(
+        "aria-label",
+        button.textContent + " · " + card.querySelector("strong").textContent,
+      );
+      button.onclick = () => testRoute(g, button);
+    });
+    currentRoutes = groups;
+    refreshChecks();
   }
   function choose(restore) {
     if (isDept()) {
@@ -2949,7 +3116,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
                 : "") +
               (a.id === fixed ? " disabled" : "") +
               ">" +
-              esc(a.name + " · " + a.role) +
+              esc(a.name === a.role ? a.name : a.name + " · " + a.role) +
               "</label>",
           )
           .join("") +
@@ -3032,7 +3199,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
     e.preventDefault();
     const goal = $("#dispatch textarea").value.trim(),
       time = $("#dispatch input[type=datetime-local]").value;
-    if (!goal) return;
+    if (!goal || submit.disabled) return;
     await api({
       action: "add",
       goal,
@@ -3113,7 +3280,7 @@ document.onclick = async (e) => {
               '</b> <span class="tag ' +
               (c.ok ? "complete" : "failed") +
               '">' +
-              esc(c.info) +
+              esc(checkInfo(c.info)) +
               "</span><p>" +
               esc(c.model) +
               " · " +

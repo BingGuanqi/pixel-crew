@@ -326,13 +326,6 @@ dialog select {
 .chip .icon {
   width: 13px;
 }
-#route {
-  font-size: 13px;
-  padding: 10px;
-  background: #f4f2ff;
-  border-radius: 9px;
-  margin-top: 0;
-}
 @media (max-width: 1100px) {
   .bar {
     gap: 18px;
@@ -546,7 +539,70 @@ button:disabled {
   cursor: not-allowed;
 }
 #route {
+  margin: 8px 0 12px;
   overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.routeCard {
+  border-radius: 12px;
+  box-shadow: none;
+}
+.routeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+.routeHead strong {
+  display: block;
+  font-size: 14px;
+}
+.routeHead small {
+  display: block;
+  margin-top: 4px;
+  color: #555e78;
+}
+.routeHead .ok {
+  color: #137148;
+}
+.routeHead .no {
+  color: #ad3537;
+}
+.routeHead button {
+  padding: 9px 12px;
+  color: #523ac5;
+  background: #f0edff;
+  font-size: 12px;
+}
+.routeCard summary {
+  color: #393d63;
+  font-size: 12px;
+  padding: 10px 12px;
+  background: #f7f8fc;
+  border-top: 1px solid #e9ebf7;
+}
+.routeCard summary span {
+  margin-left: 10px;
+  color: #5942cc;
+  display: inline-block;
+}
+.routePerson {
+  padding: 9px 12px;
+  display: grid;
+  font-size: 12px;
+  gap: 2px;
+  border-top: 1px solid #eceef5;
+}
+.routePerson span {
+  color: #515a73;
+}
+.routeCard :focus-visible {
+  outline-offset: -3px;
 }
 .actor.boss .bubble {
   background: #fffad8;
@@ -1974,4 +2030,13 @@ html:lang(en) .slot > div:first-child b {
 .diffRows .removed {
   background: #ffeded;
   color: #972a44;
+}
+#dispatch #picks + label {
+  display: block;
+  margin-top: 12px;
+}
+.routeHint {
+  display: block;
+  padding: 0 12px 10px;
+  color: #873347;
 }

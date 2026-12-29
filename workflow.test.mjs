@@ -244,7 +244,22 @@ test(
     assert.match(await p.inputValue("#dispatch textarea"), /two-line/);
     assert.equal(await p.locator("#picks input:checked").count(), 2);
     assert.match(await p.innerText("#estimate"), /4.*3/);
+    assert.equal(await p.locator(".routeCard").count(), 1);
+    await p.locator(".routeCard summary").press("Enter");
+    const routePeople = p.locator(".routePerson");
+    assert.equal(await routePeople.count(), 3);
+    assert.match(
+      await routePeople.first().innerText(),
+      /package.json.*Review A.*Review B/,
+    );
+    assert.doesNotMatch(await routePeople.nth(1).innerText(), /Review B/);
+    assert.match(await routePeople.nth(1).innerText(), /crew-audit/);
+    await p.uncheck("#useTools");
+    assert.match(await routePeople.first().innerText(), /No tool receipts/);
+    assert.doesNotMatch(await routePeople.first().innerText(), /crew-audit/);
+    await p.check("#useTools");
     await p.locator("#picks input").last().uncheck();
+    assert.equal(await routePeople.count(), 2);
     assert.match(await p.innerText("#estimate"), /3.*2/);
     await p.locator("#picks input").last().check();
     assert.equal((await api()).jobs.length, 2);
@@ -337,6 +352,7 @@ test(
     await p.click("#dispatch .primary");
     await p.waitForSelector("[data-a=accept]");
     const retried = (await api()).jobs.at(-1);
+    assert.match(await p.innerText("dialog"), /No independent review yet/);
     assert.equal(retried.team.length, 1);
     assert.equal(retried.team[0].id, solo.id);
     assert.equal(retried.calls.length, 1);

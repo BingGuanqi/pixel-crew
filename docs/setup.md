@@ -26,6 +26,18 @@ Check the recipient and call estimate, then click **Dispatch**. Look for both pa
 
 One solo dispatch uses one model call. A department of two reviewers plus one lead typically makes four calls and up to three extra calls for an automatic revision. Tests, retries and manual returns can add costs.
 
+### Check before dispatch
+
+On [main](../README.md#quick-start), open **Inputs** on a model card. You can see each employee’s skills and whose tool receipts they may receive. For example, a department lead can review both workers’ receipts. The workers each see their own receipts and the lead’s. The preview lists sources, not the future results. Tools read fresh data when a job runs.
+
+Use **Test model** without leaving your draft. Each test sends a random code through one provider and model combination, with no goal, staff instructions, skills or receipts. An exact match records the time of the check. Testing can incur a separate charge. You can still change employees or cancel. In v0.7.2, test from the employee editor before opening a draft.
+
+| Before dispatch | Ready for review |
+| --- | --- |
+| [![QA lead with one planned model call, no skills and no receipts](dispatch.png)](dispatch.png) | [![QA lead distinguishes two passes from the unverified macOS result](solo-delivery.png)](solo-delivery.png) |
+
+We ran the prompt above through Codex CLI. The check took one request. The job took one more, with no tool receipts. The agent proposed checking cancellation history and rerunning the workflow. No rerun took place. The job remains open for human approval.
+
 ## Provider options
 
 - Codex CLI or Claude Code must be installed and authenticated separately. The app launches them in temporary working folders and requests structured output. Codex runs with read-only sandbox settings. Claude Code is invoked with tools disabled.
@@ -89,3 +101,13 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 ### 加入自己的技能
 
 在办公室数据目录下新建 `skills/release-check/SKILL.md`，写入一条规则，例如「分别列出已证实结果和待核查事项」。重新采集后在员工配置中勾选并保存。技能正文会随任务发给模型，不授予脚本执行权限。岗位说明、目标、启用的工具回执和协作中的上游结果也可能发送给模型。请在派发前核对这些内容。
+
+### 派单前核对
+
+[main 源码版](../README.zh-CN.md#先跑一张真实工单)按通道和模型分组。展开「接收范围」，可以看到每名员工使用的技能、工具回执的种类和来源。组长复核时能看到组员的回执，组员各自收到自己和组长的回执。页面列出的是来源范围，工具会在任务执行时重新读取数据。
+
+点「实测此模型」可以在草稿里校验通道。每次单独发起一次随机码校验，不带工单目标、岗位说明、技能正文或工具回执，可能产生费用。状态只代表当次结果。v0.7.2 请在员工配置里实测，再打开派单页。
+
+[查看多模型派单截图](dispatch-team.png) · 这次实测里，质量主管和审查 A 共用 Codex CLI，审查 B 使用 Claude Code。预计正式派单调用 4 次，其中 3 次发给 Codex、1 次发给 Claude。后者当次校验超时，因此没有派出这张多人单。
+
+另一次使用上方公开题目的英文版，[派单前](dispatch.png)预计调用 1 次，[交付后](solo-delivery.png)确有 1 次模型调用，工具回执为 0。随机码校验另计 1 次。员工提出了检查取消记录和重新运行的建议，实际没有重跑，仍待总经理验收。
