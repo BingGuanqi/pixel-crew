@@ -21,7 +21,7 @@ The three read-only tool receipts came from **one shared snapshot**. It listed t
 
 In [v0.10.0 or later](../README.md#quick-start), open **Jobs → a delivered model job → Call timeline**. For the job above, **Parallel time** jumps to 14.147 s, the first instant both reviewers were active. **Longest call** jumps three milliseconds earlier, when Review A started. Select the lead twice from the start to see the two separate calls that add up to 28.878 s.
 
-**Inspect one millisecond.** In the [main source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip), the two buttons under the slider pause playback and step between starts and ends. Each letter beside a name matches the same agent in the anonymous export. Select **Parallel time**, then **›**. At 47.824 s, C1 has ended and B1 has one millisecond left. Step again to see the gap before the lead resumes. The 1 ms label describes the interval, while B1's full call took 33.681 s.
+**Inspect one millisecond.** In the [main source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip), the two buttons under the slider pause playback and step between starts and ends. Hover over a bar to see its start, end and duration without moving the playhead. Select the bar to jump to its start. Each letter beside a name matches the same agent in the anonymous export. Select **Parallel time**, then **›**. At 47.824 s, C1 has ended and B1 has one millisecond left. Step again to see the gap before the lead resumes. The 1 ms label describes the interval, while B1's full call took 33.681 s.
 
 ![Local replay at the start of simultaneous review](replay-en.png)
 
@@ -80,7 +80,7 @@ The comparison runs locally without model calls. It checks the full text of the 
 
 在 [v0.10.0 或更新版本](../README.zh-CN.md#先跑一张真实工单)打开「任务记录」，选择一张已交付的模型工单，展开「协作时间图」。以首页的工单为例，点「并行时间」跳到两名审查员同时工作的第 14.147 秒。点「最长单次调用」回到前 3 毫秒，正好是代码审查 A 开始的时间。从起点点两次主管，可以逐次查看合计 28.878 秒的两次调用。
 
-**查看只差 1 毫秒的交接。** 在[主分支源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)中，进度条下方的两个按钮可以暂停播放，逐个查看调用开始和结束的时刻。姓名旁的字母与匿名导出代号一致。点「并行时间」，再点一次「›」，就能看到第 47.824 秒时，C1 已结束，B1 还剩 1 毫秒。再点一次，可以看到主管接手前的空隙。上方的 1 毫秒是当前时段的长度，B1 整次调用用了 33.681 秒。
+**查看只差 1 毫秒的交接。** 在[主分支源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)中，进度条下方的两个按钮可以暂停播放，逐个查看调用开始和结束的时刻。悬停在色条上可查看起止时间和耗时，进度条保持原位。点色条可以定位到这次调用的起点。姓名旁的字母与匿名导出代号一致。点「并行时间」，再点一次「›」，就能看到第 47.824 秒时，C1 已结束，B1 还剩 1 毫秒。再点一次，可以看到主管接手前的空隙。上方的 1 毫秒是当前时段的长度，B1 整次调用用了 33.681 秒。
 
 ![本机回放停在两人开始同时审查的一刻](replay-zh.png)
 

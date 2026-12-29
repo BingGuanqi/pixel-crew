@@ -146,8 +146,39 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     );
     const track = node("span", lane, "replayTrack");
     track.setAttribute("aria-hidden", "true");
-    for (const [start, end] of row) {
+    const detail = node("span", lane, "replayInfo");
+    const labels = row.map(
+      ([start, end], index) =>
+        alias(i) +
+        (index + 1) +
+        "　" +
+        seconds(start) +
+        " – " +
+        seconds(end) +
+        " · " +
+        seconds(end - start),
+    );
+    let hovered;
+    function display(call) {
+      const info = labels[hovered ?? call?.index] ?? "";
+      if (detail.textContent !== info) detail.textContent = info;
+    }
+    for (const [index, [start, end]] of row.entries()) {
       const bar = node("span", track);
+      bar.title = labels[index];
+      bar.onpointerenter = (e) => {
+        if (e.pointerType === "touch") return;
+        hovered = index;
+        display();
+      };
+      bar.onpointerleave = () => {
+        hovered = undefined;
+        paint(position);
+      };
+      bar.onclick = (event) => {
+        event.stopPropagation();
+        seek(start);
+      };
       bar.style.left = (100 * start) / elapsed + "%";
       bar.style.width = (100 * (end - start)) / elapsed + "%";
     }
@@ -165,10 +196,10 @@ export function mountReplay(root, trace, people, english, initial = 0) {
         " · " +
         lane.title,
     );
-    const detail = node("span", lane, "replayInfo");
+    lane.setAttribute("aria-description", labels.join(". "));
     lane.onclick = () =>
       seek((row.find(([start]) => start > position) || row[0])[0]);
-    return { lane, detail };
+    return { lane, display };
   });
   const metrics = node("div", root, "replayMetrics");
   const parallel = button(metrics, "parallel", "replayMetric");
@@ -204,10 +235,10 @@ export function mountReplay(root, trace, people, english, initial = 0) {
     root,
     "replayHint",
     tr(
-      "用左右按钮逐个查看调用的起止时间。点员工切换调用，字母对应导出代号。整单回放约 " +
+      "左右按钮逐段跳转。悬停在色条上预览，点色条定位。点姓名切换调用，字母对应导出代号。整单回放约 " +
         Math.round(duration / 1000) +
         " 秒。",
-      "Step between call starts and ends with the arrows. Select an agent to cycle through calls. Letters match exports. Replay takes about " +
+      "Step with the arrows. Hover over a bar to inspect it or click to jump. Select a name to cycle through calls. Letters match exports. Replay takes about " +
         Math.round(duration / 1000) +
         " seconds.",
     ),
@@ -261,20 +292,10 @@ export function mountReplay(root, trace, people, english, initial = 0) {
       " " +
       active.map((c) => personName(c.lane) + " #" + (c.index + 1)).join(", ");
     scrub.setAttribute("aria-valuetext", description);
-    lanes.forEach(({ lane, detail }, i) => {
+    lanes.forEach(({ lane, display }, i) => {
       const call = active.find((c) => c.lane === i);
       lane.classList.toggle("isCalling", !!call);
-      const info = call
-        ? alias(i) +
-          (call.index + 1) +
-          "　" +
-          seconds(call.start) +
-          " – " +
-          seconds(call.end) +
-          " · " +
-          seconds(call.duration)
-        : "";
-      if (detail.textContent !== info) detail.textContent = info;
+      display(call);
     });
   }
   function stop() {

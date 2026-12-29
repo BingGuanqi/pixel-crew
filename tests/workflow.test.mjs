@@ -299,6 +299,25 @@ test(
       await localReplay.locator(".replayAlias").allTextContents(),
       ["A", "B", "C"],
     );
+    const lane = localReplay.locator(".replayLane").first();
+    const bar = lane.locator(".replayTrack span").last();
+    await bar.hover();
+    const last = job.calls.filter((c) => c.i === 0).at(-1);
+    const sec = (n) => (n / 1000).toFixed(3) + " s";
+    assert.equal(
+      await lane.locator(".replayInfo").textContent(),
+      "A2　" +
+        sec(last.start - job.startedAt) +
+        " – " +
+        sec(last.end - job.startedAt) +
+        " · " +
+        sec(last.end - last.start),
+    );
+    assert.equal(await slider.inputValue(), "0");
+    await bar.click();
+    assert.equal(Number(await slider.inputValue()), last.start - job.startedAt);
+    await p.mouse.move(0, 0);
+    await slider.press("Home");
     assert(await backward.isDisabled());
     for (const point of points.slice(1)) {
       await forward.press("Enter");

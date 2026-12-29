@@ -2347,7 +2347,12 @@ dialog[data-job] .dialogHead h2 {
   background: var(--lane);
   border-radius: 3px;
 }
+.replayTrack span:hover {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
 .replayTrack::after {
+  pointer-events: none;
   content: "";
   position: absolute;
   width: 2px;
