@@ -22,6 +22,8 @@ function usage(error) {
   --help     Show this help without starting the server
 
 --github ignores CREW_PROJECT and CREW_DATA. Use --project to opt in.
+Relative paths start in the directory where you run the command.
+Use absolute paths to reopen the same office from another directory.
 Press Ctrl+C to stop.`);
   process.exit(error ? 1 : 0);
 }
@@ -50,6 +52,12 @@ if (options.version) {
 }
 if (Number(process.versions.node.split(".")[0]) < 24)
   usage("Please install Node.js 24 or newer.");
+for (const flag of ["data", "project"]) {
+  if (options[flag] === "")
+    usage(
+      `--${flag} needs a non-empty directory path. Supply a path or omit the option. / 请指定目录或省略该选项。`,
+    );
+}
 delete process.env.PIXEL_CREW_GITHUB;
 let repo;
 if (options.github !== undefined) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn, execFileSync } from "node:child_process";
+import { spawn, spawnSync, execFileSync } from "node:child_process";
 import { once } from "node:events";
 import {
   mkdtempSync,
@@ -97,6 +97,16 @@ test(
       );
     }
     const data = join(home, ".pixel-crew");
+    for (const flag of ["--data", "--project"]) {
+      const invalid = spawnSync(process.execPath, [bin, flag, ""], {
+        ...options,
+        env: { ...options.env, CREW_DATA: data, CREW_PROJECT: home },
+        timeout: 8000,
+        encoding: "utf8",
+      });
+      assert.equal(invalid.status, 1, invalid.stderr);
+      assert.ok(invalid.stderr.includes(flag + " needs a non-empty directory"));
+    }
     assert(!existsSync(data));
     const port = String(31000 + (process.pid % 5000));
     const url = "http://127.0.0.1:" + port;
@@ -268,13 +278,18 @@ test(
     assert.equal(jobs.length, 1);
     assert.equal(jobs[0].status, "complete");
     assert.match(jobs[0].review.result, /pixel-crew/);
-    let snapshot;
-    for (let i = 0; i < 80; i++) {
-      snapshot = await (await fetch(url + "/snapshot")).json();
-      if (snapshot.time) break;
-      await new Promise((resolve) => setTimeout(resolve, 50));
+    async function expectProject(name) {
+      for (let i = 0; i < 80; i++) {
+        const snapshot = await (await fetch(url + "/snapshot")).json();
+        if (snapshot.time) {
+          assert.equal(snapshot.items[0].title.split(" · ")[0], name);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      assert.fail("The office did not finish reading the selected project");
     }
-    assert.match(snapshot.items[0].title, /another-project/);
+    await expectProject("another-project");
     assert.equal(
       (await (await fetch(url + "/api")).json()).approvedScripts,
       undefined,
@@ -431,6 +446,43 @@ test(
       /private-lint|private-build|confirmation/,
     );
     await second.close();
+    await stopService();
+
+    // A different working directory must not change an explicit absolute path.
+    // Give both offices real, distinct jobs so an empty or mixed result fails.
+    const other = join(home, "other office");
+    mkdirSync(other);
+    writeFileSync(
+      join(other, "package.json"),
+      JSON.stringify({ name: "office-b", version: "1.0.0" }),
+    );
+    options.cwd = other;
+    options.env.CREW_PROJECT = other;
+    options.env.CREW_DATA = join(other, "records");
+    const stopOther = await start();
+    const page = await load();
+    const separate = await run(page);
+    assert.match(separate.review.result, /office-b/);
+    await page.close();
+    await stopOther();
+
+    const stopOriginal = await start(
+      "--project",
+      join(home, "my project"),
+      "--data",
+      data,
+    );
+    await expectProject("another-project");
+    const reopened = await currentState();
+    assert.equal(reopened.approvedScripts.id, after.id);
+    assert.deepEqual(reopened.jobs, saved.jobs);
+    await stopOriginal();
+
+    await start();
+    await expectProject("office-b");
+    const restored = await currentState();
+    assert.deepEqual(restored.jobs, [separate]);
+    assert.equal(restored.approvedScripts, undefined);
   },
 );
 
