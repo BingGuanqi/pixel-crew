@@ -240,3 +240,105 @@ test("Fixing a broken file in place preserves the baseline and restores export",
     "Removed 0",
   ]);
 });
+
+test("Keyboard paste advances to the other side and then to the report", async (t) => {
+  const { page } = await openTool(t);
+  const press = (key) => page.keyboard.press(key);
+  const type = (value) => page.keyboard.insertText(value);
+  const focus = async (selector) =>
+    assert.equal(await page.locator(selector + ":focus").count(), 1, selector);
+  await press("Tab");
+  await press("Tab");
+  await press("Tab");
+  await focus(".slot:first-child .paste");
+  await press("Enter");
+  await type("{");
+  await press("Control+Enter");
+  await focus("#draft");
+  assert.match(await page.innerText("#pasteError"), /Invalid JSON/);
+  await type('"scripts":{"build":"first"}}');
+  await press("Control+Enter");
+  await focus(".slot:last-child .paste");
+  await press("Enter");
+  await type("discard me");
+  await press("Escape");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  await focus(".slot:last-child .paste");
+  await press("Enter");
+  assert.equal(await page.inputValue("#draft"), "");
+  await type('{"scripts":{"build":"second"}}');
+  await press("Meta+Enter");
+  await focus("#summary");
+  assert.equal(await page.innerText(".entry code"), "build");
+  await press("Tab");
+  await focus("#save");
+  const saved = page.waitForEvent("download");
+  await press("Enter");
+  assert.equal((await saved).suggestedFilename(), "pixel-crew-changes.txt");
+});
+
+test("Page beyond 300 changes and export matches across every page", async (t) => {
+  const { page, load } = await openTool(t);
+  const old = { scripts: { lint: "old" }, devDependencies: { legacy: "1" } };
+  const next = {
+    scripts: { lint: "new" },
+    dependencies: Object.fromEntries(
+      Array.from({ length: 325 }, (_, n) => ["pkg-" + n, "private value"]),
+    ),
+  };
+  await load("before", JSON.stringify(old));
+  await load("after", JSON.stringify(next));
+  await page.waitForSelector("#review");
+  await page.locator("#review").press("Enter");
+  assert.equal(await page.innerText("#range"), "1–50 / 327");
+  const keys = async () => page.locator(".entry code").allTextContents();
+  const names = await keys();
+  for (let i = 0; i < 6; i++) {
+    await page.locator("#next").press("Enter");
+    names.push(...(await keys()));
+  }
+  assert.deepEqual(names, [
+    ...Object.keys(next.dependencies),
+    "lint",
+    "legacy",
+  ]);
+  await page.locator("#next").press("Enter");
+  assert.equal(await page.innerText("#range"), "301–327 / 327");
+  await page.locator("#prev").press("Enter");
+  assert.equal(await page.innerText("#range"), "251–300 / 327");
+  await page.locator("#back").press("Enter");
+  assert.equal(await page.locator("#query:focus").count(), 1);
+  await page.keyboard.insertText("PKG-1");
+  await page.locator("#next").press("Enter");
+  assert.equal(await page.innerText("#range"), "51–100 / 111");
+  await page.click("#lang");
+  assert.equal(await page.innerText("#range"), "51–100 / 111");
+  const download = page.waitForEvent("download");
+  await page.click("#save");
+  const file = await download;
+  assert.equal(file.suggestedFilename(), "pixel-crew-filtered.txt");
+  const report = readFileSync(await file.path(), "utf8");
+  assert.match(report, /筛选结果/);
+  assert.doesNotMatch(report, /private|PKG-1|lint|legacy/);
+  assert.deepEqual(
+    report.split("\n").filter((s) => s.startsWith("dependencies · ")),
+    names
+      .filter((name) => name.startsWith("pkg-1"))
+      .map((name) => 'dependencies · "' + name + '"'),
+  );
+  await page.click("#stats .changed");
+  assert.equal(await page.innerText("#range"), "没有匹配的变更");
+  assert(await page.isDisabled("#save"));
+  await page.click("#reset");
+  await page.locator("#stats .removed").press("Space");
+  assert.deepEqual(await keys(), ["legacy"]);
+  await page.click("#swap");
+  assert.equal(await page.innerText("#range"), "1–50 / 327");
+  await page.fill("#query", "legacy");
+  await load("before", "{");
+  await page.waitForSelector(".slot.error");
+  assert.equal(await page.inputValue("#query"), "");
+  assert(await page.isHidden("#save"));
+  await page.click(".restore:visible");
+  assert.equal(await page.innerText("#range"), "1–50 / 327");
+});

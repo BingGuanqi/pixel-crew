@@ -141,7 +141,7 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Add a chart to CI | [Copy the job summary workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788), a 211 s gap separated the Windows finish from the Mac start. |
 | Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
-| Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) and choose files or paste JSON. No Node.js required. |
+| Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html) to search changes and export matching names. No Node.js required. |
 
 <details>
 <summary><strong>CI · Did all three jobs overlap for 89 seconds?</strong></summary>
@@ -234,7 +234,9 @@ Run the launcher with `--project .` in your Node project. Approve a snapshot. Af
 
 **Changed the project before approving?** The office rereads `package.json` when you approve a comparable snapshot. If `start` became `dev`, you can see both names and [create a fresh snapshot](docs/setup.md#check-a-pending-snapshot) before handing the task to an agent. This check costs no model calls.
 
-**Try two files from GitHub.** Open the [offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) in your browser. Copy the full `package.json` from [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) and [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) into **Paste JSON** on each side. If you pick a lockfile by mistake, restore the previous input. The manifests stay on the page. Check entry names before sharing a report.
+**Try two files from GitHub.** Open the [offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html) in your browser. Copy the full `package.json` from [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) and [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) into **Paste JSON** on each side. Press **Ctrl+Enter** or **⌘+Enter** to apply each paste. You should see one changed dependency, `lucide-static`. If you pick a lockfile by mistake, restore the previous input.
+
+Search by name or select **Added**, **Changed** or **Removed**. A filtered download includes matching names from **all pages**. Reset the filters to export the full report. The manifests stay on the page. Check for private names before sharing.
 
 Comparing Pixel Crew [v0.2.0 and v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0) flags one changed dependency. The name `lucide-static` stayed the same while its declaration changed from `^1.96.0` to `1.96.0`. [Scope and storage](docs/setup.md#snapshot-comparisons)
 

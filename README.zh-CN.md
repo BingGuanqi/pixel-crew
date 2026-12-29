@@ -141,7 +141,7 @@ C  .....+############+.....
 | 给 CI 加一张时间线 | [复制工作流片段](docs/actions.md#在运行摘要里看并行耗时) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
 | 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
-| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html) · 选择文件或粘贴 JSON，无需 Node.js |
+| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
 
 <details>
 <summary><strong>CI · 重叠 89 秒，三项测试就一起跑了 89 秒吗？</strong></summary>
@@ -234,7 +234,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-cre
 
 **交付后项目又改了？** 验收可比较的项目快照时，办公室会重读 `package.json`。如果启动脚本从 `start` 改成 `dev`，可以核对变化后[生成最新快照](docs/setup.md#验收前核对当前项目)，再给员工派单。核对不调用模型。
 
-**直接用 GitHub 上的文件试一次**　用浏览器打开[离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.1.0/pixel-crew-compare.html)，分别复制 [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) 和 [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) 的 `package.json` 全文，点两侧的「粘贴 JSON」。误选锁文件时，可以恢复上一份。清单留在本页，下载报告前请检查条目名是否私密。
+**直接用 GitHub 上的文件试一次**　用浏览器打开[离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html)，分别复制 [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) 和 [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) 的 `package.json` 全文，点两侧的「粘贴 JSON」。每次用 **Ctrl+Enter** 或 **⌘+Enter** 确认。应能看到一项依赖声明有修改，名称为 `lucide-static`。误选锁文件时，可以恢复上一份。
+
+按名称搜索，或点「新增」「修改」「移除」筛选。下载筛选结果会包含**所有页面**中匹配的条目名，点「重置」可恢复完整报告。清单留在本页，分享报告前请检查条目名是否私密。
 
 对比 Pixel Crew [v0.2.0 与 v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)，会发现依赖名没变，但 `lucide-static` 从 `^1.96.0` 改为了 `1.96.0`。对比只覆盖 scripts、dependencies、devDependencies 的直接声明，不检查锁文件或实际安装版本。旧版快照缺少指纹，升级后需重新生成并验收一次。
 

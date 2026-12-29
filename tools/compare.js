@@ -96,7 +96,7 @@ function render() {
   );
   $("swap").textContent = text("Swap files ⇄", "交换文件 ⇄");
   $("clear").textContent = text("Clear", "清空");
-  $("save").textContent = text("Download report", "下载报告");
+  $("review").textContent = text("Review ↓", "查看结果 ↓");
   $("swap").disabled = inputs.every((f) => !f) || issues.some(Boolean);
   slots.forEach((slot, i) => {
     const f = inputs[i],
@@ -104,11 +104,21 @@ function render() {
     const ready = f && !issue;
     const error = issue && issue !== "loading";
     slot.querySelector("h2 span").textContent = title(i);
-    slot.querySelector("input").setAttribute("aria-label", title(i));
-    slot.querySelector(".pick span").textContent = ready
+
+    const action = ready
       ? text("Replace file", "更换文件")
       : text("Choose file", "选择文件");
+    slot.querySelector(".pick span").textContent = action;
+    slot
+      .querySelector("input")
+      .setAttribute("aria-label", action + " · " + title(i));
     slot.querySelector(".paste").textContent = text("Paste JSON", "粘贴 JSON");
+    slot
+      .querySelector(".paste")
+      .setAttribute(
+        "aria-label",
+        text("Paste JSON", "粘贴 JSON") + " · " + title(i),
+      );
     slot.classList.toggle("ready", !!ready);
     slot.classList.toggle("error", !!error);
     slot.querySelector("p").textContent = ready ? describe(f) : hint(issue);
@@ -119,18 +129,26 @@ function render() {
       ? ""
       : text("Previous · ", "上一份 · ") + describe(f);
     restore.textContent = text("Restore previous input", "恢复上一份");
+    restore.setAttribute("aria-label", restore.textContent + " · " + title(i));
   });
-  const changes = comparison();
-  $("report").hidden = !changes;
+  renderReport();
+}
+// Reuse the diff while typing in the search field.
+// The export uses the same matches as the pager, including later pages.
+let changes = null;
+let report = null;
+function renderReport() {
+  changes = comparison();
+  report = null;
+  $("report").hidden = $("review").hidden = !changes;
   $("rows").replaceChildren();
   $("stats").replaceChildren();
   $("warning").textContent = "";
   $("summary").textContent = "";
+  $("range").textContent = "";
+  $("back").textContent = text("Back to filters ↑", "返回筛选 ↑");
   if (!changes) return;
-  const total = Object.values(changes).reduce(
-    (sum, items) => sum + items.length,
-    0,
-  );
+  const total = count(changes);
   $("summary").textContent = total
     ? text("Manifest changes", "清单变更")
     : text("No script or dependency changes", "脚本和依赖声明没有变化");
@@ -139,35 +157,128 @@ function render() {
       "Project names differ. Check the files before sharing.",
       "项目名称不同，请核对文件后再分享。",
     );
-  let shown = 0;
-  for (const [k, label] of Object.entries(names())) {
-    add($("stats"), "span", label + " " + changes[k].length, k);
-    for (const [field, name] of changes[k]) {
-      if (++shown > 300) break;
+  $("notice").textContent = text(
+    "Reports include matching names across all pages. Check for private names before sharing.",
+    "报告包含所有页面中符合筛选条件的条目名，分享前请核对是否含私有名称。",
+  );
+  $("filters").hidden = !total;
+  $("query").placeholder = text("Search by entry name", "搜索脚本或依赖名");
+  $("query").setAttribute("aria-label", $("query").placeholder);
+  $("stats").setAttribute("aria-label", text("Filter changes", "筛选变更"));
+  $("reset").textContent = text("Reset", "重置");
+  $("prev").title = text("Previous page", "上一页");
+  $("next").title = text("Next page", "下一页");
+  for (const id of ["prev", "next"])
+    $(id).setAttribute("aria-label", $(id).title);
+  for (const [key, label] of Object.entries({
+    all: text("All", "全部"),
+    ...names(),
+  })) {
+    const button = add(
+      $("stats"),
+      "button",
+      label + " " + (key === "all" ? total : changes[key].length),
+      key,
+    );
+    button.dataset.kind = key;
+    button.onclick = () => {
+      kind = key;
+      page = 0;
+      showPage();
+    };
+  }
+  showPage();
+}
+
+const pageSize = 50;
+let kind = "all",
+  page = 0;
+const count = (groups) =>
+  Object.values(groups).reduce((n, rows) => n + rows.length, 0);
+function filtered(changes) {
+  const term = $("query").value.trim().toLowerCase();
+  return Object.fromEntries(
+    Object.entries(changes).map(([key, rows]) => [
+      key,
+      kind !== "all" && kind !== key
+        ? []
+        : term
+          ? rows.filter(([, name]) => name.toLowerCase().includes(term))
+          : rows,
+    ]),
+  );
+}
+function showPage() {
+  if (!changes) return;
+  const matches = filtered(changes);
+  const size = count(matches);
+  const start = page * pageSize;
+  const end = Math.min(size, start + pageSize);
+  const active = kind !== "all" || !!$("query").value.trim();
+  report = { matches, active };
+  $("save").textContent = active
+    ? text("Download matches", "下载筛选结果") + " · " + size
+    : text("Download report", "下载报告");
+  $("save").disabled = active && !size;
+  $("reset").hidden = !active;
+  for (const button of $("stats").children)
+    button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
+  $("range").textContent = size
+    ? start + 1 + "–" + end + " / " + size
+    : text("No matches", "没有匹配的变更");
+  $("back").hidden = size <= pageSize;
+  $("prev").hidden = $("next").hidden = size <= pageSize;
+  $("prev").setAttribute("aria-disabled", String(start === 0));
+  $("next").setAttribute("aria-disabled", String(end >= size));
+  $("rows").replaceChildren();
+  let offset = 0;
+  for (const [key, label] of Object.entries(names())) {
+    const rows = matches[key];
+    const first = Math.max(0, start - offset);
+    const last = Math.min(rows.length, end - offset);
+    for (let i = first; i < last; i++) {
+      const [field, name] = rows[i];
       const row = add($("rows"), "div", "", "entry");
-      add(row, "b", label, k);
+      add(row, "b", label, key);
       add(row, "code", name);
       add(row, "small", field);
     }
+    offset += rows.length;
   }
-  if (total > 300)
-    add(
-      $("rows"),
-      "p",
-      text(
-        "Showing 300 entries. Download for all changes.",
-        "页面展示前 300 条，下载可查看全部变更。",
-      ),
-    );
-  add(
-    $("rows"),
-    "p",
-    text(
-      "The report contains entry names only. Check for private names before sharing.",
-      "报告只列条目名称。分享前请检查是否含有私有名称。",
-    ),
-  );
 }
+function resetFilters() {
+  $("query").value = "";
+  page = 0;
+  kind = "all";
+}
+$("query").oninput = () => {
+  page = 0;
+  showPage();
+};
+$("reset").onclick = () => {
+  resetFilters();
+  showPage();
+  $("query").focus();
+};
+for (const [button, delta] of [
+  [$("prev"), -1],
+  [$("next"), 1],
+]) {
+  button.onclick = () => {
+    if (button.getAttribute("aria-disabled") === "true") return;
+    page += delta;
+    showPage();
+  };
+}
+function review() {
+  $("summary").focus({ preventScroll: true });
+  $("report").scrollIntoView({ block: "start" });
+}
+$("review").onclick = review;
+$("back").onclick = () => {
+  $("query").focus({ preventScroll: true });
+  $("report").scrollIntoView({ block: "start" });
+};
 function parseManifest(raw, filename) {
   let pkg;
   try {
@@ -209,6 +320,7 @@ async function readFile(files) {
   }
 }
 function replaceInput(i, result) {
+  resetFilters();
   versions[i]++;
   issues[i] = result.error || null;
   if (!result.error) inputs[i] = result;
@@ -216,6 +328,7 @@ function replaceInput(i, result) {
 }
 async function loadFile(i, files) {
   const token = ++versions[i];
+  resetFilters();
   issues[i] = "loading";
   render();
   const result = await readFile(files);
@@ -233,6 +346,10 @@ function openPaste(i) {
     "Paste the complete package.json from GitHub or your editor. Up to 1 MB. The text stays on this device.",
     "粘贴从 GitHub 或编辑器复制的完整 package.json。最多 1 MB，内容仅在本机处理。",
   );
+  $("pasteHelp").textContent += text(
+    " Use Ctrl+Enter or ⌘+Enter to apply.",
+    " 按 Ctrl + Enter 或 ⌘ + Enter 应用。",
+  );
   $("cancel").textContent = text("Cancel", "取消");
   $("apply").textContent = text("Use JSON", "使用这份清单");
   dialog.showModal();
@@ -244,6 +361,17 @@ function closePaste() {
 }
 $("cancel").onclick = closePaste;
 dialog.oncancel = closePaste;
+draft.onkeydown = (event) => {
+  if (
+    event.key !== "Enter" ||
+    !(event.ctrlKey || event.metaKey) ||
+    event.isComposing ||
+    event.repeat
+  )
+    return;
+  event.preventDefault();
+  $("apply").click();
+};
 draft.oninput = () => ($("pasteError").textContent = "");
 $("apply").onclick = () => {
   const result =
@@ -257,6 +385,8 @@ $("apply").onclick = () => {
   }
   replaceInput(editing, result);
   closePaste();
+  if (!$("report").hidden) review();
+  else slots[1 - editing].querySelector(".paste").focus();
 };
 avatar($("logo"), 1);
 avatar($("boss"), 8);
@@ -289,6 +419,7 @@ $("lang").onclick = () => {
   render();
 };
 $("clear").onclick = () => {
+  resetFilters();
   inputs.fill(null);
   issues.fill(null);
   versions[0]++;
@@ -297,20 +428,24 @@ $("clear").onclick = () => {
 };
 $("swap").onclick = () => {
   if (issues.some(Boolean)) return;
+  resetFilters();
   inputs.reverse();
   render();
 };
 $("save").onclick = () => {
-  const changes = comparison();
-  if (!changes) return;
-  const lines = [$("summary").textContent, $("warning").textContent];
+  if (!report || $("save").disabled) return;
+  const { matches, active } = report;
+  const title = active
+    ? text("Filtered manifest changes", "清单变更（筛选结果）")
+    : $("summary").textContent;
+  const lines = [title, $("warning").textContent];
   for (const [k, label] of Object.entries(names())) {
-    lines.push("", label + " " + changes[k].length);
-    for (const [field, name] of changes[k])
+    lines.push("", label + " " + matches[k].length);
+    for (const [field, name] of matches[k])
       lines.push(field + " · " + JSON.stringify(name));
   }
   const link = document.createElement("a");
-  link.download = "pixel-crew-changes.txt";
+  link.download = active ? "pixel-crew-filtered.txt" : "pixel-crew-changes.txt";
   link.href = URL.createObjectURL(
     new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }),
   );

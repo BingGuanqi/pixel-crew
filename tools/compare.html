@@ -217,8 +217,47 @@
       #warning {
         color: #a33045;
       }
-      #swap {
+      #clear {
         margin-left: auto;
+        background: transparent;
+        color: #83364e;
+      }
+      #summary {
+        scroll-margin-top: 24px;
+      }
+      #summary:focus-visible,
+      #query:focus-visible {
+        outline: 3px solid #7657de;
+        outline-offset: 3px;
+      }
+      #query {
+        background: #f8f8ff;
+        border: 1px solid #c7c8e1;
+        border-radius: 10px;
+        padding: 9px 12px;
+        width: 100%;
+        color: inherit;
+        font: 16px system-ui;
+        margin-top: 10px;
+      }
+      #pager {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 8px 0;
+      }
+      #range {
+        margin-right: auto;
+        font-size: 14px;
+        color: #565976;
+      }
+      #pager button {
+        padding: 6px 12px;
+      }
+      #pager button[aria-disabled="true"] {
+        opacity: 0.55;
+        cursor: default;
       }
       #report {
         margin-top: 18px;
@@ -231,9 +270,16 @@
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        margin: 18px 0 10px;
+        margin: 14px 0;
       }
-      #stats span,
+      #stats .all {
+        background: #ebeafa;
+        color: #4931ba;
+      }
+      #stats [aria-pressed="true"] {
+        box-shadow: inset 0 0 0 2px currentColor;
+      }
+      #stats button,
       .entry b {
         font-size: 13px;
         border-radius: 7px;
@@ -259,6 +305,25 @@
         flex-wrap: wrap;
         border-top: 1px solid #e8e8f4;
         padding: 10px 0;
+      }
+      #back {
+        margin-top: 10px;
+      }
+      #summary {
+        border-radius: 5px;
+      }
+      @media (max-width: 480px) {
+        #stats {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #stats button {
+          min-height: 34px;
+          padding: 6px;
+        }
+        #report .bar {
+          gap: 10px;
+        }
       }
       .entry code {
         overflow-wrap: anywhere;
@@ -371,17 +436,35 @@
         </section>
       </div>
       <div class="bar">
-        <button id="clear" class="secondary"></button
-        ><button id="swap" class="secondary"></button>
+        <button id="review" hidden></button>
+        <button id="swap" class="secondary"></button>
+        <button id="clear" class="secondary"></button>
       </div>
-      <section id="report" hidden aria-live="polite">
+      <section id="report" hidden aria-labelledby="summary">
         <div class="bar">
-          <h2 id="summary"></h2>
-          <button id="save"></button>
+          <h2 id="summary" tabindex="-1" aria-describedby="warning stats"></h2>
+          <button id="save" aria-describedby="notice"></button>
         </div>
         <p id="warning"></p>
-        <div id="stats"></div>
+        <p id="notice"></p>
+        <div id="filters">
+          <input
+            id="query"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            aria-controls="rows"
+          />
+          <div id="stats" role="group"></div>
+          <div id="pager">
+            <span id="range" role="status" aria-atomic="true"></span>
+            <button id="reset" class="secondary"></button>
+            <button id="prev" class="secondary">←</button>
+            <button id="next" class="secondary">→</button>
+          </div>
+        </div>
         <div id="rows"></div>
+        <button id="back" class="secondary" hidden></button>
       </section>
       <dialog id="pasteDialog" aria-labelledby="pasteTitle">
         <h2 id="pasteTitle"></h2>
@@ -398,7 +481,10 @@
         <p id="pasteError" role="alert"></p>
         <div class="bar">
           <button id="cancel" class="secondary"></button>
-          <button id="apply"></button>
+          <button
+            id="apply"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+          ></button>
         </div>
       </dialog>
       <footer>
