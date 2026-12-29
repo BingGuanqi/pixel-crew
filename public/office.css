@@ -2040,3 +2040,60 @@ html:lang(en) .slot > div:first-child b {
   padding: 0 12px 10px;
   color: #873347;
 }
+
+/* Keep the exit reachable while reading a long receipt. */
+.dialogHead h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dialogHead .dismiss {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: #f4f4fa;
+  color: #555a73;
+}
+.dismiss kbd {
+  font:
+    600 12px system-ui,
+    sans-serif;
+}
+.dialogHead .dismiss:hover {
+  background: #edebff;
+  color: var(--purple);
+}
+dialog :is(.dismiss, summary, .diffRows, button, a):focus-visible,
+button.row:focus-visible {
+  outline: 3px solid #6443e5;
+  outline-offset: 2px;
+  border-radius: 9px;
+}
+dialog[data-job] {
+  --inset: 25px;
+  padding-top: 0;
+  scroll-padding-block: 78px 16px;
+}
+dialog[data-job] > .dialogHead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 12px var(--inset);
+  margin: 0 calc(-1 * var(--inset));
+  border-bottom: 1px solid var(--border);
+  background: white;
+}
+dialog[data-job] .dialogHead h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 620px) {
+  dialog[data-job] {
+    --inset: 16px;
+  }
+  .dismiss kbd {
+    display: none;
+  }
+}

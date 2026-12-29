@@ -127,8 +127,89 @@ test(
     assert.equal(await p.locator(".callTiming").count(), 0);
     assert.equal(s.jobs[0].language, "en");
     assert.match(s.jobs[0].review.result, /^# Project snapshot/);
-    await click("accept");
-    await p.waitForSelector("dialog", { state: "hidden" });
+    // Leave the automatic preview, then review the same job by keyboard.
+    const modal = p.getByRole("dialog", { name: "Job details" });
+    const close = modal.getByRole("button", { name: "Close", exact: true });
+    const row = p.locator('.row[data-a="job' + s.jobs[0].id + '"]');
+    const active = (locator) =>
+      locator.evaluate((el) => document.activeElement === el);
+    const press = (key) => p.keyboard.press(key);
+    const refresh = () =>
+      p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await modal.waitFor();
+    await press("Escape");
+    await modal.waitFor({ state: "hidden" });
+    await p.locator(".search input").focus();
+    await press("Tab");
+    assert(await active(row));
+    await press("Enter");
+    await close.waitFor();
+    assert(await active(close));
+    await press("Tab");
+    assert(!(await active(close)));
+    await press("Shift+Tab");
+    assert(await active(close));
+    assert(
+      await close.evaluate(
+        (el) =>
+          el.matches(":focus-visible") &&
+          getComputedStyle(el).outlineStyle !== "none",
+      ),
+    );
+    const size = await close.boundingBox();
+    assert(size.width >= 44 && size.height >= 44);
+    const timeline = modal.locator("summary").last();
+    await timeline.focus();
+    await press("Space");
+    await modal.evaluate((d) => (d.scrollTop = d.scrollHeight));
+    assert(
+      await close.evaluate((b) => {
+        const rect = b.getBoundingClientRect();
+        return (
+          rect.top >= b.closest("dialog").getBoundingClientRect().top &&
+          b.contains(
+            document.elementFromPoint(
+              rect.x + rect.width / 2,
+              rect.y + rect.height / 2,
+            ),
+          )
+        );
+      }),
+    );
+    // Redraw the jobs list from another client while the timeline is open.
+    await api({ action: "pause", paused: true });
+    await refresh();
+    await p.waitForSelector(".note");
+    assert(await active(timeline));
+    assert(await timeline.evaluate((el) => el.parentElement.open));
+    await press("Escape");
+    await p.waitForFunction(() =>
+      document.activeElement?.matches(".row[data-a^=job]"),
+    );
+    assert(await active(row));
+    await press("Enter");
+    await close.waitFor();
+    await press("Space");
+    await modal.waitFor({ state: "hidden" });
+    assert(await active(row));
+    assert.equal((await api()).jobs[0].status, "review");
+    await press("Enter");
+    const accept = modal.locator("[data-a=accept]");
+    await accept.waitFor();
+    await timeline.press("Enter");
+    await accept.focus();
+    await api({ action: "pause", paused: false });
+    await api({ action: "accept", id: s.jobs[0].id });
+    await refresh();
+    await accept.waitFor({ state: "detached" });
+    assert(await active(close), "If approval disappears, focus a safe control");
+    assert(await timeline.evaluate((el) => el.parentElement.open));
+    await press("Enter");
+    await modal.waitFor({ state: "hidden" });
+    await p.waitForFunction(() =>
+      document.activeElement?.matches(".row[data-a^=job]"),
+    );
+    assert(await active(row));
     assert.equal((await api()).jobs[0].status, "complete");
     const approved = await api();
     await click("language");
@@ -138,6 +219,7 @@ test(
     assert.deepEqual((await api()).staff, approved.staff);
     assert.deepEqual((await api()).jobs, approved.jobs);
     await click("settings");
+    await p.getByRole("button", { name: "关闭", exact: true }).waitFor();
     assert.deepEqual(
       await p
         .locator(".helpLinks a")

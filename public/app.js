@@ -368,7 +368,7 @@ const checkButton = () => {
 };
 const proof = (items) =>
   items?.length
-    ? "<details><summary>" +
+    ? '<details data-section="tools"><summary>' +
       tr("本机工具回执 ·") +
       " " +
       items.length +
@@ -1458,21 +1458,44 @@ function workflow(k) {
       "</div>",
   );
 }
-let submission;
-function show(title, html) {
+let submission, returnTo, jobMarkup;
+function show(title, html, jobId) {
+  const updating = jobId && dialog.open && dialog.dataset.job === jobId;
+  if (
+    updating &&
+    jobMarkup === html &&
+    dialog.querySelector("h2").innerHTML === title
+  )
+    return false;
+  if (!dialog.open) {
+    const opener = document.activeElement;
+    returnTo = opener?.dataset.a
+      ? { action: opener.dataset.a, row: opener.matches(".row") }
+      : undefined;
+  }
+  if (jobId) {
+    dialog.dataset.job = jobId;
+    returnTo ??= { action: "job" + jobId, row: true };
+  } else delete dialog.dataset.job;
+  jobMarkup = jobId ? html : undefined;
   submission = undefined;
   screenAnimation?.stop();
   screenAnimation = null;
   if (!detail) dialog.scrollTop = 0;
   dialog.innerHTML =
-    '<div class="status"><h2>' +
+    '<div class="status dialogHead"><h2 id="dialogTitle">' +
     title +
-    "</h2>" +
-    btn("close", icon("x"), "push") +
-    "</div>" +
+    '</h2><button type="button" data-a="close" class="push dismiss" aria-keyshortcuts="Escape" aria-label="' +
+    (english ? "Close" : "关闭") +
+    '"><kbd aria-hidden="true">Esc</kbd>' +
+    icon("x") +
+    "</button></div>" +
     html;
   faces();
   if (!dialog.open) dialog.showModal();
+  else if (!updating)
+    dialog.querySelector(".dismiss").focus({ preventScroll: true });
+  return true;
 }
 function changesPanel(j) {
   const diff = j.comparison;
@@ -1713,7 +1736,7 @@ function revisionPanel(job) {
     : "新增 " + diff.added + " 行 · 删除 " + diff.removed + " 行";
   const marks = { added: "+", removed: "−", context: " " };
   return (
-    '<details class="revisionDiff"><summary>' +
+    '<details class="revisionDiff" data-section="revision"><summary>' +
     title +
     " · <b>" +
     counts +
@@ -1737,13 +1760,25 @@ function revisionPanel(job) {
     "</details>"
   );
 }
+function jobFocusKey(el) {
+  if (el.tagName === "SUMMARY")
+    return "section:" + el.parentElement.dataset.section;
+  if (el.matches(".diffRows")) return "revisionRegion";
+  if (el.href) return "link:" + el.href;
+  if (el.dataset.a) return "button:" + el.dataset.a;
+}
 function showJob(id) {
   const j = list.find((j) => j.id === id);
   if (!j) return;
   const trace = hasDelivery(j) ? timing(j) : null;
-  const same = detail === id && dialog.open;
+  const same = dialog.dataset.job === id && dialog.open;
+  const focused =
+    same &&
+    dialog.contains(document.activeElement) &&
+    jobFocusKey(document.activeElement);
+  const diffScroll = same && dialog.querySelector(".diffRows")?.scrollTop;
   const scroll = same ? dialog.scrollTop : 0;
-  const key = (d) => d.querySelector("summary").textContent.split(" · ")[0];
+  const key = (d) => d.dataset.section;
   const open = new Set(
     same ? [...dialog.querySelectorAll("details[open]")].map(key) : [],
   );
@@ -1767,17 +1802,19 @@ function showJob(id) {
     [tr("执行 A"), j.a],
     [tr("执行 B"), j.b],
   ]
-    .filter((x) => x[1])
-    .map(
-      ([t, v]) =>
-        "<details><summary>" +
-        t +
-        "</summary><pre>" +
-        esc(v) +
-        "</pre></details>",
+    .map(([t, v], i) =>
+      !v
+        ? ""
+        : '<details data-section="part-' +
+          i +
+          '"><summary>' +
+          t +
+          "</summary><pre>" +
+          esc(v) +
+          "</pre></details>",
     )
     .join("");
-  show(
+  const changed = show(
     j.department
       ? esc(j.department.name) + " · " + esc(j.team[0].name) + " " + tr("统筹")
       : tr("任务详情"),
@@ -1790,7 +1827,7 @@ function showJob(id) {
       changesPanel(j) +
       failureHelp(j) +
       (j.team?.length
-        ? "<details><summary>" +
+        ? '<details data-section="team"><summary>' +
           tr("本次员工与模型 ·") +
           " " +
           j.team.length +
@@ -1832,7 +1869,7 @@ function showJob(id) {
       (j.parent ? btn("job" + j.parent, tr("追溯上次交付"), "secondary") : "") +
       (j.rework ? btn("job" + j.rework, tr("查看返工单"), "secondary") : "") +
       (trace
-        ? '<details class="callTiming"><summary>' +
+        ? '<details class="callTiming" data-section="timing"><summary>' +
           tr("协作时间图") +
           '</summary><canvas role="img"></canvas><small>' +
           tr(
@@ -1844,7 +1881,7 @@ function showJob(id) {
         : "") +
       proof(j.evidence) +
       (j.calls?.length
-        ? "<details><summary>" +
+        ? '<details data-section="models"><summary>' +
           tr("模型回执 ·") +
           " " +
           j.calls.length +
@@ -1877,13 +1914,15 @@ function showJob(id) {
           revisionPanel(j) +
           (j.actionsOverview
             ? actionsPanel(j.actionsOverview) +
-              "<details><summary>" +
+              '<details data-section="runs"><summary>' +
               (english
                 ? "All grouped runs · needs review first"
                 : "全部分组记录 · 需关注优先") +
               "</summary>"
             : j.comparison?.baseline
-              ? "<details><summary>" + tr("完整快照与变更明细") + "</summary>"
+              ? '<details data-section="snapshot"><summary>' +
+                tr("完整快照与变更明细") +
+                "</summary>"
               : "<h3>" + tr("交付内容") + "</h3>") +
           "<pre>" +
           esc(j.review.result) +
@@ -1902,7 +1941,7 @@ function showJob(id) {
           btn("accept", tr("批准完成"), "primary") +
           "</div>"
         : "") +
-      "<details><summary>" +
+      '<details data-section="events"><summary>' +
       tr("执行时间线 ·") +
       " " +
       j.events.length +
@@ -1930,7 +1969,9 @@ function showJob(id) {
           ? btn("deepen", tr("指派员工分析"), "secondary")
           : "")) +
       "</div>",
+    id,
   );
+  if (!changed) return;
   dialog
     .querySelectorAll("details")
     .forEach((d) => (d.open = open.has(key(d))));
@@ -1945,6 +1986,24 @@ function showJob(id) {
     preview();
   }
   dialog.scrollTop = scroll;
+  if (diffScroll && dialog.querySelector(".diffRows"))
+    dialog.querySelector(".diffRows").scrollTop = diffScroll;
+  if (focused) {
+    const next = [
+      ...dialog.querySelectorAll("button, summary, a[href], .diffRows"),
+    ].find((el) => jobFocusKey(el) === focused);
+    const target = next || dialog.querySelector(".dismiss");
+    target.focus({ preventScroll: true });
+    const bounds = target.getBoundingClientRect();
+    if (
+      next &&
+      !next.matches(".dismiss") &&
+      (bounds.top <
+        dialog.querySelector(".dialogHead").getBoundingClientRect().bottom ||
+        bounds.bottom > dialog.getBoundingClientRect().bottom)
+    )
+      target.scrollIntoView({ block: "nearest" });
+  }
 }
 function roster() {
   const cards = (d) =>
@@ -3310,8 +3369,30 @@ dialog.onclose = () => {
     screenAnimation?.stop();
     screenAnimation = null;
     detail = null;
-    if (!detail) dialog.scrollTop = 0;
+    dialog.scrollTop = 0;
     dialog.innerHTML = "";
+    jobMarkup = undefined;
+    delete dialog.dataset.job;
+    // The native return target may have been replaced by a poll or a new job.
+    if (returnTo && document.activeElement === document.body) {
+      const candidates = [
+        ...document.querySelectorAll("button[data-a]"),
+      ].filter(
+        (el) =>
+          el.dataset.a === returnTo.action &&
+          el.getClientRects().length &&
+          !el.disabled,
+      );
+      const opener = candidates.find(
+        (el) => el.matches(".row") === returnTo.row,
+      );
+      (
+        opener ||
+        candidates[0] ||
+        document.querySelector("nav .selected")
+      )?.focus();
+    }
+    returnTo = undefined;
   }
 };
 document.onfullscreenchange = () => map();
