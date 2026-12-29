@@ -17,8 +17,24 @@ import { chromium } from "playwright";
 
 test(
   "Pack, install outside the source tree and reopen an approved job",
-  { timeout: process.platform === "win32" ? 120000 : 60000 },
+  // Three bounded npm commands, Chromium and repeated cold starts share
+  // this outer deadline. Keep each command and UI action timeout separate.
+  { timeout: ["win32", "darwin"].includes(process.platform) ? 120000 : 60000 },
   async (t) => {
+    let stage = "package and install",
+      started = performance.now();
+    function nextStage(name) {
+      const now = performance.now();
+      t.diagnostic(`${stage} took ${Math.round(now - started)} ms`);
+      stage = name;
+      started = now;
+    }
+    t.after(() => {
+      if (stage)
+        t.diagnostic(
+          `Stopped during ${stage} after ${Math.round(performance.now() - started)} ms`,
+        );
+    });
     const home = mkdtempSync(join(tmpdir(), "crew install "));
     let stopService;
     t.after(async () => {
@@ -127,6 +143,7 @@ test(
       assert(line.toString().includes(url));
       return stop;
     }
+    nextStage("bundled snapshot and draft");
     const stop = await start();
     const b = await chromium.launch();
     t.after(() => b.close());
@@ -268,6 +285,7 @@ test(
     await p.close();
     await stop();
     assert(existsSync(join(data, "jobs.json")));
+    nextStage("custom project and approvals");
     mkdirSync(join(home, "my project"));
     writeFileSync(
       join(home, "my project", "package.json"),
@@ -448,6 +466,7 @@ test(
     await second.close();
     await stopService();
 
+    nextStage("reopen separate offices");
     // A different working directory must not change an explicit absolute path.
     // Give both offices real, distinct jobs so an empty or mixed result fails.
     const other = join(home, "other office");
@@ -483,6 +502,7 @@ test(
     const restored = await currentState();
     assert.deepEqual(restored.jobs, [separate]);
     assert.equal(restored.approvedScripts, undefined);
+    nextStage(null);
   },
 );
 

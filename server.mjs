@@ -12,7 +12,7 @@ import { DatabaseSync } from "node:sqlite";
 import { probe, recordProbe } from "./lib/probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
 import { organize, repair, validRoute } from "./lib/departments.mjs";
-import { reconcile, assignable } from "./lib/duties.mjs";
+import { reconcile, assignable, followPoint } from "./lib/duties.mjs";
 import {
   toolNames,
   defaults,
@@ -700,7 +700,7 @@ office
           if (!row.enabled || snapshot.error || row.live || row.inProgress)
             throw Error();
           member(agent);
-          state.follow[id] ??= { owner, revision, after: row.time || 0 };
+          state.follow[id] ??= { owner, revision, ...followPoint(row) };
         } else delete state.follow[id];
         save();
         return send(200, payload());

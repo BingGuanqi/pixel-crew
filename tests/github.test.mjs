@@ -22,7 +22,7 @@ import {
 } from "../lib/github.mjs";
 import { reviewGoal } from "../public/attempt.js";
 import { reviewStamp, draftRoute } from "../public/planning.js";
-import { reconcile } from "../lib/duties.mjs";
+import { followPoint, reconcile } from "../lib/duties.mjs";
 
 const check = {
   id: 11,
@@ -150,6 +150,72 @@ test("GitHub requests cache results, back off after throttling and never report 
   now += 600000;
   assert.equal((await read()).rows[0].runId, 3);
 });
+test("Follow each observed GitHub attempt once across pauses, restarts and timestamp ties", async () => {
+  for (const legacy of [false, true]) {
+    let state = {
+      staff: [{ id: "staff-4", revision: 1, tools: [] }],
+      owners: {},
+      receipts: {},
+      follow: {},
+    };
+    const sent = [];
+    let saved;
+    const save = () => {
+      saved = structuredClone(state);
+    };
+    async function sync(id, attempt, updated, fields = {}) {
+      const items = githubRows("org/repo", [
+        run(id, {
+          run_attempt: attempt,
+          updated_at: new Date(updated * 1000).toISOString(),
+          ...fields,
+        }),
+      ]);
+      await reconcile(
+        state,
+        { time: Date.now(), items },
+        save,
+        (agent, row, receipt) => {
+          assert.equal(agent.id, "staff-4");
+          assert.equal(receipt.results[0].value.schedule, row.summary);
+          sent.push([row.runId, row.attempt]);
+        },
+      );
+      return items[0];
+    }
+    const first = await sync(1, 1, 10);
+    state.follow[first.id] = {
+      owner: "staff-4",
+      revision: 1,
+      ...(legacy ? { after: first.time } : followPoint(first)),
+    };
+    await sync(1, 1, 11);
+    assert.deepEqual(sent, []);
+    state.paused = true;
+    await sync(1, 2, 11);
+    assert.deepEqual(sent, []);
+    assert.equal(state.receipts[first.id].sourceTime, 11000);
+    state.paused = false;
+    await sync(1, 2, 11);
+    state = structuredClone(saved);
+    await sync(1, 2, 11);
+    await sync(1, 2, 13);
+    await sync(1, 1, 14);
+    await sync(2, 1, 11);
+    await sync(1, 3, 20);
+    await sync(2, 1, 21);
+    await sync(3, 1, 21, { created_at: run(2).created_at });
+    assert.deepEqual(sent, [
+      [1, 2],
+      [2, 1],
+      [3, 1],
+    ]);
+    state.staff[0].revision++;
+    await sync(3, 2, 22);
+    assert.equal(sent.length, 3);
+  }
+});
+
 test("Only opt-in new completed runs dispatch to the current QA owner", async () => {
   const state = {
     staff: [{ id: "staff-4", tools: [], revision: 1 }],
@@ -438,7 +504,7 @@ test(
     writeFileSync(
       pre,
       `
-    import { existsSync } from 'node:fs';
+    import { existsSync, appendFileSync } from 'node:fs';
     const clock=Date.now;
     const switched=()=>existsSync(${JSON.stringify(flag)});
     const expired=()=>existsSync(${JSON.stringify(flag + ".expired")});
@@ -446,6 +512,7 @@ test(
     globalThis.fetch=async (url,options)=>{
       if(String(url)==="http://127.0.0.1:1234/v1/chat/completions"){
         const input=JSON.parse(options.body).messages[0].content;
+        appendFileSync(${JSON.stringify(flag + ".calls")},"x");
         const text=input.includes("attempts/2")?"retry":input.includes("attempts/1")?"original":"missing";
         return Response.json({choices:[{message:{content:JSON.stringify({text})}}]});
       }
@@ -526,8 +593,20 @@ test(
       (r) => r.id === source.id,
     );
     assert.equal(retry.attempt, 2);
+    const paused = await read();
+    assert.equal(paused.jobs.length, 1);
+    const [queued] = paused.jobs;
+    assert.equal(queued.status, "queued");
+    assert.equal(queued.sourceStamp, work.sourceStamp);
+    assert.equal(existsSync(flag + ".calls"), false);
     await send({ action: "pause", paused: false });
     const first = await done();
+    assert.equal(first.id, queued.id);
+    assert.equal(first.calls.length, 1);
+    assert.equal(readFileSync(flag + ".calls", "utf8"), "x");
+    assert.equal(first.sourceStamp, work.sourceStamp);
+    assert.equal(first.evidence[0].value.attempt, 1);
+    assert.match(first.evidence[0].value.schedule, /attempts\/1$/);
     assert.equal(first.answer, "original");
     assert.equal(first.evidence[0].value.status, "failure");
     assert.equal(draftRoute(first, updated, [retry]), null);
@@ -563,6 +642,185 @@ test(
       feedback: "Check the archived run.",
     });
     assert.equal((await done()).answer, "retry");
+  },
+);
+
+test(
+  "Paused CI follow-up survives a restart and leaves cancelled and transferred work alone",
+  { timeout: 30000 },
+  async (t) => {
+    const home = mkdtempSync(join(tmpdir(), "qa-resume-"));
+    const pre = join(home, "requests.mjs");
+    const input = join(home, "run.json");
+    const port = 25000 + (process.pid % 1000);
+    const base = "http://127.0.0.1:" + port;
+    let step = 0;
+    const publish = (attempt, updated = 10) => {
+      writeFileSync(
+        input,
+        JSON.stringify({
+          step: ++step,
+          row: run(2, {
+            run_attempt: attempt,
+            updated_at: new Date(updated * 1000).toISOString(),
+          }),
+        }),
+      );
+    };
+    publish(1);
+    writeFileSync(
+      pre,
+      `
+    import {readFileSync} from 'node:fs';
+    const read=()=>JSON.parse(readFileSync(${JSON.stringify(input)},'utf8'));
+    const clock=Date.now;
+    Date.now=()=>clock()+read().step*190000;
+    globalThis.fetch=async(url,options)=>{
+      if(String(url)==="http://127.0.0.1:1234/v1/chat/completions"){
+        const prompt=JSON.parse(options.body).messages[0].content;
+        const text=prompt.includes("attempts/2")?"second":prompt.includes("attempts/5")?"fifth":"unexpected";
+        return Response.json({choices:[{message:{content:JSON.stringify({text})}}]});
+      }
+      if(url!=="https://api.github.com/repos/org/repo/actions/runs?per_page=50")throw Error("unexpected URL");
+      return Response.json({workflow_runs:[read().row]});
+    }
+  `,
+    );
+    const api = async (body) => {
+      const response = await fetch(
+        base + "/api",
+        body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      const data = await response.json();
+      assert.equal(response.status, 200, data.error);
+      return data;
+    };
+    const refresh = () => api({ action: "refresh" });
+    let child;
+    async function stop() {
+      if (child && child.exitCode === null && !child.signalCode) {
+        const done = once(child, "exit");
+        child.kill();
+        await done;
+      }
+    }
+    t.after(async () => {
+      await stop();
+      rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+    });
+    async function start() {
+      child = spawn(
+        process.execPath,
+        [
+          "--import",
+          pathToFileURL(pre).href,
+          "cli.mjs",
+          "--port",
+          String(port),
+          "--github",
+          "org/repo",
+        ],
+        {
+          env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH },
+          stdio: ["ignore", "pipe", "inherit"],
+        },
+      );
+      await once(child.stdout, "data", { signal: AbortSignal.timeout(8000) });
+      return refresh();
+    }
+    const state = await start();
+    const [source] = githubRows("org/repo", [run(2)]);
+    const id = source.id;
+    const owner = state.owners[id];
+    const person = state.staff.find((a) => a.id === owner);
+    const updated = await api({
+      action: "saveStaff",
+      id: owner,
+      revision: person.revision,
+      employee: { ...person, provider: "local-1234", model: "test" },
+    });
+    const revision = updated.staff.find((a) => a.id === owner).revision;
+    const follow = { action: "follow", id, owner, revision };
+    assert.equal((await api(follow)).follow[id].github.attempt, 1);
+    await api({ action: "pause", paused: true });
+    publish(2);
+    assert.equal((await refresh()).jobs.length, 0);
+    await stop();
+    const paused = await start();
+    assert.ok(paused.paused);
+    assert.equal(paused.jobs.length, 0);
+    await api({ action: "pause", paused: false });
+    await refresh();
+    async function delivery(index) {
+      for (let n = 0; n < 100; n++) {
+        const data = await api();
+        if (data.jobs[index]?.status === "review") return data;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      assert.fail("Missing CI review");
+    }
+    const result = await delivery(0);
+    assert.equal(result.jobs.length, 1);
+    const [job] = result.jobs;
+    assert.ok(job.automatic);
+    assert.equal(job.status, "review");
+    assert.equal(job.answer, "second");
+    assert.equal(job.calls.length, 1);
+    assert.equal(
+      job.sourceStamp,
+      reviewStamp(
+        githubRows("org/repo", [
+          run(2, { run_attempt: 2, updated_at: new Date(10000).toISOString() }),
+        ])[0],
+      ),
+    );
+    await stop();
+    publish(2, 12);
+    assert.equal((await start()).jobs.length, 1);
+    await api({ action: "pause", paused: true });
+    publish(3, 13);
+    await refresh();
+    await api({ ...follow, action: "unfollow" });
+    await api({ action: "pause", paused: false });
+    assert.equal((await refresh()).jobs.length, 1);
+    await api(follow);
+    const other = updated.staff.find((a) => a.id !== owner);
+    const prepared = await api({
+      action: "saveStaff",
+      id: other.id,
+      revision: other.revision,
+      employee: { ...other, provider: "local-1234", model: "test", tools: [] },
+    });
+    const next = prepared.staff.find((a) => a.id === other.id);
+    const moved = await api({
+      action: "transfer",
+      id,
+      owner: other.id,
+      priorOwner: owner,
+    });
+    assert.equal(moved.follow[id], undefined);
+    publish(4, 14);
+    assert.equal((await refresh()).jobs.length, 1);
+    await api({ ...follow, owner: next.id, revision: next.revision });
+    publish(5, 15);
+    await refresh();
+    await refresh();
+    const reassigned = await delivery(1);
+    assert.deepEqual(
+      reassigned.jobs.map((j) => j.team[0].id),
+      [owner, next.id],
+    );
+    const latest = reassigned.jobs[1];
+    assert.equal(latest.status, "review");
+    assert.equal(latest.calls.length, 1);
+    assert.equal(latest.answer, "fifth");
+    assert.match(latest.evidence[0].value.schedule, /attempts\/5$/);
   },
 );
 
