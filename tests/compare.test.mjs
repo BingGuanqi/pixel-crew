@@ -342,3 +342,54 @@ test("Page beyond 300 changes and export matches across every page", async (t) =
   await page.click(".restore:visible");
   assert.equal(await page.innerText("#range"), "1–50 / 327");
 });
+
+test("Tab to Restore after invalid JSON and recover the same report with Enter or Space", async (t) => {
+  const { page, load } = await openTool(t);
+  await load("before", JSON.stringify({ scripts: { lint: "a" } }));
+  await load(
+    "after",
+    JSON.stringify({ scripts: { lint: "b" }, dependencies: { helper: "1" } }),
+  );
+  await page.waitForSelector("#report:not([hidden])");
+  const expected = await page.innerText("#report");
+  const press = (key) => page.keyboard.press(key);
+  const download = async () => {
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      press("Enter"),
+    ]);
+    return readFileSync(await file.path(), "utf8");
+  };
+  await page.locator("#save").focus();
+  const original = await download();
+  assert.match(original, /dependencies · "helper"/);
+  for (const key of ["Enter", "Space"]) {
+    // Start at the file input, where the browser returns after choosing a file.
+    await page.locator("#after").focus();
+    await load("after", "{");
+    await page.waitForSelector("#afterHint:text('Invalid JSON')");
+    assert.equal(await page.isVisible("#save"), false);
+    await press("Tab");
+    await press("Tab");
+    const restore = page.locator(".slot:last-child .restore:focus-visible");
+    assert.equal(await restore.count(), 1);
+    assert.ok(
+      await restore.evaluate(
+        (el) => parseFloat(getComputedStyle(el).outlineWidth) > 0,
+      ),
+    );
+    await press(key);
+    assert.equal(await page.locator("#after:focus").count(), 1);
+    assert.equal(await page.isVisible(".slot.error"), false);
+    assert.equal(await page.innerText("#report"), expected);
+    assert.equal(await page.isVisible("#save"), true);
+    assert.equal(await page.isEnabled("#save"), true);
+    await press("Tab");
+    await press("Tab");
+    assert.equal(await page.locator("#review:focus").count(), 1);
+    await press("Enter");
+    await press("Tab");
+    assert.equal(await page.locator("#save:focus").count(), 1);
+    assert.equal(await download(), original);
+  }
+});
