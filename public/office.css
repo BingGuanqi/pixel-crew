@@ -1986,6 +1986,43 @@ html:lang(en) .slot > div:first-child b {
   color: #47506b;
 }
 
+.snapshotSource {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  background: #f3f1ff;
+  color: #41348c;
+  border: 1px solid #dfdafa;
+  padding: 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.snapshotSource strong {
+  display: block;
+  margin: 5px 0;
+}
+.snapshotSource .txt small {
+  margin: 0;
+  color: inherit;
+  line-height: 1.55;
+}
+.snapshotSource.problem {
+  color: #82440c;
+  border-color: #f3d8ae;
+  background: #fff8ec;
+}
+.snapshotSource.problem p {
+  margin: 8px 0;
+}
+.scheduleLater {
+  margin: 18px 0 0;
+  font-size: 13px;
+}
+.scheduleLater summary {
+  cursor: pointer;
+  color: #5c5586;
+}
 #current.firstJob {
   margin: 0 0 16px;
   border-color: #d7d0fc;

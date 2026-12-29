@@ -298,7 +298,19 @@ test(
       true,
     );
     await first.click("dialog [data-a=close]");
-    const before = await run(first);
+    const newProject = first.locator("#current.firstJob [data-a=flowdaily]");
+    await newProject.waitFor();
+    assert.match(await first.innerText("#current"), /another-project · 2.1.0/);
+    assert((await newProject.boundingBox()).y < 800);
+    await newProject.click();
+    assert.match(
+      await first.innerText(".snapshotSource"),
+      /Selected project.*package.json/s,
+    );
+    assert.match(await first.innerText(".snapshotSource"), /Scripts 0/);
+    await first.click("[data-a=rundaily]");
+    await first.waitForSelector("[data-a=accept]");
+    const before = (await (await fetch(url + "/api")).json()).jobs.at(-1);
     assert.equal(before.comparison.baseline, null);
     await first.click("[data-a=accept]");
     await first.waitForSelector("dialog", { state: "hidden" });
@@ -315,6 +327,8 @@ test(
     );
     await start("--project", "my project");
     const second = await load();
+    assert.match(await second.innerText("#current"), /another-project · 2.2.0/);
+    assert.match(await second.innerText("#current"), /Compare snapshot/);
     const after = await run(second);
     assert.equal(after.comparison.baseline, before.id);
     assert.deepEqual(
@@ -405,5 +419,104 @@ test(
       /private-lint|private-build|confirmation/,
     );
     await second.close();
+  },
+);
+
+test(
+  "A broken project can be rechecked without dispatching or leaking file contents",
+  { timeout: 30000 },
+  async (t) => {
+    const home = mkdtempSync(join(tmpdir(), "crew missing "));
+    const port = String(26400 + (process.pid % 900));
+    const url = "http://127.0.0.1:" + port;
+    const file = join(home, "package.json");
+    const child = spawn(
+      process.execPath,
+      ["cli.mjs", "--project", home, "--port", port],
+      {
+        env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH },
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    );
+    t.after(async () => {
+      if (child.exitCode === null && !child.signalCode) {
+        const exit = once(child, "exit");
+        child.kill();
+        await exit;
+      }
+      rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+    });
+    await once(child.stdout, "data");
+    const b = await chromium.launch();
+    t.after(() => b.close());
+    const p = await b.newPage({
+      locale: "en-US",
+      viewport: { width: 320, height: 740 },
+    });
+    p.setDefaultTimeout(5500);
+    await p.goto(url);
+    await p.click("#current [data-a=flowdaily]");
+    const notice = p.locator(".snapshotSource");
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /No package.json/);
+    const later = p.locator(".scheduleLater");
+    await later.locator("summary").click();
+    await later.locator("input").fill("2000-01-01T10:00");
+    await later.locator("button").click();
+    assert.equal(
+      await later.locator("input").evaluate((e) => e.validity.valid),
+      false,
+    );
+    await later.locator("summary").click();
+    const api = async () => (await fetch(url + "/api")).json();
+    const retry = async (content) => {
+      writeFileSync(file, content);
+      await p.focus("[data-a=recheckProject]");
+      await p.keyboard.press("Enter");
+      await p.waitForSelector(".snapshotSource:focus");
+      await p.keyboard.press("Enter");
+      const snapshot = await (await fetch(url + "/snapshot")).json();
+      assert.doesNotMatch(
+        JSON.stringify(snapshot),
+        /private-value|crew missing/,
+      );
+      assert.doesNotMatch(
+        await p.innerText("dialog"),
+        /private-value|crew missing/,
+      );
+      assert.deepEqual((await api()).jobs, []);
+      assert(
+        await p
+          .locator("dialog")
+          .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+      );
+      return snapshot.projectIssue;
+    };
+    assert.equal(await retry('{"private-value":}'), "json");
+    assert.match(await notice.innerText(), /Invalid JSON/);
+    assert.equal(
+      await retry(JSON.stringify({ scripts: { test: ["private-value"] } })),
+      "fields",
+    );
+    assert.equal(await retry(" ".repeat(1000001)), "large");
+    assert.equal(
+      await retry(
+        JSON.stringify({
+          name: "<tag>" + "a".repeat(200),
+          version: "2.0",
+          scripts: { build: "private-value" },
+        }),
+      ),
+      undefined,
+    );
+    assert.match(await notice.innerText(), /<tag>.*2\.0/s);
+    assert.equal(await notice.locator("tag").count(), 0);
+    await p.click("[data-a=rundaily]");
+    await p.waitForSelector("dialog [data-a=accept]");
+    const { jobs } = await api();
+    assert.equal(jobs.length, 1);
+    assert.equal(jobs[0].review.pass, true);
+    assert.equal(jobs[0].calls, undefined);
+    assert.doesNotMatch(JSON.stringify(jobs), /private-value/);
   },
 );

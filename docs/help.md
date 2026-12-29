@@ -11,7 +11,7 @@
 | npx reports ENOTCACHED in offline mode | Even after a successful launch, npm may need the release URL again. While connected, download the ZIP for the same version from [Releases](https://github.com/BingGuanqi/pixel-crew/releases). Extract it, stop the old process, then run `node office/cli.mjs` from the extracted folder. Keep the same user and any original flags, including `--github` or `--data`. Use an absolute path for a custom data folder or project. |
 | Data directory in use | Stop the previous instance before restarting. To run an independent office, use both a different port and a separate `--data` directory. |
 | Jobs seem to be missing | The npx launcher uses `~/.pixel-crew/` while a source checkout uses `.data/`. Check the original launch command and [storage settings](setup.md#find-your-data). |
-| Wrong project or missing manifest | Launch with `--project .` from the folder containing package.json. Check that the file is valid JSON with string-valued scripts and dependency declarations. Open Sources and settings and click Refresh. |
+| Wrong project or missing manifest | Launch with `--project .` from the folder containing package.json. Check that the file is valid JSON with string-valued scripts and dependency declarations. Choose **How to fix → Check again** after saving. If you changed folders, stop the old office and restart it in the correct one. |
 | A task stays queued | Check the start time, the pause control and any running job. Pixel Crew takes one job at a time. Parallel steps run inside a job. |
 | A provider is missing | Open employee Settings and look for a providers.json warning. #2 means the second entry. Check that models is an array such as `["model-id"]`. Refresh after saving. Restart from the updated terminal if you changed an environment variable. [Configuration example](setup.md#provider-options) |
 | A model job fails | Open the failed job and its timeline. For a missing CLI, check that `codex --version` or `claude --version` works in the launch terminal. In Team, open the affected agent’s Settings and use Test model. A test can incur charges. |
@@ -35,7 +35,7 @@
 | npx 离线启动报 ENOTCACHED | 即使之前启动过，npm 仍可能需要访问下载网址。联网时从[发布页](https://github.com/BingGuanqi/pixel-crew/releases)下载相同版本的 ZIP 并完整解压。停止旧进程，在解压目录运行 `node office/cli.mjs`。使用同一系统账号，保留原来的启动选项，例如 `--github` 或 `--data`。自定义数据目录或项目时请用原目录的绝对路径。 |
 | 数据目录已占用 | 先停止原服务。要同时开两间办公室，分别指定不同的端口和 `--data` 目录。 |
 | 之前的工单不见了 | npx 默认使用 `~/.pixel-crew/`，源码启动默认使用仓库里的 `.data/`。核对上次的启动方式和数据目录。 |
-| 项目不对或清单缺失 | 在 package.json 所在目录给 npx 命令加上 `--project .`。检查 JSON 格式、脚本和依赖声明是否为字符串，再到「来源与设置」点「重新采集」。 |
+| 项目不对或清单缺失 | 在 package.json 所在目录给 npx 命令加上 `--project .`。检查 JSON 格式、脚本和依赖声明是否为字符串，保存后点「查看原因 → 重新检查」。选错目录时，先停止服务，再从正确的目录启动。 |
 | 任务一直排队 | 核对启动时间、暂停状态和正在运行的任务。工单逐张处理，组员在同一张工单内并行。 |
 | 找不到模型通道 | 打开员工配置，查看 providers.json 提示。#2 指数组中第二条。models 要写成 `["model-id"]` 这样的数组。修正后点「重新采集」。若修改了环境变量，请在已更新变量的终端重启。[配置示例](setup.md#provider-options) |
 | 模型任务失败 | 打开任务和执行时间线。命令找不到时在启动终端核对 `codex --version` 或 `claude --version`。进入「员工管理」中对应员工的配置，点击「实测此模型」。测试可能产生费用。 |

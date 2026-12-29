@@ -664,34 +664,69 @@ function map() {
           (data.checked
             ? btn("flowops", tr("生成简报") + arrow, "link")
             : btn("settings", tr("检查来源"), "link"))
-        : !list.length
-          ? tile("file-text") +
-            '<div class="txt"><strong>' +
-            tr("第一张工单 · 项目快照") +
-            "</strong><small>" +
-            tr("读取 package.json，无需模型或密钥") +
-            "</small></div>" +
-            btn("flowdaily", tr("生成快照") + arrow, "link")
-          : state.lastProjectApproval
-            ? tile("git-compare") +
-              '<div class="txt"><strong>' +
-              tr("项目清单 · 检查变更") +
-              "</strong><small>" +
-              tr("上次验收于") +
-              " " +
-              esc(date(state.lastProjectApproval)) +
-              "</small></div>" +
-              btn("flowdaily", tr("对比快照") + arrow, "link")
-            : tile("coffee") +
-              '<div class="txt">' +
-              tr("暂无待审批任务") +
-              "</div>" +
-              btn("new", tr("派发任务") + arrow, "link");
+        : projectCard();
   // Preserve focus and in-flight clicks when only the room has changed.
   if (task.layout !== card) {
     task.layout = card;
     task.innerHTML = card;
   }
+}
+const projectRow = () => data.items.find((r) => r.source === "package.json");
+function needsSnapshot() {
+  return (
+    !state.lastProjectApproval &&
+    (!list.length || !!data.projectSelected || !!data.projectIssue)
+  );
+}
+function projectCard() {
+  const row = projectRow();
+  if (data.projectIssue)
+    return (
+      tile("file-text", "#b36216") +
+      '<div class="txt"><strong>package.json</strong><small>' +
+      (english
+        ? "Check the project before taking a snapshot"
+        : "生成快照前请检查项目清单") +
+      "</small></div>" +
+      btn("flowdaily", (english ? "How to fix" : "查看原因") + arrow, "link")
+    );
+  if (needsSnapshot()) {
+    const selected = data.projectSelected && row;
+    return (
+      tile("file-text") +
+      '<div class="txt"><strong class="cut">' +
+      (selected ? esc(row.title) : tr("第一张工单 · 项目快照")) +
+      "</strong><small>" +
+      (selected
+        ? english
+          ? "First snapshot for this project · No model"
+          : "本项目首张快照 · 无需模型"
+        : tr("读取 package.json，无需模型或密钥")) +
+      "</small></div>" +
+      btn("flowdaily", tr("生成快照") + arrow, "link")
+    );
+  }
+  if (state.lastProjectApproval)
+    return (
+      tile("git-compare") +
+      '<div class="txt"><strong class="cut">' +
+      (data.projectSelected && row
+        ? esc(row.title)
+        : tr("项目清单 · 检查变更")) +
+      "</strong><small>" +
+      tr("上次验收于") +
+      " " +
+      esc(date(state.lastProjectApproval)) +
+      "</small></div>" +
+      btn("flowdaily", tr("对比快照") + arrow, "link")
+    );
+  return (
+    tile("coffee") +
+    '<div class="txt">' +
+    tr("暂无待审批任务") +
+    "</div>" +
+    btn("new", tr("派发任务") + arrow, "link")
+  );
 }
 function queueStatus(j) {
   if (j.status !== "queued") return labels[j.status];
@@ -1497,7 +1532,8 @@ function render() {
   const task = $("#current");
   factory.hidden = task.hidden = !!view;
   // Keep keyboard order aligned with the entry point, without moving the scene.
-  const firstJob = list.length === 0;
+  const firstJob =
+    !list.length || (!current && !data.github && needsSnapshot());
   if (firstJob !== task.classList.contains("firstJob")) {
     task.classList.toggle("firstJob", firstJob);
     if (firstJob) factory.before(task);
@@ -1957,12 +1993,83 @@ function showItem(id) {
   mark.dataset.stamp = reviewStamp(r);
   mark.dataset.mark = String(!seen(r));
 }
+function projectPreview() {
+  const row = projectRow();
+  if (!row) return "";
+  return (
+    '<section class="snapshotSource" tabindex="-1">' +
+    tile("file-text") +
+    '<div class="txt"><small>' +
+    (data.projectSelected
+      ? english
+        ? "Selected project"
+        : "指定项目"
+      : english
+        ? "Bundled project"
+        : "自带项目") +
+    " · package.json</small><strong>" +
+    esc(row.title) +
+    "</strong><small>" +
+    esc(row.summary) +
+    "</small></div></section>"
+  );
+}
+function projectHelp() {
+  const reasons = {
+    missing: english
+      ? "No package.json found. Start the office with --project . from the folder containing the file."
+      : "没有找到 package.json。在包含该文件的目录用 --project . 重新启动办公室。",
+    large: english
+      ? "The file exceeds the reader limit of 1,000,000 characters. Choose a smaller package manifest."
+      : "文件超过 100 万字符的读取上限。请改选较小的项目清单。",
+    json: english
+      ? "Invalid JSON. Check quotes, commas and brackets, then save the file."
+      : "JSON 格式有误。请检查引号、逗号和括号，保存后重试。",
+    fields: english
+      ? "Use a JSON object. Each entry in scripts, dependencies and devDependencies must have a string value."
+      : "请使用 JSON 对象。scripts、dependencies 和 devDependencies 中的每一项都应为字符串。",
+    unreadable: english
+      ? "Check that package.json is a readable file."
+      : "请检查 package.json 是否为可读取的文件。",
+  };
+  return (
+    '<section class="snapshotSource problem" tabindex="-1" role="status"><div class="txt"><strong>package.json</strong><p>' +
+    reasons[data.projectIssue] +
+    "</p><small>" +
+    (english
+      ? "Check again after saving. This does not create a job."
+      : "修复后重新检查，不会创建工单。") +
+    "</small></div></section>"
+  );
+}
 function workflow(k) {
   detail = null;
   const title = state.workflows[k];
+  if (k === "daily" && data.projectIssue) {
+    show(
+      esc(title),
+      projectHelp() +
+        '<div class="group">' +
+        btn("close", tr("取消"), "secondary") +
+        btn(
+          "recheckProject",
+          icon("refresh-cw") + (english ? "Check again" : "重新检查"),
+          "primary",
+        ) +
+        '</div><details class="scheduleLater"><summary>' +
+        (english ? "Schedule a future snapshot" : "预约稍后生成快照") +
+        "</summary><label>" +
+        (english ? "Start time" : "启动时间") +
+        '<input type="datetime-local" required></label>' +
+        btn("rundaily", tr("生成工作单"), "secondary") +
+        "</details>",
+    );
+    return;
+  }
   show(
     esc(title),
-    "<p>" +
+    (k === "daily" ? projectPreview() : "") +
+      "<p>" +
       (data.github && k === "ops"
         ? tr(
             "以最近 50 次公开运行生成简报，按工作流、来源仓库、分支和事件分别保留最新完成记录与未完成记录。每三分钟更新一次，不调用模型。",
@@ -4864,8 +4971,21 @@ document.onclick = async (e) => {
   }
   if (a === "custom") newTask();
   if (a.startsWith("flow")) workflow(a.slice(4));
+  if (a === "recheckProject") return api({ action: "refresh" }, true);
   if (a.startsWith("run")) {
     const k = a.slice(3);
+    const later = dialog.querySelector(".scheduleLater input");
+    if (later) {
+      if (!(new Date(later.value).getTime() > Date.now())) {
+        later.setCustomValidity(
+          english ? "Choose a future time." : "请选择未来的时间。",
+        );
+        later.reportValidity();
+        later.oninput = () => later.setCustomValidity("");
+        return;
+      }
+      later.setCustomValidity("");
+    }
     await api({
       action: "add",
       workflow: k,
@@ -5015,7 +5135,7 @@ document.onclick = async (e) => {
 let apiTag,
   version = 0,
   posting = false;
-async function api(payload) {
+async function api(payload, recheckProject = false) {
   if (posting) {
     if (payload) alert(tr("上一项操作正在提交，请稍后重试。"));
     return;
@@ -5113,6 +5233,13 @@ async function api(payload) {
       (payload && origin !== (dialog.open ? dialog.firstElementChild : null))
     ) {
       render();
+      return;
+    }
+    if (recheckProject) {
+      render();
+      workflow("daily");
+      // Do not land on Run after a keyboard retry. Inspect the project first.
+      dialog.querySelector(".snapshotSource")?.focus();
       return;
     }
     if (payload) {
