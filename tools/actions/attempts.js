@@ -137,6 +137,7 @@ function attemptReport(view, run, previous, current) {
       attemptSide(view, run, job, run.run_attempt),
     );
     (changed ? area : rest).append(row);
+    runnerCheck(changed ? area : rest, view, run, old);
   }
   if (rest.children.length > 1) {
     rest.open = !changes && pairs.length <= 6;

@@ -670,6 +670,56 @@
         }
       }
 
+      .runnerCheck {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        margin: 12px 0;
+        padding: 12px;
+        background: #f1eeff;
+        border: 1px solid #ddd6fd;
+        border-radius: 12px;
+        font-size: 13px;
+        color: #392d75;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      .details .checkedJob {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        margin: 0 0 3px;
+      }
+      .runnerCheck.unassigned {
+        color: #6b370b;
+        border-color: #efcf9e;
+        background: #fff4df;
+      }
+      .runnerCheck span {
+        display: block;
+        margin-top: 3px;
+      }
+      .runnerCheck button {
+        color: #553acc;
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+      .runnerCheck button[aria-disabled=true] {
+        opacity: .65;
+      }
+      @media (max-width: 620px) {
+        .runnerCheck {
+          grid-template-columns: 30px minmax(0, 1fr);
+        }
+        .runnerCheck button {
+          grid-column: 2;
+          justify-self: start;
+        }
+      }
       .retryExample {
         padding: 2px;
         border: 0;

@@ -151,7 +151,7 @@ C  .....+############+.....
 | 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型)，无需编辑配置文件 |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
 | 给 CI 加一张时间线 | [复制工作流片段](docs/actions.md#在运行摘要里看并行耗时) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
-| 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
+| 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
 
@@ -226,7 +226,7 @@ node cli.mjs --data .data --open
 
 ## 让质量主管跟进 GitHub Actions
 
-**Mac 真跑了 15 分钟测试吗？** [下载独立看板 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.3.0/pixel-crew-actions.html)，用浏览器打开，点「看看一次真实重跑 → 对比上次 · 第 1 次」。[查看为什么 901 秒的任务没有步骤记录](docs/actions.md#对比两次运行)。
+**Mac 真跑了 15 分钟测试吗？** [下载独立看板 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html)，用浏览器打开，点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。[查看为什么 901 秒的任务没有步骤记录](docs/actions.md#对比两次运行)。
 
 **从真实构建入手**　[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-actions.html)，用浏览器打开，点「查看一次真实构建」。[查看 440 秒里的两段空档](docs/actions.md#看一次运行的耗时) 无需安装或登录。
 

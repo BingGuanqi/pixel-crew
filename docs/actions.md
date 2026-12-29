@@ -1,16 +1,18 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 ## Compare two attempts
 
-[Download Actions Board 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.3.0/pixel-crew-actions.html) and open the HTML in a browser. Choose **Explore a real retry → Compare with attempt 1**. This uses public GitHub records. No token, Node.js or model is needed.
+[Download Actions Board 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) and open the HTML in a browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. This uses public GitHub records. No token, Node.js or model is needed.
 
 ![The Mac job changed from cancelled with no recorded steps to a passing 63-second retry.](attempt-pair-en.png)
 
-Did the Mac run tests for 15 minutes? [Attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/1) has a 901-second timestamp span but no steps for the cancelled job. The annotation reports that no runner picked it up. [Attempt 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2) recorded 13 steps and passed in 63 seconds. Click either status to open its job. The board reads job records only. Check annotations on GitHub for the cause.
+Did the Mac run tests for 15 minutes? [Attempt 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/1) has a 901-second timestamp span but no steps for the cancelled job. The annotation reports that no runner picked it up. [Attempt 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2) recorded 13 steps and passed in 63 seconds. Click either status to open its job. **Check runner** appears for a cancelled job with an empty step list, no recorded runner and a matching public check link. On a comparison, look below the matched row for the previous job.
+
+Each click reads up to 100 public annotations for that job. Only an explicit hosted runner allocation failure gets a confirmed label. A capacity notice alone leaves the cause open. When in doubt, open the linked job. The board keeps the classification in memory and omits the annotation text from exports.
 
 Try [a Windows retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2). Open **Same status**. Two passing results predate the retry. They appear as **Earlier result** without adding their old durations to this attempt.
 
@@ -20,7 +22,7 @@ Try [a Windows retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/5250
 
 ## Time one run
 
-Open the board from v0.19.1 and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
+Open [the board bundled with v0.19.1](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-actions.html) and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
 
 ![The first gap starts when Windows ends and closes when the Mac starts.](actions-timeline-en.png)
 
@@ -244,17 +246,19 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
 ### 对比两次运行
 
-[下载独立看板 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.3.0/pixel-crew-actions.html)，用浏览器打开 HTML，依次点「看看一次真实重跑 → 对比上次 · 第 1 次」。数据来自 GitHub 公开记录，无需登录、安装 Node.js 或配置模型。
+[下载独立看板 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html)，用浏览器打开 HTML，依次点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。数据来自 GitHub 公开记录，无需登录、安装 Node.js 或配置模型。
 
 ![Mac 任务第一次取消且没有步骤记录，重跑后 63 秒通过。](attempt-pair-zh.png)
 
-Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/1)的起止时间相差 901 秒，任务已取消，没有步骤记录。GitHub 注解显示未分配到机器。[第二次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2)记录了 13 个步骤，63 秒通过。点任一状态可打开对应任务。看板只读取任务记录，具体原因请查看 GitHub 注解。
+Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/1)的起止时间相差 901 秒，任务已取消，没有步骤记录。GitHub 注解显示未分配到机器。[第二次](https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2)记录了 13 个步骤，63 秒通过。点任一状态可打开对应任务。任务取消、步骤列表为空、没有执行机记录，且检查链接与任务匹配时，才会出现「核对执行机」。要看上次的任务，可在配对结果下方核对。
+
+每次点击只查该任务的前 100 条公开注释。只有明确写明托管执行机分配失败才会标为「未分配到执行机」。单独的容量提醒无法确定原因，点任务名可打开原始记录。看板只在内存中保留判断结果，导出时不会带上注释原文。
 
 再试试[这次 Windows 重跑](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2)。展开「状态未变」，有两项通过记录在重跑前就已结束。看板会标出「早期结果」，不把这两项耗时计入本次。
 
@@ -264,7 +268,7 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
 
 ### 看一次运行的耗时
 
-用浏览器打开 v0.19.1 的看板，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
+用浏览器打开 [v0.19.1 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.19.1/pixel-crew-actions.html)，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
 
 ![最长空档从 Windows 结束到 Mac 开始，条纹标出了两段空档。](actions-timeline-zh.png)
 

@@ -842,3 +842,137 @@ test("Mark cancellations with no steps in the chart and anonymous copy without f
   );
   assert.equal(urls.length, 2);
 });
+
+test("An empty cancelled attempt needs matching runner evidence before attributing a failure", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "runner-check-"));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const file = join(root, "actions.html");
+  execFileSync(process.execPath, ["tools/actions/build.mjs", file]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 760 },
+  });
+  p.setDefaultTimeout(5000);
+  const api = "https://api.github.com/repos/Org/Repo/";
+  const check = (id) => api + "check-runs/" + id;
+  const cancelled = (id, extra = {}) =>
+    timed(id, 0, 900, {
+      name: id === 5 || id === 7 ? "mac" : "job-" + id,
+      conclusion: "cancelled",
+      steps: [],
+      runner_id: 0,
+      check_run_url: check(id),
+      ...extra,
+    });
+  const jobs = [
+    cancelled(7),
+    cancelled(8, { runner_id: 25 }),
+    cancelled(9, {
+      steps: [{ name: "Build", number: 1, conclusion: "cancelled" }],
+    }),
+    cancelled(10, { check_run_url: check(111) }),
+    cancelled(11, { steps: undefined }),
+    cancelled(12, { created_at: "2026-01-02T00:00:00Z" }),
+    cancelled(13, { check_run_url: "https://example.org/check-runs/13" }),
+  ];
+  const failure = {
+    path: ".github",
+    annotation_level: "failure",
+    message:
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+    raw_details: "private-annotation",
+  };
+  const signals = [
+    { ...failure, annotation_level: "notice" },
+    { ...failure, path: "lib/example" },
+    {
+      ...failure,
+      message:
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+    },
+  ];
+  const urls = [];
+  const gate = Promise.withResolvers();
+  let state = "pending";
+  await p.route("https://**/*", async (r) => {
+    const url = r.request().url();
+    urls.push(url);
+    if (url.includes("/annotations?")) {
+      if (state === "pending") await gate.promise;
+      if (state === "error") return r.fulfill({ status: 404 });
+      if (state === "limited")
+        return r.fulfill({
+          status: 429,
+          headers: {
+            "Retry-After": "60",
+            "Access-Control-Expose-Headers": "Retry-After",
+          },
+        });
+      return r.fulfill({ json: state === "known" ? [failure] : signals });
+    }
+    if (url.includes("/jobs?")) {
+      const items = url.includes("/attempts/1/")
+        ? [cancelled(5, { run_attempt: 1 })]
+        : jobs;
+      return r.fulfill({ json: { jobs: items, total_count: items.length } });
+    }
+    return r.fulfill({ json: { ...sampleRun, conclusion: "failure" } });
+  });
+  await p.goto(pathToFileURL(file).href);
+  await p.fill("#repo", runURL + "/attempts/2");
+  await p.click("#go");
+  const trigger = p.locator(".runnerCheck button").first();
+  await trigger.waitFor();
+  assert.equal(await p.locator(".runnerCheck").count(), 1);
+  const md = await p.inputValue(".exportTimeline textarea");
+  assert.equal(urls.length, 2);
+  await trigger.press("Enter");
+  await trigger.press("Enter");
+  await p.waitForSelector('.runnerCheck [aria-disabled="true"]');
+  gate.resolve();
+  await p.getByText(/Reason unconfirmed/).waitFor();
+  assert.equal(urls.length, 3);
+  assert.equal(urls.at(-1), check(7) + "/annotations?per_page=100");
+  assert(await trigger.evaluate((el) => el === document.activeElement));
+  state = "error";
+  await trigger.click();
+  await p.getByText(/Annotations unavailable/).waitFor();
+  state = "known";
+  await p.click(".pairToggle");
+  const prior = p.locator(".attemptReport .runnerCheck");
+  await prior.locator("button").click();
+  await prior.getByText(/No runner picked up/).waitFor();
+  assert.match(await prior.innerText(), /900 s between timestamps · 0 steps/);
+  assert.equal(urls.at(-1), check(5) + "/annotations?per_page=100");
+  assert.match(
+    await p.locator(".runnerCheck").first().innerText(),
+    /Annotations unavailable/,
+  );
+  await p.click("#lang");
+  assert.match(await prior.innerText(), /第 1 次 · 未分配到执行机/);
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  await p.click("#lang");
+  assert.equal(urls.length, 6);
+  await trigger.click();
+  await p.getByText(/Attempt 2 · No runner picked up/).waitFor();
+  assert.equal(await p.inputValue(".exportTimeline textarea"), md);
+  assert.doesNotMatch(
+    await p.innerText("body"),
+    /private-annotation|The job was not acquired/,
+  );
+  state = "limited";
+  await trigger.click();
+  await p.waitForSelector(".runnerCheck button:disabled");
+  assert.match(
+    await p.locator(".runnerCheck").first().innerText(),
+    /rate limit/,
+  );
+  assert(await p.isDisabled("#go"));
+  assert.equal(await p.inputValue(".exportTimeline textarea"), md);
+  assert.equal(urls.length, 8);
+});

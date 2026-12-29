@@ -503,6 +503,7 @@ function addDetails(run) {
           ),
         ),
       );
+    for (const job of cancelled) runnerCheck(box, view, run, job);
     compareAttempts(box, view, run, result);
     drawLanes(box, view.repo, run, result);
     const rest = make("details");
@@ -653,6 +654,7 @@ async function check() {
       rows,
       at: Date.now(),
       details: new Map(),
+      runnerNotes: new Map(),
       previous: new Map(),
       collapsed: new Set(),
       hidden: new Set(),
