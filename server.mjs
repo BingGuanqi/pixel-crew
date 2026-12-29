@@ -17,7 +17,14 @@ import {
   usesCollection,
 } from "./skills/crew-audit/tools.mjs";
 import { ask } from "./inference.mjs";
-import { initial, discover, publicCatalog, validateAgent } from "./staff.mjs";
+import {
+  initial,
+  discover,
+  publicCatalog,
+  validateAgent,
+  resolveProvider,
+  listLocalModels,
+} from "./staff.mjs";
 import {
   snapshot,
   github,
@@ -105,7 +112,7 @@ state.receipts ??= {};
 state.owners ??= {};
 state.follow ??= {};
 function member(a) {
-  const channel = catalog.providers.get(a.provider);
+  const channel = resolveProvider(catalog, a.provider);
   if (!channel) throw Error();
   return {
     ...a,
@@ -570,8 +577,12 @@ office
         parent,
         department,
       } = JSON.parse(body);
+      if (action === "localModels") {
+        const p = resolveProvider(catalog, provider);
+        return send(200, await listLocalModels(p));
+      }
       if (action === "probe") {
-        const p = catalog.providers.get(provider);
+        const p = resolveProvider(catalog, provider);
         if (!p || typeof model !== "string") throw Error();
         if (testing)
           return send(409, { error: "已有线路正在验证，请稍后再试" });

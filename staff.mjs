@@ -155,6 +155,71 @@ export function publicCatalog({ providers, skills, warnings = [] }) {
     })),
   };
 }
+// A local route lives on the employee and on its job snapshots. It never
+// changes the user's provider file or accepts a URL, credentials or headers.
+export function resolveProvider(catalog, id) {
+  if (typeof id !== "string") return;
+  const saved = catalog.providers.get(id);
+  if (saved) return saved;
+  if (!/^local-[1-9][0-9]{0,4}$/.test(id)) return;
+  const port = Number(id.slice(6));
+  if (port > 65535) return;
+  return {
+    id,
+    label: "Local :" + port + " / chat",
+    wire: "chat",
+    url: "http://127.0.0.1:" + port + "/v1",
+    overrides: {},
+    local: true,
+  };
+}
+
+export async function listLocalModels(p) {
+  if (!p?.local) throw Error();
+  const controller = new AbortController();
+  const deadline = AbortSignal.timeout(5000);
+  try {
+    const response = await fetch(p.url + "/models", {
+      signal: AbortSignal.any([controller.signal, deadline]),
+      redirect: "manual",
+    });
+    if (!response.ok) return { error: "http", status: response.status };
+    const chunks = [];
+    let total = 0;
+    for await (const chunk of response.body) {
+      total += chunk.length;
+      if (total > 512 * 1024) return { error: "size" };
+      chunks.push(chunk);
+    }
+    const { data } = JSON.parse(Buffer.concat(chunks).toString("utf8")) ?? {};
+    if (!Array.isArray(data)) return { error: "format" };
+    const ids = new Set();
+    for (const item of data) {
+      const id = item?.id;
+      if (
+        typeof id === "string" &&
+        id &&
+        id.length <= 160 &&
+        id === id.trim() &&
+        !id.startsWith("-") &&
+        !/[\x00-\x1f\x7f]/.test(id)
+      )
+        ids.add(id);
+    }
+    return { models: [...ids].slice(0, 200), truncated: ids.size > 200 };
+  } catch (error) {
+    return {
+      error: deadline.aborted
+        ? "timeout"
+        : error instanceof SyntaxError
+          ? "format"
+          : "offline",
+    };
+  } finally {
+    controller.abort();
+  }
+}
+
 export function validateAgent(a, catalog, prior) {
   const str = (v, max) => {
     if (typeof v !== "string" || v.length > max) throw Error();
@@ -164,7 +229,7 @@ export function validateAgent(a, catalog, prior) {
     role = str(a.role, 36) || name,
     model = str(a.model, 160),
     instructions = str(a.instructions, 2000);
-  const p = catalog.providers.get(a.provider);
+  const p = resolveProvider(catalog, a.provider);
   if (
     !name ||
     !p ||
@@ -193,7 +258,7 @@ export function validateAgent(a, catalog, prior) {
   };
 }
 export function prepare(agent, catalog) {
-  const p = catalog.providers.get(agent.provider);
+  const p = resolveProvider(catalog, agent.provider);
   if (!p) throw Error("员工模型通道已不可用，请修改配置");
   const instructions = agent.skills
     .map((id) => {

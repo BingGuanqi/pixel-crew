@@ -195,7 +195,21 @@ function showDept(d) {
 }
 
 const findAgent = (id) => staff().find((a) => a.id === id);
-const channel = (id) => catalog.providers.find((p) => p.id === id);
+function localPort(id) {
+  if (
+    typeof id === "string" &&
+    /^local-[1-9][0-9]{0,4}$/.test(id) &&
+    +id.slice(6) <= 65535
+  )
+    return id.slice(6);
+  return "";
+}
+function channel(id) {
+  const port = localPort(id);
+  return port
+    ? { id, label: "Local :" + port + " / chat", wire: "chat", models: [] }
+    : catalog.providers.find((p) => p.id === id);
+}
 const running = (a) =>
   list.find(
     (j) =>
@@ -244,7 +258,9 @@ const plansFor = (a) =>
 const coverage = (a) =>
   data.items.filter((r) => (ownerOf(r) || suggested(r)) === a);
 const activeChecks = () =>
-  catalog.providers.map((p) => state.checks?.[p.id]).filter(Boolean);
+  Object.keys(state.checks || {})
+    .filter((id) => channel(id))
+    .map((id) => state.checks[id]);
 function modelCheck(id, model) {
   const c = state.checks?.[id];
   return (
@@ -268,7 +284,7 @@ function retryNote(retry) {
       : "（最近 HTTP " + retry.status + "）")
   );
 }
-function checkHint(check) {
+function checkHint(check, provider) {
   const http =
     check.retry?.status || Number(check.info?.match(/^HTTP (\d{3})$/)?.[1]);
   if (http >= 500)
@@ -279,6 +295,21 @@ function checkHint(check) {
     return english
       ? "Check your rate limit and quota before retrying."
       : "请核对请求频率和可用额度后再试。";
+  if (localPort(provider)) {
+    if (http === 401 || http === 403)
+      return english
+        ? "For a service that requires a key, use providers.json with keyEnv."
+        : "需要密钥的服务请通过 providers.json 配置 keyEnv。";
+    if (
+      ["返回值不符", "模型未返回所需结构", "响应并非 JSON"].includes(check.info)
+    )
+      return english
+        ? "Choose a model that follows JSON instructions and returns the exact code."
+        : "请选能按要求返回 JSON 和完整校验码的模型。";
+    return english
+      ? "Check the port, model ID and support for POST /v1/chat/completions."
+      : "请检查端口、模型 ID 和 POST /v1/chat/completions 支持情况。";
+  }
   if (http === 401 || http === 403)
     return english
       ? "Check sign-in and model permissions in the environment running Pixel Crew."
@@ -2543,6 +2574,47 @@ function relevantSkills(scope, role) {
   );
   return chosen;
 }
+function localPanel() {
+  return `<div id="localPanel" hidden>
+    <div class="localControls"><label>${english ? "Local port" : "本机端口"}
+      <input name="port" inputmode="numeric" pattern="[1-9][0-9]{0,4}" placeholder="11434" autocomplete="off" disabled>
+    </label><button type="button" class="secondary" id="loadModels">${english ? "List models" : "读取模型列表"}</button></div>
+    <small>${english ? "Use a trusted, keyless Chat Completions service at" : "请使用可信、免密钥的 Chat Completions 服务"} <code id="localBase"></code></small>
+    <small id="localResult" role="status"></small>
+    <select id="localChoice" aria-label="${english ? "Choose a local model" : "选择本机模型"}" hidden></select>
+  </div>`;
+}
+
+function listMessage(result, route) {
+  const manual = english ? " Enter the model ID manually." : " 可手填模型 ID。";
+  if (result.error === "offline")
+    return english
+      ? "Check the port and start your local server."
+      : "请检查端口并启动本机模型服务。";
+  if (result.error === "timeout")
+    return english
+      ? "No response in 5 seconds. Check the server."
+      : "5 秒内未返回，请检查服务。";
+  if (result.error === "http" && [401, 403].includes(result.status))
+    return (
+      "HTTP " +
+      result.status +
+      " · " +
+      checkHint({ info: "HTTP " + result.status }, route)
+    );
+  if (result.error === "http")
+    return "GET /v1/models · HTTP " + result.status + manual;
+  if (result.error === "size")
+    return (english ? "List exceeds 512 KiB." : "列表超过 512 KiB。") + manual;
+  if (!result.models?.length)
+    return (
+      (english ? "No usable model IDs." : "未读取到可用的模型 ID。") + manual
+    );
+  if (result.truncated)
+    return english ? "Showing the first 200 models." : "仅显示前 200 个模型。";
+  return english ? "Choose a model, then test it." : "选择模型后，请单独实测。";
+}
+
 function edit(a, unit, copy) {
   let portrait = a?.avatar ?? staff().length % 8;
   let selected = new Set((a || copy)?.skills || []);
@@ -2608,9 +2680,16 @@ function edit(a, unit, copy) {
           option(p.id, p.label, p.id === ((a || copy)?.provider || "codex")),
         )
         .join("") +
+      option(
+        "local",
+        english ? "Local chat" : "本机模型 · Chat",
+        !!localPort((a || copy)?.provider),
+      ) +
       "</select></label><label>" +
       tr("模型 ID") +
-      '<input name="model" list="models" maxlength="160" autocomplete="off"><datalist id="models"></datalist></label></div><div class="probeBox"><div class="status"><b id="routeState" role="status"></b><button type="button" id="probe" class="secondary">' +
+      '<input name="model" list="models" maxlength="160" autocomplete="off"><datalist id="models"></datalist></label></div>' +
+      localPanel() +
+      '<div class="probeBox"><div class="status"><b id="routeState" role="status"></b><button type="button" id="probe" class="secondary">' +
       tr("实测此模型") +
       '</button></div><small id="routeHint"></small></div><h4>' +
       tr("只读工具 · 派单时运行") +
@@ -2650,27 +2729,107 @@ function edit(a, unit, copy) {
     fields = form.elements;
   const status = form.querySelector("#routeState"),
     test = form.querySelector("#probe");
+  const local = form.querySelector("#localPanel"),
+    port = fields.port,
+    load = form.querySelector("#loadModels"),
+    choices = form.querySelector("#localChoice"),
+    result = form.querySelector("#localResult");
+  port.value = localPort((a || copy)?.provider);
+  let lookup = 0;
+  function routeId() {
+    if (fields.provider.value !== "local") return fields.provider.value;
+    const id = "local-" + port.value;
+    return localPort(id) ? id : "";
+  }
+  function resetList() {
+    lookup++;
+    choices.hidden = true;
+    choices.replaceChildren();
+    result.textContent = "";
+    load.disabled = false;
+    port.setCustomValidity(
+      !port.disabled && !routeId()
+        ? english
+          ? "Enter a port from 1 to 65535."
+          : "请输入 1 至 65535 的端口号。"
+        : "",
+    );
+    local.querySelector("#localBase").textContent =
+      "http://127.0.0.1:" + (localPort(routeId()) || "…") + "/v1";
+  }
+  port.oninput = () => {
+    resetList();
+    routeState();
+  };
+  port.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      load.click();
+    }
+  };
+  choices.onchange = () => {
+    if (!choices.value) return;
+    fields.model.value = choices.value;
+    routeState();
+  };
+  load.onclick = async () => {
+    if (!port.reportValidity() || !routeId()) return;
+    resetList();
+    const current = lookup;
+    load.disabled = true;
+    result.textContent = english
+      ? "Reading /v1/models…"
+      : "正在读取 /v1/models…";
+    let response;
+    try {
+      const r = await fetch("/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "localModels", provider: routeId() }),
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!r.ok) throw Error();
+      response = await r.json();
+    } catch {
+      response = { error: "offline" };
+    }
+    if (!form.isConnected || lookup !== current) return;
+    load.disabled = false;
+    result.textContent = listMessage(response, routeId());
+    if (!response.models?.length) return;
+    choices.add(new Option(english ? "Choose a model…" : "选择本机模型…", ""));
+    for (const id of response.models) choices.add(new Option(id, id));
+    choices.hidden = false;
+    if (response.models.includes(fields.model.value))
+      choices.value = fields.model.value;
+  };
   function routeState() {
-    const id = fields.provider.value,
+    const id = routeId(),
       model = fields.model.value.trim();
     const result = modelCheck(id, model);
     status.textContent =
       checkLabel(id, model) +
       (result &&
       !result.ok &&
-      (result.retry?.status || result.info?.startsWith("HTTP "))
-        ? " · " + checkHint(result)
+      (localPort(id) ||
+        result.retry?.status ||
+        result.info?.startsWith("HTTP "))
+        ? " · " + checkHint(result, id)
         : "");
     status.className = result ? (result.ok ? "ok" : "no") : "";
     test.disabled = !id || (!model && fields.model.required);
   }
-  fields.model.oninput = routeState;
+  fields.model.oninput = () => {
+    choices.value = fields.model.value;
+    routeState();
+  };
   test.onclick = async () => {
-    const provider = fields.provider.value,
+    const provider = routeId(),
       model = fields.model.value.trim();
     if (!provider || test.disabled || !fields.model.reportValidity()) return;
     test.disabled = true;
     fields.provider.disabled = fields.model.disabled = true;
+    local.inert = true;
     status.textContent = tr("请求模型中 · 最长 75 秒");
     status.className = "";
     try {
@@ -2686,11 +2845,22 @@ function edit(a, unit, copy) {
       status.textContent = tr("未收到验证结果，请检查本地服务");
     } finally {
       fields.provider.disabled = fields.model.disabled = false;
+      local.inert = false;
       test.disabled = false;
     }
   };
+  let lastProvider;
+  const modelDrafts = new Map();
   function models(init) {
-    const p = channel(fields.provider.value);
+    if (lastProvider) modelDrafts.set(lastProvider, fields.model.value);
+    lastProvider = fields.provider.value;
+    const isLocal = fields.provider.value === "local";
+    local.hidden = port.disabled = !isLocal;
+    port.required = isLocal;
+    resetList();
+    const p = isLocal
+      ? { wire: "chat", models: [] }
+      : channel(fields.provider.value);
     if (!p) return;
     const cli = ["codex", "claude"].includes(p.wire);
     fields.model.required = !cli;
@@ -2698,14 +2868,19 @@ function edit(a, unit, copy) {
       ? tr("默认模型 / 可自填")
       : tr("选择或填写模型 ID");
     fields.model.value =
-      init && (a || copy) ? (a || copy).model : cli ? "" : p.models[0] || "";
+      init && (a || copy)
+        ? (a || copy).model
+        : (modelDrafts.get(lastProvider) ?? (cli ? "" : p.models[0] || ""));
     $("#models").innerHTML = p.models.map((m) => option(m, m)).join("");
-    $("#routeHint").textContent =
-      p.models.length +
-      " " +
-      tr(
-        "个已发现模型，可输入其他 ID。实测只发随机码，不带工单和技能，可能产生费用。",
-      );
+    $("#routeHint").textContent = isLocal
+      ? english
+        ? "Tests send a random code only. Saving assigns this port and model to this employee."
+        : "实测只发送随机码。保存后，此端口和模型将分配给这名员工。"
+      : p.models.length +
+        " " +
+        tr(
+          "个已发现模型，可输入其他 ID。实测只发随机码，不带工单和技能，可能产生费用。",
+        );
     routeState();
   }
   models(true);
@@ -2827,7 +3002,7 @@ function edit(a, unit, copy) {
       autoName: !fields.nickname.value.trim(),
       avatar: portrait,
       instructions: fields.instructions.value,
-      provider: fields.provider.value,
+      provider: routeId(),
       model: fields.model.value,
       skills: [...selected],
       tools: Array.from(
@@ -3036,7 +3211,7 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
       button.disabled = !available || !!testing;
       const hint = card.querySelector(".routeHint");
       hint.hidden = !available || pending || !check || check.ok || !!error;
-      if (!hint.hidden) hint.textContent = checkHint(check);
+      if (!hint.hidden) hint.textContent = checkHint(check, g.provider);
     });
   }
   async function testRoute(group, button) {

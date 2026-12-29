@@ -42,6 +42,16 @@ Use **Test model** without leaving your draft. Each test sends a random code thr
 
 We ran the prompt above through Codex CLI. The check took one request. The job took one more, with no tool receipts. The agent proposed checking cancellation history and rerunning the workflow. No rerun took place. The job remains open for human approval.
 
+## Local chat
+
+Use the [main source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) for this editor option. On v0.8.0 desktop or npx, use [providers.json](#provider-options) below.
+
+1. Start a trusted, keyless Chat Completions service on this computer. In the employee editor, choose **Local chat**. If the base URL is `http://127.0.0.1:11434/v1`, enter **11434**.
+2. Click **List models** to request `GET /v1/models` on that port. Choose a model or type its ID directly if the service has no list. Only the first 200 distinct valid IDs appear.
+3. Click **Test model**. A pass requires a matching random code from `POST /v1/chat/completions`. Save the employee and [dispatch a single-agent job](#start-with-a-single-agent).
+
+The port and model are saved with the employee. Switching providers leaves the service and your configuration file untouched. Test again if a different service starts on the same port. A local gateway can still forward prompts upstream. Check the [data flow](#data-flow) before sending work.
+
 ## Provider options
 
 - Codex CLI or Claude Code must be installed and authenticated separately. The app launches them in temporary working folders and requests structured output. Codex runs with read-only sandbox settings. Claude Code is invoked with tools disabled.
@@ -91,7 +101,8 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 先[启动办公室](../README.zh-CN.md#先跑一张真实工单)。在「员工管理」中选择一名员工，点「配置」。每位员工可以单独选模型。
 
 - **Codex CLI 或 Claude Code** 需要事先在启动办公室的环境中安装并登录。可留空模型 ID 使用默认模型。
-- **HTTP 模型** 使用[上方的 JSON 配置示例](#provider-options)。npx 和离线 ZIP 默认读取 `~/.pixel-crew/providers.json`，源码版读取仓库里的 `.data/providers.json`。通过 `--github` 启动时请使用[该仓库的独立目录](actions.md#用像素办公室查看-github-actions)。把示例的模型 ID 换成实际名称，保存后点「重新采集」。通道未出现时，[按提示检查对应条目](help.md#中文排查指南)。
+- **本机模型** 使用 main 源码版时，可以[直接填端口](#本机模型)。
+- **其他 HTTP 模型和 v0.8.0** 使用[上方的 JSON 配置示例](#provider-options)。npx 和离线 ZIP 默认读取 `~/.pixel-crew/providers.json`，源码版读取仓库里的 `.data/providers.json`。通过 `--github` 启动时请使用[该仓库的独立目录](actions.md#用像素办公室查看-github-actions)。把示例的模型 ID 换成实际名称，保存后点「重新采集」。通道未出现时，[按提示检查对应条目](help.md#中文排查指南)。
 
 `baseUrl` 填基础地址，不含最终接口路径。按服务选择 `chat`、`responses` 或 `messages`。远程服务请用 HTTPS，将 `keyEnv` 设为存放密钥的环境变量名称。密钥只在启动服务的环境中设置，不要写进仓库。修改环境变量后重启服务。
 
@@ -101,6 +112,16 @@ Use a dedicated, trusted desktop account. The local API has no authentication. D
 > 给发布负责人写两行说明。Windows 和 Ubuntu 通过，macOS 任务被取消，没有步骤记录。第一行概括已知结果，第二行说明下一步应该检查什么。不要猜测取消原因。
 
 3. 核对员工和预计调用次数，点击「确认派发」。独立办理通常调用模型一次。点员工查看交付，核对两项通过和一项取消。如果写成全部通过，或断言了没有证据的原因，点「退回修改」。若事实准确，下一步也可操作，例如查看运行注释，就可以「批准完成」。[核对原始案例](actions.md#用像素办公室查看-github-actions)
+
+### 本机模型
+
+使用 [main 源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) 启动办公室。v0.8.0 桌面包和 npx 版仍需[配置文件](#provider-options)。
+
+1. 在本机启动可信、免密钥的 Chat Completions 服务。在员工配置中选「本机模型 · Chat」。如果服务地址是 `http://127.0.0.1:11434/v1`，只填端口 **11434**。
+2. 点「读取模型列表」才会向这个端口请求 `GET /v1/models`。列表最多显示 200 个不同的有效 ID。没有列表接口时可手填模型 ID。
+3. 点「实测此模型」。只有 `POST /v1/chat/completions` 返回匹配的随机码才算通过。保存后按[单人派单流程](#第一张模型工单)试跑。
+
+端口和模型随员工保存。切换通道不会改写配置文件或关闭服务。端口换了服务后请重新实测。本机网关也可能把请求转发到外部，请在派单前核对[数据范围](#data-flow)。
 
 ### 加入自己的技能
 

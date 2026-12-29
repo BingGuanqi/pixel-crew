@@ -50,6 +50,7 @@ The team made the requested edit. The manifest alone cannot prove a successful r
 | What do you want to do? | Start here |
 | --- | --- |
 | Approve a local job | [Open the office](#quick-start) with Node.js 24. No model needed. |
+| Connect a local model | [Choose a port and test in the editor](docs/setup.md#local-chat) with the main source ZIP. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
 | Investigate a GitHub build | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew-actions.html) for public repos. [Watch the 29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) and open it in a browser. |

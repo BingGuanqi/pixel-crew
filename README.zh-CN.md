@@ -48,6 +48,7 @@
 | 想先试什么 | 从这里开始 |
 | --- | --- |
 | 在本机验收一张工单 | [启动办公室](#先跑一张真实工单) · Node.js 24，无需模型 |
+| 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型) · 使用 main 源码 ZIP |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
 | 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.8.0/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) · 浏览器本地处理，无需联网 |
