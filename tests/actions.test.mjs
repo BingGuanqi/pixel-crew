@@ -356,7 +356,7 @@ test("Run URLs preserve exact identities and never send a pasted query or fragme
   });
   for (const url of [
     "Org/Repo/actions/runs/100",
-    runURL + "/job/12",
+    runURL + "/job/0",
     runURL + "/attempts/0",
     runURL + "/attempts/9007199254740992",
     runURL + "suffix",
@@ -995,4 +995,72 @@ test("An empty cancelled attempt needs matching runner evidence before attributi
   assert(await p.isDisabled("#go"));
   assert.equal(await p.inputValue(".exportTimeline textarea"), md);
   assert.equal(urls.length, 8);
+});
+
+test("A copied job opens its original attempt and keeps the job in the office command", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "job-link-"));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const file = join(root, "actions.html");
+  execFileSync(process.execPath, ["tools/actions/build.mjs", file]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 760 },
+  });
+  p.setDefaultTimeout(6000);
+  const url = runURL + "/job/12";
+  const job = timed(12, 0, 3, { html_url: url, name: "Linux", run_attempt: 1 });
+  const urls = [];
+  let mode = "ok";
+  await p.route("https://**/*", async (r) => {
+    const path = r.request().url().split("/actions/")[1];
+    urls.push(path);
+    if (path === "jobs/12")
+      return r.fulfill({
+        json: { ...job, run_id: mode === "wrong" ? 101 : 100 },
+        headers:
+          mode === "limit"
+            ? {
+                "x-ratelimit-remaining": "0",
+                "Access-Control-Expose-Headers": "x-ratelimit-remaining",
+              }
+            : {},
+      });
+    if (path === "runs/100/attempts/1")
+      return r.fulfill({ json: { ...sampleRun, run_attempt: 1 } });
+    if (path === "runs/100/attempts/1/jobs?per_page=100")
+      return r.fulfill({ json: { jobs: [job], total_count: 1 } });
+    return r.abort();
+  });
+  await p.goto(pathToFileURL(file).href);
+  await p.fill("#repo", url + "?discard=1#step:1:2");
+  await p.click("#go");
+  await p.waitForSelector(".linkedJob");
+  assert.equal(await p.getAttribute(".linkedJob", "href"), url);
+  assert.match(await p.innerText(".linkedJob"), /Linked job · Linux · success/);
+  assert.equal(
+    await p.inputValue("#command"),
+    "npx " + release + "/pixel-crew.tgz --review " + url + " --open",
+  );
+  assert.deepEqual(urls, [
+    "jobs/12",
+    "runs/100/attempts/1",
+    "runs/100/attempts/1/jobs?per_page=100",
+  ]);
+  await p.click("#lang");
+  assert.match(await p.innerText(".linkedJob"), /链接指定的作业/);
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  mode = "wrong";
+  await p.click("#go");
+  await p.getByText(/返回记录与指定运行不一致/).waitFor();
+  assert.equal(await p.inputValue("#command"), "");
+  mode = "limit";
+  await p.click("#go");
+  await p.waitForSelector(".wait");
+  assert.deepEqual(urls.slice(3), ["jobs/12", "jobs/12"]);
+  assert.equal(await p.inputValue("#command"), "");
 });

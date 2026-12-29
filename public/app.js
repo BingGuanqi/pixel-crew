@@ -1988,7 +1988,9 @@ function openRun(link = "") {
   show(
     english ? "Inspect a GitHub run" : "核验 GitHub 构建",
     '<div id="ciAttempt"><div id="runForm"><label for="runLink">' +
-      (english ? "Public Actions run or attempt URL" : "公开运行或重跑链接") +
+      (english
+        ? "Public Actions run, attempt or job URL"
+        : "公开运行、重跑或作业链接") +
       '</label><textarea id="runLink" rows="3" spellcheck="false" autocomplete="off" placeholder="https://github.com/…/actions/runs/…"></textarea>' +
       '<div class="runButtons"><button type="button" class="primary" id="inspectAttempt">' +
       (english ? "Inspect jobs" : "查看作业") +
@@ -1998,8 +2000,8 @@ function openRun(link = "") {
       "</button></div>" +
       "<small>" +
       (english
-        ? "Only the repository and run identifiers go to GitHub. Reads up to 100 jobs on demand. No logs, polling or model calls for this link."
-        : "只向 GitHub 发送仓库名和运行编号。按需读取最多 100 项作业，不读取日志，不跟踪这条链接，不调用模型。") +
+        ? "A job link finds its original attempt. Only the repository and IDs go to GitHub. Lists up to 100 jobs. No logs, polling or model calls for this link."
+        : "作业链接会定位到原始批次。仅向 GitHub 发送仓库名和编号，最多列出 100 项作业，不读取日志，不跟踪这条链接，不调用模型。") +
       "</small>" +
       '</div><div class="runChoice" hidden><b></b><button type="button" class="secondary" id="changeRun">' +
       (english ? "Change link" : "更换链接") +
@@ -2065,7 +2067,9 @@ function wireInspection(row) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(input ? 34000 : 18000),
+        signal: AbortSignal.timeout(
+          input ? (runTarget(input.value)?.job ? 49000 : 34000) : 18000,
+        ),
       });
       result = await response.json();
       if (!response.ok && !result.error) throw Error();
@@ -2076,23 +2080,28 @@ function wireInspection(row) {
     load.disabled = false;
     if (input) {
       input.readOnly = fill.disabled = false;
-      if (result.row) input.value = result.row.url;
+      if (result.row && !runTarget(input.value)?.job)
+        input.value = result.row.url;
     }
     if (result.error) {
       status.textContent =
-        result.error === "missing"
+        result.error === "partial"
           ? english
-            ? "Run not found. Check the link, attempt and public access."
-            : "未找到运行记录，请核对链接、尝试次数和公开访问权限。"
-          : result.error === "changed"
-            ? tr("构建记录已变化，请重新选择运行记录")
-            : result.error === "limit"
-              ? english
-                ? "GitHub limited this request. Open the run or try again later."
-                : "GitHub 限制了请求。可打开原记录或稍后重试。"
-              : english
-                ? "Unable to read jobs. Open the run or try again."
-                : "作业读取失败，请打开原记录或重试。";
+            ? "Linked job outside the first 100. Open the job on GitHub."
+            : "前 100 项未包含指定作业，请在 GitHub 查看。"
+          : result.error === "missing"
+            ? english
+              ? "Run or job not found. Check the link, attempt and public access."
+              : "未找到运行或作业，请核对链接、尝试次数和公开访问权限。"
+            : result.error === "changed"
+              ? tr("构建记录已变化，请重新选择运行记录")
+              : result.error === "limit"
+                ? english
+                  ? "GitHub limited this request. Open the run or try again later."
+                  : "GitHub 限制了请求。可打开原记录或稍后重试。"
+                : english
+                  ? "Unable to read jobs. Open the run or try again."
+                  : "作业读取失败，请打开原记录或重试。";
       if (result.retryAt > Date.now())
         status.textContent +=
           " " + tr("最早重试时间") + " " + date(result.retryAt);
@@ -2150,6 +2159,8 @@ function wireInspection(row) {
               ? "good"
               : "other";
           const notes = stepNotes(job, english);
+          if (job.url === result.linkedJob)
+            notes.unshift(english ? "Linked job" : "链接指定的作业");
           return (
             '<a target="_blank" rel="noreferrer noopener" href="' +
             value(job.url) +

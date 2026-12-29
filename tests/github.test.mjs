@@ -1109,7 +1109,7 @@ test("A public link pins the resolved attempt and shares limits with the inbox",
     null,
     {},
     "org/repo",
-    direct + "/job/1",
+    direct + "/job/0",
     direct + "/attempts/0",
   ])
     assert.equal((await feed.lookup(input)).error, "invalid");
@@ -1159,6 +1159,8 @@ test(
     const api =
       "https://api.github.com/repos/" +
       link.slice("https://github.com/".length).toLowerCase();
+    const jobLink = "https://github.com/Org/Repo/actions/runs/2/job/11";
+    const jobAPI = "https://api.github.com/repos/org/repo/actions/jobs/11";
     const item = run(2, { repository: { full_name: "org/repo" } });
     writeFileSync(
       pre,
@@ -1167,6 +1169,11 @@ test(
         "globalThis.fetch=async url=>{appendFileSync(" +
           JSON.stringify(file) +
           ',url+"\\n");',
+        "if(url===" +
+          JSON.stringify(jobAPI) +
+          ")return Response.json(" +
+          JSON.stringify({ ...check, html_url: jobLink }) +
+          ");",
         "if(url===" +
           JSON.stringify(api) +
           ")return Response.json(" +
@@ -1249,11 +1256,15 @@ test(
     await p.click("[data-a=openRun]");
     await p.click("#fillRun");
     assert.match(await p.inputValue("#runLink"), /\/attempts\/2$/);
-    await p.fill("#runLink", link);
+    await p.fill("#runLink", jobLink + "#step:1:7");
     await p.click("#inspectAttempt");
+    await p.waitForSelector(".runDraft");
+    assert.equal(await p.getAttribute(".runOrigin", "href"), link);
+    assert.match(await p.innerText(".ciBrief"), /Linked job/);
     await p.click(".runDraft");
     const draft = await p.inputValue("#dispatch textarea");
     assert(draft.includes(link));
+    assert(draft.includes(jobLink));
     assert.match(draft, /Step 7 · npm test/);
     assert.doesNotMatch(draft, /private|invalid.example|discard/);
     assert.equal(await p.inputValue("#picks select"), "staff-4");
@@ -1263,8 +1274,88 @@ test(
     assert.deepEqual(readFileSync(file, "utf8").trim().split("\n"), [
       api,
       api + "/jobs?per_page=100",
+      jobAPI,
       api,
       api + "/jobs?per_page=100",
     ]);
   },
 );
+
+test("A copied job pins its original attempt and the linked job leads the QA draft", async () => {
+  const root = "https://github.com/Org/Repo/actions/runs/2";
+  const job = root + "/job/11";
+  const api = "https://api.github.com/repos/org/repo/actions/";
+  const requests = [];
+  let jobs = [{ ...check, id: 10, name: "Linux" }, check];
+  const feed = githubFeed(undefined, async (url, init) => {
+    requests.push(url);
+    assert.equal(init.credentials, "omit");
+    if (url === api + "jobs/11")
+      return Response.json({ ...check, html_url: job.toLowerCase() });
+    if (url === api + "runs/2/attempts/1")
+      return Response.json(run(2, { repository: { full_name: "org/repo" } }));
+    assert.equal(url, api + "runs/2/attempts/1/jobs?per_page=100");
+    return Response.json({ total_count: 104, jobs });
+  });
+  const result = await feed.lookup(job + "?check_suite_focus=true#step:1:2");
+  assert.deepEqual(
+    requests,
+    ["jobs/11", "runs/2/attempts/1", "runs/2/attempts/1/jobs?per_page=100"].map(
+      (path) => api + path,
+    ),
+  );
+  assert.equal(result.row.url, root + "/attempts/1");
+  assert.equal(result.linkedJob, job);
+  assert.equal(result.jobs[0].url, job);
+  assert.equal(result.jobs[1].name, "Linux");
+  const draft = reviewGoal(result.row, result, true);
+  assert(draft.includes("Focus on the linked job · " + job));
+  assert(
+    !/step:1:2|check_suite_focus|invalid.example|private runner/.test(draft),
+  );
+  jobs = [jobs[0]];
+  const partial = await feed.lookup(job);
+  assert.equal(partial.error, "partial");
+  assert(!partial.jobs);
+});
+
+test("A job outside the run or repository and an exhausted quota cannot select the latest attempt", async () => {
+  const url = "https://github.com/Org/Repo/actions/runs/2/job/11";
+  let requests = 0;
+  for (const override of [
+    { id: 12 },
+    { run_id: 3 },
+    { run_attempt: 0 },
+    { run_attempt: "1" },
+    { html_url: url.replace("Repo", "Other") },
+    { html_url: url.replace("job/11", "job/12") },
+    { html_url: null },
+  ]) {
+    const feed = githubFeed(undefined, async (endpoint) => {
+      requests++;
+      assert(endpoint.endsWith("/actions/jobs/11"));
+      return Response.json({ ...check, html_url: url, ...override });
+    });
+    await assert.rejects(feed.lookup(url), /Job identity/);
+  }
+  assert.equal(requests, 7);
+  const limited = githubFeed(
+    "org/repo",
+    async () => {
+      requests++;
+      return Response.json(
+        { ...check, html_url: url },
+        {
+          headers: { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "99" },
+        },
+      );
+    },
+    () => 1000,
+  );
+  assert.deepEqual(await limited.lookup(url), {
+    error: "limit",
+    retryAt: 99000,
+  });
+  await assert.rejects(limited(), { reason: "limit" });
+  assert.equal(requests, 8);
+});

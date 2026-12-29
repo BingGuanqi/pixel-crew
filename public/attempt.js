@@ -85,6 +85,11 @@ export function reviewGoal(row, result, english) {
       " · " +
       new Date(result.checked).toISOString(),
   ];
+  if (result.linkedJob)
+    lines.push(
+      (english ? "Focus on the linked job · " : "重点核对链接指定的作业 · ") +
+        result.linkedJob,
+    );
   lines.push(...timingNotes(result, english));
   const gap = result.timing?.longestGap;
   if (gap)

@@ -21,7 +21,7 @@ function usage(error) {
   --data     Store settings and jobs here (default: ~/.pixel-crew)
   --port     Listen on 127.0.0.1 (default: 4321)
   --github   Read public Actions runs in a separate office (default port 4322)
-  --review   Prefill a public GitHub Actions run or attempt URL for inspection
+  --review   Prefill a public GitHub Actions run, attempt or job URL for inspection
   --open     Open the local URL after startup (PIXEL_CREW_NO_OPEN=1 disables it)
   --version  Print the installed Pixel Crew version without starting the server
   --help     Show this help without starting the server
@@ -117,7 +117,7 @@ let fragment = "";
 if (options.review !== undefined) {
   const target = runTarget(options.review);
   if (!target?.run)
-    usage("Expected a public GitHub Actions run or attempt URL.");
+    usage("Expected a public GitHub Actions run, attempt or job URL.");
   fragment = "#review=" + target.path;
 }
 await import("./server.mjs");

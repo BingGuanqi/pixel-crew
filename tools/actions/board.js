@@ -126,14 +126,14 @@ function paint() {
   $("example").disabled = busy || waiting();
   $("example").textContent = tr("Inspect a real run", "查看一次真实构建");
   $("repo").placeholder = tr(
-    "owner/repo or Actions run URL",
-    "owner/repo 或运行链接",
+    "owner/repo, run or job URL",
+    "owner/repo、运行或作业链接",
   );
   $("repo").setAttribute(
     "aria-label",
     tr(
-      "Public GitHub repository, run or attempt URL",
-      "公开 GitHub 仓库、运行或重跑链接",
+      "Public GitHub repository, run, attempt or job URL",
+      "公开 GitHub 仓库、运行、重跑或作业链接",
     ),
   );
   $("go").textContent = busy ? tr("Checking…", "查询中…") : tr("Check", "查询");
@@ -143,8 +143,8 @@ function paint() {
   $("repo").readOnly = busy;
   $("branch").disabled = busy;
   $("privacy").textContent = tr(
-    "Public only. A run link reads the run and its jobs. Only the repo and requested IDs go to GitHub’s API. No sign-in or polling.",
-    "仅限公开仓库。运行链接会查询该次运行和任务明细。只向 GitHub API 发送仓库名和所查编号，不带登录凭据，不在后台刷新。",
+    "Public only. Job links open the original attempt. Only the repo and requested IDs go to GitHub’s API. No sign-in or polling.",
+    "仅限公开仓库。作业链接会定位到原始批次。只向 GitHub API 发送仓库名和所查编号，不带登录凭据，不在后台刷新。",
   );
   $("more").textContent = tr(
     "Run the full Pixel Crew office ↗",
@@ -156,14 +156,16 @@ function paint() {
   );
   $("office").hidden = !data;
   if (!data) $("office").open = false;
-  const pinned = direct
-    ? "https://github.com/" +
-      data.repo +
-      "/actions/runs/" +
-      data.rows[0].id +
-      "/attempts/" +
-      data.rows[0].run_attempt
-    : "";
+  const pinned = data?.target.job
+    ? "https://github.com/" + data.target.path
+    : direct
+      ? "https://github.com/" +
+        data.repo +
+        "/actions/runs/" +
+        data.rows[0].id +
+        "/attempts/" +
+        data.rows[0].run_attempt
+      : "";
   $("officeTitle").textContent = direct
     ? tr("Review this attempt in Pixel Crew", "把这次运行交给本地办公室")
     : tr("Assign this repository to the QA lead", "交给本地办公室的质量主管");
@@ -235,8 +237,8 @@ function paint() {
 
   const errors = {
     input: tr(
-      "Enter owner/repo or a public github.com repository, run or attempt URL.",
-      "请输入 owner/repo 或 GitHub 公开仓库、运行或重跑链接。",
+      "Enter owner/repo or a public github.com repository, run, attempt or job URL.",
+      "请输入 owner/repo 或 GitHub 公开仓库、运行、重跑或作业链接。",
     ),
     mismatch: tr(
       "The response did not match this run. Open the original on GitHub.",
@@ -460,6 +462,29 @@ function addDetails(run) {
       );
     if (!result?.jobs) return;
     const jobs = result.jobs;
+    if (view.target.job) {
+      const selectedJob = jobs.find((j) => j.id === view.target.job);
+      if (selectedJob) {
+        const focus = jobLink(view.repo, run, selectedJob, "line linkedJob");
+        focus.prepend(tr("Linked job · ", "链接指定的作业 · "));
+        const label = selectedJob.conclusion || selectedJob.status;
+        focus.append(
+          " · ",
+          zh && Object.hasOwn(labelsCN, label) ? labelsCN[label] : label,
+        );
+        box.append(focus);
+      } else
+        box.append(
+          make(
+            "strong",
+            "line",
+            tr(
+              "Linked job missing from this list. Check the original job on GitHub.",
+              "列表中未找到指定作业，请打开 GitHub 原始作业核对。",
+            ),
+          ),
+        );
+    }
     const passed = jobs.filter((j) => j.conclusion === "success");
     const failed = jobs.filter((j) => indexOfRun(j) === 1);
     const cancelled = jobs.filter((j) => j.conclusion === "cancelled");
@@ -617,20 +642,42 @@ async function check() {
   busy = true;
   paint();
   try {
-    const res = await request(path + (target.run ? "" : "?per_page=50"));
-    if (!res.ok) {
-      if (res.status === 404) clear();
-      problem = hold(res)
-        ? "limit"
-        : [403, 404].includes(res.status)
-          ? target.run
-            ? "absent"
-            : "missing"
-          : "network";
-      return;
+    async function metadata(endpoint) {
+      const res = await request(endpoint);
+      if (!res.ok) {
+        if (res.status === 404) clear();
+        problem = hold(res)
+          ? "limit"
+          : [403, 404].includes(res.status)
+            ? target.run
+              ? "absent"
+              : "missing"
+            : "network";
+        return;
+      }
+      return { item: await res.json() };
     }
-    const body = await res.json();
-    if (target.run && !matchesRun(target, body)) {
+    let attempt = target;
+    if (target.job) {
+      const job = await metadata(repo + "/actions/jobs/" + target.job);
+      if (!job) return;
+      attempt = jobAttempt(target, job.item);
+      if (!attempt) {
+        clear();
+        problem = "mismatch";
+        return;
+      }
+      if (waiting()) {
+        problem = "limit";
+        return;
+      }
+    }
+    const result = await metadata(
+      attempt.path + (target.run ? "" : "?per_page=50"),
+    );
+    if (!result) return;
+    const body = result.item;
+    if (target.run && !matchesRun(attempt, body)) {
       clear();
       problem = "mismatch";
       return;
