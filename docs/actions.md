@@ -62,7 +62,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
 
 Review all changed `package.json` files in a monorepo with one step. See which scripts or dependencies a PR would change, even when their names stay the same. Pixel Crew writes a job summary on GitHub. No local office, model, project install or PR comment is needed.
 
-**[Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · [Source diff](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · The dependency `lucide-static` went from `^1.96.0` to `1.96.0`. The version and file list of Pixel Crew also changed. Only one declaration counts.
+**[Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · [Source diff](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · The dependency `lucide-static` went from `^1.96.0` to `1.96.0`. The version and file list of Pixel Crew also changed. Only one declaration counts.
 
 | Section | Added | Changed | Removed |
 | --- | ---: | ---: | ---: |
@@ -93,14 +93,14 @@ jobs:
           manifest: '**/package.json'
 ```
 
-[Four-file test](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tests/manifest-action.test.mjs#L172-L208) · [CI run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52503962320). The test moves one package, changes one dependency in another, and adds a development dependency at the root. With paths enabled, the four rows below account for two additions, one change and one removal.
+[Four-file test](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tests/manifest-action.test.mjs#L172-L208) · [CI run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52503962320). The test moves one package, changes one dependency in another, and adds a development dependency at the root. Each row shows the folder containing a changed `package.json`. The root is `.`. The last three columns count additions, changes and removals.
 
-| File | + | ~ | − |
+| Folder | + | ~ | − |
 | --- | ---: | ---: | ---: |
-| `apps/My App/package.json` | 0 | 1 | 0 |
-| `lib/new/package.json` | 1 | 0 | 0 |
-| `lib/old/package.json` | 0 | 0 | 1 |
-| `package.json` | 1 | 0 | 0 |
+| `apps/My App` | 0 | 1 | 0 |
+| `lib/new` | 1 | 0 | 0 |
+| `lib/old` | 0 | 0 | 1 |
+| `.` | 1 | 0 | 0 |
 
 **Read the two counts.** `steps.review.outputs.manifests` counts changed files. `steps.review.outputs.total` counts declaration changes (`added` + `changed` + `removed`). If only a version number changed, expect one file and zero declarations. A move between paths counts as a deletion and an addition. Lockfiles and installed versions are outside this check.
 
@@ -245,7 +245,7 @@ Windows 最先开始，Ubuntu 和 macOS 分别在第 16 秒和第 24 秒加入�
 
 一个 PR 同时改了多个子项目？用一个步骤检查所有改动的 `package.json`，在 GitHub 运行摘要里按文件看脚本和依赖的变化。整个过程无需运行本地办公室、调用模型或安装项目依赖，也不会自动评论。
 
-**[真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52486499735) · [原始差异](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · `lucide-static` 的名称没变，版本从 `^1.96.0` 改成了 `1.96.0`。Pixel Crew 自身的版本号和打包文件列表也有变化，但只有这一项属于对比范围。
+**[真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · [原始差异](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)** · `lucide-static` 的名称没变，版本从 `^1.96.0` 改成了 `1.96.0`。Pixel Crew 自身的版本号和打包文件列表也有变化，但只有这一项属于对比范围。
 
 | 分组 | 新增 | 修改 | 删除 |
 | --- | ---: | ---: | ---: |
@@ -276,14 +276,14 @@ jobs:
           manifest: '**/package.json'
 ```
 
-[四份清单的测试](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tests/manifest-action.test.mjs#L172-L208) · [CI 运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52503962320)。测试中移动了一个包，修改了另一个包的依赖，又在根目录增加了一项开发依赖。启用路径显示后，可以按文件核对这两项新增、一项修改和一项移除。
+[四份清单的测试](https://github.com/BingGuanqi/pixel-crew/blob/0473d202ce6457b1ee8a69472f29d1134056b83f/tests/manifest-action.test.mjs#L172-L208) · [CI 运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52503962320)。测试中移动了一个包，修改了另一个包的依赖，又在根目录增加了一项开发依赖。每行列出变动的 `package.json` 所在目录，`.` 表示根目录。后三列依次为新增、修改、移除。
 
-| 文件 | + | ~ | − |
+| 目录 | + | ~ | − |
 | --- | ---: | ---: | ---: |
-| `apps/My App/package.json` | 0 | 1 | 0 |
-| `lib/new/package.json` | 1 | 0 | 0 |
-| `lib/old/package.json` | 0 | 0 | 1 |
-| `package.json` | 1 | 0 | 0 |
+| `apps/My App` | 0 | 1 | 0 |
+| `lib/new` | 1 | 0 | 0 |
+| `lib/old` | 0 | 0 | 1 |
+| `.` | 1 | 0 | 0 |
 
 **先看两个数字。** `steps.review.outputs.manifests` 统计变动的清单数，`steps.review.outputs.total` 统计声明变化数（`added`、`changed`、`removed` 之和）。只改一个包的版本号时，前者为 1，后者为 0。文件移动按原路径删除和新路径新增计算。锁文件和实际安装版本不在对比范围内。
 
