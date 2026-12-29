@@ -2080,10 +2080,24 @@ function historyPanel(job, chain) {
         : btn("job" + encodeURIComponent(item.id), text);
     })
     .join("");
+  const stamp = (value) => {
+    if (!Number.isFinite(value) || !Number.isFinite(new Date(value).getTime()))
+      return "";
+    return (
+      ' · <time datetime="' +
+      new Date(value).toISOString() +
+      '">' +
+      date(value) +
+      "</time>"
+    );
+  };
   const requests = chain
     .slice(1)
-    .map(
-      (item, i) =>
+    .map((item, i) => {
+      const decision = chain[i].events.find(
+        (e) => e.i === 5 && e.msg === "退回修改：" + item.feedback,
+      );
+      return (
         "<li><b>V" +
         (i + 1) +
         " → V" +
@@ -2092,9 +2106,26 @@ function historyPanel(job, chain) {
         esc(
           item.feedback || (english ? "No request recorded" : "未记录修改要求"),
         ) +
-        "</span></li>",
-    )
+        "</span>" +
+        (decision
+          ? "<small>" +
+            (english ? "Manager requested changes" : "总经理退回") +
+            stamp(decision.time) +
+            "</small>"
+          : "") +
+        "</li>"
+      );
+    })
     .join("");
+  const latest = chain.at(-1);
+  const approval =
+    latest.status === "complete" && latest.acceptedAt
+      ? '<div class="approvalRecord">V' +
+        chain.length +
+        (english ? " · Approved by manager" : " · 总经理已验收") +
+        stamp(latest.acceptedAt) +
+        "</div>"
+      : "";
   return (
     '<section class="revisionHistory"><strong>' +
     (english ? "Revision history" : "交付记录") +
@@ -2106,7 +2137,9 @@ function historyPanel(job, chain) {
     (chain.length - 1) +
     "</summary><ol>" +
     requests +
-    "</ol></details></section>"
+    "</ol>" +
+    approval +
+    "</details></section>"
   );
 }
 let compareFirst = false;

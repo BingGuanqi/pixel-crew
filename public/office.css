@@ -2110,6 +2110,21 @@ html:lang(en) .slot > div:first-child b {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.revisionHistory small,
+.approvalRecord {
+  flex-basis: 100%;
+  color: #595b76;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.approvalRecord {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #116451;
+  background: #def6ee;
+  font-weight: 600;
+}
 .revisionBase {
   display: flex;
   flex-wrap: wrap;

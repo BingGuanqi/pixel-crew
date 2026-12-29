@@ -169,26 +169,29 @@ test(
       join(dir, "plans.json"),
       JSON.stringify([{ id: "ci", title: "Build", time: 1000, status: "ok" }]),
     );
-    const child = spawn(process.execPath, ["server.mjs"], {
-      env: {
-        HOME: dir,
-        PATH: process.env.PATH,
-        CREW_CLI: process.execPath,
-        NODE_OPTIONS: "--import=" + pathToFileURL(cli).href,
-        USERPROFILE: dir,
-        CREW_DATA: dir,
-        PORT: String(port),
-      },
-      stdio: ["ignore", "pipe", "inherit"],
-    });
-    stopService = async () => {
-      if (child.exitCode === null && !child.signalCode) {
-        const done = once(child, "exit");
-        child.kill();
-        await done;
-      }
+    const startService = async () => {
+      const child = spawn(process.execPath, ["server.mjs"], {
+        env: {
+          HOME: dir,
+          PATH: process.env.PATH,
+          CREW_CLI: process.execPath,
+          NODE_OPTIONS: "--import=" + pathToFileURL(cli).href,
+          USERPROFILE: dir,
+          CREW_DATA: dir,
+          PORT: String(port),
+        },
+        stdio: ["ignore", "pipe", "inherit"],
+      });
+      stopService = async () => {
+        if (child.exitCode === null && !child.signalCode) {
+          const done = once(child, "exit");
+          child.kill();
+          await done;
+        }
+      };
+      await once(child.stdout, "data");
     };
-    await once(child.stdout, "data");
+    await startService();
     const api = async (body) => {
       const r = await fetch(
         url + "/api",
@@ -671,6 +674,57 @@ test(
     assert.equal(stored.find((j) => j.id === revised.id).status, "returned");
     assert.equal(stored.at(-1).status, "complete");
     assert.deepEqual(stored.at(-1).calls, final.calls);
+
+    // Approval must not overwrite either request or create a second decision
+    // when the same delivery is opened again after a service restart.
+    const rounds = stored.slice(-3);
+    const decisions = rounds.flatMap((j) =>
+      j.events.filter(
+        (e) =>
+          e.i === 5 &&
+          (e.msg.startsWith("退回修改：") || e.msg === "总经理已验收"),
+      ),
+    );
+    assert.deepEqual(
+      decisions.map((e) => e.msg),
+      [
+        "退回修改：Add evidence",
+        "退回修改：Final wording <em>only</em>",
+        "总经理已验收",
+      ],
+    );
+    assert.ok(decisions.every((e) => Number.isFinite(e.time)));
+    assert.ok(decisions[0].time <= decisions[1].time);
+    assert.ok(decisions[1].time <= rounds[2].acceptedAt);
+    assert.ok(rounds[2].acceptedAt <= decisions[2].time);
+    await p.goto("about:blank");
+    await stopService();
+    await startService();
+    await p.goto(url + "/#job=" + final.id);
+    await p.waitForSelector(".revisionHistory");
+    assert.deepEqual((await api()).jobs.slice(-3), rounds);
+    await history.locator("summary").click();
+    assert.deepEqual(await history.locator("li span").allTextContents(), [
+      "Add evidence",
+      "Final wording <em>only</em>",
+    ]);
+    assert.equal(await p.locator("[data-a=accept]").count(), 0);
+    await openVersion(submitted.id);
+    await p.locator('details[data-section="events"] summary').click();
+    assert.match(
+      await p.innerText('details[data-section="events"]'),
+      /Manager requested changes · Add evidence/,
+    );
+    await openVersion(final.id);
+    await history.locator("summary").click();
+    assert.deepEqual(
+      await history
+        .locator("time")
+        .evaluateAll((nodes) => nodes.map((node) => Date.parse(node.dateTime))),
+      [decisions[0].time, decisions[1].time, rounds[2].acceptedAt],
+    );
+    assert.equal(await history.locator(".approvalRecord").count(), 1);
+    assert.deepEqual((await api()).jobs.slice(-3), rounds);
     await click("close");
     const solo = s.staff.find((a) => a.id === "review-b");
     const failJob = async (fields) => {

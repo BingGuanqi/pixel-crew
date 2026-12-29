@@ -73,6 +73,8 @@ An employee used Codex CLI to draft a two-line onboarding note from the names `s
 2. Open **Compare deliveries** to see what disappeared between V2 and V3. Choose **Compare with first** to check the overall change, then **Compare with previous** to return.
 3. Check the full result against both requests. A version can be pending or failed. Only a delivered job awaiting your decision has an **Approve** button.
 
+**Checking an approval after a restart.** The source build on `main` shows the manager’s return times and final approval time under **Change requests**. On v0.14.0, open each version’s event log and the approved job to check those times separately. The office records a role and time. Approval has no separate comment or personal signature.
+
 Browsing and comparing stored text in v0.14.0 costs no model calls. **Request changes** starts another paid or quota-consuming round when you confirm. [See the two requests in Chinese](history-zh.png).
 
 
@@ -140,5 +142,7 @@ Browsing and comparing stored text in v0.14.0 costs no model calls. **Request ch
 1. 在任一版工单展开「交付记录 → 历次修改要求」，直接点 V3。刷新当前地址仍会在同一办公室打开 V3。
 2. 展开「退回后改了什么」，看 V2 到 V3 删了哪些话。点「与初版对比」看整体变化，再点「与上一版对比」切回。
 3. 对照两次要求核对全文。新版本也可能还在排队或执行失败，只有待验收的工单可以批准。
+
+**重启后核对审批记录**　在 `main` 源码版展开「历次修改要求」，可以一起查看总经理每次退回的时间和最终验收时间。v0.14.0 可分别查看各版执行时间线与已批准工单。办公室记录操作角色和时间，批准时没有单独的评语或个人签名。
 
 v0.14.0 在本地读取历史和对比正文，不调用模型。再次确认退回修改会启动新一轮工作，可能消耗额度或产生费用。

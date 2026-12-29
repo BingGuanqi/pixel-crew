@@ -648,7 +648,10 @@ export function displayState(s) {
       const a = job.team?.[i];
       const name = a?.original?.name ?? a?.name;
       event.label = t(msg);
-      if (msg.startsWith("无法启动 "))
+      if (i === 5 && msg.startsWith("退回修改："))
+        event.label =
+          "Manager requested changes · " + msg.slice("退回修改：".length);
+      else if (msg.startsWith("无法启动 "))
         event.label = "Could not start " + msg.slice("无法启动 ".length);
       else if (msg.includes(" 执行失败，退出码 "))
         event.label = msg
