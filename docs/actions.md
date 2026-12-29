@@ -66,7 +66,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
       actions: read
     steps:
       - id: timing
-        uses: BingGuanqi/pixel-crew/timeline@83bbf66eeecb65f1086129c097351149f88c4f3a
+        uses: BingGuanqi/pixel-crew/timeline@0dbb0775f56109aac2faf29aeaaa102f707dabd0
         with:
           links: 'true'
 ```
@@ -90,6 +90,8 @@ The example gives the action step the ID `timing`. Read the peak in a later step
 | `gap-ms` | 211000 | Time with no timed job |
 | `peak-jobs` | 2 | Most jobs active at once |
 | `peak-at-ms` | 4000 | First time that count was reached, relative to the first start |
+
+**Cancelled · no steps reported.** [This macOS job](https://github.com/BingGuanqi/pixel-crew/actions/runs/52559878457/job/162623980193) has a 901-second span. The run annotation says GitHub could not assign a hosted runner. Its timestamps still count in the totals. If you see this label, check the run annotations before investigating a slow test.
 
 A list truncated at 100 jobs leaves the last four outputs empty. With no timed jobs, only `timed` has a value. If all timed jobs took zero time, `peak-jobs` is 0 and `peak-at-ms` is empty.
 
@@ -293,7 +295,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
       actions: read
     steps:
       - id: timing
-        uses: BingGuanqi/pixel-crew/timeline@83bbf66eeecb65f1086129c097351149f88c4f3a
+        uses: BingGuanqi/pixel-crew/timeline@0dbb0775f56109aac2faf29aeaaa102f707dabd0
         with:
           links: 'true'
           language: zh
@@ -314,10 +316,12 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 | `timed` | 3 | 有效计时任务数 |
 | `window-ms` | 412000 | 首项开始到末项结束的毫秒数 |
 | `overlap-ms` | 61000 | 至少两项同时运行的毫秒数 |
-| `solo-ms` | 140000 | 只有一项运行的毫秒数 |
+| `solo-ms` | 140000 | 仅一项任务有时间记录的毫秒数 |
 | `gap-ms` | 211000 | 没有计时任务运行的毫秒数 |
 | `peak-jobs` | 2 | 同时运行的最多任务数 |
 | `peak-at-ms` | 4000 | 从首项开始到首次达到峰值的毫秒数 |
+
+**取消 · 无步骤记录。** [这项 macOS 任务](https://github.com/BingGuanqi/pixel-crew/actions/runs/52559878457/job/162623980193)的时间跨度是 901 秒。运行注释显示，GitHub 未能分配托管运行器。统计时仍计入这段时间。遇到这个标记，先看运行注释，再判断是否需要排查测试耗时。
 
 最多读取 100 项。列表被截断时，表中最后四项留空。没有计时任务时，只有 `timed` 有值。所有计时任务均为零时长时，`peak-jobs` 为 0，`peak-at-ms` 留空。
 
