@@ -1,12 +1,14 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+
+The board runs in your browser. Its optional handoff command opens Pixel Crew v0.20.0 with the selected attempt. If you already have an office running, copy the attempt URL instead.
 
 Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 ## Compare two attempts
 
-[Download Actions Board 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) and open the HTML in a browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. This uses public GitHub records. No token, Node.js or model is needed.
+[Download the board bundled with v0.20.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html) and open the HTML in a browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. This uses public GitHub records. No token, Node.js or model is needed.
 
 ![The Mac job changed from cancelled with no recorded steps to a passing 63-second retry.](attempt-pair-en.png)
 
@@ -246,13 +248,15 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+
+看板在浏览器里运行。需要交给质量主管时，可用看板生成的命令打开 v0.20.0 办公室并带上所选运行记录。办公室已启动时，直接复制这次运行的链接即可。
 
 用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
 ### 对比两次运行
 
-[下载独立看板 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html)，用浏览器打开 HTML，依次点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。数据来自 GitHub 公开记录，无需登录、安装 Node.js 或配置模型。
+[下载 v0.20.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html)，用浏览器打开 HTML，依次点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。数据来自 GitHub 公开记录，无需登录、安装 Node.js 或配置模型。
 
 ![Mac 任务第一次取消且没有步骤记录，重跑后 63 秒通过。](attempt-pair-zh.png)
 

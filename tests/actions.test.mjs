@@ -9,6 +9,23 @@ import { pathToFileURL } from "node:url";
 import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const release = `https://github.com/BingGuanqi/pixel-crew/releases/download/v${version}`;
+
+test("the office guides link to the board that launches this office version", () => {
+  for (const file of ["README.md", "README.zh-CN.md", "docs/actions.md"]) {
+    const links = [
+      ...readFileSync(file, "utf8").matchAll(
+        /\]\(([^)]+\/pixel-crew-actions\.html)\)/g,
+      ),
+    ];
+    assert.ok(links.length, file);
+    for (const [, url] of links) {
+      assert.equal(url, `${release}/pixel-crew-actions.html`, file);
+    }
+  }
+});
+
 test("Actions board queries only on demand and keeps run and attempt identities", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "actions-"));
   t.after(() => rmSync(root, { force: true, recursive: true }));
@@ -129,9 +146,9 @@ test("Actions board queries only on demand and keeps run and attempt identities"
   ]);
   assert.equal(await page.locator("a.run").count(), 4);
   await page.click("#officeTitle");
-  assert.match(
+  assert.equal(
     await page.inputValue("#command"),
-    /^npx https:\/\/github\.com\/BingGuanqi\/pixel-crew\/releases\/download\/v[0-9.]+\/pixel-crew\.tgz --github Org\/App$/,
+    `npx ${release}/pixel-crew.tgz --github Org/App`,
   );
   await page.fill("#repo", "Other/Unsubmitted");
   assert.ok((await page.inputValue("#command")).endsWith("--github Org/App"));
@@ -454,7 +471,10 @@ test("Single-run board inspects older attempts, isolates retries and exports onl
   assert.equal(await p.getAttribute("a.run", "href"), pinned);
   await p.click("#officeTitle");
   const reviewCommand = await p.inputValue("#command");
-  assert(reviewCommand.endsWith("--review " + pinned + " --open"));
+  assert.equal(
+    reviewCommand,
+    `npx ${release}/pixel-crew.tgz --review ${pinned} --open`,
+  );
   assert.doesNotMatch(reviewCommand, /ignored|private/);
   assert.equal(await p.innerText("#attemptURL"), pinned);
   await p.click("#copyCommand");

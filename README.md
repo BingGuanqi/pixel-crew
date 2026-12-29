@@ -153,7 +153,7 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Replay a delivery | [Jump to the longest call or export an animated SVG](docs/handoff.md#replay-a-handoff). No new model requests. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
 | Add a chart to CI | [Copy the job summary workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788), a 211 s gap separated the Windows finish from the Mac start. |
-| Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
+| Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html) to search changes and export matching names. No Node.js required. |
 
@@ -228,9 +228,9 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 
 ## Put the QA lead on GitHub Actions duty
 
-**Did the tests actually run?** [Open Actions Board 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/actions-board-v1.4.0/pixel-crew-actions.html) in your browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. [Check why a 901-second Mac job has no steps](docs/actions.md#compare-two-attempts).
+**Did the tests actually run?** [Download the v0.20.0 board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html) and open it in your browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. [Check why a 901-second Mac job has no steps](docs/actions.md#compare-two-attempts).
 
-**Try a real build.** [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.20.0/pixel-crew-actions.html), open it in a browser and select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
+**Time a build.** On the same board, select **Inspect a real run**. [Find the 211-second gap](docs/actions.md#time-one-run) without installing anything or signing in.
 
 **Hand off that exact attempt.** Open **Review this attempt in Pixel Crew** on the board. If your office is running, paste the link under **New job → GitHub Actions**. [Inspect the jobs and draft a review](docs/actions.md#hand-off-to-the-qa-lead) before deciding whether to call a model.
 
