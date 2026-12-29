@@ -101,6 +101,26 @@ test("Queue, employee desk and calendar agree at the due boundary", () => {
   assert.equal(deskJob([first, second], now - 1), first);
 });
 
+test("A nudge overtakes a late job at its due millisecond, exactly once", () => {
+  const late = { status: "queued", at: 100 };
+  const urgent = { status: "queued", at: 300, urgent: true };
+  const jobs = [late, urgent];
+  for (const now of [299, 300, 301]) {
+    const expected = now < 300 ? [late] : [urgent, late];
+    const future = now < 300 ? [urgent] : [];
+    const queue = orderedJobs(jobs, now);
+    const calendar = schedule([], jobs, now);
+    assert.deepEqual(queue.ready, expected);
+    assert.deepEqual(queue.scheduled, future);
+    assert.equal(deskJob(jobs, now), expected[0]);
+    assert.deepEqual(calendar.ready, expected);
+    assert.deepEqual(
+      calendar.slots.flatMap((slot) => slot.rows.map((entry) => entry.j)),
+      future,
+    );
+  }
+});
+
 test("Future priorities stay scheduled and delegation is not approval", () => {
   const job = { status: "queued", at: 300, urgent: true };
   assert.deepEqual(orderedJobs([job], 200).ready, []);
