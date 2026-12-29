@@ -2,14 +2,14 @@
 
 **把任务交给组长，点开工位看进度，最后由你验收。** 支持 Codex CLI、Claude Code 和兼容的 HTTP 模型。
 
-[English](README.md) · [下载 v0.10.0 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+[English](README.md) · [下载 v0.11.0 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-crew-desktop.zip) · [本地启动](#先跑一张真实工单) · [单人派单](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
 ## 先跑一张真实工单
 
 使用 **Node.js 24**，第一张快照无需模型或密钥。Windows 请把 `npx` 换成 `npx.cmd`。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew.tgz --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-crew.tgz --open
 ```
 
 点「生成快照 → 生成工作单」，核对自带项目的脚本名 `start` 和 `test`，再点「批准完成」。[安装、停止与升级](#安装与升级)
@@ -83,7 +83,7 @@ C  .....+############+.....
 | 回放交付过程 | [跳到最长一次调用，或导出动态 SVG](docs/handoff.md#回放一次交接)，不额外请求模型 |
 | 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型)，无需编辑配置文件 |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
-| 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
+| 排查 GitHub 构建 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-crew-actions.html) · 浏览器访问公开仓库，[看 29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.5.0/pixel-crew-compare.html) · 浏览器本地处理，无需联网 |
 
 ## 安装与升级
@@ -92,7 +92,7 @@ C  .....+############+.....
 
 | 下载方式 | 打开哪个办公室 |
 | --- | --- |
-| [桌面 ZIP · v0.10.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew-desktop.zip) | 与 npx 共用 `~/.pixel-crew/`。附带 `START-HERE.html` 离线指南。 |
+| [桌面 ZIP · v0.11.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-crew-desktop.zip) | 与 npx 共用 `~/.pixel-crew/`。附带 `START-HERE.html` 离线指南。 |
 | [源码 ZIP · main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) | 对应 **Code → Download ZIP**。每个解压目录独立使用 `.data/`，删除目录前请先备份。 |
 
 **两种 ZIP 都可以直接启动**。完整解压后，Windows 双击 `Start.cmd`，macOS 双击 `Start.command`，Linux 运行 `sh Start.command`。启动脚本会在浏览器中打开本机地址。无需安装 npm 依赖或构建。
@@ -107,11 +107,11 @@ C  .....+############+.....
 
 1. 如果浏览器没有自动打开，请访问终端打印的地址，默认是 `http://127.0.0.1:4321`。右上角可以切换中英文。
 2. 点击「生成快照」→「生成工作单」。只读取项目清单，不执行脚本。
-3. 未指定其他项目时，对照 [v0.10.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.10.0/package.json)核实报告列出了 `pixel-crew · 0.10.0`、`start` 和 `test`，再点「批准完成」。
+3. 未指定其他项目时，对照 [v0.11.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.11.0/package.json)核实报告列出了 `pixel-crew · 0.11.0`、`start` 和 `test`，再点「批准完成」。
 
 **从旧版升级**　先停止旧服务，备份[数据目录](docs/setup.md#find-your-data)。把新版 ZIP 解压到新目录，沿用原来的账号和数据目录参数。
 
-**确认办公室版本**　点击顶栏齿轮，底部会显示正在运行的 Pixel Crew 版本。查看其他项目时，快照里的版本号属于该项目。也可以在 ZIP 解压目录执行 `node office/cli.mjs --version`，无需启动服务。[版本说明](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.10.0)
+**确认办公室版本**　点击顶栏齿轮，底部会显示正在运行的 Pixel Crew 版本。查看其他项目时，快照里的版本号属于该项目。也可以在 ZIP 解压目录执行 `node office/cli.mjs --version`，无需启动服务。[版本说明](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.11.0)
 
 **离线查看指南**　双击解压目录里的 `START-HERE.html`，或在设置里点「离线指南」。截图、回放和配置说明都在 ZIP 的 `office/docs/` 目录里。命令行包保留文字说明，点击图片链接时才会访问 GitHub。
 
@@ -133,7 +133,7 @@ node cli.mjs --data .data --open
 装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.11.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 打开终端打印的网址，点击「生成简报」→「生成工作单」→「批准完成」。失败记录会进入质量主管的待核对列表。默认每三分钟读取公开状态，不调用模型。每个仓库都有独立的数据目录。[查看实际工单及数据范围](docs/actions.md#交给质量主管)
@@ -167,9 +167,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.10.0/pixel-cre
 
 [查看静态 PNG](docs/timing-zh.png) · [按时间和分工逐项核对](docs/handoff.md#回放一次交接)
 
-打开已交付的模型工单，展开「协作时间图」。拖动进度条、跳到并行峰值，或点员工逐次查看调用。回放只读已有回执，不会重新请求模型。
+打开已交付的模型工单，展开「协作时间图」。悬停看起止时间，点色条跳到调用开始的时刻。用「‹」「›」逐个查看交接点。姓名旁的字母和导出表里的代号一致。回放只读已有回执，不会重新请求模型。
 
-**想把时间表贴进 GitHub？** 使用[主分支源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)，在「协作时间图」里展开「预览匿名 Markdown」，检查后复制或下载 `.md`。粘贴到自己的 README 或评审草稿即可折叠显示，无需上传图片。不会自动发布。v0.10.0 仅支持图片导出。
+**想把时间表贴进 GitHub？** 在「协作时间图」里展开「预览匿名 Markdown」，检查后复制或下载 `.md`。粘贴到自己的 README 或评审草稿即可折叠显示，无需上传图片。不会自动发布。
 
 上图来自实际导出。展开「预览匿名回放 SVG」即可下载动图，放进自己的 README。需要静态图时，点「预览匿名时间图 PNG」。两种格式均使用固定角色和字母，只保留相对时间和数量。分享前请检查预览。
 

@@ -2,10 +2,37 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { join, posix } from "node:path";
 
+function checkReleaseLinks(file, shipped, version) {
+  const repo = "https://github.com/BingGuanqi/pixel-crew";
+  const base = `${repo}/releases/download/v${version}`;
+  const required = [
+    `${base}/pixel-crew-actions.html`,
+    `${base}/pixel-crew-desktop.zip`,
+  ];
+  if (file.startsWith("README")) {
+    required.push(
+      `npx ${base}/pixel-crew.tgz --open`,
+      `${repo}/blob/v${version}/package.json`,
+      `${repo}/releases/tag/v${version}`,
+    );
+  }
+  for (const entry of required) {
+    assert(shipped.includes(entry), `${file} missing ${entry}`);
+  }
+  // Keep historical recordings pinned, but always install the current office.
+  for (const [link] of shipped.matchAll(
+    /releases\/download\/v[^/\s]+\/pixel-crew(?:-desktop\.zip|-actions\.html|\.tgz)/g,
+  )) {
+    assert(
+      link.startsWith(`releases/download/v${version}/`),
+      `${file} stale link ${link}`,
+    );
+  }
+}
+
 export function checkDocs(installed, compact = false) {
-  const docs = JSON.parse(readFileSync("package.json", "utf8")).files.filter(
-    (n) => n.startsWith("docs/"),
-  );
+  const { version, files } = JSON.parse(readFileSync("package.json", "utf8"));
+  const docs = files.filter((n) => n.startsWith("docs/"));
   // Check the copies a user receives, not source files beside the tests.
   for (const file of [
     "README.md",
@@ -15,6 +42,9 @@ export function checkDocs(installed, compact = false) {
   ]) {
     const source = readFileSync(file, "utf8");
     const shipped = readFileSync(join(installed, file), "utf8");
+    if (file.startsWith("README") || file === "docs/actions.md") {
+      checkReleaseLinks(file, shipped, version);
+    }
     const fences = /^```[^\n]*\n[\s\S]*?^```[ \t]*(?=\r?\n|$)/gm;
     assert.deepEqual(
       shipped.match(fences),
