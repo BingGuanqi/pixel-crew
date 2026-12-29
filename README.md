@@ -1,13 +1,46 @@
 # Pixel Crew
 
-**Run a team of AI agents from a local pixel office.** Delegate a job, click a desk to see progress, then approve or return the work.
+**Manage AI agents in a local pixel office.** Assign a job, click a desk to see progress, then approve or send it back.
 
-[中文](README.zh-CN.md) · **[Quick start](#quick-start)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+
+## Quick start
+
+**Node.js 24** · On Windows use `npx.cmd`. No model or API key needed for a snapshot.
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --open
+```
+
+Choose **Create snapshot → Run**. Verify that the snapshot lists `start` and `test`, then **Approve**. It never runs the scripts.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office-en.png">
   <img src="docs/tour-en.gif" alt="The QA lead splits a job, two reviewers work in parallel, and the manager inspects the manifest and delivery.">
 </picture>
+
+**Ready to delegate?** After approval, select **Edit draft** in Jobs. [Ask one agent for a two-line handoff](docs/setup.md#delegate-from-a-snapshot) with Codex CLI, Claude Code or a compatible HTTP model. Review the script names before dispatch. Model calls can cost money.
+
+[Set up one agent](docs/setup.md#start-with-a-single-agent) · [Run a team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Install, stop or upgrade](#installation-and-upgrades)
+
+<details>
+<summary><strong>Use your own Node.js project</strong> · Keep the same office</summary>
+
+Press Ctrl+C to stop the previous office. In the folder containing `package.json`, run
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --project . --open
+```
+
+Check the package name and version, then choose **Create snapshot**. If another job is in focus, use **New job → Project snapshot**. If the file cannot be read, open **How to fix**, save your changes and choose **Check again**. This step creates no job. The first approval establishes a baseline for that folder and package name. Previous jobs stay in the office. The handoff draft only uses script names approved for the current project.
+
+For a long delivery, **Actions ↓** jumps to the review controls without approving anything.
+
+</details>
+
+## Inside the recording
+
+**15-second recap** · [Still image](docs/office-en.png) · The two reviewers ran Codex in parallel for 33.677 seconds.
 
 **One reviewer held back. Why did the lead pass the job?**
 
@@ -54,37 +87,6 @@ All three tool receipts came from one shared snapshot. Would you approve the tip
 The recording stops before human approval. [Inspect the four calls](#inside-the-recording) · [Give your team this job](#try-the-handoff-from-the-replay)
 
 </details>
-
-## Quick start
-
-Use **Node.js 24**. The first snapshot needs no model or API key. On Windows use `npx.cmd`.
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --open
-```
-
-Choose **Create snapshot → Run**. Check the bundled project lists `start` and `test`, then **Approve**. For a long delivery, **Actions ↓** jumps to the review controls without approving anything. [Install, stop or upgrade](#installation-and-upgrades)
-
-<details>
-<summary><strong>Use your own Node.js project</strong> · Keep the same office</summary>
-
-Press Ctrl+C to stop the previous office. In the folder containing `package.json`, run
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --project . --open
-```
-
-Check the package name and version, then choose **Create snapshot**. If another job is in focus, use **New job → Project snapshot**. If the file cannot be read, open **How to fix**, save your changes and choose **Check again**. This step creates no job. The first approval establishes a baseline for that folder and package name. Previous jobs stay in the office. The handoff draft only uses script names approved for the current project.
-
-</details>
-
-**Ready to delegate?** After approval, select **Edit draft** in Jobs. [Ask one agent for a two-line handoff](docs/setup.md#delegate-from-a-snapshot) with Codex CLI, Claude Code or a compatible HTTP model. Review the script names before dispatch. Model calls can cost money.
-
-[Set up one agent](docs/setup.md#start-with-a-single-agent) · [Run a team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
-
-## Inside the recording
-
-**15-second recap** · [Still image](docs/office-en.png) · The two reviewers ran Codex in parallel for 33.677 seconds.
 
 [Download the interactive replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) and open the HTML file offline. Select **Parallel time** to jump to 14.147 s when the two reviewers overlap. No installation or model required. [Use your own report](docs/handoff.md#offline-player)
 

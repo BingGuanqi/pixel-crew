@@ -10,8 +10,14 @@ function checkReleaseLinks(file, shipped, version) {
     `${base}/pixel-crew-desktop.zip`,
   ];
   if (file.startsWith("README")) {
-    required.push(
+    // The first copyable example should open the bundled project in any folder.
+    const firstCommand = shipped.match(/^```sh\r?\n([\s\S]*?)^```/m);
+    assert.equal(
+      firstCommand?.[1].trim(),
       `npx ${base}/pixel-crew.tgz --open`,
+      `${file} should start with the bundled project`,
+    );
+    required.push(
       `${repo}/blob/v${version}/package.json`,
       `${repo}/releases/tag/v${version}`,
     );

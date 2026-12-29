@@ -2,12 +2,45 @@
 
 **在本地像素办公室当总经理。** 给 AI 组长派单，点开员工电脑看进度，最后由你验收或退回返工。
 
-[English](README.md) · **[本地启动](#先跑一张真实工单)** · [ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)
+[English](README.md) · [桌面版 ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+
+## 先跑一张真实工单
+
+**Node.js 24** · 快照无需模型或密钥。Windows 请把 `npx` 换成 `npx.cmd`。
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --open
+```
+
+点 **生成快照 → 生成工作单**，核对自带项目的脚本名 `start` 和 `test`，再点 **批准完成**。快照只列出脚本，不执行。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
   <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
 </picture>
+
+**让一名员工接单**　验收后在「任务记录」点「编辑草稿」，[让员工写两行交接说明](docs/setup.md#从快照派一张单)。派发前核对脚本名。可用 Codex CLI、Claude Code 或兼容的 HTTP 模型，调用可能产生费用。
+
+[配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [安装、停止与升级](#安装与升级)
+
+<details>
+<summary><strong>换成自己的 Node.js 项目</strong> · 沿用原办公室</summary>
+
+按 Ctrl+C 停止原服务，在含有 `package.json` 的目录运行
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --project . --open
+```
+
+核对项目名和版本，再点「生成快照」。如果首页有其他工单，进入「派发任务 → 项目快照」。清单读取失败时点「查看原因」，修复后点「重新检查」，不会自动派单。首次验收后可对比同一目录、同一包名的变更。原项目的历史工单仍在，交接草稿只使用当前项目已验收的脚本名。
+
+交付内容较长时，点「跳到验收 ↓」直达操作区，仍需单独批准。
+
+</details>
+
+## 实录复盘
+
+**15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
 
 **审查员还在等，主管为什么交单了？**
 
@@ -54,37 +87,6 @@
 实录停在人工验收前。[核对四次调用](#实录复盘) · [让自己的团队接这张单](#复现首页协作流程)
 
 </details>
-
-## 先跑一张真实工单
-
-使用 **Node.js 24**，第一张快照无需模型或密钥。Windows 请把 `npx` 换成 `npx.cmd`。
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --open
-```
-
-点「生成快照 → 生成工作单」，核对自带项目的脚本名 `start` 和 `test`，再点「批准完成」。交付内容较长时，点「跳到验收 ↓」直达操作区，仍需单独批准。[安装、停止与升级](#安装与升级)
-
-<details>
-<summary><strong>换成自己的 Node.js 项目</strong> · 沿用原办公室</summary>
-
-按 Ctrl+C 停止原服务，在含有 `package.json` 的目录运行
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.17.2/pixel-crew.tgz --project . --open
-```
-
-核对项目名和版本，再点「生成快照」。如果首页有其他工单，进入「派发任务 → 项目快照」。清单读取失败时点「查看原因」，修复后点「重新检查」，不会自动派单。首次验收后可对比同一目录、同一包名的变更。原项目的历史工单仍在，交接草稿只使用当前项目已验收的脚本名。
-
-</details>
-
-**让一名员工接单**　验收后在「任务记录」点「编辑草稿」，[让员工写两行交接说明](docs/setup.md#从快照派一张单)。派发前核对脚本名。可用 Codex CLI、Claude Code 或兼容的 HTTP 模型，调用可能产生费用。
-
-[配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
-
-## 实录复盘
-
-**15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
 
 [下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.0.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「并行时间」跳到第 14.147 秒，查看两名审查员同时工作的时刻。离线可用，免安装，无需模型。[导入自己的回执](docs/handoff.md#离线回放器)
 
