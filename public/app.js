@@ -896,16 +896,17 @@ function queueHead(ready, calendar = false) {
 function previewSchedule() {
   const plan = schedule(plans(), list, Date.now());
   const keys = [
-    ["overdue", tr("已过期"), "alarm-clock"],
-    ["later", tr("更晚"), "calendar-days"],
-    ["unknown", tr("时间未知"), "calendar-x"],
+    [plan.previous.day, tr("昨日计划"), "calendar-clock", plan.previous.rows],
+    ["overdue", tr("已过期"), "alarm-clock", plan.overdue],
+    ["later", tr("更晚"), "calendar-days", plan.later],
+    ["unknown", tr("时间未知"), "calendar-x", plan.unknown],
   ];
   const items = keys
-    .filter(([k]) => plan[k].length)
-    .map(([k, t, i]) =>
+    .filter(([, , , entries]) => entries.length)
+    .map(([k, t, i, entries]) =>
       btn(
         "slot" + k,
-        icon(i) + t + " " + plan[k].length,
+        icon(i) + t + " " + entries.length,
         k === "overdue" ? "badDay" : "",
       ),
     )
@@ -968,9 +969,15 @@ function previewSchedule() {
     true,
   );
 }
+function calendarDay(plan, key) {
+  const day = Number(key);
+  return plan.previous.day === day
+    ? plan.previous
+    : plan.slots.find((slot) => slot.day === day);
+}
 function showSlot(key) {
   const plan = schedule(plans(), list, Date.now());
-  const slot = plan.slots.find((x) => x.day === Number(key));
+  const slot = calendarDay(plan, key);
   const title = slot
     ? new Date(slot.day).toLocaleDateString(locale, {
         month: "long",
@@ -993,8 +1000,7 @@ function showSlot(key) {
   );
 }
 function slotRows(key, plan) {
-  const entries =
-    plan.slots.find((x) => x.day === Number(key))?.rows || plan[key] || [];
+  const entries = calendarDay(plan, key)?.rows || plan[key] || [];
   return (
     entries
       .map(

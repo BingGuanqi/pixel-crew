@@ -24,6 +24,48 @@ test("Reject partial or ambiguous plan imports", () => {
   assert.equal(parsePlans([row], 1000000)[0].overdue, true);
   assert.equal(parsePlans([{ ...row, enabled: false }], 1000000)[0].next, 0);
 });
+test("External plans retain their date across midnight until the grace period expires", () => {
+  const midnight = new Date(2027, 0, 1).getTime();
+  const previousDay = new Date(2026, 11, 31).getTime();
+  const due = midnight - 7 * 60000;
+  const plans = [
+    { enabled: true, next: due },
+    { enabled: true, next: midnight },
+    { enabled: true, next: midnight + 3600000 },
+    { enabled: false, next: due },
+    { enabled: true, next: 0 },
+  ];
+  const jobs = [{ status: "queued", at: due }];
+  const before = schedule(plans, jobs, midnight - 1);
+  assert.equal(before.slots[0].day, previousDay);
+  assert.deepEqual(
+    before.slots[0].rows.map((e) => e.r),
+    [plans[0]],
+  );
+  for (const now of [midnight, due + 900000]) {
+    const cal = schedule(plans, jobs, now);
+    assert.deepEqual(
+      cal.slots[0].rows.map((e) => e.r),
+      [plans[1], plans[2]],
+    );
+    assert.equal(cal.previous.day, previousDay);
+    assert.deepEqual(
+      cal.previous.rows.map((e) => e.r),
+      [plans[0]],
+    );
+    assert.equal(cal.overdue.length, 0);
+    assert.deepEqual(cal.ready, jobs);
+    assert.equal(cal.unknown.length, 1);
+  }
+  const after = schedule(plans, jobs, due + 900001);
+  assert.equal(after.previous.rows.length, 0);
+  assert.deepEqual(
+    after.overdue.map((e) => e.r),
+    [plans[0]],
+  );
+  assert.equal(after.slots.length, 8);
+});
+
 test("Queue, employee desk and calendar agree at the due boundary", () => {
   const now = new Date(2026, 3, 3, 12).getTime();
   const job = (at, urgent = false) => ({ at, urgent, status: "queued" });

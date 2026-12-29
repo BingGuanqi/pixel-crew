@@ -220,6 +220,7 @@ const translations = {
   已过期: "Overdue",
   更晚: "Later",
   时间未知: "Unknown",
+  昨日计划: "Yesterday",
   今天: "Today",
   明天: "Tomorrow",
   待调度: "Due",

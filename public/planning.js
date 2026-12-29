@@ -47,6 +47,16 @@ export function schedule(plans, jobs, now) {
     day: ticks[i],
     rows: [],
   }));
+  // During the 15-minute grace period a recorded run can still belong
+  // to the previous local day. Keep that day addressable in an open dialog.
+  const previous = {
+    day: new Date(
+      start.getFullYear(),
+      start.getMonth(),
+      start.getDate() - 1,
+    ).getTime(),
+    rows: [],
+  };
   const overdue = [],
     later = [],
     unknown = [];
@@ -67,9 +77,9 @@ export function schedule(plans, jobs, now) {
     const day = slots.find((s, i) => e.time >= s.day && e.time < ticks[i + 1]);
     if (day) day.rows.push(e);
     else if (e.time >= ticks[8]) later.push(e);
-    else slots[0].rows.push(e);
+    else previous.rows.push(e);
   }
-  return { slots, later, overdue, unknown, ready };
+  return { slots, previous, later, overdue, unknown, ready };
 }
 export function stageRows(j) {
   if (!j.team?.length) return [];
