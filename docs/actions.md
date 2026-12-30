@@ -6,6 +6,18 @@ The board runs in your browser. Its optional handoff command opens Pixel Crew v0
 
 Open the board online or from the downloaded file. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
+## Make a README animation
+
+Use the online board for a run that has already finished. You can keep your existing workflow. The v0.24.0 HTML download predates this feature.
+
+1. Open [run #133](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1) or paste a public run or job URL. Choose **Check → Make a README animation**. A job link selects the attempt. The graphic covers all timed jobs in it.
+2. Download **Animated SVG** and **Still SVG**. Save both files beside your README with their original names. **Copy snippet** and paste it into the README. GitHub can now show a still to readers who prefer reduced motion.
+3. By default the snippet points only to the two local files. To let readers open the public board, tick **Link the image** and review the repository and IDs in the snippet. Nothing is posted automatically. The images keep only numbers and relative timing. These patterns may still be identifiable.
+
+Look for 197 seconds with one or more steps and 58 seconds with steps in multiple jobs. Those 58 seconds are part of the 197. The remaining 243 seconds in this 440-second window have no recorded steps, even during parts of some gray job bars. Missing records alone cannot explain a wait.
+
+The board skips earlier results carried over from a retry and skipped jobs. It requires the full list (up to 100 jobs), a positive window, usable job and step times, and at most 2,000 merged step intervals. Empty step lists leave gray bars. The workflow can [save images automatically](#save-a-replay-for-your-readme) before its own reporting job finishes, so a later browser export may show one more job.
+
 ## Share a specific attempt
 
 Try [run #133, attempt 1](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). Click **Check** and look for the 211-second gap between Windows finishing and the Mac starting.
@@ -334,6 +346,18 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 看板在浏览器里运行。需要交给质量主管时，可用看板生成的命令打开 v0.24.0 办公室并带上所选运行记录。办公室已启动时，直接复制这次运行的链接即可。
 
 在线打开看板或用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
+
+### 生成 README 动画
+
+已结束的公开构建可以直接在在线看板中制作动图，无需改动工作流。v0.24.0 随附的 HTML 早于这项功能。
+
+1. 打开[第 133 次构建](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)，或粘贴公开运行、作业链接。点「查询 → 生成 README 动画」。作业链接用于选定批次，图片展示这一批次内所有有时间记录的任务。
+2. 分别下载「动画 SVG」和「静态 SVG」，按原文件名放在 README 旁边。点「复制嵌入代码」，粘贴到 README。偏好减少动态效果的读者会看到静态图。
+3. 默认代码只引用这两个本地文件。想让读者点图打开看板，可勾选「点图打开本次公开看板」，检查代码里的仓库名和编号再复制。页面不会自动发布。图片只保留序号和相对时间，时间分布仍可能具有辨识度。
+
+这次构建中，197 秒有步骤记录，其中 58 秒有多个任务的步骤重叠。总跨度 440 秒里还有 243 秒没有步骤记录，部分落在灰色的任务条内。仅凭记录空白无法判断等待原因。
+
+看板排除重跑沿用的早期结果和已跳过的任务。导出要求任务列表完整（最多 100 项）、时间跨度大于零、任务和步骤起止时间有效，合并后不超过 2,000 段。空步骤列表只显示灰条。工作流[自动保存配图](#生成像素回放图)时，汇总任务本身还没结束，之后从浏览器导出可能会多一行。
 
 ### 分享指定批次
 

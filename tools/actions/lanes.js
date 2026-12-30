@@ -132,8 +132,7 @@ function cancellationNote(lanes) {
   );
 }
 
-function drawLanes(box, repo, run, result) {
-  const spans = jobSpans(result.jobs);
+function drawLanes(box, repo, run, result, spans) {
   const prior = result.jobs.filter(earlierJob).length;
   if (prior)
     box.append(

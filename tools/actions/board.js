@@ -511,12 +511,13 @@ function addDetails(run) {
           ),
         );
     }
-    if (hosted && !problem && !busy) {
-      const job = view.target.job;
-      if (!job || jobs.some((j) => j.id === job)) {
-        const share = sharePanel(resultPath(view, run));
-        if (share) box.append(share);
-      }
+    const spans = jobSpans(jobs);
+    const job = view.target.job;
+    if (!problem && !busy && (!job || jobs.some((j) => j.id === job))) {
+      const link = hosted && boardLink(resultPath(view, run));
+      if (link) box.append(sharePanel(link));
+      if (run.status === "completed")
+        box.append(graphicPanel(result, spans, link));
     }
     const passed = jobs.filter((j) => j.conclusion === "success");
     const failed = jobs.filter((j) => indexOfRun(j) === 1);
@@ -563,7 +564,7 @@ function addDetails(run) {
       );
     for (const job of cancelled) runnerCheck(box, view, run, job);
     compareAttempts(box, view, run, result);
-    drawLanes(box, view.repo, run, result);
+    drawLanes(box, view.repo, run, result, spans);
     const rest = make("details");
     if (jobs.length > failed.length + cancelled.length) {
       rest.append(make("summary", "", tr("More job details", "更多任务明细")));

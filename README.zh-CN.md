@@ -378,6 +378,12 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixe
 
 ## 让质量主管跟进 GitHub Actions
 
+**把 CI 做成 README 动画。** 点图后选「查询 → 生成 README 动画」，也可以往[看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh)粘贴自己的公开运行链接。[下载双图并复制嵌入代码](docs/actions.md#生成-readme-动画)，无需修改工作流。
+
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-board-zh-still.svg"><img src="docs/ci-board-zh.svg" alt="CI 步骤回放"></picture>](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)
+
+这次构建跨度 440 秒。彩条标出步骤覆盖的时段，有 243 秒没有步骤记录。
+
 **重跑通过后，怎样让同事看到之前取消的 Mac 作业？** 打开[取消的作业](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652)或[通过的重跑](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613)，点「查询」。展开「分享此作业」可[复制看板链接或 Markdown](docs/actions.md#分享指定批次)，保留原来选中的作业。
 
 打开 [Actions 看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh)，粘贴公开运行或作业链接，选定要核对的那次重跑。[查看中文操作步骤](docs/actions.md#用像素办公室查看-github-actions)。

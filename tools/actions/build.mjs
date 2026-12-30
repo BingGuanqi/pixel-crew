@@ -20,6 +20,8 @@ const bundle = [
   read("../../public/github-wait.js").replace("export function ", "function "),
   read("../../public/job-spans.js").replaceAll("export function ", "function "),
   read("../../public/run.js").replaceAll("export function ", "function "),
+  read("../../timeline/replay.mjs").replaceAll("export function ", "function "),
+  read("graphic.js"),
   read("lanes.js"),
   read("runner.js"),
   read("attempts.js"),

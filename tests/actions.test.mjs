@@ -216,9 +216,10 @@ test("Actions board queries only on demand and keeps run and attempt identities"
     await box.locator("a").first().getAttribute("href"),
     "https://github.com/Example/Other/actions/runs/100/job/15",
   );
-  await page.click(".details summary");
+  await box.getByText("更多任务明细", { exact: true }).click();
   assert.match(await box.innerText(), /Windows/);
-  await page.click("#lang");
+  // Switch from the expanded jobs by keyboard with the page clock paused.
+  await page.locator("#lang").press("Enter");
   await page.getByText("cancelled · No steps reported").waitFor();
   assert.equal(requests.length, 4);
   await page.click("#lang");
@@ -1233,4 +1234,147 @@ test("Unpinned or malformed fragments cannot prefill a public check", async (t) 
     assert(await p.isHidden("#sharedTarget"));
   }
   assert.deepEqual(requests, []);
+});
+
+async function graphicBoard(t, fixture) {
+  const root = mkdtempSync(join(tmpdir(), "crew-graphic-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const site = join(root, "site");
+  execFileSync(process.execPath, ["tools/build-pages.mjs", site]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 720 },
+    reducedMotion: "reduce",
+  });
+  p.setDefaultTimeout(6000);
+  const url = "https://bingguanqi.github.io/pixel-crew/actions.html";
+  const api =
+    "https://api.github.com/repos/Org/Repo/actions/runs/100/attempts/2";
+  const errors = [],
+    requests = [];
+  p.on("pageerror", (err) => errors.push(err.message));
+  t.after(() => assert.deepEqual(errors, []));
+  await p.route("**/*", (r) => {
+    const path = r.request().url();
+    if (path === url)
+      return r.fulfill({
+        path: join(site, "actions.html"),
+        contentType: "text/html",
+      });
+    requests.push(path);
+    if (path === api)
+      return fixture.fail
+        ? r.abort()
+        : r.fulfill({ json: fixture.run ?? sampleRun });
+    if (path === api + "/jobs?per_page=100")
+      return r.fulfill({
+        json: {
+          jobs: fixture.jobs,
+          total_count: fixture.total ?? fixture.jobs.length,
+        },
+      });
+    errors.push(path);
+    return r.abort();
+  });
+  const target = url + "#en/Org/Repo/actions/runs/100/attempts/2";
+  await p.goto(target);
+  assert.deepEqual(requests, []);
+  return { p, target, requests, g: p.locator(".graphic") };
+}
+
+test("A public attempt exports the Action's two SVGs with an optional, separate README link", async (t) => {
+  const jobs = [
+    timed(11, 0, 10, { steps: [timed(1, -2, 5), timed(2, 3, 6)] }),
+    timed(12, 2, 12, { steps: [timed(3, 4, 8)] }),
+    timed(13, 7, 9, { conclusion: "cancelled", steps: [] }),
+    timed(14, 8, 10, { conclusion: "skipped" }),
+    timed(15, -10, -4, { created_at: timed(0, 0, 0).started_at }),
+  ];
+  const fixture = { jobs };
+  const { p, g, target, requests } = await graphicBoard(t, fixture);
+  await p.click("#go");
+  await g.locator("summary").press("Enter");
+  const img = g.locator("img");
+  await img.waitFor();
+  await img.evaluate((e) => e.decode());
+  assert.match(
+    await g.innerText(),
+    /Step coverage 8 s · Cross-job overlap 2 s · No step recorded 4 s/,
+  );
+  assert.match(await g.innerText(), /clipped/);
+  const { timeline } = await import("../timeline/summary.mjs");
+  const { replayFiles } = await import("../timeline/replay.mjs");
+  const { svg } = await timeline(
+    {
+      GITHUB_REPOSITORY: "Org/Repo",
+      GITHUB_RUN_ID: "100",
+      GITHUB_RUN_ATTEMPT: "2",
+      INPUT_TOKEN: "test-only",
+      INPUT_REPLAY: "true",
+      GITHUB_API_URL: "https://api.github.com",
+    },
+    async () => Response.json({ jobs, total_count: jobs.length }),
+  );
+  const files = replayFiles(svg, false);
+  const pic = async () =>
+    decodeURIComponent((await img.getAttribute("src")).split(",")[1]);
+  assert.equal(await pic(), files["pixel-crew-still.svg"]);
+  await g.locator("button").first().click();
+  assert.equal(await pic(), svg);
+  for (const name of ["pixel-crew.svg", "pixel-crew-still.svg"]) {
+    const pending = p.waitForEvent("download");
+    await g.locator('a[download="' + name + '"]').click();
+    const download = await pending;
+    assert.equal(download.suggestedFilename(), name);
+    const bytes = readFileSync(await download.path(), "utf8");
+    assert.equal(bytes, files[name]);
+    assert.doesNotMatch(bytes, /Org\/Repo|github|2026-|private|href|<script/i);
+  }
+  const field = g.locator("textarea");
+  assert.equal(await field.inputValue(), files["embed.md"]);
+  await g.locator("input").check();
+  assert.equal(
+    await field.inputValue(),
+    "[" + files["embed.md"].replace(/\n */g, "") + "](" + target + ")\n",
+  );
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await g.locator("input").uncheck();
+  assert.equal(await field.inputValue(), files["embed.md"]);
+  await p.click("#lang");
+  await g.locator("summary").click();
+  assert.equal(await g.locator("input").isChecked(), false);
+  assert.match(await field.inputValue(), /CI 步骤回放/);
+  assert.equal(requests.length, 2);
+  fixture.fail = true;
+  await p.click("#go");
+  await p.waitForSelector("#go:enabled");
+  assert.equal(await g.count(), 0);
+});
+
+test("Incomplete timing, partial lists and open attempts never export a misleading graphic", async (t) => {
+  const ok = timed(1, 0, 10, { steps: [timed(1, 1, 9)] });
+  const fixture = { jobs: [ok], total: 101 };
+  const { p, g } = await graphicBoard(t, fixture);
+  for (const [job, total, reason] of [
+    [ok, 101, /complete job list/],
+    [timed(1, 0, 1), 1, /step times/],
+    [timed(1, 0, 0, { steps: [] }), 1, /positive window/],
+    [timed(1, 0, 5, { steps: [timed(2, 5, 1)] }), 1, /step times/],
+    [{ ...ok, status: "in_progress" }, 1, /finished jobs/],
+  ]) {
+    Object.assign(fixture, { jobs: [job], total });
+    await p.click("#go");
+    await g.locator("summary").click();
+    await g.locator("p").waitFor();
+    assert.match(await g.innerText(), reason);
+    assert.equal(await g.locator("img,a,textarea").count(), 0);
+  }
+  fixture.run = { ...sampleRun, status: "in_progress" };
+  await p.click("#go");
+  await p.waitForSelector("#go:enabled");
+  assert.equal(await g.count(), 0);
 });

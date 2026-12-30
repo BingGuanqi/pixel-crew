@@ -30,12 +30,15 @@ function showSharedTarget(target) {
 
 // Keep this separate from the anonymous Markdown export. Even a link
 // with no job titles or logs still identifies the repository.
-function sharePanel(path) {
+function boardLink(path) {
   const link = new URL(location.href);
   link.search = "";
   link.hash = (zh ? "zh/" : "en/") + path;
+  return sharedTarget(link.hash) ? link : null;
+}
+
+function sharePanel(link) {
   const target = sharedTarget(link.hash);
-  if (!target) return null;
   const panel = make("details", "sharePanel");
   const title = make(
     "summary",
@@ -86,8 +89,7 @@ function sharePanel(path) {
   }
   function fit() {
     if (!panel.open) return;
-    field.style.height = "auto";
-    field.style.height = field.scrollHeight + 3 + "px";
+    fitField(field);
   }
   panel.ontoggle = fit;
   preview();
@@ -95,6 +97,17 @@ function sharePanel(path) {
     plain = !plain;
     preview();
   };
+  copyOnClick(copy, field, feedback);
+  panel.append(title, note, field, copy, format, feedback);
+  return panel;
+}
+
+function fitField(field) {
+  field.style.height = "auto";
+  field.style.height = field.scrollHeight + 3 + "px";
+}
+
+function copyOnClick(copy, field, feedback) {
   copy.onclick = async () => {
     const value = field.value;
     try {
@@ -109,6 +122,4 @@ function sharePanel(path) {
       );
     }
   };
-  panel.append(title, note, field, copy, format, feedback);
-  return panel;
 }

@@ -1,4 +1,4 @@
-import { replaySvg } from "./replay.mjs";
+import { replaySvg, stepCoverage } from "./replay.mjs";
 import { jobSpans, earlierJob } from "../public/job-spans.js";
 import { validJobs } from "../public/run.js";
 
@@ -27,60 +27,6 @@ const conclusions = new Map([
 // still belong in the API span totals, but cannot prove any step ran.
 const noSteps = ({ job }) =>
   job.conclusion === "cancelled" && !job.steps?.length;
-
-// Count each job at most once, even when its reported steps overlap.
-// Keep measurements inside the job's span. Runner and job clocks can differ.
-function stepCoverage(lanes) {
-  const events = [];
-  let clipped = false;
-  const intervals = [];
-  for (const { job, start, end } of lanes) {
-    const parts = [];
-    if (!Array.isArray(job.steps)) return null;
-    for (const step of job.steps) {
-      if (step?.conclusion === "skipped") continue;
-      if (
-        step?.status !== "completed" ||
-        typeof step.started_at !== "string" ||
-        typeof step.completed_at !== "string"
-      )
-        return null;
-      const from = Date.parse(step.started_at);
-      const to = Date.parse(step.completed_at);
-      if (!Number.isFinite(from) || !Number.isFinite(to) || to < from)
-        return null;
-      const left = Math.max(start, from),
-        right = Math.min(end, to);
-      if (from < start || to > end) clipped = true;
-      if (right > left) parts.push([left, right]);
-    }
-    // The summary and the replay use the same per-job union.
-    const merged = [];
-    for (const [left, right] of parts.sort((a, b) => a[0] - b[0])) {
-      const prev = merged.at(-1);
-      if (prev && prev[1] >= left) prev[1] = Math.max(prev[1], right);
-      else merged.push([left, right]);
-    }
-    intervals.push(merged);
-    for (const [left, right] of merged) {
-      events.push([left, job.id, 1], [right, job.id, -1]);
-    }
-  }
-
-  const active = new Map();
-  let covered = 0,
-    overlap = 0,
-    previous = 0;
-  for (const [time, id, change] of events.sort((a, b) => a[0] - b[0])) {
-    if (active.size) covered += time - previous;
-    if (active.size > 1) overlap += time - previous;
-    const count = (active.get(id) ?? 0) + change;
-    if (count) active.set(id, count);
-    else active.delete(id);
-    previous = time;
-  }
-  return { covered, overlap, clipped, intervals };
-}
 
 function report(data, zh, link, replay) {
   const tr = (en, cn) => (zh ? cn : en);

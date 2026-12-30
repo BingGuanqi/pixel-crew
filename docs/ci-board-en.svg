@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="542" viewBox="0 0 1080 542" role="img">
+<title>Pixel Crew · CI step replay · 440 s</title>
+<desc>Gray = job span. Color = recorded steps.</desc>
+<style>@media (prefers-reduced-motion:no-preference){
+@keyframes led0{0%{opacity:0}0.2272727273%{opacity:1}19.7727272727%{opacity:0}100%{opacity:0}}.led0{animation:led0 14s steps(1,end) infinite}
+@keyframes led1{0%{opacity:0}1.1363636364%{opacity:1}14.3181818182%{opacity:0}100%{opacity:0}}.led1{animation:led1 14s steps(1,end) infinite}
+@keyframes led2{0%{opacity:0}68.4090909091%{opacity:1}93.1818181818%{opacity:0}100%{opacity:0}}.led2{animation:led2 14s steps(1,end) infinite}
+@keyframes led3{0%{opacity:0}98.8636363636%{opacity:1}99.3181818182%{opacity:0}100%{opacity:0}}.led3{animation:led3 14s steps(1,end) infinite}
+@keyframes play{from{transform:translateX(0)}to{transform:translateX(734px)}}
+.play{opacity:1;animation:play 14s linear infinite}
+}</style>
+<rect width="1080" height="542" rx="28" fill="#202943"/>
+<g font-family="system-ui,sans-serif" font-weight="700" fill="#f4f6ff">
+<path fill="#6eeac6" d="M36 25h10v30H36zM52 15h10v40H52zM68 34h10v21H68z"/>
+<text x="106" y="54" font-size="37">CI step replay</text>
+<text x="1028" y="53" text-anchor="end" font-size="32" fill="#c2cde8">0 → 440 s</text>
+<path stroke="#394766" stroke-width="2" d="M32 77H1048M32 462H1048"/>
+<g transform="translate(0 126)">
+<g transform="translate(26 -32) scale(4)" shape-rendering="crispEdges">
+<path fill="#090f25" d="M1 5h16v10H1zM3 15h4v2H3zM11 15h4v2h-4z"/>
+<path fill="#6eeac6" d="M8 0h2v3H8zM3 3h12v1h1v1h1v8h-1v1H2v-1H1V5h1V4h1zM0 7h1v4H0zM17 7h1v4h-1zM4 14h2v2H4zM12 14h2v2h-2z"/>
+<path fill="#19213f" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/>
+<path fill="#fff" d="M3 4h5v1H3zM6 9h2v1H6zM10 9h2v1h-2z"/>
+<g class="led0" opacity="0"><path fill="#6eeac6" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/><path fill="#0c2236" d="M6 7h2v4H6zM10 7h2v4h-2z"/><path fill="#fff" d="M7 0h4v2H7z"/></g>
+</g>
+<text x="120" y="12" font-size="34" fill="#6eeac6">Job 1</text>
+<g transform="translate(294 0)">
+<rect y="-22" width="734" height="44" rx="6" fill="#11172e"/>
+<rect x="0" y="-19" width="148.468182" height="38" fill="#465372"/>
+<rect x="1.668182" y="-15" width="143.463636" height="30" fill="#6eeac6"/>
+</g></g>
+<g transform="translate(0 222)">
+<g transform="translate(26 -32) scale(4)" shape-rendering="crispEdges">
+<path fill="#090f25" d="M1 5h16v10H1zM3 15h4v2H3zM11 15h4v2h-4z"/>
+<path fill="#ffba74" d="M8 0h2v3H8zM3 3h12v1h1v1h1v8h-1v1H2v-1H1V5h1V4h1zM0 7h1v4H0zM17 7h1v4h-1zM4 14h2v2H4zM12 14h2v2h-2z"/>
+<path fill="#19213f" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/>
+<path fill="#fff" d="M3 4h5v1H3zM6 9h2v1H6zM10 9h2v1h-2z"/>
+<g class="led1" opacity="0"><path fill="#ffba74" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/><path fill="#0c2236" d="M6 7h2v4H6zM10 7h2v4h-2z"/><path fill="#fff" d="M7 0h4v2H7z"/></g>
+</g>
+<text x="120" y="12" font-size="34" fill="#ffba74">Job 2</text>
+<g transform="translate(294 0)">
+<rect y="-22" width="734" height="44" rx="6" fill="#11172e"/>
+<rect x="6.672727" y="-19" width="101.759091" height="38" fill="#465372"/>
+<rect x="8.340909" y="-15" width="96.754545" height="30" fill="#ffba74"/>
+</g></g>
+<g transform="translate(0 318)">
+<g transform="translate(26 -32) scale(4)" shape-rendering="crispEdges">
+<path fill="#090f25" d="M1 5h16v10H1zM3 15h4v2H3zM11 15h4v2h-4z"/>
+<path fill="#b8a2ff" d="M8 0h2v3H8zM3 3h12v1h1v1h1v8h-1v1H2v-1H1V5h1V4h1zM0 7h1v4H0zM17 7h1v4h-1zM4 14h2v2H4zM12 14h2v2h-2z"/>
+<path fill="#19213f" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/>
+<path fill="#fff" d="M3 4h5v1H3zM6 9h2v1H6zM10 9h2v1h-2z"/>
+<g class="led2" opacity="0"><path fill="#b8a2ff" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/><path fill="#0c2236" d="M6 7h2v4H6zM10 7h2v4h-2z"/><path fill="#fff" d="M7 0h4v2H7z"/></g>
+</g>
+<text x="120" y="12" font-size="34" fill="#b8a2ff">Job 3</text>
+<g transform="translate(294 0)">
+<rect y="-22" width="734" height="44" rx="6" fill="#11172e"/>
+<rect x="500.454545" y="-19" width="186.836364" height="38" fill="#465372"/>
+<rect x="502.122727" y="-15" width="181.831818" height="30" fill="#b8a2ff"/>
+</g></g>
+<g transform="translate(0 414)">
+<g transform="translate(26 -32) scale(4)" shape-rendering="crispEdges">
+<path fill="#090f25" d="M1 5h16v10H1zM3 15h4v2H3zM11 15h4v2h-4z"/>
+<path fill="#ff8da9" d="M8 0h2v3H8zM3 3h12v1h1v1h1v8h-1v1H2v-1H1V5h1V4h1zM0 7h1v4H0zM17 7h1v4h-1zM4 14h2v2H4zM12 14h2v2h-2z"/>
+<path fill="#19213f" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/>
+<path fill="#fff" d="M3 4h5v1H3zM6 9h2v1H6zM10 9h2v1h-2z"/>
+<g class="led3" opacity="0"><path fill="#ff8da9" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/><path fill="#0c2236" d="M6 7h2v4H6zM10 7h2v4h-2z"/><path fill="#fff" d="M7 0h4v2H7z"/></g>
+</g>
+<text x="120" y="12" font-size="34" fill="#ff8da9">Job 4</text>
+<g transform="translate(294 0)">
+<rect y="-22" width="734" height="44" rx="6" fill="#11172e"/>
+<rect x="723.990909" y="-19" width="10.009091" height="38" fill="#465372"/>
+<rect x="725.659091" y="-15" width="3.336364" height="30" fill="#ff8da9"/>
+</g></g>
+<g transform="translate(294 86)"><path class="play" opacity="0" fill="#fff" d="M-9 0h18L2 10v356h-4V10z"/></g>
+<g font-size="31">
+<text x="36" y="512" fill="#c2cde8">Step coverage · 197 s</text>
+<text x="1040" y="512" text-anchor="end" fill="#6eeac6">Step overlap · 58 s</text>
+</g></g></svg>

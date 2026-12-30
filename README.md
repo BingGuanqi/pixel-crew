@@ -377,6 +377,12 @@ Only those record types are supported. Maximum 32 MiB and 2,000 tool requests. P
 
 ## Put the QA lead on GitHub Actions duty
 
+**Make a CI animation for your README.** Click the image, then **Check → Make a README animation**. Or paste a public run URL into the [board](https://bingguanqi.github.io/pixel-crew/actions.html#en). [Save both SVGs and copy the snippet](docs/actions.md#make-a-readme-animation) without changing your workflow.
+
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-board-en-still.svg"><img src="docs/ci-board-en.svg" alt="CI step replay"></picture>](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)
+
+This build spanned 440 seconds. Colored bars show the recorded step times. For 243 seconds, GitHub recorded no active steps.
+
 **Which Mac job failed to finish?** Open the [cancelled job](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652) or the [successful retry](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613) and click **Check**. **Share this job** gives you a [board link or Markdown](docs/actions.md#share-a-specific-attempt) that keeps the original job selected.
 
 [Open the Actions board](https://bingguanqi.github.io/pixel-crew/actions.html#en) and paste a public run or job URL. Select the exact attempt you want reviewed. [Hand it to the QA lead](docs/actions.md#hand-off-to-the-qa-lead).

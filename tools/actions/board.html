@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; img-src data:; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="data:," />
@@ -176,6 +176,82 @@
       .sharePanel span {
         display: inline-block;
         font-size: 13px;
+      }
+      .graphic {
+        clear: both;
+        background: #e1f6ef;
+        color: #174d47;
+        border-radius: 10px;
+        padding: 10px 12px;
+        overflow-wrap: anywhere;
+      }
+      .graphic p {
+        margin: 10px 0;
+        line-height: 1.5;
+      }
+      .graphic .sheet {
+        max-height: max(510px, 60vh);
+        overflow: auto;
+      }
+      .graphic img {
+        max-width: 800px;
+        display: block;
+        width: 100%;
+      }
+      .graphic .downloads {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .graphic .downloads a,
+      .graphic button {
+        margin: 0;
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+      }
+      .graphic .downloads a {
+        background: #136957;
+        color: white;
+        text-decoration: none;
+      }
+      @media (max-width: 460px) {
+        .graphic .downloads {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          text-align: center;
+        }
+        .graphic .downloads button {
+          grid-column: span 2;
+        }
+      }
+      .graphic label {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+      }
+      .graphic input {
+        min-width: 16px;
+        height: 16px;
+        accent-color: #136957;
+      }
+      .graphic textarea {
+        display: block;
+        width: 100%;
+        font: 12px/1.45 monospace;
+        background: #fafffe;
+        color: #153942;
+        padding: 10px;
+        border: 1px solid #abd6cb;
+        border-radius: 8px;
+        resize: vertical;
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+      }
+      .graphic [role="status"] {
+        margin-inline-start: 8px;
       }
       #repo {
         flex: 1;
