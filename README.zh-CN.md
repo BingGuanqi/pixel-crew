@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [查 CI](#让质量主管跟进-github-actions) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml) · [入门任务](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [从 Issue 派单](#从-github-issue-派单) · [查 CI](#让质量主管跟进-github-actions) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml) · [入门任务](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 **在本地像素办公室当总经理。** 给 Codex CLI、Claude Code 或 HTTP 模型派单，点开工位看回执，决定验收还是退回。
 
@@ -13,7 +13,7 @@
 **Node.js 24** · 首单无需模型或密钥。Windows 用 `npx.cmd`。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --open
 ```
 
 点 **生成快照 → 生成工作单**，核对 `start` 和 `test`，再点「跳到验收 ↓」和「批准完成」。只读清单，不执行脚本。
@@ -32,7 +32,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 <details>
 <summary><strong>② 核对交付</strong> · 找不到批准按钮？</summary>
 
-先核对[自带项目的清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json)。脚本名是 `start` 和 `test`，列出 `test` 只说明项目声明了这个脚本。点右上方「跳到验收 ↓」会定位到操作区，点「批准完成」后才会建立对比基准。
+先核对[自带项目的清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json)。脚本名是 `start` 和 `test`，列出 `test` 只说明项目声明了这个脚本。点右上方「跳到验收 ↓」会定位到操作区，点「批准完成」后才会建立对比基准。
 
 ![任务详情里的脚本名和三个开发依赖，批准完成在交付内容下方。](docs/first-check-zh.png)
 
@@ -61,7 +61,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 按 Ctrl+C 停止原服务，在含有 `package.json` 的目录运行
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --project . --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --project . --open
 ```
 
 核对项目名和版本，再点「生成快照」。如果首页有其他工单，进入「派发任务 → 项目快照」。清单读取失败时点「查看原因」，修复后点「重新检查」，不会自动派单。首次验收后可对比同一目录、同一包名的变更。原项目的历史工单仍在，交接草稿只使用当前项目已验收的脚本名。
@@ -74,6 +74,21 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 打开下载的 HTML 即可离线使用。回放器里点「对比两次交付」[查看并行耗时](docs/handoff.md#对比两次交付)。交接工具里拖入一份清单即可生成 Markdown，不上传文件。
 
 </details>
+
+## 从 GitHub Issue 派单
+
+在办公室选择 **派发任务 → GitHub Issue → 填入 Pixel Crew #1 → 预览**，试试这条[键盘导航需求](https://github.com/BingGuanqi/pixel-crew/issues/1)。也可粘贴任意公开 Issue 链接或 `owner/repo#123`。预览无需下载仓库或配置模型。
+
+<details>
+<summary>查看派单草稿、员工分工和预计调用次数</summary>
+
+![Issue 标题、可编辑目标、质量主管、两位审查员和返工调用次数](docs/issue-zh.png)
+
+</details>
+
+1. 核对和编辑引文。预览时从 GitHub 匿名读取标题和正文，不读评论，不导入 PR。长文会标明截断。
+2. 打开 **核对模型与输入**。默认由质量主管拆单，两位审查员并行工作，主管复核方案和验收步骤。预计调用 4 次，返工再加 3 次。质量保障部人数不足时，草稿默认改为单人交付。
+3. 工具默认关闭。先检查已挂载的技能并删去敏感信息，点 **确认派发** 后才会把任务发给选定模型。**批准完成** 只记录本地验收结果，不会在 GitHub 回帖或关闭 Issue。
 
 ## 给会话做一张动图
 
@@ -247,7 +262,7 @@ C  .....+############+.....
 | 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型)，无需编辑配置文件 |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
 | 给 CI 加一张时间线 | [复制五行摘要配置](docs/actions.md#生成像素回放图) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
-| 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
+| 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
 
@@ -309,7 +324,7 @@ C  .....+############+.....
 
 | 下载方式 | 打开哪个办公室 |
 | --- | --- |
-| [桌面 ZIP · v0.22.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) | 与 npx 共用 `~/.pixel-crew/`。附带 `START-HERE.html` 离线指南。 |
+| [桌面 ZIP · v0.23.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) | 与 npx 共用 `~/.pixel-crew/`。附带 `START-HERE.html` 离线指南。 |
 | [源码 ZIP · main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) | 对应 **Code → Download ZIP**。每个解压目录独立使用 `.data/`，删除目录前请先备份。 |
 
 **两种 ZIP 都可以直接启动**。完整解压后，Windows 双击 `Start.cmd`，macOS 双击 `Start.command`，Linux 运行 `sh Start.command`。启动脚本会在浏览器中打开本机地址。无需安装 npm 依赖或构建。
@@ -324,11 +339,11 @@ C  .....+############+.....
 
 1. 如果浏览器没有自动打开，请访问终端打印的地址，默认是 `http://127.0.0.1:4321`。右上角可以切换中英文。
 2. 点击「生成快照」→「生成工作单」。只读取项目清单，不执行脚本。
-3. 未指定其他项目时，对照 [v0.22.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json)核实报告列出了 `pixel-crew · 0.22.0`、`start` 和 `test`，再点「批准完成」。
+3. 未指定其他项目时，对照 [v0.23.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json)核实报告列出了 `pixel-crew · 0.23.0`、`start` 和 `test`，再点「批准完成」。
 
 **从旧版升级**　先停止旧服务，备份[数据目录](docs/setup.md#find-your-data)。把新版 ZIP 解压到新目录，沿用原来的账号和数据目录参数。
 
-**确认办公室版本**　点击顶栏齿轮，底部会显示正在运行的 Pixel Crew 版本。查看其他项目时，快照里的版本号属于该项目。也可以在 ZIP 解压目录执行 `node office/cli.mjs --version`，无需启动服务。[版本说明](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.22.0) · [核验发布附件和查看测试结果](CONTRIBUTING.md#verify-a-published-office)
+**确认办公室版本**　点击顶栏齿轮，底部会显示正在运行的 Pixel Crew 版本。查看其他项目时，快照里的版本号属于该项目。也可以在 ZIP 解压目录执行 `node office/cli.mjs --version`，无需启动服务。[版本说明](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.23.0) · [核验发布附件和查看测试结果](CONTRIBUTING.md#verify-a-published-office)
 
 **离线查看指南**　双击解压目录里的 `START-HERE.html`，或在设置里点「离线指南」。截图、回放和配置说明都在 ZIP 的 `office/docs/` 目录里。命令行包保留文字说明，点击图片链接时才会访问 GitHub。
 
@@ -347,7 +362,7 @@ node cli.mjs --data .data --open
 
 ## 让质量主管跟进 GitHub Actions
 
-**Mac 真跑了 15 分钟测试吗？** [下载 v0.22.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html)，用浏览器打开，点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。[查看为什么 901 秒的任务没有步骤记录](docs/actions.md#对比两次运行)。
+**Mac 真跑了 15 分钟测试吗？** [下载 v0.23.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html)，用浏览器打开，点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。[查看为什么 901 秒的任务没有步骤记录](docs/actions.md#对比两次运行)。
 
 **手里有作业链接？** 粘贴到看板，点「查询」。试试同一次运行中[取消的 Mac 作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652)和[重跑通过的作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613)。即使后来重跑过，原链接仍会打开原来的批次。[查看作业链接用法](docs/actions.md#用作业链接定位批次)
 
@@ -358,7 +373,7 @@ node cli.mjs --data .data --open
 **持续跟进仓库。** 装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 打开终端打印的网址，点击「生成简报」→「生成工作单」→「批准完成」。失败记录会进入质量主管的待核对列表。默认每三分钟读取公开状态，不调用模型。每个仓库都有独立的数据目录。[查看实际工单及数据范围](docs/actions.md#交给质量主管)
@@ -371,7 +386,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 **交付后项目又改了？** 验收可比较的项目快照时，办公室会重读 `package.json`。如果启动脚本从 `start` 改成 `dev`，可以核对变化后[生成最新快照](docs/setup.md#验收前核对当前项目)，再给员工派单。核对不调用模型。
 
-**先试一份文件。** 打开 [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，任选一侧粘贴 [v0.22.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json)，点「项目交接单」。你会看到 `start`、`test` 和 3 个开发依赖，构建栏未匹配常用名称。下载前可预览 Markdown，里面只列常用脚本名、对应的 `pre` 和 `post` 名称、数量、核对事项和你的选择。工具不会执行脚本。放入两份文件时，「新版交接单」始终取自新版一侧，不受变更筛选影响。
+**先试一份文件。** 打开 [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，任选一侧粘贴 [v0.23.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json)，点「项目交接单」。你会看到 `start`、`test` 和 3 个开发依赖，构建栏未匹配常用名称。下载前可预览 Markdown，里面只列常用脚本名、对应的 `pre` 和 `post` 名称、数量、核对事项和你的选择。工具不会执行脚本。放入两份文件时，「新版交接单」始终取自新版一侧，不受变更筛选影响。
 
 **只追问构建方式。** 在「构建」选「需跟进」，点「生成跟进任务」，复制到对应项目办公室的「交办目标」。草稿只包含需跟进项，不会自动发送。逐项确认后，把三项都标为「已核对」，再点「批准交接」下载 Markdown。批准只记录你对当前交接单的判断，不会批准办公室里的工单。更换被验收的文件会重置选择，即使版本号相同。
 

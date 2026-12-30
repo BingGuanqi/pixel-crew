@@ -580,6 +580,7 @@ office
             "/guide.html",
             "/app.js",
             "/attempt.js",
+            "/issue.js",
             "/run.js",
             "/i18n.js",
             "/planning.js",

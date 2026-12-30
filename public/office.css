@@ -3394,3 +3394,29 @@ dialog:has(#dispatch) {
   color: #13654e;
   background: #e4f8ef;
 }
+
+#issueForm small {
+  line-height: 1.6;
+}
+#issueForm [role="status"]:empty {
+  margin: 0;
+}
+.issueNote {
+  overflow-wrap: anywhere;
+}
+#dispatch .issueGoal {
+  height: clamp(175px, 32dvh, 360px);
+  line-height: 1.55;
+}
+.issueNote > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #5440be;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.issueNote strong {
+  line-height: 1.4;
+}

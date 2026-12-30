@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [Inspect CI](#put-the-qa-lead-on-github-actions-duty) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) · [Good first issues](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [Plan an issue](#plan-a-github-issue) · [Inspect CI](#put-the-qa-lead-on-github-actions-duty) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) · [Good first issues](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 **Run an AI team in a local pixel office.** Mix Codex CLI, Claude Code and HTTP models. Inspect each desk, then approve the work or send it back.
 
@@ -13,7 +13,7 @@
 **Node.js 24** · No model or key needed for the first job. On Windows use `npx.cmd`.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --open
 ```
 
 Choose **Create snapshot → Run**. Check for `start` and `test`, then choose **Actions ↓** and **Approve**. The snapshot never runs scripts.
@@ -32,7 +32,7 @@ Choose **Create snapshot** above the desks. Use the bundled project for your fir
 <details>
 <summary><strong>② Check the delivery</strong> · Where is Approve?</summary>
 
-Compare the report with the [bundled manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json). It lists `start` and `test`. Seeing `test` only means the script is declared. **Actions ↓** takes you to the controls. **Approve** saves a baseline for the next comparison.
+Compare the report with the [bundled manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json). It lists `start` and `test`. Seeing `test` only means the script is declared. **Actions ↓** takes you to the controls. **Approve** saves a baseline for the next comparison.
 
 ![The delivery lists two scripts and three dev dependencies. Approve is just below the report.](docs/first-check-en.png)
 
@@ -61,7 +61,7 @@ Select **Models & inputs ↓** to see what will be sent. If you see **codex not 
 Press Ctrl+C to stop the previous office. In the folder containing `package.json`, run
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --project . --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --project . --open
 ```
 
 Check the package name and version, then choose **Create snapshot**. If another job is in focus, use **New job → Project snapshot**. If the file cannot be read, open **How to fix**, save your changes and choose **Check again**. This step creates no job. The first approval establishes a baseline for that folder and package name. Previous jobs stay in the office. The handoff draft only uses script names approved for the current project.
@@ -74,6 +74,21 @@ Check the package name and version, then choose **Create snapshot**. If another 
 Open either downloaded HTML file offline. In the player, choose **Compare two jobs** to [see both timelines](docs/handoff.md#compare-two-deliveries). In the checklist tool, drop one manifest to get a Markdown handoff without uploading it.
 
 </details>
+
+## Plan a GitHub issue
+
+**New job → GitHub Issue → Use Pixel Crew #1 → Preview** opens [a keyboard navigation request](https://github.com/BingGuanqi/pixel-crew/issues/1). You can also paste a public issue URL or `owner/repo#123`. No checkout or model required to preview.
+
+<details>
+<summary>See the draft and the four planned model calls</summary>
+
+![Issue title, editable goal, QA lead, two reviewers and the cost of a revision](docs/issue-en.png)
+
+</details>
+
+1. Edit the quoted text. Preview reads the title and body anonymously from GitHub. It skips comments and pull requests and marks long excerpts.
+2. Check **Models & inputs**. The default QA lead divides the work, two reviewers work in parallel and the lead reviews their plan and acceptance checks. That takes four calls, plus three if revised. If the QA team is too small, the draft starts with one agent.
+3. **Dispatch** sends the job to the selected providers. Tools start disabled. Check any attached skills and remove sensitive details first. **Approve** records your decision locally. Pixel Crew never comments on or closes the issue.
 
 ## Animate a session
 
@@ -247,7 +262,7 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Replay a delivery | [Jump to the longest call or export an animated SVG](docs/handoff.md#replay-a-handoff). No new model requests. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
 | Add a chart to CI | [Copy a five-line summary job](docs/actions.md#save-a-replay-for-your-readme) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788), a 211 s gap separated the Windows finish from the Mac start. |
-| Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
+| Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) to search changes and export matching names. No Node.js required. |
 
@@ -308,7 +323,7 @@ Install **Node.js 24**. Your first snapshot works offline without a model, accou
 
 | Download | What happens when you start |
 | --- | --- |
-| [Desktop ZIP · v0.22.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
+| [Desktop ZIP · v0.23.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) | Reopens the same office as npx in `~/.pixel-crew/`. Includes `START-HERE.html`. |
 | [Source ZIP · main](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) | The **Code → Download ZIP** option. Each extracted folder has its own `.data/`. Back it up before deleting the folder. |
 
 **Either ZIP** · Extract the whole folder. Double-click `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The launcher opens the local URL in your browser. No npm install or build step.
@@ -323,11 +338,11 @@ If npm asks to install Pixel Crew, confirm to continue. Leave the terminal open.
 
 1. If the browser didn’t open, visit the URL printed in the terminal, usually `http://127.0.0.1:4321`. Switch languages in the top bar.
 2. Click **Create snapshot → Run**. This reads the manifest without running scripts.
-3. For the bundled project, check the report against the [v0.22.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json). Look for `pixel-crew · 0.22.0` and the scripts `start` and `test`, then click **Approve**.
+3. For the bundled project, check the report against the [v0.23.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json). Look for `pixel-crew · 0.23.0` and the scripts `start` and `test`, then click **Approve**.
 
 **Upgrading?** Stop the old office, back up your data directory and extract the new ZIP into a fresh folder. Keep the same account and data options. [Check your data location](docs/setup.md#find-your-data).
 
-**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.22.0) · [Check published files and interpret the results](CONTRIBUTING.md#verify-a-published-office)
+**Check your version.** Open the gear in the top bar. The footer shows the running office version even when the snapshot describes a different project. To check an extracted ZIP without starting it, run `node office/cli.mjs --version`. [Release notes](https://github.com/BingGuanqi/pixel-crew/releases/tag/v0.23.0) · [Check published files and interpret the results](CONTRIBUTING.md#verify-a-published-office)
 
 **Need help offline?** Open `START-HERE.html` in the extracted folder, or choose **Offline guide** in Settings. The ZIP includes screenshots, replays and setup notes under `office/docs/`. The CLI package keeps the text and links to the media on GitHub.
 
@@ -346,7 +361,7 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 
 ## Put the QA lead on GitHub Actions duty
 
-**Did the tests actually run?** [Download the v0.22.0 board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) and open it in your browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. [Check why a 901-second Mac job has no steps](docs/actions.md#compare-two-attempts).
+**Did the tests actually run?** [Download the v0.23.0 board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html) and open it in your browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. [Check why a 901-second Mac job has no steps](docs/actions.md#compare-two-attempts).
 
 **Have a job link?** Paste it into the board and choose **Check**. Compare the [cancelled Mac job](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652) with the [passing retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613) from the same run. Each link opens its own attempt, even after a retry. [How to check a job](docs/actions.md#inspect-a-job-link)
 
@@ -357,7 +372,7 @@ Omit `--open` to leave the browser closed. Only contributors running tests need 
 **Watch a repository.** With Node.js 24, try Pixel Crew’s own public runs or substitute your public repository.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
 ```
 
 Open the printed URL and choose **Create report → Run → Approve**. Check the QA lead’s inbox for failures. Each repository has a separate office. Public status checks run every three minutes by default without a model. [See a real handoff and data scope](docs/actions.md#hand-off-to-the-qa-lead)
@@ -370,7 +385,7 @@ Run the launcher with `--project .` in your Node project. Approve a snapshot. Af
 
 **Changed the project before approving?** The office rereads `package.json` when you approve a comparable snapshot. If `start` became `dev`, you can see both names and [create a fresh snapshot](docs/setup.md#check-a-pending-snapshot) before handing the task to an agent. This check costs no model calls.
 
-**Start with one file.** Open [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) and paste the [v0.22.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json) into either panel. Choose **Project handoff**. You should see `start`, `test`, no matching build name and three dev dependencies. Preview the Markdown before downloading it. The checklist keeps common script names, matching `pre` and `post` names, counts and your review decisions. It never runs the scripts. With two files, **New version handoff** follows the right panel, even when you filter changes.
+**Start with one file.** Open [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) and paste the [v0.23.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json) into either panel. Choose **Project handoff**. You should see `start`, `test`, no matching build name and three dev dependencies. Preview the Markdown before downloading it. The checklist keeps common script names, matching `pre` and `post` names, counts and your review decisions. It never runs the scripts. With two files, **New version handoff** follows the right panel, even when you filter changes.
 
 **Hand back one question.** Mark **Build → Follow up** and choose **Draft follow-up**. Copy the task into the **Goal** of a new job in the office for that project. Only flagged items go into the draft. Nothing is sent automatically. After you verify each item, mark all three **Checked**, then choose **Approve handoff** and save the Markdown. Approval records your review of the loaded handoff only. It never approves an office job. Replacing the reviewed file resets the review, even at the same version.
 

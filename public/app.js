@@ -1,3 +1,4 @@
+import { readIssue, issueDraft } from "./issue.js";
 import { checkPlans, counts, matchesPlan, problem } from "./plans.js";
 import { runTarget } from "./run.js";
 import { reviewGoal, stepNotes, timingNotes } from "./attempt.js";
@@ -4444,6 +4445,99 @@ function starterTeam(recipe) {
     ? members
     : [];
 }
+function openIssue() {
+  const hint = english
+    ? "Enter a public issue URL or owner/repo#123."
+    : "请填写公开 Issue 链接或 owner/repo#123。";
+  show(
+    "GitHub Issue",
+    '<form id="issueForm"><label>' +
+      (english ? "Public issue" : "公开 Issue") +
+      '<input required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="240" placeholder="https://github.com/owner/repo/issues/123"></label>' +
+      "<small>" +
+      (english
+        ? "Preview requests the title and body from GitHub without signing in. No comments, code or model calls."
+        : "点击预览后匿名向 GitHub 读取标题和正文。不读取评论或代码，不调用模型。") +
+      '</small><div class="group"><button type="button" class="secondary">' +
+      (english ? "Use Pixel Crew #1" : "填入 Pixel Crew #1") +
+      '</button><button class="primary">' +
+      (english ? "Preview" : "预览") +
+      '</button></div><p role="status"></p></form>',
+  );
+  const form = $("#issueForm");
+  const input = form.querySelector("input");
+  const preview = form.querySelector(".primary");
+  const status = form.querySelector("[role=status]");
+  let active;
+  function reset() {
+    active?.abort();
+    active = null;
+    preview.disabled = false;
+    status.textContent = "";
+  }
+  input.oninput = reset;
+  input.focus();
+  form.querySelector(".secondary").onclick = () => {
+    reset();
+    input.value = "BingGuanqi/pixel-crew#1";
+    preview.focus();
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (active) return;
+    const controller = (active = new AbortController());
+    const current = () =>
+      dialog.open && form.isConnected && active === controller;
+    preview.disabled = true;
+    status.textContent = english ? "Reading GitHub…" : "正在读取 GitHub…";
+    let issue;
+    try {
+      issue = await readIssue(
+        input.value,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+      );
+    } catch (error) {
+      if (!current()) return;
+      reset();
+      const messages = {
+        invalid: hint,
+        pr: english
+          ? "This is a pull request. Choose an issue."
+          : "这是拉取请求，请选择 Issue。",
+        limited: english
+          ? "GitHub limited access. Try again later."
+          : "GitHub 限制了访问，请稍后重试。",
+        missing: english
+          ? "Check the issue number and public visibility."
+          : "请检查编号并确认 Issue 公开可见。",
+      };
+      status.textContent = Object.hasOwn(messages, error.message)
+        ? messages[error.message]
+        : english
+          ? "Cannot reach GitHub. Retry or paste the text into a custom job."
+          : "无法连接 GitHub。请重试，或将正文粘贴到自定义任务中。";
+      return;
+    }
+    if (!current()) return;
+    const unit = dept("qa");
+    const team = unit ? group(unit) : [];
+    const useTeam = team.length >= 3 && team[0].id === unit.lead;
+    const { goal, truncated } = issueDraft(issue, english);
+    const recipe = {
+      issue,
+      truncated,
+      workers: 2,
+      unit: useTeam ? unit.id : undefined,
+    };
+    newTask(
+      goal,
+      useTeam ? null : team[0] || staff()[0],
+      undefined,
+      recipe.unit,
+      recipe,
+    );
+  };
+}
 function jobMenu() {
   show(
     tr("派发任务"),
@@ -4458,6 +4552,17 @@ function jobMenu() {
       "<h3>" +
       tr("协作模板 · 先编辑再派发") +
       "</h3>" +
+      btn(
+        "openIssue",
+        icon("clipboard-list") +
+          "<span><strong>GitHub Issue</strong><small>" +
+          (english
+            ? "Turn a public issue into a plan and acceptance checks.</small><small>No project required"
+            : "从公开 Issue 起草方案和验收步骤。</small><small>无需本地项目") +
+          "</small></span>" +
+          arrow,
+        "starter",
+      ) +
       briefCard() +
       starters
         .map((recipe) => {
@@ -4514,6 +4619,23 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
   show(
     tr("派发任务"),
     '<form id="dispatch">' +
+      (recipe?.issue
+        ? '<div class="briefNote issueNote"><div>' +
+          icon("clipboard-list") +
+          esc(recipe.issue.label) +
+          "</div><strong>" +
+          esc(recipe.issue.title) +
+          "</strong><small>" +
+          (recipe.truncated
+            ? english
+              ? "Excerpt only. "
+              : "内容已截断。"
+            : "") +
+          (english
+            ? "Review the quoted text before dispatch. Tools are off by default. Approval stays local."
+            : "派单前请核对引文。工具默认关闭，验收仅保存在本机。") +
+          "</small></div>"
+        : "") +
       (brief
         ? '<div class="briefNote"><strong>' +
           (english ? "Snapshot approved" : "快照验收时间") +
@@ -5029,9 +5151,12 @@ function newTask(goal = "", agent = null, sourceId, unit, recipe, draft) {
   };
   $("#picks").onchange = routes;
   $("#useTools").checked =
-    !!sourceId || (!!recipe && !brief) || (!!draft?.useTools && !draft.changed);
+    !!sourceId ||
+    (!!recipe && !brief && !recipe.issue) ||
+    (!!draft?.useTools && !draft.changed);
   if (brief) $("#dispatch textarea").classList.add("briefGoal");
   if (recipe) $("#dispatch textarea").rows = 5;
+  if (recipe?.issue) $("#dispatch textarea").classList.add("issueGoal");
   choose(draft);
   $("#useTools").onchange = routes;
   if (sourceId)
@@ -5149,6 +5274,7 @@ document.onclick = async (e) => {
     return;
   }
   if (a === "new") return jobMenu();
+  if (a === "openIssue") return openIssue();
   if (a === "openRun") return openRun();
   if (a.startsWith("brief-")) {
     const brief = state.approvedScripts;
