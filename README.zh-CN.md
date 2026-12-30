@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[English](README.md) · [快速启动](#先跑一张真实工单) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [Codex 技能](#用-codex-分析工具等待)
+[English](README.md) · [快速启动](#先跑一张真实工单) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [回放技能](#回放技能)
 
 **在本地像素办公室当总经理。** 组长拆单，员工并行交付，你来验收。每人可选 Codex CLI、Claude Code 或 HTTP 模型。
 
@@ -228,23 +228,57 @@ C  .....+############+.....
 
 </details>
 
-## 用 Codex 分析工具等待
+## 回放技能
 
-**哪次工具调用等得最久？** 在 Codex 中粘贴下面这句，安装[独立技能](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay)。需要 Node.js 24，无需启动办公室。
+**哪次工具调用等得最久？** 在 Codex 或 Claude Code 里用[同一个技能](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay)分析会话。需要 Node.js 24，无需启动办公室。
+
+先用[公开实录](docs/tool-replay.svg)核对结果。7 次调用中，搜索等得最久，单次 36 毫秒。106 毫秒的记录里，有 90 毫秒在等结果，其中 51 毫秒有多条请求同时等待。
+
+### 在 Claude Code 中回放
+
+在终端运行以下命令，将本仓库添加为插件来源，安装 Claude Code 插件。仅含一个技能，不注册钩子或 MCP 服务。
+
+```sh
+claude plugin install pixel-crew-replay --marketplace BingGuanqi/pixel-crew
+```
+
+新开 Claude Code 会话，输入
+
+```text
+/pixel-crew-replay 用内置公开实录找出等待最久的一次调用。多条请求同时等待了多久？
+```
+
+<details>
+<summary>在会话中安装、检查或卸载 Claude Code 插件</summary>
+
+也可以在 Claude Code 中输入 `/plugin install pixel-crew-replay --marketplace BingGuanqi/pixel-crew`。本仓库[自带插件目录](https://github.com/BingGuanqi/pixel-crew/blob/main/.claude-plugin/marketplace.json)。在终端用 `claude plugin details pixel-crew-replay` 检查技能。若有同名命令，使用 `/pixel-crew-replay:pixel-crew-replay`。
+
+移除插件和本仓库的插件来源时，在终端运行
+
+```sh
+claude plugin uninstall pixel-crew-replay@pixel-crew
+claude plugin marketplace remove pixel-crew
+```
+
+</details>
+
+### 用 Codex 分析工具等待
+
+在 Codex 中粘贴安装指令。
 
 ```text
 $skill-installer 请从 https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay 安装技能
 ```
 
-下一轮直接用[公开实录](docs/tool-replay.svg)试一次。
+下一轮输入
 
 ```text
 $pixel-crew-replay 用内置公开实录找出等待最久的一次调用。多条请求同时等待了多久？
 ```
 
-7 次调用中，单次最长的是搜索，等了 36 毫秒。106 毫秒的记录里，有 90 毫秒在等结果，其中 51 毫秒有多条请求同时等待。
+### 使用自己的会话
 
-换自己的会话时，指定一份本地 Codex CLI 或 Claude Code 的 JSONL 文件。脚本在本机计算，助手会看到汇总数字和工具分组。不要把日志粘贴进对话。明确要求生成动画时才会写入 SVG，图中含全部配对请求的分组和相对时间，分享前请先检查。
+指定一份本地 Codex CLI 或 Claude Code 的 JSONL 文件，不要把日志粘贴进对话。脚本在本机计算，助手会看到汇总数字和工具分组。也可以要求生成中文 SVG 动画，图中含全部配对请求的分组和相对时间，分享前请先检查。
 
 ## 给会话做一张动图
 

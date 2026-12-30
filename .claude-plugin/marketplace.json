@@ -1,0 +1,12 @@
+{
+  "name": "pixel-crew",
+  "owner": { "name": "Pixel Crew" },
+  "metadata": { "description": "Pixel Crew tools for replaying local agent sessions." },
+  "plugins": [
+    {
+      "name": "pixel-crew-replay",
+      "description": "Measure overlapping tool waits in Codex CLI and Claude Code sessions. Draw a pixel office replay locally with Node.js.",
+      "source": "./tools/trace/pixel-crew-replay"
+    }
+  ]
+}

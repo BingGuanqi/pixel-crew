@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Quick start](#quick-start) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [Codex skill](#ask-codex-about-tool-waits)
+[中文](README.zh-CN.md) · [Quick start](#quick-start) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [Replay skills](#replay-skills)
 
 **Run an AI team in a local pixel office.** Watch agents work in parallel and review the result. Mix Codex CLI, Claude Code and HTTP models.
 
@@ -227,23 +227,57 @@ Select **Review B** in the offline player to see both desks light up at 14.147 s
 
 </details>
 
-## Ask Codex about tool waits
+## Replay skills
 
-**Which tool took the longest to answer?** Paste this into Codex to install the [standalone skill](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay). It needs Node.js 24 and runs independently of the office.
+**Which tool waited longest?** Use the [same skill](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay) in Claude Code or Codex. It needs Node.js 24 and runs independently of the office.
+
+Check your answer against the [public recording](docs/tool-replay.svg). Of seven calls, one **Search** waited longest at **36 ms**. At least one tool was pending for 90 of 106 ms. Multiple calls overlapped for 51 of those 90 ms.
+
+### Replay with Claude Code
+
+Run this in a terminal to add this GitHub repository as a plugin source and install the Claude Code plugin. It contains one skill, no hooks or MCP servers.
+
+```sh
+claude plugin install pixel-crew-replay --marketplace BingGuanqi/pixel-crew
+```
+
+Start a new Claude Code session and try
+
+```text
+/pixel-crew-replay Which tool waited longest in the bundled public example? How much time had multiple requests pending?
+```
+
+<details>
+<summary>Install in a session, check or remove the Claude Code plugin</summary>
+
+Inside Claude Code, you can also use `/plugin install pixel-crew-replay --marketplace BingGuanqi/pixel-crew`. This repository hosts its [own catalog](https://github.com/BingGuanqi/pixel-crew/blob/main/.claude-plugin/marketplace.json). Run `claude plugin details pixel-crew-replay` in a terminal to check the skill. If another command has the same name, use `/pixel-crew-replay:pixel-crew-replay`.
+
+Use these terminal commands to remove the plugin and this repository as a source.
+
+```sh
+claude plugin uninstall pixel-crew-replay@pixel-crew
+claude plugin marketplace remove pixel-crew
+```
+
+</details>
+
+### Ask Codex about tool waits
+
+Paste this into Codex to install the standalone Codex skill.
 
 ```text
 $skill-installer Install https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay
 ```
 
-On the next turn, try the [public recording](docs/tool-replay.svg).
+On the next turn, try
 
 ```text
 $pixel-crew-replay Which tool waited longest in the bundled public example? How much time had multiple requests pending?
 ```
 
-A **Search** call waited longest at **36 ms**. Across all seven calls, 90 of 106 ms had something pending. Multiple calls overlapped for 51 of those 90 ms.
+### Use your own session
 
-For your own session, specify one local Codex CLI or Claude Code JSONL file. Keep the log out of chat. The script reads it locally and the assistant sees group names and timing statistics. Ask for an animation to write an SVG. Check its embedded groups and relative intervals before sharing.
+Specify one local Codex CLI or Claude Code JSONL file. Keep the log out of chat. The script reads it locally and the assistant sees group names and timing statistics. Ask for an animation to write an SVG. Check its embedded groups and relative intervals before sharing.
 
 ## Animate a session
 

@@ -148,3 +148,41 @@ test("Instant Claude Code tool results keep zero elapsed time and no peak", (t) 
   assert.equal(run(marker + ".svg").error, "read");
   assert.equal(readdirSync(dir).length, 2);
 });
+
+test("The Claude Code catalog installs the same standalone replay skill", (t) => {
+  const catalog = JSON.parse(
+    readFileSync(".claude-plugin/marketplace.json", "utf8"),
+  );
+  const entry = catalog.plugins.find(
+    ({ name }) => name === "pixel-crew-replay",
+  );
+  assert.equal(entry.source, "./" + skill);
+  const plugin = join(entry.source, ".claude-plugin");
+  const manifest = JSON.parse(
+    readFileSync(join(plugin, "plugin.json"), "utf8"),
+  );
+  assert.equal(manifest.name, entry.name);
+  assert.match(
+    readFileSync(join(entry.source, "SKILL.md"), "utf8"),
+    /^name: pixel-crew-replay\r?$/m,
+  );
+  for (const key of ["hooks", "mcpServers"]) {
+    assert.equal(entry[key], undefined);
+    assert.equal(manifest[key], undefined);
+  }
+  for (const readme of ["README.md", "README.zh-CN.md"]) {
+    const guide = readFileSync(readme, "utf8");
+    assert.ok(
+      guide.includes(
+        `claude plugin install ${entry.name} --marketplace BingGuanqi/pixel-crew`,
+      ),
+    );
+    assert.ok(
+      guide.includes(`claude plugin uninstall ${entry.name}@${catalog.name}`),
+    );
+  }
+  const { run } = install(t);
+  const example = run("--example");
+  assert.equal(example.overlapMs, 51);
+  assert.equal(example.longestWait.durationMs, 36);
+});

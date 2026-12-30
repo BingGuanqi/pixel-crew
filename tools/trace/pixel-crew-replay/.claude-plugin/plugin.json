@@ -1,0 +1,9 @@
+{
+  "name": "pixel-crew-replay",
+  "description": "Measure overlapping tool waits in Codex CLI and Claude Code sessions. Draw a pixel office replay locally with Node.js.",
+  "author": { "name": "Pixel Crew" },
+  "version": "1.0.0",
+  "license": "MIT",
+  "homepage": "https://github.com/BingGuanqi/pixel-crew",
+  "repository": "https://github.com/BingGuanqi/pixel-crew"
+}
