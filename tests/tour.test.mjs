@@ -163,6 +163,11 @@ test("Pages keeps review local and waits for an explicit public CI check", async
         ),
       );
     await page.goto(start);
+    assert(await page.isVisible("#sessions"));
+    assert.equal(
+      await page.getAttribute("#sessions", "href"),
+      "sessions.html#" + lang,
+    );
     assert.equal(
       await page.getAttribute("#other", "href"),
       "tools.html#" + lang,
@@ -198,6 +203,10 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     await page.click("#tour");
     await page.waitForURL(root + (lang === "zh" ? "#en" : "#zh"));
     assert.notEqual(await page.getAttribute("html", "lang"), expected);
+    assert.equal(
+      await page.getAttribute("#sessions", "href"),
+      "sessions.html" + (lang === "zh" ? "#en" : "#zh"),
+    );
     await page.click("#ci");
     await page.locator("#sample").waitFor();
     assert.deepEqual(requests, []);

@@ -78,6 +78,15 @@
         font-weight: 650;
         cursor: pointer;
       }
+      .brand:not([href]) {
+        cursor: default;
+      }
+      .brand {
+        text-decoration: none;
+      }
+      .brand[href]:hover {
+        text-decoration: underline;
+      }
       button {
         background: #39365a;
         padding: 9px 16px;
@@ -388,14 +397,102 @@
           height: 190px;
         }
       }
+      #photo {
+        color: var(--yellow);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      #photoDialog {
+        width: min(760px, 95%);
+        max-height: 92vh;
+        padding: 20px;
+        color: var(--paper);
+        background: #252341;
+        border: 1px solid #736b98;
+        border-radius: 16px;
+      }
+      #photoDialog::backdrop {
+        background: #09091aca;
+      }
+      #photoDialog p {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 10px 0;
+      }
+      #photoClose {
+        padding: 3px 13px;
+        font-size: 20px;
+      }
+      #photoChoices {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      #photoDialog label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      #photoChoices label {
+        border: 1px solid #67618d;
+        padding: 7px 10px;
+        border-radius: 8px;
+      }
+      #photoDialog input {
+        margin: 0;
+        width: 17px;
+        height: 17px;
+        accent-color: var(--mint);
+        flex: none;
+      }
+      #photoPreview {
+        width: 100%;
+        height: auto;
+        display: block;
+        image-rendering: auto;
+        border-radius: 9px;
+      }
+      #photoExport .tools {
+        margin: 14px 0;
+      }
+      #photoMarkdown {
+        display: block;
+        width: 100%;
+        height: 62px;
+        color: #e4e2ff;
+        background: #18172d;
+        padding: 8px;
+        border: 1px solid #736b98;
+        border-radius: 6px;
+        resize: vertical;
+      }
+      #photoStatus {
+        font-size: 13px;
+        color: var(--mint);
+      }
+      @media (max-width: 540px) {
+        #photoDialog {
+          padding: 13px;
+        }
+        #photoDialog button {
+          font-size: 13px;
+        }
+        #photoTitle {
+          font-size: 18px;
+        }
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
-        <div class="brand">
+        <a class="brand" id="home" target="_blank" rel="noopener noreferrer">
           <canvas id="logo" aria-hidden="true"></canvas>Pixel Crew
-        </div>
+        </a>
         <nav>
           <a id="save" download="pixel-crew-sessions.html" data-zh="下载离线版"
             >Save offline</a
@@ -415,6 +512,20 @@
           </button>
           <button id="open" data-zh="打开快照">Open snapshots</button
           ><input id="files" type="file" multiple accept=".jsonl" hidden />
+          <button id="photo" hidden aria-haspopup="dialog">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M2 6h4l2-3h4l2 3h4v11H2Z" />
+              <circle cx="10" cy="11" r="3" /></svg
+            ><span data-zh="工位合照">Desk photo</span>
+          </button>
           <button id="clear" data-zh="清空">Clear</button>
         </div>
       </div>
@@ -466,6 +577,56 @@
         </details>
       </footer>
     </main>
+    <dialog
+      id="photoDialog"
+      aria-labelledby="photoTitle"
+      aria-describedby="photoPrivacy"
+    >
+      <div class="row">
+        <h2 id="photoTitle" data-zh="工位合照">Desk photo</h2>
+        <button id="photoClose"><span data-zh="关闭">Close</span></button>
+      </div>
+      <p
+        id="photoPrivacy"
+        data-zh="照片固定在打开时。只含所选工位的字母、配对数和未见结果数，隐藏文件名、路径、工具名和原文。不会自动发布。"
+      >
+        Frozen at opening. Only selected desk letters and their paired and
+        unanswered counts are shown. No file names, paths, tool names or log
+        text. Nothing is posted.
+      </p>
+      <div id="photoChoices" role="group" aria-labelledby="photoTitle"></div>
+      <p id="photoEmpty" hidden data-zh="至少选择一个工位。">
+        Select at least one desk.
+      </p>
+      <canvas id="photoPreview" role="img" width="0" height="584"></canvas>
+      <div id="photoExport">
+        <div class="tools">
+          <button class="primary" id="photoSave" data-zh="下载 PNG">
+            Download PNG</button
+          ><button id="photoCopy" data-zh="复制 Markdown">Copy Markdown</button
+          ><span role="status" id="photoStatus"></span>
+        </div>
+        <label
+          ><input type="checkbox" id="photoLink" /><span
+            data-zh="点击图片打开空白会话办公室"
+            >Link the picture to an empty session office</span
+          ></label
+        >
+        <p
+          id="photoHint"
+          data-zh="把 pixel-crew.png 放在 README 旁，再粘贴下方内容。要更新照片，关闭后重新打开。"
+        >
+          Place pixel-crew.png beside your README and paste the text below. To
+          refresh, close and reopen the photo.
+        </p>
+        <textarea
+          id="photoMarkdown"
+          readonly
+          aria-label="Markdown"
+          spellcheck="false"
+        ></textarea>
+      </div>
+    </dialog>
     <script>
       /* bundle */
     </script>

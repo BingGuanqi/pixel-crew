@@ -4,7 +4,7 @@
   "description": "A pixel office for local AI agents. Delegate, watch, review and approve.",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node tools/build-icons.mjs --check && node --test \"tests/*.test.mjs\""
+    "test": "node tools/build-icons.mjs --check && node --test --test-concurrency=3 \"tests/*.test.mjs\""
   },
   "keywords": [],
   "author": "",
@@ -120,6 +120,8 @@
     "docs/shift-zh-still.svg",
     "docs/social-preview.png",
     "docs/solo-delivery.png",
+    "docs/session-photo-en.png",
+    "docs/session-photo-zh.png",
     "docs/tool-follow-en.png",
     "docs/tool-follow-zh.png",
     "docs/tool-replay.svg",

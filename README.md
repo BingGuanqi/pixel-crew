@@ -12,6 +12,17 @@
 
 **[Watch Codex CLI and Claude Code side by side](https://bingguanqi.github.io/pixel-crew/sessions.html#en)** · Open up to four JSONL logs, one per pixel desk. Pick a desk to see which tools still lack a result. Logs stay in your browser. Save the empty office to work offline.
 
+<details>
+<summary>Make a desk photo for your README</summary>
+
+Open a log in the browser link above and choose **Desk photo**. Pick desks, check the preview and save `pixel-crew.png` beside your README. Paste the copied Markdown. A link to the empty office is optional.
+
+![Desk A and Desk B each have two paired calls and no unanswered requests](docs/session-photo-en.png)
+
+Only desk letters and counts come from your logs. This example uses isolated Codex CLI and Claude Code runs with fixed local model responses. A pair means a result arrived, even if the tool failed. Photos are available on Pages and in current source. The v0.26.0 downloads predate this feature.
+
+</details>
+
 **[Review a package.json in your browser](https://bingguanqi.github.io/pixel-crew/handoff.html#en)** · Choose **Review Pixel Crew** or drop in your own file. Try **Build → Follow up → Draft follow-up**, or check all three items and download your approval. No uploads, script execution or model calls.
 
 **Run the local office** · **Node.js 24+ or 22.x from 22.13** · No key needed. On Windows use `npx.cmd`.

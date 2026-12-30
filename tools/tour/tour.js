@@ -383,9 +383,12 @@ function language() {
       t("Review your own package.json →", "验收自己的 package.json →"),
     );
     set("next", t("Start a local office", "启动本地办公室"));
-    $("ci").hidden = false;
+    $("jump").hidden = false;
+    avatar($("mini"), 1);
+    $("sessions").href = "sessions.html" + t("#en", "#zh");
+    set("sessionLabel", t("My sessions →", "看我的会话 →"));
     $("ci").href = "actions.html" + t("#en", "#zh");
-    set("ci", t("Inspect public GitHub Actions →", "查看公开 CI 看板 →"));
+    set("ci", t("Public CI →", "公开 CI →"));
   }
   set("headline", t("Three AI agents.", "三名 AI 员工。"));
   set("subject", t("Your call.", "你来验收。"));

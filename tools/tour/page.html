@@ -155,14 +155,29 @@
       h1 span {
         color: var(--mint);
       }
-      #ci {
+      #jump {
         float: right;
+        display: flex;
+        gap: 8px;
         margin: 8px 0 8px 18px;
+      }
+      #jump a {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         padding: 6px 12px;
         color: var(--sky);
         font-size: 14px;
         border: 1px solid var(--line);
         border-radius: 9px;
+      }
+      #jump #sessions {
+        color: var(--mint);
+        background: #233942;
+        border-color: #42796f;
+      }
+      #mini {
+        width: 19px;
       }
       #back {
         display: none;
@@ -183,11 +198,13 @@
         flex: none;
       }
       @media (max-width: 780px) {
-        #ci {
+        #jump {
           float: none;
-          display: inline-block;
+          flex-wrap: wrap;
           margin: 0 0 14px;
-          padding: 3px 9px;
+        }
+        #jump a {
+          padding: 5px 9px;
           font-size: 13px;
         }
         #back {
@@ -808,7 +825,12 @@
     </header>
     <main>
       <section class="intro">
-        <a hidden id="ci"></a>
+        <div id="jump" hidden>
+          <a id="sessions"
+            ><canvas id="mini" aria-hidden="true"></canvas
+            ><span id="sessionLabel"></span></a
+          ><a id="ci"></a>
+        </div>
         <h1><span id="headline"></span> <b id="subject"></b></h1>
         <p id="brief"></p>
       </section>

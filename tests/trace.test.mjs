@@ -1006,6 +1006,86 @@ async function office(t, locale = "en-US") {
   return { dir, page, counts, errors };
 }
 
+test("desk photos export only selected counts and link to the empty office by opt-in", async (t) => {
+  const { page: p, counts, errors } = await office(t);
+  const file = (str, name = secret) => ({
+    name: name + ".jsonl",
+    mimeType: "application/json",
+    buffer: Buffer.from(str),
+  });
+  const md = () => p.inputValue("#photoMarkdown");
+  const png = async () => {
+    const download = p.waitForEvent("download");
+    await p.click("#photoSave");
+    const image = await download;
+    assert.equal(image.suggestedFilename(), "pixel-crew.png");
+    return readFileSync(await image.path());
+  };
+  assert.equal(await p.getAttribute("#home", "href"), null);
+  assert(await p.isHidden("#photo"));
+  await p.setInputFiles("#files", [
+    file(text(codex(0, 1, "Read"), codex(42, 1))),
+    file(secret),
+    file(text(codex(12, 1, "exec_command"))),
+  ]);
+  await counts(1, 1);
+  await p.locator(".seat").first().click();
+  await p.click("#photo");
+  assert.equal(await p.locator("#photoChoices input").count(), 2);
+  assert.equal(await p.locator("#photoChoices :checked").count(), 1);
+  const first =
+    "![Pixel Crew · Desk A · 1 paired · 0 unanswered](pixel-crew.png)";
+  assert.equal(await md(), first);
+  const a = await png();
+  assert.equal(a.readUInt32BE(16), 1200);
+  assert.equal(a.readUInt32BE(20), 584);
+  assert(!a.includes(secret));
+  const choices = p.locator("#photoChoices input");
+  await choices.first().uncheck();
+  assert(await p.isHidden("#photoExport"));
+  assert.equal(await md(), "");
+  assert.equal(await p.getAttribute("#photoPreview", "aria-label"), null);
+  await choices.last().check();
+  await p.check("#photoLink");
+  assert.equal(
+    await md(),
+    "[![Pixel Crew · Desk C · 0 paired · 1 unanswered](pixel-crew.png)](https://bingguanqi.github.io/pixel-crew/sessions.html#en)",
+  );
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await p.click("#photoCopy");
+  await p.locator('#photoStatus:text("Copy manually")').waitFor();
+  assert.equal(await p.evaluate(() => getSelection().toString()), await md());
+  await p.click("#photoClose");
+  assert.equal(await md(), "");
+  await p.click("#clear");
+  await counts(0, 0);
+  // Different provider, path, tool, id, arguments, output and duration. Same pixels.
+  const other = text(
+    claude(100, "assistant", [
+      {
+        type: "tool_use",
+        id: "different",
+        name: "Bash",
+        input: { command: "echo hello" },
+      },
+    ]),
+    claude(900, "user", [
+      { type: "tool_result", tool_use_id: "different", content: "hello" },
+    ]),
+  );
+  await p.setInputFiles("#files", file(other, "second"));
+  await counts(1, 0);
+  await p.click("#photo");
+  assert(!(await p.isChecked("#photoLink")));
+  assert.equal(await md(), first);
+  assert((await png()).equals(a));
+  await p.keyboard.press("Escape");
+  assert.equal(await md(), "");
+  assert.deepEqual(errors, []);
+});
+
 test("session office follows two independent files, freezes one and discards stale counts on truncation", async (t) => {
   const { dir, page: p, counts, errors } = await office(t);
   const a = join(dir, secret + "1.jsonl"),
@@ -1038,8 +1118,19 @@ test("session office follows two independent files, freezes one and discards sta
   await drop([a]);
   await p.locator("#note").filter({ hasText: "Already following" }).waitFor();
   assert.equal(await p.innerText("#used"), "2/4");
+  await p.click("#photo");
+  const before = await p.inputValue("#photoMarkdown");
+  assert.match(before, /Desk A · 0 paired · 1 unanswered/);
   appendFileSync(a, text(codex(81, 1)).slice(1) + "\n");
   await counts(1, 1);
+  assert.equal(await p.inputValue("#photoMarkdown"), before);
+  await p.keyboard.press("Escape");
+  await p.click("#photo");
+  assert.match(
+    await p.inputValue("#photoMarkdown"),
+    /Desk A · 1 paired · 0 unanswered/,
+  );
+  await p.click("#photoClose");
   assert.match(await p.innerText("#detail"), /81 ms/);
   await p.click("#stop");
   appendFileSync(a, text(codex(100, 2, "Read")));

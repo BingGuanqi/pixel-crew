@@ -36,6 +36,16 @@
     document.title = "Pixel Crew · " + document.querySelector("h1").textContent;
     $("language").textContent = t("中文", "English");
 
+    if (
+      document.documentElement.hasAttribute("data-hosted") &&
+      /^https?:$/.test(location.protocol)
+    ) {
+      $("home").href = "./" + t("#en", "#zh");
+      $("home").title = t(
+        "Open the recorded job in a new tab",
+        "在新标签页查看工单实录",
+      );
+    }
     $("save").hidden = location.protocol === "file:";
     $("save").href = location.pathname;
     $("follow").hidden = !canFollow;
@@ -60,6 +70,16 @@
   avatar($("logo"), 1);
   skyline($("sky"));
 
+  const photo = sessionPhoto($, t);
+  $("photo").onclick = () => {
+    // Copy only the counters. A later poll must never change the preview.
+    const rows = slots.flatMap((s, index) =>
+      pairs(s) || waiting(s)
+        ? [{ index, paired: pairs(s), waiting: waiting(s) }]
+        : [],
+    );
+    photo.open(rows, selected);
+  };
   const failure = () => ({
     size: t("File exceeds 32 MiB.", "文件超过 32 MiB。"),
     many: t("Over 2,000 tool requests.", "工具请求超过 2,000 次。"),
@@ -229,6 +249,7 @@
     return button;
   });
   function render() {
+    $("photo").hidden = !slots.some((s) => pairs(s) || waiting(s));
     $("used").textContent = slots.filter(Boolean).length + "/4";
     $("paired").textContent = total(slots.map(pairs));
     $("waiting").textContent = total(slots.map(waiting));
@@ -329,6 +350,7 @@
     render();
   });
   function clear() {
+    photo.close();
     epoch++;
     for (const s of slots) if (s) release(s);
     slots.fill(null);

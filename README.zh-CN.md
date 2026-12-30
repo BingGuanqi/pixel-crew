@@ -12,6 +12,17 @@
 
 **[同屏看 Codex CLI 和 Claude Code 工作](https://bingguanqi.github.io/pixel-crew/sessions.html#zh)** · 每份 JSONL 一个像素工位，最多四个。点工位看哪些工具请求还没收到结果。日志留在浏览器里，可下载空白看板离线用。
 
+<details>
+<summary>给 README 拍一张工位合照</summary>
+
+点上面的链接打开日志，选择「工位合照」，勾选工位并预览。把下载的 `pixel-crew.png` 和 README 放在同一目录，粘贴复制的 Markdown 即可。默认不带链接，可选跳转到空白办公室。
+
+![工位 A 和 B 各有两次工具请求收到结果，均无未配对请求](docs/session-photo-zh.png)
+
+合照只取工位字母和计数。上图来自隔离环境里实际运行的 Codex CLI 和 Claude Code，使用固定的本地模型响应。配对只表示收到结果，也包含工具执行失败的情况。合照已在 Pages 和最新源码中提供，v0.26.0 下载包尚未包含。
+
+</details>
+
 **[免安装验收交接单](https://bingguanqi.github.io/pixel-crew/handoff.html#zh)** · 点「核对 Pixel Crew」或拖入自己的 `package.json`。试试「构建 → 需跟进 → 生成跟进任务」，也可核对三项后批准并下载。文件留在浏览器里，不执行脚本，不调用模型。
 
 **启动本地办公室** · **Node.js 24+ 或 22.x（从 22.13 起）** · 首单无需密钥。Windows 用 `npx.cmd`。
