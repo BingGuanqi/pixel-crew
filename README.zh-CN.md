@@ -159,7 +159,7 @@ C  .....+############+.....
 
 **把自己的 CI 运行变成像素动画**
 
-[![三项任务跨度 192 秒，步骤覆盖 175 秒，跨任务步骤重叠 87 秒。](docs/ci-replay-zh.svg)](docs/actions.md#生成像素回放图)
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-replay-zh-still.svg"><img src="docs/ci-replay-zh.svg" alt="三项任务跨度 192 秒，步骤覆盖 175 秒，跨任务步骤重叠 87 秒。"></picture>](docs/actions.md#生成像素回放图)
 
 灰色是任务跨度，彩色是有记录的步骤。[复制工作流](docs/actions.md#生成像素回放图)，为一次运行生成 SVG。
 

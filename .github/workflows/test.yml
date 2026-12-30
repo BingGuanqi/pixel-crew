@@ -78,7 +78,7 @@ jobs:
     steps:
       - id: timing
         name: Summarize this attempt
-        uses: BingGuanqi/pixel-crew/timeline@cf789c7c11b11b845888962136e5463080ff8b2c
+        uses: BingGuanqi/pixel-crew/timeline@bb582545c5317054a5085b9f9dd2908abe6cf42f
         with:
           links: 'true'
           replay: 'true'

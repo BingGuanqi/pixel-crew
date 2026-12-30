@@ -98,7 +98,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
       actions: read
     steps:
       - id: timing
-        uses: BingGuanqi/pixel-crew/timeline@cf789c7c11b11b845888962136e5463080ff8b2c
+        uses: BingGuanqi/pixel-crew/timeline@bb582545c5317054a5085b9f9dd2908abe6cf42f
         with:
           links: 'true'
           replay: 'true'
@@ -112,15 +112,18 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
           retention-days: 7
 ```
 
-**Get the SVG.** Sign in to GitHub, open the run and download **Artifacts → pixel-crew-1** (the suffix is the attempt number). Unzip it, review `pixel-crew.svg` and put it next to your README. Add this line to your README. Replace the file to show a different run.
+**Get the SVG.** Sign in to GitHub, open the run and download **Artifacts → pixel-crew-1** (the suffix is the attempt number). Unzip it and review both SVGs. Put them next to your README and paste the contents of `embed.md` there. Replace both images to show a different run.
 
 ```md
-![CI step replay](pixel-crew.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-still.svg">
+  <img src="pixel-crew.svg" alt="CI step replay">
+</picture>
 ```
 
 A robot lights up during its job’s recorded steps. Gray marks the full job span. The cursor crosses the chart in 14 seconds. Reduced motion keeps all bars visible. [See an example](ci-replay-en.svg).
 
-The action writes `replay-path` in the runner’s temporary directory. Only **Save replay** uploads the file. The SVG omits job names, logs, links, IDs and dates. Timing patterns remain visible. Missing step times, a partial job list, a zero-length window or more than 2,000 merged intervals leave the path empty and skip the upload. A job with an empty step list has no colored bar.
+The `replay-path` output points to the generated folder under the runner’s temporary directory. Only **Save replay** uploads its contents. The SVG omits job names, logs, links, IDs and dates. Timing patterns remain visible. Missing step times, a partial job list, a zero-length window or more than 2,000 merged intervals leave the path empty and skip the upload. A job with an empty step list has no colored bar.
 
 - Run the workflow and open **Actions → the run → Summary**. Scroll to **Pixel Crew · Job timeline**. The report runs after the specified jobs, including failed tests, unless the workflow was cancelled.
 - The action reads the [job list for the current attempt](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt) once using the built-in GitHub token on GitHub.com. It measures **all eligible jobs returned**, including jobs outside `needs`. A retry can contain fewer jobs.
@@ -387,7 +390,7 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
       actions: read
     steps:
       - id: timing
-        uses: BingGuanqi/pixel-crew/timeline@cf789c7c11b11b845888962136e5463080ff8b2c
+        uses: BingGuanqi/pixel-crew/timeline@bb582545c5317054a5085b9f9dd2908abe6cf42f
         with:
           links: 'true'
           language: zh
@@ -402,15 +405,18 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
           retention-days: 7
 ```
 
-**下载图片。** 登录 GitHub，打开这次运行，在 **Artifacts** 中下载 **pixel-crew-1**，后缀为尝试次数。解压并核对 `pixel-crew.svg`，放到 README 同级目录，把下面这行加入 README。换一次运行时替换图片文件。
+**下载图片。** 登录 GitHub，打开这次运行，在 **Artifacts** 中下载 **pixel-crew-1**，后缀为尝试次数。解压后核对两张 SVG，放到 README 同级目录，再把 `embed.md` 里的内容粘贴到 README。换一次运行时替换两张图。
 
 ```md
-![CI 步骤回放](pixel-crew.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-still.svg">
+  <img src="pixel-crew.svg" alt="CI 步骤回放">
+</picture>
 ```
 
 机器人在有步骤记录的时段亮起。灰条是任务跨度，彩条是步骤覆盖时间。游标用 14 秒走完全程，开启减少动态效果后仍保留全部色条。[查看示例](ci-replay-zh.svg)。
 
-Action 通过 `replay-path` 输出运行器临时目录中的文件路径，只有 **Save replay** 步骤会上传。图中不含任务名、日志、链接、原始 ID 或日期，仍能看到时间分布。步骤时间缺失、任务列表不完整、总跨度为零或合并后超过 2,000 个区间时，路径留空并跳过上传。步骤列表为空的任务只显示灰条。
+Action 通过 `replay-path` 输出运行器临时目录中生成的文件夹路径，只有 **Save replay** 步骤会上传。图中不含任务名、日志、链接、原始 ID 或日期，仍能看到时间分布。步骤时间缺失、任务列表不完整、总跨度为零或合并后超过 2,000 个区间时，路径留空并跳过上传。步骤列表为空的任务只显示灰条。
 
 - 运行工作流，打开「Actions → 本次运行 → Summary」，向下找「Pixel Crew · 任务时间线」。前置测试失败也能生成报告，整次运行被取消时除外。
 - 这个 Action 在 GitHub.com 上使用内置令牌，只读取一次[当前尝试的任务列表](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt)。`needs` 决定报告何时开始。统计范围包括返回列表中符合条件的其他任务，重跑时可能比首轮少。

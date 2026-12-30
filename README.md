@@ -159,7 +159,7 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 
 **What did your CI run look like?**
 
-[![Three jobs over 192 seconds. Steps covered 175 seconds and overlapped for 87 seconds.](docs/ci-replay-en.svg)](docs/actions.md#save-a-replay-for-your-readme)
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-replay-en-still.svg"><img src="docs/ci-replay-en.svg" alt="Three jobs over 192 seconds. Steps covered 175 seconds and overlapped for 87 seconds."></picture>](docs/actions.md#save-a-replay-for-your-readme)
 
 Gray shows job spans. Color shows recorded steps. [Copy the workflow](docs/actions.md#save-a-replay-for-your-readme) to make an SVG from one run.
 
