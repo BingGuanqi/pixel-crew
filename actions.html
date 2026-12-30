@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; img-src data:; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="data:," />
@@ -176,6 +176,82 @@
       .sharePanel span {
         display: inline-block;
         font-size: 13px;
+      }
+      .graphic {
+        clear: both;
+        background: #e1f6ef;
+        color: #174d47;
+        border-radius: 10px;
+        padding: 10px 12px;
+        overflow-wrap: anywhere;
+      }
+      .graphic p {
+        margin: 10px 0;
+        line-height: 1.5;
+      }
+      .graphic .sheet {
+        max-height: max(510px, 60vh);
+        overflow: auto;
+      }
+      .graphic img {
+        max-width: 800px;
+        display: block;
+        width: 100%;
+      }
+      .graphic .downloads {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .graphic .downloads a,
+      .graphic button {
+        margin: 0;
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+      }
+      .graphic .downloads a {
+        background: #136957;
+        color: white;
+        text-decoration: none;
+      }
+      @media (max-width: 460px) {
+        .graphic .downloads {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          text-align: center;
+        }
+        .graphic .downloads button {
+          grid-column: span 2;
+        }
+      }
+      .graphic label {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+      }
+      .graphic input {
+        min-width: 16px;
+        height: 16px;
+        accent-color: #136957;
+      }
+      .graphic textarea {
+        display: block;
+        width: 100%;
+        font: 12px/1.45 monospace;
+        background: #fafffe;
+        color: #153942;
+        padding: 10px;
+        border: 1px solid #abd6cb;
+        border-radius: 8px;
+        resize: vertical;
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+      }
+      .graphic [role="status"] {
+        margin-inline-start: 8px;
       }
       #repo {
         flex: 1;
@@ -1672,6 +1748,314 @@ function validJobs(run, result) {
   );
 }
 
+// Count each job at most once, even when its reported steps overlap.
+// Keep measurements inside the job's span. Runner and job clocks can differ.
+function stepCoverage(lanes) {
+  const events = [];
+  let clipped = false;
+  const intervals = [];
+  for (const { job, start, end } of lanes) {
+    const parts = [];
+    if (!Array.isArray(job.steps)) return null;
+    for (const step of job.steps) {
+      if (step?.conclusion === "skipped") continue;
+      if (
+        step?.status !== "completed" ||
+        typeof step.started_at !== "string" ||
+        typeof step.completed_at !== "string"
+      )
+        return null;
+      const from = Date.parse(step.started_at);
+      const to = Date.parse(step.completed_at);
+      if (!Number.isFinite(from) || !Number.isFinite(to) || to < from)
+        return null;
+      const left = Math.max(start, from),
+        right = Math.min(end, to);
+      if (from < start || to > end) clipped = true;
+      if (right > left) parts.push([left, right]);
+    }
+    // The summary and the replay use the same per-job union.
+    const merged = [];
+    for (const [left, right] of parts.sort((a, b) => a[0] - b[0])) {
+      const prev = merged.at(-1);
+      if (prev && prev[1] >= left) prev[1] = Math.max(prev[1], right);
+      else merged.push([left, right]);
+    }
+    intervals.push(merged);
+    for (const [left, right] of merged) {
+      events.push([left, job.id, 1], [right, job.id, -1]);
+    }
+  }
+
+  const active = new Map();
+  let covered = 0,
+    overlap = 0,
+    previous = 0;
+  for (const [time, id, change] of events.sort((a, b) => a[0] - b[0])) {
+    if (active.size) covered += time - previous;
+    if (active.size > 1) overlap += time - previous;
+    const count = (active.get(id) ?? 0) + change;
+    if (count) active.set(id, count);
+    else active.delete(id);
+    previous = time;
+  }
+  return { covered, overlap, clipped, intervals };
+}
+
+// Only controlled labels, job ordinals and relative timings enter the SVG.
+// No names, links, commands, absolute dates or remote assets.
+function replaySvg({ lanes, start, elapsed }, steps, zh) {
+  if (steps.intervals.reduce((n, row) => n + row.length, 0) > 2000) return "";
+  const tr = (en, cn) => (zh ? cn : en);
+  const sec = (ms) => ms / 1000 + tr(" s", " 秒");
+  const width = 734;
+  const x = (offset) => +((width * offset) / elapsed).toFixed(6);
+  const pct = (time) => ((100 * (time - start)) / elapsed).toFixed(10) + "%";
+  const paint = ["#6eeac6", "#ffba74", "#b8a2ff", "#ff8da9", "#85cfff"];
+  const height = 158 + 96 * lanes.length;
+  const rules = [];
+  const rows = lanes
+    .map((lane, i) => {
+      const slots = steps.intervals[i];
+      const color = paint[i % paint.length];
+      const label = tr("Job ", "任务 ") + (i + 1);
+      const active = slots
+        .map(([a, b]) => pct(a) + "{opacity:1}" + pct(b) + "{opacity:0}")
+        .join("");
+      if (active)
+        rules.push(
+          "@keyframes led" +
+            i +
+            "{0%{opacity:0}" +
+            active +
+            "100%{opacity:0}}.led" +
+            i +
+            "{animation:led" +
+            i +
+            " 14s steps(1,end) infinite}",
+        );
+      const band = (a, b, c, y, h) =>
+        '<rect x="' +
+        x(a - start) +
+        '" y="' +
+        y +
+        '" width="' +
+        x(b - a) +
+        '" height="' +
+        h +
+        '" fill="' +
+        c +
+        '"/>';
+      const bars = slots.map(([a, b]) => band(a, b, color, -15, 30)).join("");
+      return `<g transform="translate(0 ${126 + i * 96})">
+<g transform="translate(26 -32) scale(4)" shape-rendering="crispEdges">
+<path fill="#090f25" d="M1 5h16v10H1zM3 15h4v2H3zM11 15h4v2h-4z"/>
+<path fill="${color}" d="M8 0h2v3H8zM3 3h12v1h1v1h1v8h-1v1H2v-1H1V5h1V4h1zM0 7h1v4H0zM17 7h1v4h-1zM4 14h2v2H4zM12 14h2v2h-2z"/>
+<path fill="#19213f" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/>
+<path fill="#fff" d="M3 4h5v1H3zM6 9h2v1H6zM10 9h2v1h-2z"/>
+<g class="led${i}" opacity="0"><path fill="${color}" d="M4 6h10v1h1v4h-1v1H4v-1H3V7h1z"/><path fill="#0c2236" d="M6 7h2v4H6zM10 7h2v4h-2z"/><path fill="#fff" d="M7 0h4v2H7z"/></g>
+</g>
+<text x="120" y="12" font-size="34" fill="${color}">${label}</text>
+<g transform="translate(294 0)">
+<rect y="-22" width="${width}" height="44" rx="6" fill="#11172e"/>
+${band(lane.start, lane.end, "#465372", -19, 38)}
+${bars}
+</g></g>`;
+    })
+    .join("\n");
+  const title = tr("CI step replay", "CI 步骤回放");
+  const legend = tr(
+    "Gray = job span. Color = recorded steps.",
+    "灰色为任务跨度，彩色为有记录的步骤。",
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}" viewBox="0 0 1080 ${height}" role="img">
+<title>Pixel Crew · ${title} · ${sec(elapsed)}</title>
+<desc>${legend}</desc>
+<style>@media (prefers-reduced-motion:no-preference){
+${rules.join("\n")}
+@keyframes play{from{transform:translateX(0)}to{transform:translateX(${width}px)}}
+.play{opacity:1;animation:play 14s linear infinite}
+}</style>
+<rect width="1080" height="${height}" rx="28" fill="#202943"/>
+<g font-family="system-ui,sans-serif" font-weight="700" fill="#f4f6ff">
+<path fill="#6eeac6" d="M36 25h10v30H36zM52 15h10v40H52zM68 34h10v21H68z"/>
+<text x="106" y="54" font-size="37">${title}</text>
+<text x="1028" y="53" text-anchor="end" font-size="32" fill="#c2cde8">0 → ${sec(elapsed)}</text>
+<path stroke="#394766" stroke-width="2" d="M32 77H1048M32 ${height - 80}H1048"/>
+${rows}
+<g transform="translate(294 86)"><path class="play" opacity="0" fill="#fff" d="M-9 0h18L2 10v${height - 186}h-4V10z"/></g>
+<g font-size="${elapsed >= 1e9 ? 23 : 31}">
+<text x="36" y="${height - 30}" fill="#c2cde8">${tr("Step coverage", "步骤覆盖")} · ${sec(steps.covered)}</text>
+<text x="1040" y="${height - 30}" text-anchor="end" fill="#6eeac6">${tr("Step overlap", "跨任务重叠")} · ${sec(steps.overlap)}</text>
+</g></g></svg>\n`;
+}
+
+// Embedded SVGs may ignore the host's media preference. Let the host
+// choose a style-free image before loading the animated one.
+function replayFiles(svg, zh) {
+  return {
+    "pixel-crew.svg": svg,
+    "pixel-crew-still.svg": svg.replace(/<style>[^]*?<\/style>/, ""),
+    "embed.md": `<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-still.svg">
+  <img src="pixel-crew.svg" alt="${zh ? "CI 步骤回放" : "CI step replay"}">
+</picture>
+`,
+  };
+}
+
+// Generate on demand from the selected attempt. The SVGs and the optional
+// public link stay separate so both image files can be shared on their own.
+function graphicPanel({ jobs, total_count }, spans, link) {
+  const panel = make("details", "graphic");
+  panel.append(
+    make("summary", "", tr("Make a README animation", "生成 README 动画")),
+  );
+  panel.ontoggle = () => {
+    if (!panel.open) return;
+    panel.ontoggle = null;
+    const unavailable = (reason) => panel.append(make("p", "", reason));
+    if (total_count !== jobs.length)
+      return unavailable(
+        tr("A complete job list is required.", "需要完整的任务列表。"),
+      );
+    if (
+      !spans?.elapsed ||
+      jobs.some((j) => j.status !== "completed") ||
+      spans.lanes.length !==
+        jobs.filter((j) => j.conclusion !== "skipped" && !earlierJob(j)).length
+    )
+      return unavailable(
+        tr(
+          "The attempt needs finished jobs with valid times and a positive window.",
+          "需要已结束的任务、有效的起止时间和大于零的时间跨度。",
+        ),
+      );
+    const steps = stepCoverage(spans.lanes);
+    if (!steps)
+      return unavailable(
+        tr(
+          "Some step times are missing or invalid.",
+          "部分步骤缺少有效的起止时间。",
+        ),
+      );
+    const svg = replaySvg(spans, steps, zh);
+    if (!svg)
+      return unavailable(
+        tr(
+          "This run exceeds 2,000 merged intervals.",
+          "本次运行合并后的区间超过 2,000 个。",
+        ),
+      );
+    const files = replayFiles(svg, zh);
+    const motion = "pixel-crew.svg",
+      still = "pixel-crew-still.svg";
+    const imageURL = (name) =>
+      "data:image/svg+xml;charset=utf-8," + encodeURIComponent(files[name]);
+    const sheet = make("div", "sheet");
+    const img = make("img");
+    img.alt = tr("Recorded steps by job", "各任务的步骤记录");
+    sheet.append(img);
+    const downloads = make("div", "downloads");
+    const toggle = make("button");
+    const save = (file, label) => {
+      const a = make("a", "", label);
+      a.download = file;
+      a.href = imageURL(file);
+      return a;
+    };
+    const animated = save(motion, tr("Animated SVG ↓", "动画 SVG ↓"));
+    const fixed = save(still, tr("Still SVG ↓", "静态 SVG ↓"));
+    downloads.append(toggle, animated, fixed);
+    function display(play) {
+      img.src = play ? animated.href : fixed.href;
+      toggle.textContent = play
+        ? tr("Show still", "查看静态图")
+        : tr("▶ Play 14s loop", "▶ 循环播放 14 秒");
+      toggle.onclick = () => display(!play);
+    }
+    display(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const seconds = (ms) => ms / 1000 + tr(" s", " 秒");
+    panel.append(
+      make(
+        "p",
+        "",
+        tr("Step coverage ", "步骤覆盖 ") +
+          seconds(steps.covered) +
+          tr(" · Cross-job overlap ", " · 跨任务重叠 ") +
+          seconds(steps.overlap) +
+          tr(" · No step recorded ", " · 无步骤记录 ") +
+          seconds(spans.elapsed - steps.covered),
+      ),
+      sheet,
+      downloads,
+      make(
+        "p",
+        "",
+        tr(
+          "Gray shows job spans, including waits. Color shows recorded steps within each span. Only job numbers and relative timings are in the SVGs.",
+          "灰色是含等待的任务跨度，彩色是跨度内有记录的步骤。SVG 仅含任务序号和相对时间。",
+        ),
+      ),
+    );
+    if (steps.clipped)
+      panel.append(
+        make(
+          "p",
+          "",
+          tr(
+            "Steps outside job times were clipped.",
+            "超出任务起止时间的步骤已裁剪。",
+          ),
+        ),
+      );
+    panel.append(
+      make(
+        "p",
+        "",
+        tr(
+          "Save both SVGs next to your README, then paste this snippet. Readers who prefer reduced motion get the still.",
+          "把两张 SVG 保存在 README 同目录，再粘贴下方代码。偏好减少动态效果的读者会看到静态图。",
+        ),
+      ),
+    );
+    const field = make("textarea");
+    field.readOnly = true;
+    field.rows = 4;
+    field.setAttribute("aria-label", tr("README snippet", "README 嵌入代码"));
+    const copy = make("button", "", tr("Copy snippet", "复制嵌入代码"));
+    const feedback = make("span");
+    feedback.setAttribute("role", "status");
+    const snippet = files["embed.md"];
+    field.value = snippet;
+    if (link) {
+      const label = make(
+        "label",
+        "",
+        tr(
+          "Link the image to this public board. Includes the repository and IDs.",
+          "点图打开本次公开看板。链接包含仓库名和编号。",
+        ),
+      );
+      const check = make("input");
+      check.type = "checkbox";
+      check.onchange = () => {
+        field.value = check.checked
+          ? "[" + snippet.replace(/\n */g, "") + "](" + link.href + ")\n"
+          : snippet;
+        fitField(field);
+        feedback.textContent = "";
+      };
+      label.prepend(check);
+      panel.append(label);
+    }
+    copyOnClick(copy, field, feedback);
+    panel.append(field, copy, feedback);
+    fitField(field);
+  };
+  return panel;
+}
+
 function jobLink(repo, run, job, cls) {
   const a = make("a", cls, job.name || "#" + job.id);
   a.href =
@@ -1806,8 +2190,7 @@ function cancellationNote(lanes) {
   );
 }
 
-function drawLanes(box, repo, run, result) {
-  const spans = jobSpans(result.jobs);
+function drawLanes(box, repo, run, result, spans) {
   const prior = result.jobs.filter(earlierJob).length;
   if (prior)
     box.append(
@@ -2469,12 +2852,15 @@ function showSharedTarget(target) {
 
 // Keep this separate from the anonymous Markdown export. Even a link
 // with no job titles or logs still identifies the repository.
-function sharePanel(path) {
+function boardLink(path) {
   const link = new URL(location.href);
   link.search = "";
   link.hash = (zh ? "zh/" : "en/") + path;
+  return sharedTarget(link.hash) ? link : null;
+}
+
+function sharePanel(link) {
   const target = sharedTarget(link.hash);
-  if (!target) return null;
   const panel = make("details", "sharePanel");
   const title = make(
     "summary",
@@ -2525,8 +2911,7 @@ function sharePanel(path) {
   }
   function fit() {
     if (!panel.open) return;
-    field.style.height = "auto";
-    field.style.height = field.scrollHeight + 3 + "px";
+    fitField(field);
   }
   panel.ontoggle = fit;
   preview();
@@ -2534,6 +2919,17 @@ function sharePanel(path) {
     plain = !plain;
     preview();
   };
+  copyOnClick(copy, field, feedback);
+  panel.append(title, note, field, copy, format, feedback);
+  return panel;
+}
+
+function fitField(field) {
+  field.style.height = "auto";
+  field.style.height = field.scrollHeight + 3 + "px";
+}
+
+function copyOnClick(copy, field, feedback) {
   copy.onclick = async () => {
     const value = field.value;
     try {
@@ -2548,8 +2944,6 @@ function sharePanel(path) {
       );
     }
   };
-  panel.append(title, note, field, copy, format, feedback);
-  return panel;
 }
 
 const $ = (id) => document.getElementById(id);
@@ -3065,12 +3459,13 @@ function addDetails(run) {
           ),
         );
     }
-    if (hosted && !problem && !busy) {
-      const job = view.target.job;
-      if (!job || jobs.some((j) => j.id === job)) {
-        const share = sharePanel(resultPath(view, run));
-        if (share) box.append(share);
-      }
+    const spans = jobSpans(jobs);
+    const job = view.target.job;
+    if (!problem && !busy && (!job || jobs.some((j) => j.id === job))) {
+      const link = hosted && boardLink(resultPath(view, run));
+      if (link) box.append(sharePanel(link));
+      if (run.status === "completed")
+        box.append(graphicPanel(result, spans, link));
     }
     const passed = jobs.filter((j) => j.conclusion === "success");
     const failed = jobs.filter((j) => indexOfRun(j) === 1);
@@ -3117,7 +3512,7 @@ function addDetails(run) {
       );
     for (const job of cancelled) runnerCheck(box, view, run, job);
     compareAttempts(box, view, run, result);
-    drawLanes(box, view.repo, run, result);
+    drawLanes(box, view.repo, run, result, spans);
     const rest = make("details");
     if (jobs.length > failed.length + cancelled.length) {
       rest.append(make("summary", "", tr("More job details", "更多任务明细")));
