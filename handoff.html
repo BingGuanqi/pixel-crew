@@ -1,0 +1,2094 @@
+<!doctype html>
+<html lang="en" data-hosted>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>Pixel Crew · Compare</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f6fc;
+        color: #232341;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(880px, 94%);
+        margin: 0 auto 36px;
+      }
+      header,
+      footer,
+      .bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 24px 0;
+        font-size: 21px;
+        letter-spacing: -0.7px;
+      }
+      canvas {
+        width: 66px;
+        image-rendering: pixelated;
+      }
+      header canvas {
+        width: 42px;
+      }
+      a {
+        color: #563cc5;
+        font-weight: 650;
+        text-underline-offset: 3px;
+      }
+      button,
+      .pick {
+        cursor: pointer;
+        border: 0;
+        color: #fff;
+        background: #5941d4;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font: 600 14px system-ui;
+      }
+      button:hover,
+      .pick:hover {
+        filter: brightness(0.93);
+      }
+      button:focus-visible,
+      .pick:focus-within {
+        outline: 3px solid #987af7;
+      }
+      .secondary {
+        background: #ebeafa;
+        color: #4a4186;
+      }
+      #lang,
+      footer a {
+        margin-left: auto;
+      }
+      .hero {
+        background: #242049;
+        color: white;
+        border-radius: 20px;
+        padding: 28px 32px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .hero canvas {
+        width: 115px;
+        flex-shrink: 0;
+      }
+      .kicker {
+        font:
+          700 13px ui-monospace,
+          monospace;
+        color: #92f4c4;
+        letter-spacing: 1.6px;
+      }
+      h1 {
+        font-size: clamp(24px, 4vw, 36px);
+        line-height: 1.2;
+        letter-spacing: -1px;
+        margin: 10px 0;
+      }
+      p {
+        margin: 6px 0;
+        color: #676984;
+        font-size: 14px;
+      }
+      .hero p {
+        color: #e1dffc;
+        max-width: 580px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        margin: 18px 0;
+      }
+      .slot,
+      #handoff,
+      #report {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid #e1e2f1;
+        padding: 22px;
+      }
+      .slot {
+        position: relative;
+        border: 2px dashed #cdcee5;
+      }
+      .slot.hover {
+        background: #edfff6;
+        border-color: #279d61;
+      }
+      .slot.ready {
+        border: 2px solid #b1e3ce;
+      }
+      .slot h2 {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 0 0 10px;
+        font-size: 18px;
+      }
+      .slot p {
+        overflow-wrap: anywhere;
+        margin-bottom: 16px;
+      }
+      .slot input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .pick {
+        position: relative;
+        display: inline-block;
+      }
+      .slot.error {
+        border-color: #da8d98;
+        background: #fffafb;
+      }
+      .slot .previous {
+        margin: 12px 0 0;
+        color: #4a4186;
+      }
+      .restore {
+        margin-top: 8px;
+        border: 1px solid #ccc6f1;
+        background: white;
+        color: #4931ba;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      dialog {
+        width: min(530px, 94%);
+        padding: clamp(16px, 4vw, 26px);
+        border: none;
+        border-radius: 16px;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #201e46a8;
+      }
+      dialog h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        height: min(32vh, 240px);
+        margin: 16px 0;
+        padding: 12px;
+        resize: vertical;
+        border: 1px solid #cdcee5;
+        border-radius: 10px;
+        background: #f5f6fc;
+        font: 16px/1.45 monospace;
+        color: inherit;
+      }
+      textarea:focus {
+        outline: 2px solid #735ae4;
+      }
+      dialog .bar {
+        justify-content: flex-end;
+      }
+      #pasteError:not(:empty) {
+        margin-bottom: 16px;
+        color: #a33045;
+      }
+      .error p,
+      #warning {
+        color: #a33045;
+      }
+      #clear {
+        margin-left: auto;
+        background: transparent;
+        color: #83364e;
+      }
+      #summary {
+        scroll-margin-top: 24px;
+      }
+      #summary:focus-visible,
+      #query:focus-visible {
+        outline: 3px solid #7657de;
+        outline-offset: 3px;
+      }
+      #query {
+        background: #f8f8ff;
+        border: 1px solid #c7c8e1;
+        border-radius: 10px;
+        padding: 9px 12px;
+        width: 100%;
+        color: inherit;
+        font: 16px system-ui;
+        margin-top: 10px;
+      }
+      #pager {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 8px 0;
+      }
+      #range {
+        margin-right: auto;
+        font-size: 14px;
+        color: #565976;
+      }
+      #pager button {
+        padding: 6px 12px;
+      }
+      #pager button[aria-disabled="true"] {
+        opacity: 0.55;
+        cursor: default;
+      }
+      #report {
+        margin-top: 18px;
+      }
+      #report h2 {
+        font-size: 19px;
+        margin: 0 auto 0 0;
+      }
+      #stats {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+      }
+      #stats .all {
+        background: #ebeafa;
+        color: #4931ba;
+      }
+      #stats [aria-pressed="true"] {
+        box-shadow: inset 0 0 0 2px currentColor;
+      }
+      #stats button,
+      .entry b {
+        font-size: 13px;
+        border-radius: 7px;
+        padding: 5px 10px;
+        font-weight: 650;
+      }
+      .added {
+        color: #086440;
+        background: #d9f7e9;
+      }
+      .changed {
+        color: #754b00;
+        background: #fff0cd;
+      }
+      .removed {
+        color: #a33045;
+        background: #ffe5ec;
+      }
+      .entry {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        border-top: 1px solid #e8e8f4;
+        padding: 10px 0;
+      }
+      #back {
+        margin-top: 10px;
+      }
+      #summary {
+        border-radius: 5px;
+      }
+      @media (max-width: 480px) {
+        #stats {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #stats button {
+          min-height: 34px;
+          padding: 6px;
+        }
+        #report .bar {
+          gap: 10px;
+        }
+      }
+      .entry code {
+        overflow-wrap: anywhere;
+      }
+      .entry small {
+        margin-left: auto;
+        color: #666880;
+      }
+      #handoff {
+        margin-top: 16px;
+        scroll-margin-top: 12px;
+      }
+      #handoff h2 {
+        font-size: 21px;
+        margin: 0;
+      }
+      #handoff h2:focus-visible,
+      #handoff summary:focus-visible {
+        outline: 3px solid #987af7;
+        outline-offset: 3px;
+      }
+      #briefOrigin {
+        color: #5941d4;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 0 2px;
+      }
+      #briefSave {
+        margin-left: auto;
+      }
+      #roles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .role {
+        background: var(--tint);
+        border: 1px solid var(--edge);
+        padding: 14px;
+        border-radius: 12px;
+      }
+      .role:nth-child(1) {
+        --tint: #eefbf5;
+        --edge: #bbebd7;
+        --accent: #17674c;
+      }
+      .role:nth-child(2) {
+        --tint: #f3f1fe;
+        --edge: #dbd4ff;
+        --accent: #5941a8;
+      }
+      .role:nth-child(3) {
+        --tint: #fff6e8;
+        --edge: #f9dfb7;
+        --accent: #84481c;
+      }
+      .role h3 {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        font-size: 16px;
+        margin: 0 0 10px;
+        color: var(--accent);
+      }
+      .role canvas {
+        width: 42px;
+      }
+      .role p {
+        color: #454662;
+        font-size: 13px;
+        margin: 8px 0 0;
+      }
+      .role code {
+        display: inline-block;
+        margin: 2px 4px 2px 0;
+        font-weight: 700;
+        background: white;
+        border-radius: 6px;
+        font-size: 13px;
+        padding: 2px 7px;
+        color: var(--accent);
+        border: 1px solid var(--edge);
+      }
+      #inventory {
+        margin: 12px 0;
+        color: #393952;
+        font-weight: 600;
+      }
+      #handoff summary {
+        cursor: pointer;
+        color: #4b39aa;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .role {
+        display: flex;
+        flex-direction: column;
+      }
+      .decision {
+        margin-top: auto;
+        padding-top: 14px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .decision button {
+        background: white;
+        color: #393953;
+        font-size: 13px;
+        min-height: 40px;
+        padding: 6px 8px;
+        border: 1px solid var(--edge);
+        flex: 1 0 auto;
+      }
+      .decision button[aria-pressed="true"] {
+        background: #17674c;
+        color: white;
+        border-color: transparent;
+      }
+      .decision button[aria-pressed="true"]::before {
+        content: "✓ ";
+      }
+      .decision button.follow[aria-pressed="true"]::before {
+        content: "↺ ";
+      }
+      .decision button.follow[aria-pressed="true"] {
+        background: #984516;
+      }
+      #manager {
+        border-radius: 14px;
+        padding: 15px;
+        background: #28234c;
+        color: white;
+        margin-bottom: 12px;
+      }
+      #manager canvas {
+        width: 50px;
+      }
+      #reviewStatus {
+        flex: 1 1 200px;
+      }
+      #reviewStatus p {
+        color: #dbdaf2;
+        font-size: 13px;
+        margin: 3px 0;
+      }
+      #saveApproval,
+      #managerAction {
+        background: #9af2d0;
+        color: #143c38;
+      }
+      #managerAction.reopen {
+        color: white;
+        background: #484174;
+      }
+      #managerAction:disabled {
+        opacity: 1;
+        background: #443e6a;
+        color: #d2cfe5;
+      }
+      #manager button:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 2px;
+      }
+      #followUp {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #514c78;
+      }
+      #followUp p {
+        color: #e8e5ff;
+        margin: 0;
+      }
+      #taskText {
+        display: block;
+        width: 100%;
+        resize: vertical;
+        margin: 10px 0;
+        border-radius: 10px;
+        background: #faf9ff;
+        color: #262541;
+        padding: 12px;
+        font:
+          14px/1.6 ui-monospace,
+          monospace;
+      }
+      #taskText:focus {
+        outline: 3px solid #9af2d0;
+      }
+      #copyStatus {
+        font-size: 13px;
+      }
+      #briefText {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          14px/1.55 ui-monospace,
+          monospace;
+        background: #f3f4fa;
+        padding: 14px;
+        border-radius: 10px;
+      }
+      #handoff details {
+        margin-top: 12px;
+        border-top: 1px solid #e3e4ed;
+        padding-top: 12px;
+      }
+      @media (max-width: 720px) {
+        #roles {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .role {
+          padding: 12px 12px 12px 58px;
+          position: relative;
+        }
+        .role h3 {
+          margin-bottom: 2px;
+        }
+        .role canvas {
+          position: absolute;
+          left: 9px;
+          top: 10px;
+        }
+        #handoff {
+          padding: 14px;
+        }
+        #briefSave {
+          margin-left: 0;
+        }
+      }
+      footer {
+        font-size: 13px;
+        color: #656980;
+        margin-top: 24px;
+      }
+      @media (max-width: 630px) {
+        .pair {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .hero {
+          padding: 21px;
+        }
+        .hero canvas {
+          display: none;
+        }
+        .slot,
+        #report {
+          padding: 14px;
+        }
+        .slot h2 {
+          margin: 0;
+          font-size: 16px;
+        }
+        .slot canvas {
+          width: 40px;
+        }
+        .slot p {
+          margin: 6px 0;
+        }
+        .pick,
+        button {
+          font-size: 13px;
+          padding: 8px 10px;
+        }
+        header {
+          padding: 12px 0;
+        }
+        .bar {
+          gap: 6px;
+        }
+        footer a {
+          margin-left: 0;
+        }
+      }
+    header a {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.hero {
+  padding: 24px;
+  gap: 24px;
+}
+.hero #boss {
+  display: block;
+  width: 43%;
+  border-radius: 10px;
+}
+h1 {
+  font-size: clamp(23px, 3.4vw, 32px);
+}
+#example {
+  background: #ede9ff;
+  border: 2px solid #d5cafa;
+  border-radius: 16px;
+  padding: 22px;
+}
+#example h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+#example p {
+  color: #49416c;
+  margin-bottom: 16px;
+}
+#example a {
+  font-size: 14px;
+}
+.next {
+  margin-top: 20px;
+  padding: 16px;
+  background: #f4f2ff;
+  border-radius: 12px;
+}
+#briefOrigin {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .hero {
+    flex-direction: column;
+    padding: 17px;
+    gap: 10px;
+  }
+  .hero #boss {
+    width: min(100%, 380px);
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  #example {
+    padding: 14px;
+  }
+  #example h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  #example canvas {
+    width: 40px;
+  }
+  #example p {
+    margin: 6px 0 12px;
+  }
+  header {
+    gap: 7px;
+    font-size: 17px;
+  }
+  header a {
+    font-size: 12px;
+  }
+  header canvas {
+    width: 30px;
+  }
+}
+@media (min-width: 721px) {
+  #example:not([hidden]),
+  .slot:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  #example .bar,
+  .slot .bar {
+    margin-top: auto;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <canvas id="logo" aria-hidden="true"></canvas><strong>Pixel Crew</strong
+        ><button class="secondary" id="lang">中文</button>
+      </header>
+      <section class="hero">
+        <div>
+          <div class="kicker">◆ OFFLINE / package.json</div>
+          <h1 id="heading"></h1>
+          <p id="intro"></p>
+        </div>
+        <canvas id="boss" aria-hidden="true"></canvas>
+      </section>
+      <div class="pair">
+        <section class="slot" aria-labelledby="beforeTitle">
+          <h2>
+            <canvas aria-hidden="true"></canvas><span id="beforeTitle"></span>
+          </h2>
+          <p id="beforeHint" aria-live="polite"></p>
+          <div class="bar">
+            <label class="pick"
+              ><span></span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                id="before"
+                aria-describedby="beforeHint"
+              />
+            </label>
+            <button class="paste secondary" aria-haspopup="dialog"></button>
+          </div>
+          <p class="previous" hidden></p>
+          <button class="restore" hidden></button>
+        </section>
+        <section class="slot" aria-labelledby="afterTitle">
+          <h2>
+            <canvas aria-hidden="true"></canvas><span id="afterTitle"></span>
+          </h2>
+          <p id="afterHint" aria-live="polite"></p>
+          <div class="bar">
+            <label class="pick"
+              ><span></span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                id="after"
+                aria-describedby="afterHint"
+              />
+            </label>
+            <button class="paste secondary" aria-haspopup="dialog"></button>
+          </div>
+          <p class="previous" hidden></p>
+          <button class="restore" hidden></button>
+        </section>
+      </div>
+      <div class="bar">
+        <button id="review" hidden></button>
+        <button id="briefJump" class="secondary" hidden></button>
+        <button id="swap" class="secondary"></button>
+        <button id="clear" class="secondary"></button>
+      </div>
+      <section id="report" hidden aria-labelledby="summary">
+        <div class="bar">
+          <h2 id="summary" tabindex="-1" aria-describedby="warning stats"></h2>
+          <button id="save" aria-describedby="notice"></button>
+        </div>
+        <p id="warning"></p>
+        <p id="notice"></p>
+        <div id="filters">
+          <input
+            id="query"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            aria-controls="rows"
+          />
+          <div id="stats" role="group"></div>
+          <div id="pager">
+            <span id="range" role="status" aria-atomic="true"></span>
+            <button id="reset" class="secondary"></button>
+            <button id="prev" class="secondary">←</button>
+            <button id="next" class="secondary">→</button>
+          </div>
+        </div>
+        <div id="rows"></div>
+        <button id="back" class="secondary" hidden></button>
+      </section>
+      <section id="handoff" hidden aria-labelledby="briefTitle">
+        <div class="bar">
+          <div>
+            <p id="briefOrigin"></p>
+            <h2 id="briefTitle" tabindex="-1" aria-describedby="inventory"></h2>
+          </div>
+          <button id="briefSave" aria-describedby="briefNote"></button>
+        </div>
+        <p id="inventory" role="status"></p>
+        <div id="roles"></div>
+        <div id="manager">
+          <div class="bar">
+            <canvas id="managerFace" aria-hidden="true"></canvas>
+            <div id="reviewStatus" role="status" aria-atomic="true">
+              <strong id="progress"></strong>
+              <p id="decisionHint"></p>
+            </div>
+            <button id="managerAction"></button>
+            <button id="saveApproval" hidden></button>
+          </div>
+          <div id="followUp" hidden>
+            <p id="taskHint"></p>
+            <textarea
+              id="taskText"
+              readonly
+              rows="8"
+              spellcheck="false"
+              aria-labelledby="taskHint"
+            ></textarea>
+            <div class="bar">
+              <button id="copyTask"></button>
+              <button id="saveTask" class="secondary"></button>
+              <span id="copyStatus" role="status"></span>
+            </div>
+          </div>
+        </div>
+        <p id="briefNote"></p>
+        <details id="briefPreview">
+          <summary id="briefLabel"></summary>
+          <pre id="briefText"></pre>
+        </details>
+      </section>
+      <dialog id="pasteDialog" aria-labelledby="pasteTitle">
+        <h2 id="pasteTitle"></h2>
+        <p id="pasteHelp"></p>
+        <textarea
+          id="draft"
+          aria-label="package.json"
+          aria-describedby="pasteHelp pasteError"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="off"
+          autofocus
+        ></textarea>
+        <p id="pasteError" role="alert"></p>
+        <div class="bar">
+          <button id="cancel" class="secondary"></button>
+          <button
+            id="apply"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+          ></button>
+        </div>
+      </dialog>
+      <footer>
+        <span id="privacy"></span
+        ><a
+          href="https://github.com/BingGuanqi/pixel-crew"
+          target="_blank"
+          rel="noreferrer noopener"
+          >Pixel Crew · GitHub ↗</a
+        >
+      </footer>
+    </main>
+    <script>
+      const colors = [
+  "#bb7950",
+  "#57d787",
+  "#ff983c",
+  "#f698bb",
+  "#64affc",
+  "#baa0fe",
+  "#fcf5de",
+  "#78e0d7",
+  "#ffcd70",
+];
+const shade = [
+  "#904932",
+  "#26ab66",
+  "#e86524",
+  "#e66097",
+  "#4376d6",
+  "#8965de",
+  "#dbad78",
+  "#459eaf",
+  "#d88738",
+];
+const ink = "#30243c";
+let ctx, seed;
+function r(x, y, w, h, c) {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+function rand() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+function box(x, y, w, h, c, d = 1) {
+  r(x + d, y, w - 2 * d, h, c);
+  r(x, y + d, w, h - 2 * d, c);
+}
+function star(x, y, c) {
+  r(x - 2, y, 5, 1, c);
+  r(x, y - 2, 1, 5, c);
+}
+function avatar(canvas, i, live = false, f = 0) {
+  canvas.width = 48;
+  canvas.height = 44;
+  ctx = canvas.getContext("2d");
+  const c = colors[i],
+    s = shade[i],
+    w = "#fff9e8";
+  let y = live ? Math.round(Math.sin(f) * 1.2) : 0;
+  ctx.translate(0, y);
+  for (const x of [12, 26]) {
+    box(x, 35, 10, 7, ink, 2);
+    box(x + 2, 36, 6, 4, s);
+  }
+  box(11, 25, 26, 14, ink, 3);
+  box(13, 26, 22, 11, c, 2);
+  box(17, 30, 14, 7, w, 2);
+  for (let x of [8, 29]) {
+    if (i === 0 || i === 5 || i === 6 || i === 8) {
+      box(x, 10, 11, 11, ink, 3);
+      box(x + 2, 12, 7, 7, c, 2);
+      r(x + 4, 14, 4, 4, s);
+    }
+    if (i === 2 || i === 7) {
+      for (let k = 0; k < 12; k++) {
+        let a = x === 8 ? x : x + 10 - k;
+        r(a, 8 + k, k + 2, 1, ink);
+        if (k >= 3) r(a + 2, 8 + k, k - 2, 1, c);
+        if (k >= 6) r(a + 3, 8 + k, k - 5, 1, "#ffb6a0");
+      }
+    }
+    if (i === 3) {
+      box(x + 1, 1, 9, 20, ink, 3);
+      box(x + 3, 3, 5, 17, c);
+      r(x + 4, 6, 3, 10, "#ffdfdf");
+    }
+  }
+  if (i === 1) {
+    r(23, 6, 2, 9, ink);
+    for (let n = 0; n < 2; n++) {
+      let x = 12 + n * 12;
+      box(x, 2 - n, 12, 8, ink, 2);
+      box(x + 2, 4 - n, 8, 4, "#7fe440");
+      r(x + 3, 4 - n, 4, 1, "#d2ff70");
+    }
+  }
+  if (i === 4) {
+    box(20, 7, 9, 8, ink, 2);
+    box(22, 9, 5, 6, c);
+  }
+  box(7, 13, 34, 19, ink, 5);
+  box(10, 11, 28, 22, ink, 4);
+  box(9, 15, 30, 15, s, 3);
+  box(12, 13, 24, 18, s, 2);
+  box(10, 15, 28, 14, c, 3);
+  box(13, 13, 22, 16, c, 2);
+  if (i === 2) for (let x of [19, 23, 27]) r(x, 13, 2, 4, s);
+  if (i === 4 || i === 0 || i === 1) box(12, 18, 24, 12, w, 4);
+  else box(18, 23, 12, 7, w, 2);
+  if (i === 1) {
+    r(14, 15, 5, 2, "#adffbc");
+  }
+  for (let x of [16, 29]) {
+    box(x, 21, 3, 5, ink);
+    r(x, 21, 3, 1, ink);
+    r(x, 22, 1, 1, "white");
+    r(x - 2, 26, 4, 2, "#ff9289");
+  }
+  if (i === 4) box(21, 25, 6, 3, "orange");
+  else {
+    r(22, 25, 4, 2, ink);
+    r(23, 27, 2, 1, ink);
+  }
+  if (i === 5 || i === 8) {
+    for (let x of [13, 26]) {
+      box(x, 19, 10, 9, ink, 2);
+      box(x + 1, 20, 8, 7, w, 1);
+      r(x + 4, 22, 2, 4, ink);
+    }
+    r(22, 21, 5, 2, ink);
+  }
+  if (i === 8) {
+    for (let i = 0; i < 3; i++) {
+      r(15 + 7 * i, 3, 4, 7, ink);
+      r(16 + 7 * i, 4, 2, 7, "#ffe565");
+    }
+    r(15, 8, 18, 6, ink);
+    r(16, 8, 16, 4, "#ffc234");
+    r(23, 8, 3, 3, "#f06143");
+    r(16, 33, 16, 7, ink);
+    r(23, 33, 3, 7, "#e74052");
+  }
+  if (live) {
+    box(20, 31, 23, 12, ink);
+    r(22, 33, 19, 8, "#8b88ac");
+    r(23, 33, 17, 1, "#dedbed");
+    star(31, 37, w);
+    r(12, 40, 10, 3, ink);
+    r(13, 40, 8, 1, "#dedbed");
+    box(12, 33, 7, 6, ink);
+    box(13, 34, 5, 4, c);
+  }
+}
+
+const groups = ["scripts", "dependencies", "devDependencies"];
+
+// The server keeps fingerprints. The offline viewer compares values in memory.
+function declarations(pkg, transform = (value) => value) {
+  if (!pkg || typeof pkg !== "object" || Array.isArray(pkg)) throw Error();
+  const fields = {};
+  for (const key of groups) {
+    const source = pkg[key] === undefined ? {} : pkg[key];
+    if (!source || typeof source !== "object" || Array.isArray(source))
+      throw Error();
+    fields[key] = Object.entries(source).map(([name, value]) => {
+      if (typeof value !== "string") throw Error();
+      return [name, transform(value)];
+    });
+  }
+  return fields;
+}
+
+function compareFields(previous, current) {
+  const changes = { added: [], changed: [], removed: [] };
+  for (const key of groups) {
+    const before = new Map(previous[key]);
+    const after = new Map(current[key]);
+    for (const [name, value] of after) {
+      if (!before.has(name)) changes.added.push([key, name]);
+      else if (before.get(name) !== value) changes.changed.push([key, name]);
+    }
+    for (const name of before.keys())
+      if (!after.has(name)) changes.removed.push([key, name]);
+  }
+  return changes;
+}
+
+/*
+MIT License
+
+Copyright (c) 2026 BingGuanqi and Pixel Crew contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// The room is decorative. Every interactive surface is a native button
+// and every change in activity comes from the same clock as the chart.
+function skyline(canvas) {
+  const ctx = canvas.getContext("2d");
+  const block = (x, y, w, h, fill) => {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+  };
+  const sky = ctx.createLinearGradient(0, 0, 0, 57);
+  ["#48418c", "#9364bd", "#ed87ae", "#ffcf99"].forEach((c, i) =>
+    sky.addColorStop(i / 3, c),
+  );
+  block(0, 0, 256, 84, sky);
+  for (let i = 0; i < 42; i++)
+    block((i * 41) % 256, (i * 31) % 28, 1, 1, "#fcdaf4");
+  for (const x of [39, 97, 150, 237]) {
+    block(x, 10, 1, 5, "#fff4c4");
+    block(x - 2, 12, 5, 1, "#fff4c4");
+  }
+  block(189, 9, 8, 14, "#fff5c3");
+  block(186, 12, 14, 8, "#fff5c3");
+  block(187, 10, 12, 12, "#fff5c3");
+  for (let i = 0; i < 28; i++) {
+    const x = i * 10,
+      y = 26 + ((i * 11) % 15);
+    block(x, y, 10, 32, "#9868a6");
+    block(x + 1, y - 3, 4, 4, "#9868a6");
+  }
+  for (let i = 0; i < 20; i++) {
+    const x = i * 13,
+      y = 30 + ((i * 7) % 17);
+    block(x + 6, y - 8, 1, 8, "#58487f");
+    block(x + 6, y - 9, 1, 1, "#ffdc9c");
+    block(x, y, 12, 27, "#67518f");
+    block(x, y, 3, 27, "#554179");
+    for (let j = 0; j < 5; j++)
+      for (let k = 0; k < 2; k++)
+        block(
+          x + 4 + k * 4,
+          y + 3 + j * 4,
+          2,
+          2,
+          (k + i + j * 3) % 5 < 2 ? "#ffbf94" : "#9270ab",
+        );
+  }
+  for (const x of [0, 62, 125, 207, 251]) {
+    block(x, 0, 5, 56, "#292449");
+    block(x + 4, 0, 1, 56, "#5a4a77");
+  }
+  for (const y of [0, 26, 54]) {
+    block(0, y, 256, 3, "#30274e");
+    block(0, y + 3, 256, 1, "#735281");
+  }
+  block(0, 58, 256, 26, "#403261");
+  for (const x of [11, 80, 171, 241]) {
+    block(x, 0, 1, 11, "#211e3c");
+    block(x - 2, 9, 5, 3, "#342746");
+    block(x - 4, 12, 9, 2, "#211e3c");
+    block(x - 3, 14, 7, 1, "#ffc28a");
+    block(x - 2, 15, 5, 2, "#fff6bd");
+  }
+  for (const x of [2, 18, 225, 243]) {
+    for (let i = 0; i < 7; i++) {
+      block(x + i, 2 * i, 1, 5, "#263955");
+      block(
+        x + i - 1 + 2 * (i % 2),
+        2 * i,
+        3,
+        3,
+        i % 2 ? "#3d877c" : "#54ba94",
+      );
+    }
+  }
+  block(0, 69, 256, 15, "#221d3e");
+  block(0, 70, 256, 5, "#e39479");
+  block(0, 70, 256, 1, "#ffd69f");
+  block(0, 75, 256, 2, "#975673");
+  for (let x = 0; x < 256; x += 24) block(x, 72, 14, 1, "#cd786e");
+}
+
+function deskSprite(canvas, i, active) {
+  const ctx = canvas.getContext("2d");
+  const r = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  const ink = "#26203d";
+  ctx.clearRect(0, 0, 64, 64);
+  const sprite = document.createElement("canvas");
+  avatar(sprite, i, active);
+  r(14, 28, 36, 27, ink);
+  r(16, 30, 32, 25, "#584879");
+  ctx.drawImage(sprite, 8, 10);
+  // A monitor and a small personal item at each station.
+  r(27, 41, 27, 18, ink);
+  r(29, 43, 23, 13, active ? "#184553" : "#484969");
+  r(38, 58, 5, 3, ink);
+  r(33, 60, 15, 2, ink);
+  if (active) {
+    r(31, 45, 4, 1, "#acfde0");
+    r(37, 45, 9, 1, "#f6cd94");
+    r(32, 48, 15, 1, "#70dfc8");
+    r(32, 51, 6, 1, "#dfa3fb");
+    r(39, 51, 8, 1, "#9dffdc");
+    r(31, 53, 2, 1, "#fffcca");
+  } else r(38, 49, 5, 2, "#aea2ca");
+  if (i % 2) {
+    r(6, 51, 12, 2, ink);
+    r(7, 53, 10, 7, ink);
+    r(8, 53, 8, 6, "#e8a27e");
+    r(11, 42, 3, 10, "#408478");
+    r(5, 44, 5, 4, "#72d5a2");
+    r(8, 47, 4, 3, "#51a08b");
+    r(14, 41, 5, 5, "#a4ecc2");
+    r(12, 46, 4, 3, "#5bbc9a");
+  } else {
+    r(6, 52, 15, 6, ink);
+    r(6, 50, 11, 10, ink);
+    r(8, 52, 7, 6, "#ffedba");
+    r(17, 54, 2, 2, "#e29473");
+    r(8, 52, 7, 1, "#b77266");
+  }
+}
+
+// Use the README portraits for the recorded QA handoff only.
+
+const bundledProject = "{\"name\":\"pixel-crew\",\"version\":\"0.25.0\",\"scripts\":{\"start\":\"node server.mjs\",\"test\":\"node tools/build-icons.mjs --check && node --test \\\"tests/*.test.mjs\\\"\"},\"devDependencies\":{\"playwright\":\"^1.66.1\",\"prettier\":\"^3.10.3\",\"lucide-static\":\"1.96.0\"}}";
+// Pages only. The public project takes the same path as a pasted manifest.
+function handoffPage() {
+  const release = parseManifest(bundledProject, "package.json");
+  const repo = "https://github.com/BingGuanqi/pixel-crew";
+  const tour = add(document.querySelector("header"), "a", "");
+  tour.id = "tour";
+  $("lang").before(tour);
+  const room = $("boss");
+  room.width = 256;
+  room.height = 84;
+  const example = add(document.querySelector(".pair"), "section", "");
+  example.id = "example";
+  slots[0].before(example);
+  const heading = add(example, "h2", "");
+  const icon = add(heading, "canvas", "");
+  icon.setAttribute("aria-hidden", "true");
+  avatar(icon, 8);
+  const label = add(heading, "span", "");
+  const task = add(example, "p", "");
+  const row = add(example, "div", "", "bar");
+  const use = add(row, "button", "");
+  use.id = "useProject";
+  const source = add(row, "a", "");
+  source.href = repo + "/blob/v" + release.version + "/package.json";
+  source.target = "_blank";
+  source.rel = "noopener noreferrer";
+  function titleForReview(file) {
+    const side = title(inputs[1] ? 1 : 0);
+    return (
+      side + " · " + (file === release ? label.textContent : describe(file))
+    );
+  }
+  const feedback = add(document.querySelector("footer"), "a", "");
+  feedback.href = repo + "/issues/new?template=feedback.md";
+  feedback.target = "_blank";
+  feedback.rel = "noreferrer noopener";
+  const next = add($("handoff"), "div", "", "next");
+  const action = add(next, "a", "");
+  action.target = "_blank";
+  action.rel = "noreferrer noopener";
+  const note = add(next, "p", "");
+  use.onclick = () => {
+    replaceInput(0, release);
+    $("briefJump").click();
+  };
+  return () => {
+    const start = !inputs.some(Boolean);
+    feedback.textContent = text(
+      "Give feedback on GitHub ↗",
+      "在 GitHub 反馈 ↗",
+    );
+    example.hidden = !start;
+    if (start) row.append(source);
+    slots[1].hidden = start;
+    use.disabled = issues.includes("loading");
+    $("swap").hidden = start;
+    $("clear").hidden = start && !issues.some(Boolean);
+    document.title = text(
+      "Pixel Crew · Project handoff",
+      "Pixel Crew · 项目交接单",
+    );
+    tour.textContent = text("← Job replay", "← 工单回放");
+    tour.href = "./" + (zh ? "#zh" : "#en");
+    document.querySelector(".kicker").textContent = text(
+      "LOCAL REVIEW / package.json",
+      "本机核对 / package.json",
+    );
+    $("privacy").textContent = text(
+      "No uploads · No saved inputs",
+      "不上传、不保存输入文件",
+    );
+    $("heading").textContent = text(
+      "Review a project handoff",
+      "验收项目交接单",
+    );
+    $("intro").textContent = text(
+      "Check launch, test and build scripts by name. Approve the checklist or draft a follow-up. Files stay in this tab. No scripts run or models are called.",
+      "按名称核对启动、检查和构建脚本，批准交接或生成跟进任务。文件只在本页处理，不执行脚本，不调用模型。",
+    );
+    label.textContent = "Pixel Crew · v" + release.version;
+    task.textContent = text(
+      "The project declares start and test. Is there a build script? Flag anything you need to ask about.",
+      "这个项目声明了 start 和 test。它有构建脚本吗？把拿不准的事项标成「需跟进」。",
+    );
+    use.textContent = text("Review Pixel Crew →", "核对 Pixel Crew →");
+    source.textContent = text("See source ↗", "查看原文 ↗");
+    if (!start && !inputs[1] && !issues[1]) {
+      $("afterTitle").textContent = text(
+        "Compare another version",
+        "对比另一版本",
+      );
+      $("afterHint").textContent = text(
+        "Optional · Add another package.json to compare changes.",
+        "可选 · 再放一份 package.json，对比变更。",
+      );
+    }
+    const file = inputs[1] || inputs[0];
+    if (file && !issues.some(Boolean)) {
+      $("briefOrigin").textContent = titleForReview(file);
+      if (file === release) $("briefOrigin").append(" · ", source);
+    }
+    // Light only the desks whose cards contain a recognized script name.
+    skyline(room);
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = 64;
+    [1, 5, 8].forEach((face, i) => {
+      const card = $("roles").children[i];
+      deskSprite(sprite, face, !!card?.querySelector("code"));
+      room.getContext("2d").drawImage(sprite, 18 + 78 * i, 9);
+    });
+    action.href =
+      repo +
+      (zh ? "/blob/main/README.zh-CN.md#先跑一张真实工单" : "#quick-start");
+    action.textContent = text("Run the local office ↗", "启动本地办公室 ↗");
+    note.textContent = text(
+      "Download your review here. To delegate, copy the draft into a new job. Nothing transfers automatically.",
+      "在这里下载验收单。需要派单时，把草稿复制到本地办公室的新任务中。不会自动同步。",
+    );
+  };
+}
+
+"use strict";
+const $ = (id) => document.getElementById(id);
+const hosted = document.documentElement.hasAttribute("data-hosted");
+const slots = Array.from(document.querySelectorAll(".slot"));
+let zh =
+  location.hash === "#zh" ||
+  (location.hash !== "#en" && /^zh/i.test(navigator.language));
+const text = (en, cn) => (zh ? cn : en);
+const versions = [0, 0];
+// Keep one accepted manifest per side until a replacement succeeds.
+// Never compare or export a previous input while an error is unresolved.
+const inputs = [null, null];
+const issues = [null, null];
+const limit = 1_000_000;
+const title = (i) =>
+  hosted && !i && !inputs.some(Boolean)
+    ? text("Your own package.json", "自己的 package.json")
+    : i
+      ? text("New version", "新版本")
+      : text("Baseline", "基准版本");
+const describe = (f) =>
+  [
+    f.name || text("Unnamed project", "未命名项目"),
+    f.version,
+    f.filename || text("Pasted JSON", "粘贴的 JSON"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+function hint(issue) {
+  switch (issue) {
+    case "loading":
+      return text("Reading…", "正在读取…");
+    case "size":
+      return text("Choose a file up to 1 MB.", "请选择不超过 1 MB 的文件。");
+    case "multiple":
+      return text(
+        "Drop one file on each side.",
+        "每侧只放一份文件，请分开放入。",
+      );
+    case "read":
+      return text(
+        "Could not read the file. Choose it again or paste its contents.",
+        "无法读取文件。请重选文件，或粘贴内容。",
+      );
+    case "lock":
+      return text(
+        "This is a lockfile. Use package.json from the same project.",
+        "这是依赖锁文件。请改用同一项目的 package.json。",
+      );
+    case "json":
+      return text(
+        "Invalid JSON. Copy the entire package.json, including both braces.",
+        "JSON 格式有误。请复制完整的 package.json，保留首尾花括号。",
+      );
+    case "manifest":
+      return text(
+        "Expected a package.json with a project name, version, scripts or dependencies.",
+        "请使用含项目名、版本、脚本或依赖的 package.json。",
+      );
+    case "fields":
+      return text(
+        "Check that scripts and dependencies map each name to a string.",
+        "请检查脚本和依赖声明，每个条目的值都应为字符串。",
+      );
+    default:
+      return text(
+        "Drop a JSON file here · up to 1 MB",
+        "拖入 JSON 文件 · 最大 1 MB",
+      );
+  }
+}
+const names = () => ({
+  added: text("Added", "新增"),
+  changed: text("Changed", "修改"),
+  removed: text("Removed", "移除"),
+});
+const comparison = () =>
+  !issues.some(Boolean) && inputs.every(Boolean)
+    ? compareFields(inputs[0].fields, inputs[1].fields)
+    : null;
+const mismatch = () => inputs[0].name !== inputs[1].name;
+const add = (parent, tag, label, cls = "") => {
+  const item = document.createElement(tag);
+  item.className = cls;
+  item.textContent = label;
+  parent.append(item);
+  return item;
+};
+const refreshHandoff = hosted ? handoffPage() : null;
+function render() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  $("lang").textContent = zh ? "English" : "中文";
+  $("heading").textContent = text(
+    "Hand off a project or compare changes",
+    "生成项目交接单或对比变更",
+  );
+  $("intro").textContent = text(
+    "Choose or paste one package.json to review a handoff and draft follow-up tasks. Add another to compare scripts and direct dependencies.",
+    "任选一侧放入或粘贴一份 package.json，验收交接单或起草跟进任务。再加一份，对比脚本和直接依赖。",
+  );
+  $("privacy").textContent = text(
+    "Offline · No uploads, saved inputs or project script execution",
+    "本机离线处理 · 不上传、不保存输入文件、不执行项目脚本",
+  );
+  $("swap").textContent = text("Swap files ⇄", "交换文件 ⇄");
+  $("clear").textContent = text("Clear", "清空");
+  $("review").textContent = text("Review ↓", "查看结果 ↓");
+  $("swap").disabled = inputs.every((f) => !f) || issues.some(Boolean);
+  slots.forEach((slot, i) => {
+    const f = inputs[i],
+      issue = issues[i];
+    const ready = f && !issue;
+    const error = issue && issue !== "loading";
+    slot.querySelector("h2 span").textContent = title(i);
+
+    const action = ready
+      ? text("Replace file", "更换文件")
+      : text("Choose file", "选择文件");
+    slot.querySelector(".pick span").textContent = action;
+    slot
+      .querySelector("input")
+      .setAttribute("aria-label", action + " · " + title(i));
+    slot.querySelector(".paste").textContent = text("Paste JSON", "粘贴 JSON");
+    slot
+      .querySelector(".paste")
+      .setAttribute(
+        "aria-label",
+        text("Paste JSON", "粘贴 JSON") + " · " + title(i),
+      );
+    slot.classList.toggle("ready", !!ready);
+    slot.classList.toggle("error", !!error);
+    slot.querySelector("p").textContent = ready ? describe(f) : hint(issue);
+    const previous = slot.querySelector(".previous");
+    const restore = slot.querySelector(".restore");
+    previous.hidden = restore.hidden = !(error && f);
+    previous.textContent = previous.hidden
+      ? ""
+      : text("Previous · ", "上一份 · ") + describe(f);
+    restore.textContent = text("Restore previous input", "恢复上一份");
+    restore.setAttribute("aria-label", restore.textContent + " · " + title(i));
+  });
+  renderReport();
+  renderBrief();
+  refreshHandoff?.();
+}
+// Reuse the diff while typing in the search field.
+// The export uses the same matches as the pager, including later pages.
+let changes = null;
+let report = null;
+function renderReport() {
+  changes = comparison();
+  report = null;
+  $("report").hidden = $("review").hidden = !changes;
+  $("rows").replaceChildren();
+  $("stats").replaceChildren();
+  $("warning").textContent = "";
+  $("summary").textContent = "";
+  $("range").textContent = "";
+  $("back").textContent = text("Back to filters ↑", "返回筛选 ↑");
+  if (!changes) return;
+  const total = count(changes);
+  $("summary").textContent = total
+    ? text("Manifest changes", "清单变更")
+    : text("No script or dependency changes", "脚本和依赖声明没有变化");
+  if (mismatch())
+    $("warning").textContent = text(
+      "Project names differ. Check the files before sharing.",
+      "项目名称不同，请核对文件后再分享。",
+    );
+  $("notice").textContent = text(
+    "Reports include matching names across all pages. Check for private names before sharing.",
+    "报告包含所有页面中符合筛选条件的条目名，分享前请核对是否含私有名称。",
+  );
+  $("filters").hidden = !total;
+  $("query").placeholder = text("Search by entry name", "搜索脚本或依赖名");
+  $("query").setAttribute("aria-label", $("query").placeholder);
+  $("stats").setAttribute("aria-label", text("Filter changes", "筛选变更"));
+  $("reset").textContent = text("Reset", "重置");
+  $("prev").title = text("Previous page", "上一页");
+  $("next").title = text("Next page", "下一页");
+  for (const id of ["prev", "next"])
+    $(id).setAttribute("aria-label", $(id).title);
+  for (const [key, label] of Object.entries({
+    all: text("All", "全部"),
+    ...names(),
+  })) {
+    const button = add(
+      $("stats"),
+      "button",
+      label + " " + (key === "all" ? total : changes[key].length),
+      key,
+    );
+    button.dataset.kind = key;
+    button.onclick = () => {
+      kind = key;
+      page = 0;
+      showPage();
+    };
+  }
+  showPage();
+}
+
+const pageSize = 50;
+let kind = "all",
+  page = 0;
+const count = (groups) =>
+  Object.values(groups).reduce((n, rows) => n + rows.length, 0);
+function filtered(changes) {
+  const term = $("query").value.trim().toLowerCase();
+  return Object.fromEntries(
+    Object.entries(changes).map(([key, rows]) => [
+      key,
+      kind !== "all" && kind !== key
+        ? []
+        : term
+          ? rows.filter(([, name]) => name.toLowerCase().includes(term))
+          : rows,
+    ]),
+  );
+}
+function showPage() {
+  if (!changes) return;
+  const matches = filtered(changes);
+  const size = count(matches);
+  const start = page * pageSize;
+  const end = Math.min(size, start + pageSize);
+  const active = kind !== "all" || !!$("query").value.trim();
+  report = { matches, active };
+  $("save").textContent = active
+    ? text("Download matches", "下载筛选结果") + " · " + size
+    : text("Download report", "下载报告");
+  $("save").disabled = active && !size;
+  $("reset").hidden = !active;
+  for (const button of $("stats").children)
+    button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
+  $("range").textContent = size
+    ? start + 1 + "–" + end + " / " + size
+    : text("No matches", "没有匹配的变更");
+  $("back").hidden = size <= pageSize;
+  $("prev").hidden = $("next").hidden = size <= pageSize;
+  $("prev").setAttribute("aria-disabled", String(start === 0));
+  $("next").setAttribute("aria-disabled", String(end >= size));
+  $("rows").replaceChildren();
+  let offset = 0;
+  for (const [key, label] of Object.entries(names())) {
+    const rows = matches[key];
+    const first = Math.max(0, start - offset);
+    const last = Math.min(rows.length, end - offset);
+    for (let i = first; i < last; i++) {
+      const [field, name] = rows[i];
+      const row = add($("rows"), "div", "", "entry");
+      add(row, "b", label, key);
+      add(row, "code", name);
+      add(row, "small", field);
+    }
+    offset += rows.length;
+  }
+}
+function resetFilters() {
+  $("query").value = "";
+  page = 0;
+  kind = "all";
+}
+$("query").oninput = () => {
+  page = 0;
+  showPage();
+};
+$("reset").onclick = () => {
+  resetFilters();
+  showPage();
+  $("query").focus();
+};
+for (const [button, delta] of [
+  [$("prev"), -1],
+  [$("next"), 1],
+]) {
+  button.onclick = () => {
+    if (button.getAttribute("aria-disabled") === "true") return;
+    page += delta;
+    showPage();
+  };
+}
+function review() {
+  $("summary").focus({ preventScroll: true });
+  $("report").scrollIntoView({ block: "start" });
+}
+$("review").onclick = review;
+$("back").onclick = () => {
+  $("query").focus({ preventScroll: true });
+  $("report").scrollIntoView({ block: "start" });
+};
+function parseManifest(raw, filename) {
+  let pkg;
+  try {
+    pkg = JSON.parse(raw.replace(/^\uFEFF/, ""));
+  } catch {
+    return { error: "json" };
+  }
+  if (!pkg || typeof pkg !== "object" || Array.isArray(pkg))
+    return { error: "manifest" };
+  if (Object.hasOwn(pkg, "lockfileVersion")) return { error: "lock" };
+  if (
+    !["name", "scripts", "dependencies", "devDependencies", "version"].some(
+      (k) => Object.hasOwn(pkg, k),
+    ) ||
+    [pkg.name, pkg.version].some(
+      (x) => x !== undefined && typeof x !== "string",
+    )
+  )
+    return { error: "manifest" };
+  try {
+    return {
+      fields: declarations(pkg),
+      name: pkg.name,
+      version: pkg.version,
+      filename,
+    };
+  } catch {
+    return { error: "fields" };
+  }
+}
+async function readFile(files) {
+  if (files.length !== 1) return { error: "multiple" };
+  const file = files[0];
+  if (file.size > limit) return { error: "size" };
+  try {
+    return parseManifest(await file.text(), file.name);
+  } catch {
+    return { error: "read" };
+  }
+}
+function replaceInput(i, result) {
+  resetFilters();
+  versions[i]++;
+  issues[i] = result.error || null;
+  if (!result.error) inputs[i] = result;
+  render();
+}
+async function loadFile(i, files) {
+  const token = ++versions[i];
+  resetFilters();
+  issues[i] = "loading";
+  render();
+  const result = await readFile(files);
+  if (token !== versions[i]) return;
+  replaceInput(i, result);
+  if (hosted && !result.error && !$("handoff").hidden && $("report").hidden)
+    $("briefJump").click();
+}
+
+const dialog = $("pasteDialog");
+const draft = $("draft");
+let editing;
+function openPaste(i) {
+  editing = i;
+  $("pasteTitle").textContent =
+    title(i) + text(" · Paste JSON", " · 粘贴 JSON");
+  $("pasteHelp").textContent = text(
+    "Paste the complete package.json from GitHub or your editor. Up to 1 MB. The text stays on this device.",
+    "粘贴从 GitHub 或编辑器复制的完整 package.json。最多 1 MB，内容仅在本机处理。",
+  );
+  $("pasteHelp").textContent += text(
+    " Use Ctrl+Enter or ⌘+Enter to apply.",
+    " 按 Ctrl + Enter 或 ⌘ + Enter 应用。",
+  );
+  $("cancel").textContent = text("Cancel", "取消");
+  $("apply").textContent = text("Use JSON", "使用这份清单");
+  dialog.showModal();
+}
+function closePaste() {
+  draft.value = "";
+  $("pasteError").textContent = "";
+  dialog.close();
+}
+$("cancel").onclick = closePaste;
+dialog.oncancel = closePaste;
+draft.onkeydown = (event) => {
+  if (
+    event.key !== "Enter" ||
+    !(event.ctrlKey || event.metaKey) ||
+    event.isComposing ||
+    event.repeat
+  )
+    return;
+  event.preventDefault();
+  $("apply").click();
+};
+draft.oninput = () => ($("pasteError").textContent = "");
+$("apply").onclick = () => {
+  const result =
+    new Blob([draft.value]).size > limit
+      ? { error: "size" }
+      : parseManifest(draft.value);
+  if (result.error) {
+    $("pasteError").textContent = hint(result.error);
+    draft.focus();
+    return;
+  }
+  replaceInput(editing, result);
+  closePaste();
+  if (!$("report").hidden) review();
+  else if (hosted && !$("handoff").hidden) $("briefJump").click();
+  else slots[1 - editing].querySelector(".paste").focus();
+};
+avatar($("logo"), 1);
+if (!hosted) avatar($("boss"), 8);
+slots.forEach((slot, i) => {
+  avatar(slot.querySelector("canvas"), i ? 5 : 2);
+  const file = slot.querySelector("input");
+  slot.querySelector(".paste").onclick = () => openPaste(i);
+  slot.querySelector(".restore").onclick = () => {
+    replaceInput(i, inputs[i]);
+    file.focus();
+  };
+  file.onchange = () => {
+    if (file.files.length) loadFile(i, Array.from(file.files));
+    file.value = "";
+  };
+  slot.ondragover = (e) => {
+    e.preventDefault();
+    slot.classList.add("hover");
+  };
+  slot.ondragleave = () => slot.classList.remove("hover");
+  slot.ondrop = (e) => {
+    e.preventDefault();
+    slot.classList.remove("hover");
+    loadFile(i, Array.from(e.dataTransfer.files));
+  };
+});
+window.ondragover = window.ondrop = (e) => e.preventDefault();
+$("lang").onclick = () => {
+  zh = !zh;
+  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
+  render();
+};
+$("clear").onclick = () => {
+  resetFilters();
+  inputs.fill(null);
+  issues.fill(null);
+  versions[0]++;
+  versions[1]++;
+  render();
+};
+$("swap").onclick = () => {
+  if (issues.some(Boolean)) return;
+  resetFilters();
+  inputs.reverse();
+  render();
+};
+$("save").onclick = () => {
+  if (!report || $("save").disabled) return;
+  const { matches, active } = report;
+  const title = active
+    ? text("Filtered manifest changes", "清单变更（筛选结果）")
+    : $("summary").textContent;
+  const lines = [title, $("warning").textContent];
+  for (const [k, label] of Object.entries(names())) {
+    lines.push("", label + " " + matches[k].length);
+    for (const [field, name] of matches[k])
+      lines.push(field + " · " + JSON.stringify(name));
+  }
+  saveText(
+    active ? "pixel-crew-filtered.txt" : "pixel-crew-changes.txt",
+    lines.join("\n"),
+  );
+};
+function saveText(filename, content) {
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = URL.createObjectURL(
+    new Blob([content], { type: "text/plain;charset=utf-8" }),
+  );
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// Decisions belong to a parsed input, never to a name or version string.
+// A baseline-only edit must not rewrite a review of the new side.
+let signoff;
+let copyVersion = 0;
+function closeTask() {
+  copyVersion++;
+  $("followUp").hidden = true;
+  $("taskText").value = "";
+  $("copyStatus").textContent = "";
+}
+function addDecision(card, label, index, update) {
+  const group = add(card, "div", "", "decision");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", label);
+  for (const [key, caption] of [
+    ["checked", text("Checked", "已核对")],
+    ["follow", text("Follow up", "需跟进")],
+  ]) {
+    const btn = add(group, "button", caption, key);
+    btn.onclick = () => {
+      signoff.picks[index] = signoff.picks[index] === key ? null : key;
+      signoff.approved = false;
+      signoff.draft = false;
+      update();
+    };
+  }
+  return group;
+}
+function taskDraft(items) {
+  const task = [
+    text("# Handoff follow-up", "# 交接跟进任务"),
+    "",
+    text(
+      "Use available evidence from the current project’s package.json or documentation to answer only the questions below. Do not run scripts or change files.",
+      "请根据能看到的项目清单或文档，只回答以下待跟进事项。不要执行脚本或修改文件。",
+    ),
+  ];
+  for (const { section, check } of items)
+    task.push(...section, "", "- [ ] " + check);
+  task.push(
+    "",
+    text(
+      "For each item, cite the file and section behind your answer. Flag missing evidence and suggest a next step. Do not include secrets or claim a check ran.",
+      "逐项列出结论和依据的文件与段落。证据不足时说明还缺什么，并给出下一步。不要包含密钥，不要声称已执行检查。",
+    ),
+    "",
+  );
+  return task.join("\n");
+}
+function renderDecision(items, header, footer) {
+  const { picks, approved, draft } = signoff;
+  const flagged = items.filter((_, i) => picks[i] === "follow");
+  const reviewed = picks.filter(Boolean).length;
+  const ready = reviewed === items.length && !flagged.length;
+  const action = $("managerAction");
+  action.classList.toggle("reopen", approved);
+  $("saveApproval").hidden = !approved;
+  $("saveApproval").textContent = text("Save approval .md", "下载验收单 .md");
+  const follow = text("Follow up", "需跟进");
+  const lines = [...header];
+  const verdict = text("Handoff approved by the reviewer", "交接单已人工批准");
+  if (approved) lines.push("", "**" + verdict + "**");
+  for (const [i, { section, check, group }] of items.entries()) {
+    const pick = picks[i];
+    for (const btn of group.children)
+      btn.setAttribute("aria-pressed", String(btn.className === pick));
+    lines.push(
+      ...section,
+      "",
+      "- [" +
+        (pick === "checked" ? "x" : " ") +
+        "] " +
+        (pick === "follow" ? follow + " · " : "") +
+        check,
+    );
+  }
+  $("briefText").textContent = [...lines, ...footer].join("\n");
+  $("briefSave").textContent = approved
+    ? text("Download approval .md", "下载验收单 .md")
+    : text("Download .md", "下载交接单 .md");
+  $("progress").textContent = approved
+    ? verdict
+    : text("Your review · ", "经理验收 · ") +
+      reviewed +
+      " / " +
+      items.length +
+      (flagged.length ? " · " + follow + " " + flagged.length : "");
+  $("decisionHint").textContent = approved
+    ? text(
+        "Download your record before closing. This is not a test result.",
+        "关闭前请下载留存。仅批准交接内容，不代表测试通过。",
+      )
+    : flagged.length
+      ? text(
+          "The draft includes only flagged items. Nothing is sent.",
+          "草稿只包含需跟进项，不会自动发送。",
+        )
+      : ready
+        ? text(
+            "All items checked. Approve the handoff when ready.",
+            "已核对全部事项，请确认是否批准交接。",
+          )
+        : text(
+            "Check each item or flag it for follow-up. Click again to undo.",
+            "逐项核对或标记需跟进，再点一次可撤销。",
+          );
+  action.disabled = !ready && !flagged.length;
+  action.textContent = flagged.length
+    ? draft
+      ? text("Hide draft", "收起草稿")
+      : text("Draft follow-up", "生成跟进任务")
+    : approved
+      ? text("Reopen review", "重新验收")
+      : text("Approve handoff", "批准交接");
+  action.removeAttribute("aria-expanded");
+  action.removeAttribute("aria-controls");
+  if (flagged.length) {
+    action.setAttribute("aria-expanded", String(draft));
+    action.setAttribute("aria-controls", "followUp");
+  }
+  closeTask();
+  if (draft) {
+    $("taskHint").textContent = text(
+      "Copy this draft into a new Pixel Crew job or send it to a teammate yourself.",
+      "复制到 Pixel Crew 的「交办目标」，或自行交给同事。",
+    );
+    $("copyTask").textContent = text("Copy task", "复制任务");
+    $("saveTask").textContent = text("Save task .md", "下载任务 .md");
+    $("taskText").value = taskDraft(flagged);
+    $("followUp").hidden = false;
+    $("taskText").setSelectionRange(0, 0);
+    $("taskText").scrollTop = 0;
+  }
+  action.onclick = () => {
+    if (flagged.length) signoff.draft = !signoff.draft;
+    else if (ready) signoff.approved = !signoff.approved;
+    renderDecision(items, header, footer);
+    if (signoff.draft) $("taskText").focus();
+  };
+}
+$("saveTask").onclick = () => {
+  if (!$("followUp").hidden)
+    saveText("pixel-crew-follow-up.md", $("taskText").value);
+};
+$("copyTask").onclick = async () => {
+  if ($("followUp").hidden) return;
+  const version = ++copyVersion;
+  const box = $("taskText");
+  try {
+    await navigator.clipboard.writeText(box.value);
+    if (version === copyVersion)
+      $("copyStatus").textContent = text("Copied", "已复制");
+  } catch {
+    if (version !== copyVersion) return;
+    box.focus();
+    box.select();
+    $("copyStatus").textContent = text(
+      "Text selected. Copy it manually or save the file.",
+      "已选中文本，请手动复制或下载文件。",
+    );
+  }
+};
+avatar($("managerFace"), 8);
+
+// Never interpolate manifest text into the brief. Even a script name can be
+// private. Match an exact, bounded vocabulary and count everything else.
+function renderBrief() {
+  const side = inputs[1] ? 1 : 0;
+  const file = inputs[side];
+  const available = file && !issues.some(Boolean);
+  $("briefJump").hidden = $("handoff").hidden = !available;
+  $("roles").replaceChildren();
+  for (const id of ["briefText", "inventory", "briefOrigin", "briefNote"])
+    $(id).textContent = "";
+  closeTask();
+  $("managerAction").onclick = null;
+  $("saveApproval").hidden = true;
+  if (signoff?.file !== file)
+    signoff = file ? { file, picks: [], approved: false, draft: false } : null;
+  if (!available) {
+    $("progress").textContent = $("decisionHint").textContent = "";
+    $("managerAction").disabled = true;
+    $("briefPreview").open = false;
+    return;
+  }
+  const { scripts, dependencies, devDependencies } = file.fields;
+  const keys = new Set(scripts.map(([name]) => name));
+  const profiles = [
+    [
+      1,
+      text("Launch", "启动"),
+      ["dev", "start", "serve", "preview"],
+      text(
+        "Confirm the local entry point and required settings.",
+        "确认本地启动入口和所需配置。",
+      ),
+      text("Find out how to start this project locally.", "核对本地启动方式。"),
+    ],
+    [
+      5,
+      text("Check", "检查"),
+      ["test", "lint", "check", "typecheck"],
+      text(
+        "Confirm which checks are required and record their results.",
+        "确认必做的检查并记录结果。",
+      ),
+      text(
+        "Ask which checks apply before handoff.",
+        "询问交接前需要做哪些检查。",
+      ),
+    ],
+    [
+      8,
+      text("Build", "构建"),
+      ["build", "compile", "bundle"],
+      text(
+        "Confirm the build target and output folder.",
+        "确认构建目标和输出目录。",
+      ),
+      text("Check whether a build is needed.", "核对是否需要构建。"),
+    ],
+  ];
+  const heading = text("Project handoff", "项目交接单");
+  $("briefTitle").textContent = heading;
+  $("briefOrigin").textContent = title(side) + " · package.json";
+  $("briefJump").textContent =
+    (changes ? text("New version handoff", "新版交接单") : heading) + " ↓";
+  $("briefLabel").textContent = text("Preview Markdown", "预览 Markdown");
+  const inventory = [
+    text("Scripts ", "脚本 ") + scripts.length,
+    text("Dependencies ", "运行依赖 ") + dependencies.length,
+    text("Dev dependencies ", "开发依赖 ") + devDependencies.length,
+  ].join(" · ");
+  $("inventory").textContent = inventory;
+  const disclaimer = text(
+    "Only declarations were read. No scripts ran.",
+    "仅核对了清单声明，未执行任何脚本。",
+  );
+  const header = ["# " + heading, "", inventory, "", disclaimer];
+  const items = [];
+  const update = () => renderDecision(items, header, footer);
+  let shown = 0;
+  for (const [face, label, names, present, absent] of profiles) {
+    const card = add($("roles"), "section", "", "role");
+    const head = add(card, "h3", "");
+    const icon = add(head, "canvas", "");
+    icon.setAttribute("aria-hidden", "true");
+    avatar(icon, face);
+    head.append(label);
+    const found = names.filter((name) => keys.has(name));
+    const hooks = found
+      .flatMap((name) => ["pre" + name, "post" + name])
+      .filter((name) => keys.has(name));
+    shown += found.length + hooks.length;
+    const section = ["", "## " + label, ""];
+    if (found.length) {
+      const tags = add(card, "div", "");
+      for (const name of found) add(tags, "code", name);
+      section.push(found.map((name) => "`" + name + "`").join(" · "));
+    } else {
+      const missing = text("No common name found", "未匹配常用名称");
+      add(card, "p", missing);
+      section.push(missing);
+    }
+    if (hooks.length) {
+      const hint = text("Related names · ", "相关名称 · ") + hooks.join(" · ");
+      add(card, "p", hint);
+      section.push("", hint);
+    }
+    const check = found.length ? present : absent;
+    add(card, "p", check);
+    items.push({
+      section,
+      check,
+      group: addDecision(card, label, items.length, update),
+    });
+  }
+  const hidden =
+    text("Other script names omitted · ", "其余未列出的脚本名 · ") +
+    (scripts.length - shown);
+  const note = text(
+    "Groups are based on common names. Review the definitions before use.",
+    "分组只按常用名称匹配，使用前请核对定义。",
+  );
+  $("briefNote").textContent =
+    hidden + text(". ", "。") + note + " " + disclaimer;
+  const footer = ["", hidden, "", note, ""];
+  update();
+}
+$("briefJump").onclick = () => {
+  $("briefTitle").focus({ preventScroll: true });
+  $("handoff").scrollIntoView({ block: "start" });
+};
+$("briefSave").onclick = () => {
+  if (!$("handoff").hidden && $("briefText").textContent)
+    saveText(
+      signoff.approved ? "pixel-crew-approved.md" : "pixel-crew-handoff.md",
+      $("briefText").textContent,
+    );
+};
+$("saveApproval").onclick = () => {
+  if (signoff?.approved) $("briefSave").click();
+};
+render();
+
+    </script>
+  </body>
+</html>
