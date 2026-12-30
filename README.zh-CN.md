@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [查 CI](#让质量主管跟进-github-actions) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [查 CI](#让质量主管跟进-github-actions) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml) · [入门任务](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 **在本地像素办公室当总经理。** 给 Codex CLI、Claude Code 或 HTTP 模型派单，点开工位看回执，决定验收还是退回。
 
@@ -83,15 +83,17 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 这 106 毫秒来自 Claude Code 在本地固定响应下读取公开文件的记录。第 13 毫秒，1 次读取和 2 次搜索在等结果，所以 3 个请求只点亮 2 个工位。[静态峰值图](docs/tool-replay.svg)
 
-**免安装。** [下载工具回放 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-tools.html)，在浏览器中打开。点「查看 7 次调用实录」或选择一份本地 JSONL，再点「生成 GitHub README 配图 → 动画 SVG → 检查嵌入的全部数据」。
+**免安装。** [下载工具回放 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html)，在浏览器中打开。点「查看 7 次调用实录」或选择一份本地 JSONL，再点「生成 GitHub README 配图 → 动画 SVG → 检查嵌入的全部数据」。
+
+**检查一次跳转。** 点「峰值请求数」定位到 13 毫秒，此时有 3 个请求等待结果。点「› 下一时间点」跳到 34 毫秒，还剩 2 个。想改进键盘操作？[用同一段实录参与开发](CONTRIBUTING.md#工具回放入门)。
 
 **用终端生成。** 在空目录中运行，换成自己的会话路径。需要 Node.js 24，Windows 请用 `npx.cmd`。
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.tgz --zh ./session.jsonl
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.tgz --zh ./session.jsonl
 ```
 
-命令在当前目录创建 `pixel-crew-motion.svg` 并打印 Markdown，不覆盖已有文件。也可以[下载独立脚本](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.mjs)，断网运行 `node pixel-crew-motion.mjs --zh ./session.jsonl`。在路径前加 `--inspect` 可只查看分组、起止毫秒数和排除数量。
+命令在当前目录创建 `pixel-crew-motion.svg` 并打印 Markdown，不覆盖已有文件。也可以[下载独立脚本](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.mjs)，断网运行 `node pixel-crew-motion.mjs --zh ./session.jsonl`。在路径前加 `--inspect` 可只查看分组、起止毫秒数和排除数量。
 
 **请勿分享原始日志。** 本页的动画按 12 秒循环，开启减少动态效果时改用单独的峰值图。图片包含所有配对请求的分类和相对时间，即使筛选过工位。时间含排队、记录延迟和失败请求。核对后再把 SVG 放在 README 旁，粘贴配套 Markdown。工具不会自动发布。
 

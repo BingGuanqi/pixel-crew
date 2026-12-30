@@ -45,7 +45,7 @@ const dir = mkdtempSync(join(tmpdir(), "pixel-crew-motion-"));
 try {
   const pkg = {
     name: "pixel-crew-motion",
-    version: "1.3.0",
+    version: "1.3.1",
     private: true,
     license: "MIT",
     type: "module",

@@ -339,7 +339,7 @@ test("A shared SVG reopens all lanes offline without carrying over markup or the
   );
   const receipt = await p.inputValue("#md");
   assert(receipt.includes("pixel-crew-tool-replay.svg"));
-  assert.match(receipt, /tools-v1\.3\.0/);
+  assert.match(receipt, /tools-v1\.3\.1/);
   await p.click("#reset");
   async function open(text) {
     await p.setInputFiles("#pick", {
@@ -656,4 +656,56 @@ test("each README switches the embedded tool animation to a separate peak image"
       );
     }
   }
+});
+
+test("Tool Replay announces stops with units and pending counts without a live clock", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "replay-stops-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "viewer.html");
+  execFileSync(process.execPath, ["tools/trace/build.mjs", path]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, locale: "en-US" });
+  await page.goto(pathToFileURL(path).href);
+  await page.click("#recording");
+  const clock = page.getByRole("slider", {
+    name: "Relative time in milliseconds",
+  });
+  const cue = page.locator("#cue");
+  assert.equal(
+    await clock.getAttribute("aria-valuetext"),
+    "13 of 106 milliseconds, 3 pending",
+  );
+  assert.equal(await clock.getAttribute("aria-describedby"), "focus");
+  assert.match(await page.innerText("#focus"), /3 pending/);
+  assert.equal(await page.locator("#transport output").count(), 0);
+  assert.equal(await cue.getAttribute("role"), "status");
+  await page.click("#next");
+  assert.equal(await clock.inputValue(), "34");
+  assert.equal(await cue.textContent(), "34 of 106 milliseconds, 2 pending");
+  await page.click("#back");
+  assert.equal(await clock.inputValue(), "13");
+  await clock.press("ArrowRight");
+  assert.equal(await clock.inputValue(), "14");
+  assert.equal(await cue.textContent(), "");
+  await page.click("#lang");
+  assert.match(await page.getAttribute("#clock", "aria-label"), /毫秒/);
+  await page.click("#peak");
+  assert.equal(
+    await cue.textContent(),
+    "第 13 毫秒，共 106 毫秒，3 个请求等待结果",
+  );
+  await page.click("#play");
+  await page.waitForFunction(
+    () => document.querySelector("#clock").valueAsNumber >= 15,
+  );
+  assert.equal(await cue.textContent(), "");
+  await page.click("#play");
+  assert.equal(
+    await cue.textContent(),
+    await page.getAttribute("#clock", "aria-valuetext"),
+  );
+  await page.click("#reset");
+  assert.equal(await cue.textContent(), "");
+  assert.equal(await page.getAttribute("#clock", "aria-valuetext"), null);
 });

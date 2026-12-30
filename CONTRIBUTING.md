@@ -2,6 +2,34 @@
 
 [中文贡献指南](#中文贡献指南) · [Run the full suite](#browser-tests) · [Check the desktop ZIP](#offline-desktop-zip)
 
+[Open starter tasks](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Tool Replay](#tool-replay) · [工具回放入门](#工具回放入门)
+
+## Tool replay
+
+Try [the keyboard navigation task](https://github.com/BingGuanqi/pixel-crew/issues/1) with the same public recording used in the README. Check its status first. A [source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) and Node.js 24 are enough for the manual check. No install, model or personal log is needed.
+
+```sh
+node tools/trace/build.mjs
+```
+
+1. Open `pixel-crew-tools.html` in your browser and choose **Open the 7-call recording**.
+2. Choose **Peak pending**. At 13 ms one read and two searches are waiting. Click **›** (Next boundary). The read ends at 34 ms, leaving two searches.
+3. Use **‹** (Previous boundary) to go back to 13 ms. Tab to the slider. A plain Right arrow should step by one millisecond.
+4. Edit `tools/trace/viewer.js` for controls or `tools/trace/index.html` for layout. Rebuild and reload the HTML after each change. Leave generated files and personal logs out of your PR.
+
+With [browser dependencies](#browser-tests) installed, run `node --test tests/trace.test.mjs`. In your PR, give the key sequence and the observed times so a reviewer can repeat your check.
+
+## 工具回放入门
+
+先看[键盘跳转任务](https://github.com/BingGuanqi/pixel-crew/issues/1)是否仍开放，也可以查看[其他入门任务](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)。用 Node.js 24 在[源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)解压后的项目根目录执行 `node tools/trace/build.mjs`，无需安装依赖、配置模型或提供个人日志。
+
+1. 打开 `pixel-crew-tools.html`，点「查看 7 次调用实录」。
+2. 点「峰值请求数」。第 13 毫秒时，1 次读取和 2 次搜索还在等待。点「› 下一时间点」，读请求在第 34 毫秒结束，只剩 2 次搜索。
+3. 点「‹ 上一时间点」回到 13 毫秒。用 Tab 聚焦滑块，单按右箭头应前进 1 毫秒。
+4. 修改交互看 `tools/trace/viewer.js`，修改布局看 `tools/trace/index.html`。修改后重新构建并刷新。提交时请排除生成文件和私人日志。
+
+按[浏览器测试](#browser-tests)安装依赖后，用 `node --test tests/trace.test.mjs` 跑相关测试。提交 PR 时写明按键顺序和实际时间点，方便复核。
+
 ## First contribution
 
 A useful first report can be as small as one step you could not complete. Try it in a fresh [source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) or checkout with Node.js 24. From the repository root, run

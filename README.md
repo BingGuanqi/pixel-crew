@@ -1,6 +1,6 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [Inspect CI](#put-the-qa-lead-on-github-actions-duty) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [Inspect CI](#put-the-qa-lead-on-github-actions-duty) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) · [Good first issues](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 **Run an AI team in a local pixel office.** Mix Codex CLI, Claude Code and HTTP models. Inspect each desk, then approve the work or send it back.
 
@@ -83,15 +83,17 @@ Turn Codex CLI or Claude Code tool calls into a pixel animation for your GitHub 
 
 These 106 ms come from Claude Code reading public files with a fixed local test provider. At 13 ms, one read and two searches were waiting. Three requests light up just two desks. [Still at the first peak](docs/tool-replay.svg)
 
-**No install.** [Download Tool Replay 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-tools.html) and open the HTML in a browser. Choose **Open the 7-call recording** or select a local JSONL file. Open **Make a GitHub README graphic → Animated SVG → Inspect all embedded data**.
+**No install.** [Download Tool Replay 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html) and open the HTML in a browser. Choose **Open the 7-call recording** or select a local JSONL file. Open **Make a GitHub README graphic → Animated SVG → Inspect all embedded data**.
+
+**Check one jump.** Choose **Peak pending** to see three requests at 13 ms. **›** (Next boundary) moves to 34 ms with two still waiting. [Try this recording as a first contribution](CONTRIBUTING.md#tool-replay).
 
 **From a terminal.** In an empty folder, substitute your session path. Use Node.js 24 and `npx.cmd` on Windows.
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.tgz ./session.jsonl
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.tgz ./session.jsonl
 ```
 
-The command creates `pixel-crew-motion.svg` and prints Markdown. It will never replace an existing file. For offline use, [download the standalone script](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.mjs) and run `node pixel-crew-motion.mjs ./session.jsonl`. Add `--inspect` before the path to list groups, relative intervals and exclusions without writing anything.
+The command creates `pixel-crew-motion.svg` and prints Markdown. It will never replace an existing file. For offline use, [download the standalone script](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.mjs) and run `node pixel-crew-motion.mjs ./session.jsonl`. Add `--inspect` before the path to list groups, relative intervals and exclusions without writing anything.
 
 **Keep the original log private.** The 12-second animation in this README has a separate still for reduced motion. It carries every matched category and relative interval, even for filtered-out desks. Times include queue and logging delays and failed requests. Review the data before putting the SVG beside your README and pasting the Markdown. Nothing is posted automatically.
 

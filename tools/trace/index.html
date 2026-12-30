@@ -315,6 +315,14 @@
         width: 100%;
         margin: 0;
       }
+      #cue {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
       #position {
         font:
           600 14px/1.5 ui-monospace,
@@ -541,6 +549,14 @@
           font-size: 11px;
           overflow-wrap: anywhere;
         }
+        #cue {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
         #position {
           display: block;
           width: 100%;
@@ -682,10 +698,14 @@
           <div class="line">
             <button id="play" class="primary"></button
             ><button id="back">‹</button><button id="next">›</button
-            ><input type="range" id="clock" min="0" step="1" /><output
-              id="position"
-              for="clock"
-            ></output>
+            ><input
+              type="range"
+              id="clock"
+              aria-describedby="focus"
+              min="0"
+              step="1"
+            /><span id="position"></span>
+            <span id="cue" role="status"></span>
           </div>
           <p id="focus"></p>
           <p id="how"></p>

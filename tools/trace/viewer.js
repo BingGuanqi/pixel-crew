@@ -1,5 +1,8 @@
 const el = (id) => document.getElementById(id);
-const set = (id, text) => (el(id).textContent = text);
+function set(id, text) {
+  const node = el(id);
+  if (node.textContent !== String(text)) node.textContent = text;
+}
 let en = !/^zh/i.test(navigator.language),
   data = null,
   loading = null,
@@ -197,7 +200,7 @@ function render() {
   for (const [id, label] of [
     ["back", t("上一时间点", "Previous boundary")],
     ["next", t("下一时间点", "Next boundary")],
-    ["clock", t("记录中的相对时间", "Relative time")],
+    ["clock", t("记录中的相对时间（毫秒）", "Relative time in milliseconds")],
     ["sort", t("排序", "Sort")],
     ["md", t("用于 README 的 Markdown", "README Markdown")],
   ]) {
@@ -357,7 +360,14 @@ function paint() {
     }
   });
   if (!data) return;
-  el("clock").value = position;
+  const clock = el("clock");
+  if (clock.valueAsNumber !== position) clock.value = position;
+  const value = t(
+    `第 ${position} 毫秒，共 ${data.elapsed} 毫秒，${pending.length} 个请求等待结果`,
+    `${position} of ${data.elapsed} milliseconds, ${pending.length} pending`,
+  );
+  if (clock.getAttribute("aria-valuetext") !== value)
+    clock.setAttribute("aria-valuetext", value);
   set("position", secs(position) + " / " + secs(data.elapsed));
   el("back").disabled = position === 0;
   el("next").disabled = position === data.elapsed;
@@ -396,6 +406,18 @@ function jump(ms, i = -1, retain = false) {
       buttons[i].offsetTop - buttons[i].parentNode.firstChild.offsetTop;
   position = ms;
   paint();
+  announcePosition();
+}
+// An output element creates an implicit live region. Keep animation frames
+// silent and announce discrete stops only. The focused slider reads its own value.
+function announcePosition() {
+  const clock = el("clock");
+  set(
+    "cue",
+    document.activeElement === clock
+      ? ""
+      : clock.getAttribute("aria-valuetext"),
+  );
 }
 function chooseGroup(i) {
   filter = i;
@@ -418,9 +440,13 @@ el("play").onclick = () => {
   if (frame !== null) {
     pause();
     paint();
+    announcePosition();
     return;
   }
-  jump(position === data.elapsed ? 0 : position, -1, true);
+  set("cue", "");
+  buttons[chosen]?.setAttribute("aria-pressed", "false");
+  chosen = -1;
+  if (position === data.elapsed) position = 0;
   const start = performance.now(),
     from = position;
   function tick(now) {
@@ -430,6 +456,7 @@ el("play").onclick = () => {
     );
     frame = position < data.elapsed ? requestAnimationFrame(tick) : null;
     paint();
+    if (frame === null) announcePosition();
   }
   tick(start);
 };
@@ -568,8 +595,8 @@ function card() {
       el("card").alt +
       "](pixel-crew-tool-replay.svg)\n\n" +
       t(
-        "下载[原图](pixel-crew-tool-replay.svg)，用 [Pixel Crew 工具回放](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.3.0) 打开 SVG。工位显示峰值时等待数 / 总数，时间包含排队与记录延迟。",
-        "Save the [original SVG](pixel-crew-tool-replay.svg) and open it in [Pixel Crew Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.3.0). Desks show pending at peak / total. Times include waiting and logging delays.",
+        "下载[原图](pixel-crew-tool-replay.svg)，用 [Pixel Crew 工具回放](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.3.1) 打开 SVG。工位显示峰值时等待数 / 总数，时间包含排队与记录延迟。",
+        "Save the [original SVG](pixel-crew-tool-replay.svg) and open it in [Pixel Crew Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.3.1). Desks show pending at peak / total. Times include waiting and logging delays.",
       ) +
       "\n";
     return;
@@ -631,6 +658,8 @@ function replace(next) {
     el(id).onclick = null;
     el(id).lastElementChild.textContent = "";
   }
+  el("clock").removeAttribute("aria-valuetext");
+  set("cue", "");
   el("clock").value = 0;
   el("clock").max = data?.elapsed ?? 0;
   render();
@@ -681,6 +710,7 @@ async function read(files) {
 }
 el("lang").onclick = () => {
   en = !en;
+  set("cue", "");
   render();
 };
 el("reset").onclick = () => {
