@@ -215,8 +215,52 @@
         overflow: hidden;
         background: var(--panel);
       }
+      #phases {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3px;
+        background: #17142a;
+        padding: 8px;
+      }
+      #phases .btn {
+        font-size: clamp(12px, 1.2vw, 15px);
+        gap: 7px;
+        border: 0;
+        padding: 5px 0;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 10px;
+      }
+      #phases .btn::before {
+        content: attr(data-step);
+        color: var(--sky);
+        font: 700 12px var(--mono);
+      }
+      #phases .btn:hover {
+        background: #2c2945;
+      }
+      #phases .btn[aria-current] {
+        color: var(--mint);
+        background: #20393c;
+        box-shadow: inset 0 -3px var(--mint);
+      }
+      #phases .btn[aria-current]::before {
+        color: inherit;
+      }
+      #receipt {
+        display: inline-block;
+        margin-bottom: 9px;
+        font: 650 13px/1.5 var(--mono);
+        color: #70577b;
+      }
+      @media (max-width: 490px) {
+        #phases .btn {
+          flex-direction: column;
+          gap: 2px;
+        }
+      }
       .top {
-        padding: 15px 20px;
+        padding: 11px 20px;
         font-size: 14px;
         font-weight: 700;
       }
@@ -770,8 +814,9 @@
       </section>
       <div class="board">
         <section class="scene" id="desks">
+          <div id="phases" role="group"></div>
           <div class="top row">
-            <span class="tag" id="record"></span
+            <span class="tag" id="record" role="status"></span
             ><span class="mono" id="provider"></span>
           </div>
           <div id="room">
@@ -804,9 +849,13 @@
                 <div id="stage"></div>
               </div>
             </div>
-            <span id="ref" class="mono"></span>
+            <span class="mono" style="text-align: right"
+              ><span id="callLabel"></span>
+              <span id="ref" style="white-space: nowrap"></span
+            ></span>
           </div>
           <div class="copy">
+            <span id="receipt"></span>
             <p id="detail"></p>
             <blockquote id="quote"></blockquote>
             <a
@@ -1172,7 +1221,18 @@ function set(id, value) {
 }
 const hosted = document.documentElement.hasAttribute("data-hosted");
 const desktop = document.documentElement.hasAttribute("data-desktop");
-const languageHint = hosted || desktop ? location.hash : "";
+const phaseNames = ["assign", "parallel", "review", "decide"];
+const starts = [
+  trace.rows[0][0][0],
+  trace.rows[2][0][0],
+  trace.rows[0][1][0],
+  trace.elapsed,
+];
+const languageHint = hosted
+  ? location.hash.split("/")[0]
+  : desktop
+    ? location.hash
+    : "";
 let zh =
     languageHint === "#zh" ||
     (languageHint !== "#en" && /^zh/i.test(navigator.language)),
@@ -1196,6 +1256,33 @@ const first = "The startup script is start.";
 const final = first + "\nClick Create snapshot → Run → Approve.";
 const colorsByRole = ["#91c5ff", "#d6a1ff", "#ffdb90"];
 const active = ([start, end]) => start <= position && position < end;
+const phaseLinks = phaseNames.map((name, i) => {
+  const link = document.createElement(hosted ? "a" : "button");
+  link.className = "btn";
+  link.dataset.step = "0" + (i + 1);
+  link.setAttribute("aria-controls", "room report");
+  link.onclick = (event) => {
+    if (
+      hosted &&
+      (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+    )
+      return;
+    event.preventDefault();
+    if (hosted) history.replaceState(null, "", link.hash);
+    jump(i);
+  };
+  $("phases").append(link);
+  return link;
+});
+function jump(i) {
+  stop();
+  seek(starts[i]);
+  if (i === 3) focusDecision();
+}
+function focusDecision() {
+  $(decision ? "undo" : "approve").focus({ preventScroll: true });
+  $("review").scrollIntoView({ block: "nearest" });
+}
 function pick(i) {
   stop();
   fresh = false;
@@ -1243,7 +1330,8 @@ trace.rows.forEach((slots, i) => {
 });
 let previousPaper = "";
 function paper() {
-  const key = [zh, selected, decision].join("/");
+  const reviewing = selected === 3 && position < trace.elapsed;
+  const key = [zh, selected, decision, reviewing].join("/");
   if (key === previousPaper) return;
   previousPaper = key;
   const lane = selected === 3 ? 0 : selected;
@@ -1251,10 +1339,19 @@ function paper() {
   avatar($("face"), lane + 4);
   set(
     "person",
-    selected === 3 ? t("The delivery", "交付原文") : people()[lane],
+    selected === 3 && !reviewing
+      ? t("The delivery", "交付原文")
+      : people()[lane],
   );
+  set("callLabel", t("Call", "调用"));
   set("ref", ["01", "02", "03", "04"][selected] + " / 04");
   set("stage", seconds(a) + " – " + seconds(b) + " s");
+  set(
+    "receipt",
+    reviewing
+      ? t("Both reviews received", "两份回执已收齐")
+      : t("Recorded reply at ", "事后回执 · ") + seconds(b) + " s",
+  );
   const notes = [
     t(
       "The lead gave Review A the startup check and Review B the approval instructions. Both received the same package snapshot.",
@@ -1273,13 +1370,20 @@ function paper() {
       "审查员 B 没看到合稿。主管收齐两份回复，核对行数后交了这两行。",
     ),
   ];
-  set("detail", notes[selected]);
-  const quote = [
-    "",
-    first,
-    "The combined onboarding tip was not supplied.",
-    final,
-  ][selected];
+  set(
+    "detail",
+    reviewing
+      ? t(
+          "A confirmed the script name. B checked the steps but could not see the full tip. The lead still needs to check the two lines together.",
+          "A 确认了脚本名，B 核对了操作步骤。B 没见到合稿，还得由主管核对合在一起是否正好两行。",
+        )
+      : notes[selected],
+  );
+  const quote = reviewing
+    ? ""
+    : ["", first, "The combined onboarding tip was not supplied.", final][
+        selected
+      ];
   $("quote").hidden = !quote;
   if (selected === 3) {
     // Keep the two logical lines identifiable even on a narrow screen.
@@ -1297,7 +1401,7 @@ function paper() {
     "source",
     t("View the original package.json ↗", "查看当时的 package.json ↗"),
   );
-  const last = selected === 3;
+  const last = selected === 3 && !reviewing;
   $("options").hidden = !last || !!decision;
   $("undo").hidden = !last || !decision;
   $("reviewLinks").hidden = !last || !decision;
@@ -1340,7 +1444,48 @@ function paper() {
     ),
   );
 }
+function phaseStatus() {
+  // A starts 3 ms before B. Use actual call boundaries for the desk lights
+  // and status, even in the short gaps between calls.
+  const phase =
+    position === trace.elapsed
+      ? 3
+      : position >= starts[2]
+        ? 2
+        : position >= trace.rows[1][0][0]
+          ? 1
+          : 0;
+  if (
+    hosted &&
+    !phaseLinks[phase].hasAttribute("aria-current") &&
+    location.hash.includes("/")
+  ) {
+    history.replaceState(null, "", phaseLinks[phase].hash);
+  }
+  phaseLinks.forEach((link, i) => {
+    if (i !== phase) link.removeAttribute("aria-current");
+    else if (!link.hasAttribute("aria-current"))
+      link.setAttribute("aria-current", "step");
+  });
+  const [lead, a, b] = trace.rows;
+  const status =
+    phase === 3
+      ? decision
+        ? t("Reviewed locally", "已在本页判断")
+        : t("Your decision", "等你验收")
+      : active(lead[0])
+        ? t("Lead assigning", "主管分工中")
+        : active(lead[1])
+          ? t("Lead checking", "主管核对合稿")
+          : active(b[0])
+            ? t("A + B working", "A 和 B 并行审查")
+            : active(a[0])
+              ? t("A checking", "A 核对脚本")
+              : t("Handoff", "交接中");
+  set("record", status);
+}
 function draw() {
+  phaseStatus();
   $("scrub").value = position;
   $("scrub").setAttribute(
     "aria-valuetext",
@@ -1425,16 +1570,15 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 $("showFinal").onclick = () => {
-  stop();
-  seek(trace.elapsed);
-  $(decision ? "undo" : "approve").focus({ preventScroll: true });
+  if (hosted) history.replaceState(null, "", phaseLinks[3].hash);
+  jump(3);
 };
 for (const id of ["approve", "return", "undo"]) {
   $(id).onclick = () => {
     stop();
     decision = id === "undo" ? "" : id;
     seek(trace.elapsed);
-    $(decision ? "undo" : "approve").focus({ preventScroll: true });
+    focusDecision();
   };
 }
 function language() {
@@ -1469,7 +1613,18 @@ function language() {
       "你给本地 AI 团队派了一张工单。给新人写两行提示，写明启动脚本名和快照验收步骤。",
     ),
   );
-  set("record", t("Recorded QA job", "质量部工单实录"));
+  $("phases").setAttribute(
+    "aria-label",
+    t("Jump to a stage of the recorded job", "跳转到工单实录阶段"),
+  );
+  const labels = t(
+    ["Assign", "Parallel", "Check", "Decide"],
+    ["主管派单", "并行审查", "主管复核", "我来验收"],
+  );
+  phaseLinks.forEach((link, i) => {
+    link.textContent = labels[i];
+    if (hosted) link.href = t("#en/", "#zh/") + phaseNames[i];
+  });
   set("provider", t("Codex CLI · 4 calls", "Codex CLI · 4 次调用"));
   $("scrub").setAttribute("aria-label", t("Job time", "工单时间"));
   people().forEach((name, i) => {
@@ -1479,13 +1634,13 @@ function language() {
   set(
     "caption",
     t(
-      "Select a desk for its receipt. Two reviewers worked in parallel for ",
-      "点击工位查回执。两位审查员并行工作了 ",
+      "Recorded job · A and B overlapped for ",
+      "工单实录 · A 和 B 并行工作了 ",
     ) +
       seconds(trace.overlap) +
       t(
-        " s. Lit monitors mark active calls.",
-        " 秒。屏幕亮起表示正在调用模型。",
+        " s. Lit screens show active calls. Select a desk to read its reply.",
+        " 秒。亮屏表示调用中，点工位查看事后回执。",
       ),
   );
   set("approve", t("Approve tip", "批准提示"));
@@ -1538,8 +1693,18 @@ function language() {
 }
 $("language").onclick = () => {
   zh = !zh;
-  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
   language();
+  draw();
+  if (hosted) {
+    const current = phaseLinks.find((link) =>
+      link.hasAttribute("aria-current"),
+    );
+    history.replaceState(
+      null,
+      "",
+      location.hash.includes("/") ? current.hash : t("#en", "#zh"),
+    );
+  }
 };
 $("back").onclick = (event) => {
   event.preventDefault();
@@ -1570,7 +1735,23 @@ $("copy").onclick = async () => {
     );
   }
 };
-language();
+function openRecording() {
+  const match = hosted && /^#(en|zh)(?:\/([a-z]+))?$/.exec(location.hash);
+  if (match) zh = match[1] === "zh";
+  language();
+  if (!match) return draw();
+  const stage = phaseNames.indexOf(match[2]);
+  if (stage >= 0) jump(stage);
+  else {
+    stop();
+    selected = 2;
+    position = starts[1];
+    fresh = true;
+    draw();
+  }
+}
+if (hosted) window.addEventListener("hashchange", openRecording);
+openRecording();
 
     </script>
   </body>
