@@ -383,6 +383,10 @@ Only those record types are supported. Maximum 32 MiB and 2,000 tool requests. P
 
 ## Put the QA lead on GitHub Actions duty
 
+[![Open the Pixel Crew CI board](docs/ci.svg)](https://bingguanqi.github.io/pixel-crew/actions.html#en/repo/BingGuanqi/pixel-crew)
+
+Click the badge, then **Check** to see the latest 50 runs for this project. [Make a badge for your repository](docs/actions.md#add-a-repository-badge).
+
 **Make a CI animation for your README.** Click the image, then **Check → Make a README animation**. Or paste a public run URL into the [board](https://bingguanqi.github.io/pixel-crew/actions.html#en). [Save both SVGs and copy the snippet](docs/actions.md#make-a-readme-animation) without changing your workflow.
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-board-en-still.svg"><img src="docs/ci-board-en.svg" alt="CI step replay"></picture>](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)

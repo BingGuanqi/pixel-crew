@@ -384,6 +384,10 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixe
 
 ## 让质量主管跟进 GitHub Actions
 
+[![打开 Pixel Crew 构建看板](docs/ci.svg)](https://bingguanqi.github.io/pixel-crew/actions.html#zh/repo/BingGuanqi/pixel-crew)
+
+点击徽章，再点「查询」，查看本仓库最近 50 次运行。想给自己的项目加一个？[生成 README 徽章](docs/actions.md#添加仓库看板徽章)。
+
 **把 CI 做成 README 动画。** 点图后选「查询 → 生成 README 动画」，也可以往[看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh)粘贴自己的公开运行链接。[下载双图并复制嵌入代码](docs/actions.md#生成-readme-动画)，无需修改工作流。
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-board-zh-still.svg"><img src="docs/ci-board-zh.svg" alt="CI 步骤回放"></picture>](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)

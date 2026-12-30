@@ -145,6 +145,20 @@ test("Actions board queries only on demand and keeps run and attempt identities"
     "1",
   ]);
   assert.equal(await page.locator("a.run").count(), 4);
+  assert.match(await page.innerText("#others"), /1$/);
+  await page.click("#others");
+  assert.equal(await page.locator("a.run").count(), 1);
+  assert.match(
+    await page.getAttribute("a.run", "href"),
+    /runs\/102\/attempts\/3$/,
+  );
+  await page.selectOption("#branch", "fix");
+  assert.equal(await page.locator("a.run").count(), 0);
+  assert.match(await page.innerText("#others"), /0$/);
+  await page.click("#all");
+  assert(await page.isHidden("#others"));
+  await page.selectOption("#branch", "");
+  assert.equal(await page.locator("a.run").count(), 4);
   await page.click("#officeTitle");
   assert.equal(
     await page.inputValue("#command"),
@@ -1377,4 +1391,165 @@ test("Incomplete timing, partial lists and open attempts never export a misleadi
   await p.click("#go");
   await p.waitForSelector("#go:enabled");
   assert.equal(await g.count(), 0);
+});
+
+test("Repository badges preserve the checked public repository without carrying over filters or a result", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "crew-badge-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const site = join(root, "web");
+  execFileSync(process.execPath, ["tools/build-pages.mjs", site]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 800 },
+  });
+  p.setDefaultTimeout(7000);
+  const base = "https://bingguanqi.github.io/pixel-crew/";
+  const url = base + "actions.html";
+  const link = url + "#zh/repo/Org/Repo";
+  const checked =
+    "https://api.github.com/repos/Org/Repo/actions/runs?per_page=50";
+  const md = "[![打开 Pixel Crew 构建看板](" + base + "ci.svg)](" + link + ")";
+  const requests = [],
+    errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copied = text;
+        },
+      },
+    });
+  });
+  await p.route("**/*", (r) => {
+    const dest = r.request().url();
+    if (dest === url || dest === url + "?discard=1")
+      return r.fulfill({
+        path: join(site, "actions.html"),
+        contentType: "text/html",
+      });
+    requests.push(dest);
+    if (dest !== checked) return r.fulfill({ status: 404, json: {} });
+    return r.fulfill({ json: { workflow_runs: [sampleRun] } });
+  });
+  await p.goto(url + "?discard=1#zh");
+  await p.fill("#repo", "https://github.com/Org/Repo?discard=1#private");
+  assert(await p.isHidden("#repoBadge"));
+  await p.click("#go");
+  await p.click("#repoBadge summary");
+  await p.locator("#repoBadge img").evaluate((img) => img.decode());
+  const badge = readFileSync(join(site, "ci.svg"), "utf8");
+  assert.equal(
+    decodeURIComponent(
+      (await p.getAttribute("#repoBadge img", "src")).split(",")[1],
+    ),
+    badge,
+  );
+  assert.doesNotMatch(
+    badge,
+    /href|<script|<image|<animate|<foreignObject|url\(/i,
+  );
+  assert.equal(await p.inputValue("#badgeText"), md);
+  await p.selectOption("#branch", "private-branch");
+  await p.click("#badgeCopy");
+  assert.equal(await p.evaluate(() => window.copied), md);
+  await p.click("#badgeFormat");
+  assert.equal(await p.inputValue("#badgeText"), link);
+  assert.equal(await p.getAttribute("#badgeDestination", "href"), link);
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  await p.fill("#repo", "Org/Other");
+  assert(await p.isHidden("#repoBadge"));
+  assert.equal(await p.inputValue("#badgeText"), "");
+  await p.click("#go");
+  await p.waitForSelector("#state.warning");
+  assert(await p.isHidden("#repoBadge"));
+  requests.length = 0;
+  await p.goto(link);
+  assert.equal(
+    await p.getAttribute("#destination", "href"),
+    "https://github.com/Org/Repo/actions",
+  );
+  assert.equal(await p.innerText("#destination"), "Org/Repo");
+  assert.match(await p.innerText("#identity"), /50/);
+  assert(await p.isHidden("#repoBadge"));
+  await p.click("#lang");
+  assert.equal(p.url(), link.replace("#zh", "#en"));
+  assert.deepEqual(requests, []);
+  await p.click("#go");
+  await p.waitForSelector("#repoBadge");
+  assert.deepEqual(requests, [checked]);
+  assert.match(await p.inputValue("#command"), /--github Org\/Repo$/);
+  assert.equal(
+    await p.inputValue("#badgeText"),
+    md
+      .replace("#zh", "#en")
+      .replace("打开 Pixel Crew 构建看板", "Open the Pixel Crew CI board"),
+  );
+  assert.deepEqual(errors, []);
+});
+
+test("Badge links are explicit and bilingual. Neither docs nor the badge request a GitHub check by themselves", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "crew-invite-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const site = join(root, "site");
+  execFileSync(process.execPath, ["tools/build-pages.mjs", site]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const page = await b.newPage({
+    locale: "zh-CN",
+    viewport: { width: 320, height: 770 },
+  });
+  page.setDefaultTimeout(7000);
+  const requests = [];
+  await page.route("**/*", (r) => {
+    if (r.request().isNavigationRequest())
+      return r.fulfill({
+        path: join(site, "actions.html"),
+        contentType: "text/html",
+      });
+    requests.push(r.request().url());
+    return r.abort();
+  });
+  for (const [lang, doc] of [
+    ["zh", "README.zh-CN.md"],
+    ["en", "README.md"],
+  ]) {
+    const url =
+      "https://bingguanqi.github.io/pixel-crew/actions.html#" +
+      lang +
+      "/repo/BingGuanqi/pixel-crew";
+    assert(readFileSync(doc, "utf8").includes("](docs/ci.svg)](" + url + ")"));
+    await page.goto(url);
+    await page.waitForSelector("#sharedTarget");
+    assert.equal(
+      await page.getAttribute("html", "lang"),
+      lang === "zh" ? "zh-CN" : "en",
+    );
+    assert.equal(await page.innerText("#destination"), "BingGuanqi/pixel-crew");
+    await page.click("#editTarget");
+    assert.equal(
+      await page.inputValue("#repo"),
+      "https://github.com/BingGuanqi/pixel-crew",
+    );
+    assert.equal(page.url(), url.split("/repo/")[0]);
+  }
+  for (const [i, part] of [
+    "Org/Repo?extra=1",
+    "Org/Repo#branch",
+    "Org/Repo/",
+    "Org/Repo/actions/runs/2",
+    "Org/..",
+    "Org/Repo%20",
+    "a".repeat(40) + "/b",
+  ].entries()) {
+    await page.goto("https://example.org/" + i + "#en/repo/" + part);
+    assert.equal(await page.inputValue("#repo"), "");
+    assert(await page.isHidden("#sharedTarget"));
+  }
+  assert.deepEqual(requests, []);
 });

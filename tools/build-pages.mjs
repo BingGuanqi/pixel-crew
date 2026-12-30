@@ -23,4 +23,6 @@ for (const [tool, file] of [
   if (!html.includes(root)) throw Error("Missing page root in " + file);
   writeFileSync(output, html.replace(root, '<html lang="en" data-hosted>'));
 }
+const badge = readFileSync(new URL("../docs/ci.svg", import.meta.url), "utf8");
+writeFileSync(join(dir, "ci.svg"), badge.replaceAll("\r\n", "\n"));
 writeFileSync(join(dir, ".nojekyll"), "");

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182" height="26" viewBox="0 0 182 26" role="img" aria-label="Pixel Crew: CI board">
+  <title>Open the CI board in Pixel Crew</title>
+  <rect width="182" height="26" rx="6" fill="#30274d"/>
+  <path d="M99 0h77q6 0 6 6v14q0 6-6 6H99z" fill="#94efcd"/>
+  <g transform="translate(6 4)" shape-rendering="crispEdges">
+    <path fill="#c1a5ff" d="M1 1h4v2h2v1h4V3h2V1h4v6h1v8h-2v2H2v-2H0V7h1z"/>
+    <path fill="#8565cd" d="M2 3h2v2H2zm12 0h2v2h-2zM0 12h18v3h-2v2H2v-2H0z"/>
+    <path fill="#fff1ce" d="M3 7h12v2h1v4h-2v2H4v-2H2V9h1z"/>
+    <path fill="#30274d" d="M5 9h2v3H5zm6 0h2v3h-2zm-3 3h2v1H8z"/>
+    <path fill="#ff8b94" d="M3 12h2v1H3zm10 0h2v1h-2z"/>
+  </g>
+  <g font-family="Verdana,Arial,sans-serif" font-size="12" font-weight="bold">
+    <text x="61" textLength="61" lengthAdjust="spacingAndGlyphs" y="17.3" fill="#fff" text-anchor="middle">Pixel Crew</text>
+    <text x="131" textLength="52" lengthAdjust="spacingAndGlyphs" y="17.3" fill="#23223c" text-anchor="middle">CI board</text>
+  </g>
+  <path fill="none" stroke="#23223c" stroke-width="1.6" d="M165 17l8-8m-7 0h7v7"/>
+</svg>

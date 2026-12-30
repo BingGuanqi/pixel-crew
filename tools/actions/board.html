@@ -142,18 +142,44 @@
           padding: 15px;
         }
       }
-      .sharePanel {
+      #repoBadge {
+        margin: 12px 0;
+        border: 1px solid #dcd7f0;
+        padding: 12px 15px;
+        background: white;
+      }
+      #repoBadge summary {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      #badgeTitle {
+        display: inline-block;
+      }
+      #repoBadge img {
+        max-width: 100%;
+        vertical-align: middle;
+        margin: 3px 8px 3px 0;
+      }
+      #badgeDestination {
+        display: inline-block;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+        font-weight: 700;
+      }
+      :is(.sharePanel, #repoBadge) {
         clear: both;
         color: #403670;
         border-radius: 10px;
         background: #eeeaff;
         padding: 9px 12px;
       }
-      .sharePanel p {
+      :is(.sharePanel, #repoBadge) p {
         margin: 8px 0;
         font-size: 13px;
       }
-      .sharePanel textarea {
+      :is(.sharePanel, #repoBadge) textarea {
         display: block;
         width: 100%;
         font: 13px/1.4 monospace;
@@ -164,16 +190,16 @@
         resize: vertical;
         overflow-wrap: anywhere;
       }
-      .sharePanel button {
+      :is(.sharePanel, #repoBadge) button {
         margin: 8px 8px 0 0;
         padding: 7px 10px;
         font-size: 13px;
       }
-      .sharePanel button:first-of-type {
+      :is(.sharePanel, #repoBadge) button:first-of-type {
         color: white;
         background: #5939ca;
       }
-      .sharePanel span {
+      :is(.sharePanel, #repoBadge) span {
         display: inline-block;
         font-size: 13px;
       }
@@ -1052,6 +1078,7 @@
         <div id="state"></div>
         <p id="hint"></p>
       </div>
+      <!-- repository badge -->
       <details hidden id="office">
         <summary id="officeTitle"></summary>
         <p id="officeNote"></p>
@@ -1064,7 +1091,8 @@
         ><button id="copyCommand"></button>
       </details>
       <div class="bar" hidden>
-        <button id="all"></button><button id="preview"></button
+        <button id="all"></button><button id="others" hidden></button
+        ><button id="preview"></button
         ><select id="branch"></select>
       </div>
       <div id="list"></div>

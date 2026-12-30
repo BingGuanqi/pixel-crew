@@ -117,6 +117,7 @@ test("Pages keeps review local and waits for an explicit public CI check", async
   assert.deepEqual(readdirSync(out).sort(), [
     ".nojekyll",
     "actions.html",
+    "ci.svg",
     "index.html",
     "tools.html",
   ]);

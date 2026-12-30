@@ -32,5 +32,16 @@ const bundle = [
 if (/<\/script/i.test(bundle)) throw Error("Unexpected script end");
 writeFileSync(
   process.argv[2] || "pixel-crew-actions.html",
-  read("board.html").replace("/* bundle */", () => bundle),
+  read("board.html")
+    .replace("<!-- repository badge -->", () =>
+      process.argv[3] === "--pages"
+        ? read("badge.html").replace(
+            "{{image}}",
+            () =>
+              "data:image/svg+xml," +
+              encodeURIComponent(read("../../docs/ci.svg")),
+          )
+        : "",
+    )
+    .replace("/* bundle */", () => bundle),
 );

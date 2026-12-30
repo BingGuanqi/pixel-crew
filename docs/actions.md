@@ -6,6 +6,14 @@ The board runs in your browser. Its optional handoff command opens Pixel Crew v0
 
 Open the board online or from the downloaded file. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
+## Add a repository badge
+
+[Open this project's board](https://bingguanqi.github.io/pixel-crew/actions.html#en/repo/BingGuanqi/pixel-crew), check the repository name, then select **Check**. The badge is a static shortcut. For a particular failure, [share the exact attempt](#share-a-specific-attempt) instead.
+
+1. Enter a public `owner/repo` on the [online board](https://bingguanqi.github.io/pixel-crew/actions.html#en) and select **Check**. From a single run, use **Check latest runs** to return to the repository.
+2. Expand **Add a README badge**, verify the destination and choose **Copy Markdown**. Paste it into your README, or use **Show URL** to copy just the link. Nothing gets committed automatically.
+3. The link identifies your repository and language. Every badge uses the same image URL. Each reader must click **Check** to fetch up to 50 recent runs across all branches from GitHub's API. Filters stay local. No workflow changes are needed.
+
 ## Make a README animation
 
 Use the online board, the standalone HTML or **GitHub Actions** in the desktop ZIP. All three read a finished public run on demand without changing the workflow. Only the online board offers a link back to the selected result.
@@ -346,6 +354,14 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 看板在浏览器里运行。需要交给质量主管时，可用看板生成的命令打开 v0.25.0 办公室并带上所选运行记录。办公室已启动时，直接复制这次运行的链接即可。
 
 在线打开看板或用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
+
+### 添加仓库看板徽章
+
+[打开本仓库的看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh/repo/BingGuanqi/pixel-crew)，先确认仓库名，再点「查询」。这是一个固定入口，图案不会随构建状态变化。想和同事核对某一次失败，请改用[指定批次链接](#分享指定批次)。
+
+1. 在[在线看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh)输入公开仓库名 `owner/repo`，点「查询」。打开单次运行后，可点「查看最近运行」回到仓库。
+2. 展开「添加 README 徽章」，核对目标仓库，点「复制 Markdown」，粘贴到自己的 README。也可以点「查看网址」只复制链接。页面不会提交改动。
+3. 链接公开仓库名和语言，图片地址对所有仓库相同。每位读者都要先点「查询」，浏览器才会向 GitHub API 请求所有分支最近的运行，最多 50 条，不带你的筛选条件。不需要修改工作流。
 
 ### 生成 README 动画
 

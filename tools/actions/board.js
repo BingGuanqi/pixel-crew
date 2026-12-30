@@ -9,7 +9,9 @@ const hosted = document.documentElement.hasAttribute("data-hosted");
 let incoming = hosted && sharedTarget(location.hash);
 const desktop = document.documentElement.hasAttribute("data-desktop");
 const languageHint = hosted || desktop ? location.hash.split("/")[0] : "";
-if (incoming) $("repo").value = "https://github.com/" + incoming.path;
+if (incoming)
+  $("repo").value =
+    "https://github.com/" + (incoming.run ? incoming.path : incoming.repo);
 let zh =
   languageHint === "#zh" ||
   (languageHint !== "#en" && /^zh/i.test(navigator.language));
@@ -141,7 +143,9 @@ function paint() {
   $("editTarget").hidden = !preview;
   $("editTarget").textContent = tr("Change link", "更换链接");
   $("headline").textContent = preview
-    ? tr("Review a shared run", "查看分享的构建")
+    ? incoming.run
+      ? tr("Review a shared run", "查看分享的构建")
+      : tr("Repository CI board", "仓库构建看板")
     : direct
       ? tr("Where did the time go?", "构建时间花在哪？")
       : tr("Which builds need you?", "哪些构建需要你过目？");
@@ -188,6 +192,7 @@ function paint() {
     "Read-only · No AI calls",
     "只读查看 · 不调用模型",
   );
+  if (hosted) paintBadge();
   $("office").hidden = !data;
   if (!data) $("office").open = false;
   const pinned = direct
@@ -251,6 +256,10 @@ function paint() {
   const rows = (data?.rows || []).filter(
     (r) => !$("branch").value || r.head_branch === $("branch").value,
   );
+  const otherCount = rows.filter((run) => indexOfRun(run) === 3).length;
+  $("others").hidden = direct || (!otherCount && selected !== 3);
+  $("others").setAttribute("aria-pressed", selected === 3);
+  $("others").textContent = labels()[3] + " · " + otherCount;
   buttons.forEach((btn, i) => {
     const matches = rows.filter((r) => indexOfRun(r) === i);
     btn.querySelector(".label span").textContent = labels()[i];
@@ -348,6 +357,13 @@ function paint() {
       ),
     );
   }
+  const otherHint =
+    otherCount || selected === 3
+      ? tr(
+          " Other includes cancelled and skipped runs.",
+          "「其他」包含已取消或跳过的运行。",
+        )
+      : "";
   $("hint").textContent = direct
     ? tr(
         "The office link keeps this exact attempt, even when comparing two attempts.",
@@ -357,10 +373,12 @@ function paint() {
       ? tr(
           "Latest " +
             data.rows.length +
-            " runs across branches (up to 50). Pick a room to filter or open a run on GitHub. Cancelled and skipped runs appear under All runs.",
+            " runs across branches (up to 50). Pick a room to filter or open a run on GitHub." +
+            otherHint,
           "最近 " +
             data.rows.length +
-            " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。已取消和跳过的记录在「全部记录」中。",
+            " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。" +
+            otherHint,
         )
       : tr(
           "Try the Pixel Crew repository or enter your own. Each room filters real workflow runs.",
@@ -786,7 +804,7 @@ function updateFragment() {
   history.replaceState(
     null,
     "",
-    (zh ? "#zh" : "#en") + (incoming ? "/" + incoming.path : ""),
+    (zh ? "#zh" : "#en") + (incoming ? "/" + sharedPath(incoming) : ""),
   );
 }
 function forgetLink() {
@@ -800,7 +818,7 @@ if (hosted) {
     $("repo").select();
   };
   $("repo").oninput = () => {
-    if (!incoming) return;
+    if (!incoming) return paintBadge();
     forgetLink();
     paint();
   };
@@ -822,6 +840,10 @@ $("all").onclick = () => {
     return;
   }
   selected = -1;
+  paint();
+};
+$("others").onclick = () => {
+  selected = selected === 3 ? -1 : 3;
   paint();
 };
 $("branch").onchange = paint;
