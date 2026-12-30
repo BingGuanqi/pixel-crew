@@ -62,7 +62,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-cre
 
 [配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [安装、停止与升级](#安装与升级)
 
-**下一单** · [接入本机模型](docs/setup.md#本机模型) · [从 Issue 派单](#从-github-issue-派单) · [查 CI](#让质量主管跟进-github-actions) · [把会话做成动画](#给会话做一张动图)
+**下一单** · [接入本机模型](docs/setup.md#本机模型) · [从 Issue 派单](#从-github-issue-派单) · [查 CI](#让质量主管跟进-github-actions) · [制作 README 动画](https://bingguanqi.github.io/pixel-crew/tools.html#zh/readme)
 
 ## 实录复盘
 
@@ -323,11 +323,13 @@ node tools/trace/pixel-crew-replay/scripts/replay.mjs --card --zh --example
 
 ## 给会话做一张动图
 
-把 Codex CLI 或 Claude Code 的工具调用变成一张可以放在 GitHub README 里的像素动图。亮屏表示工具还在等结果。工位下方是各组总次数，曲线是当前等待数。
+**[用 Codex CLI 或 Claude Code 会话制作 GitHub README 动画](https://bingguanqi.github.io/pixel-crew/tools.html#zh/readme)**。可先试下方实录，也可选本地 JSONL。亮屏表示工具还在等结果。工位下方是各组总次数，曲线是当前等待数。
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒"></picture>](https://bingguanqi.github.io/pixel-crew/tools.html#zh)
 
 这 106 毫秒来自 Claude Code 在本地固定响应下读取公开文件的记录。第 13 毫秒，1 次读取和 2 次搜索在等结果，所以 3 个请求只点亮 2 个工位。[静态峰值图](docs/tool-replay.svg)
+
+**放进自己的仓库。** 检查数据和 Markdown 后下载 ZIP，把两张 SVG 放在 README 旁，粘贴 `embed.md` 的内容。开启减少动态效果时会显示静态图。两张图都含所有工位的工具分类、相对时间和排除数，筛选不会隐藏数据。导入自己的文件后可勾选点图回放。链接超过 1,800 个字符时，嵌入代码会改为说明如何用原图回放。
 
 **[在浏览器里打开自己的记录](https://bingguanqi.github.io/pixel-crew/tools.html#zh/open)**。选择 Codex CLI 或 Claude Code 的 JSONL 文件，或可回放的 SVG。页面在浏览器内解析文件，不上传日志。点「重叠时间」跳到首次并行，再点工位看各组等待了多久。
 
@@ -355,7 +357,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixe
 <details>
 <summary><strong>怎样给开启减少动态效果的读者显示静态图？</strong></summary>
 
-有些浏览器嵌入 SVG 后仍会播放动画。在工具回放中给同一份会话分别导出「峰值图」和「动画 SVG」。核对内容后，把两张图放到 README 旁并粘贴这段代码。
+有些浏览器嵌入 SVG 后仍会播放动画。网页 ZIP 已附静态图。若使用离线版，可给同一份会话分别导出「峰值图」和「动画 SVG」。核对内容后，把两张图放到 README 旁并粘贴这段代码。
 
 ```html
 <picture>

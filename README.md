@@ -62,7 +62,7 @@ Check the package name and version, then choose **Create snapshot**. If another 
 
 [Set up one agent](docs/setup.md#start-with-a-single-agent) · [Run a team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Install, stop or upgrade](#installation-and-upgrades)
 
-**Pick your next job** · [Plan an issue](#plan-a-github-issue) · [Check CI](#put-the-qa-lead-on-github-actions-duty) · [Animate a session](#animate-a-session)
+**Pick your next job** · [Plan an issue](#plan-a-github-issue) · [Check CI](#put-the-qa-lead-on-github-actions-duty) · [Make a README animation](https://bingguanqi.github.io/pixel-crew/tools.html#en/readme)
 
 ## Inside the recording
 
@@ -322,11 +322,13 @@ Specify one local Codex CLI or Claude Code JSONL file. Keep the log out of chat.
 
 ## Animate a session
 
-Turn Codex CLI or Claude Code tool calls into a pixel animation for your GitHub README. A lit desk is waiting for a result. The labels count calls per group. The graph tracks pending requests.
+**[Make a GitHub README animation](https://bingguanqi.github.io/pixel-crew/tools.html#en/readme)** from a Codex CLI or Claude Code session. Try the recording below or choose a local JSONL file. A lit desk is waiting for a result. Labels count calls per group. The graph tracks pending requests.
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="Seven calls with three requests pending at the peak and 51 ms of overlap"></picture>](https://bingguanqi.github.io/pixel-crew/tools.html#en)
 
 These 106 ms come from Claude Code reading public files with a fixed local test provider. At 13 ms, one read and two searches were waiting. Three requests light up just two desks. [Still at the first peak](docs/tool-replay.svg)
+
+**Add it to your repo.** Inspect the data and Markdown, download the ZIP and put both SVGs beside your README. Paste the contents of `embed.md`. Readers who prefer reduced motion get a still. Both SVGs include every tool group, relative interval and excluded count, even for hidden desks. A clickable replay link is optional for your own files. If the link would exceed 1,800 characters, the snippet explains how to replay the SVG instead.
 
 **[Open your own session in the browser](https://bingguanqi.github.io/pixel-crew/tools.html#en/open)**. Choose a Codex CLI or Claude Code JSONL file, or a Replay SVG. The browser reads the file locally without uploading it. Select **Overlap** to jump to the first simultaneous requests, then pick a desk to inspect its waits.
 
@@ -354,7 +356,7 @@ The command creates `pixel-crew-motion.svg` and prints Markdown. It will never r
 <details>
 <summary><strong>How can I offer a still for reduced motion?</strong></summary>
 
-Some browsers keep animating an embedded SVG when reduced motion is on. In Tool Replay save both **Still image** and **Animated SVG** from the same session. Check both files, place them beside your README and use this snippet.
+Some browsers keep animating an embedded SVG when reduced motion is on. The browser ZIP includes a still. To prepare the two files manually in the offline player, save both **Still image** and **Animated SVG** from the same session. Check both files, place them beside your README and use this snippet.
 
 ```html
 <picture>

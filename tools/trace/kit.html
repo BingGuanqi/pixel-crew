@@ -1,0 +1,34 @@
+<dialog id="kit" aria-labelledby="kitTitle">
+  <div class="split">
+    <h2 id="kitTitle"></h2>
+    <button id="kitClose" autofocus>×</button>
+  </div>
+  <div class="split" id="kitSource">
+    <span id="kitOrigin"></span>
+    <button id="kitOpen"></button
+    ><input id="kitFile" hidden type="file" accept=".jsonl,.svg" />
+  </div>
+  <img id="kitImage" width="1024" height="550" alt="" />
+  <div class="split">
+    <small id="kitCaption"></small>
+    <button id="kitView" aria-controls="kitImage"></button>
+  </div>
+  <div id="kitOptions">
+    <label
+      ><input type="checkbox" id="kitLink" /><span id="kitLabel"></span
+    ></label>
+    <p id="kitNote"></p>
+    <details id="kitInspect">
+      <summary id="kitReview"></summary>
+      <pre id="kitRows" tabindex="0"></pre>
+      <label for="kitMarkdown" id="kitCode"></label>
+      <textarea id="kitMarkdown" readonly spellcheck="false"></textarea>
+    </details>
+  </div>
+  <div class="line">
+    <button id="kitSave" class="primary"></button>
+    <button id="kitCopy"></button>
+    <span id="kitStatus" role="status"></span>
+  </div>
+  <p id="kitHow"></p>
+</dialog>

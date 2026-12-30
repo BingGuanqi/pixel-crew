@@ -845,3 +845,132 @@ test("Partial and invalid replay links show no sample and oversized sessions sta
   await p.click("#portable");
   assert.equal((await p.textContent("#rows")).split("\n").length, 300);
 });
+
+async function downloadMotionKit(page) {
+  const download = page.waitForEvent("download");
+  await page.click("#kitSave");
+  const file = await download;
+  assert.equal(file.suggestedFilename(), "pixel-crew-motion.zip");
+  const zip = readFileSync(await file.path());
+  assert(!zip.includes(secret));
+  assert.equal(zip.readUInt32LE(zip.length - 22), 0x06054b50);
+  assert.equal(zip.readUInt16LE(zip.length - 12), 3);
+  let offset = 0;
+  const contents = [];
+  for (const name of [
+    "pixel-crew-motion.svg",
+    "pixel-crew-motion-still.svg",
+    "embed.md",
+  ]) {
+    assert.equal(zip.readUInt32LE(offset), 0x04034b50);
+    assert.equal(zip.readUInt16LE(offset + 8), 0);
+    const start = offset + 30 + zip.readUInt16LE(offset + 26);
+    assert.equal(zip.toString("utf8", offset + 30, start), name);
+    const end = start + zip.readUInt32LE(offset + 18);
+    contents.push(zip.toString("utf8", start, end));
+    offset = end;
+  }
+  assert.equal(offset, zip.readUInt32LE(zip.length - 6));
+  const [animation, still, md] = contents;
+  assert.equal(still, animation.replace(/<style>[^]*?<\/style>/, ""));
+  assert.equal(md, await page.inputValue("#kitMarkdown"));
+  assert.ok(
+    md.includes(
+      'media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-motion-still.svg"',
+    ),
+  );
+  assert.ok(md.includes('<img src="pixel-crew-motion.svg"'));
+  return { trace: parseReplay(animation), md };
+}
+
+test("README ZIP pairs the public animation with a motion-free still and a playable link", async (t) => {
+  const p = await hostedPlayer(t, 320);
+  for (const lang of ["zh", "en"]) {
+    const url = toolsURL + "#" + lang + "/readme";
+    const md = readFileSync(
+      lang === "zh" ? "README.zh-CN.md" : "README.md",
+      "utf8",
+    );
+    assert.ok(md.includes("](" + url + ")"));
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.goto(url);
+    await p.locator("#kitImage").waitFor();
+    assert.equal(
+      await p.innerText("#kitCaption"),
+      "pixel-crew-motion-still.svg",
+    );
+    assert(
+      await p
+        .locator("#kit")
+        .evaluate((node) => node.scrollWidth <= node.clientWidth),
+    );
+    await p.click("#kitView");
+    await p.locator("#kitImage").evaluate((img) => img.decode());
+    assert.equal(await p.innerText("#kitCaption"), "pixel-crew-motion.svg");
+    const kit = await downloadMotionKit(p);
+    assert.deepEqual(
+      kit.trace,
+      parseReplay(readFileSync("docs/tool-motion.svg", "utf8")),
+    );
+    const urlFromPicture = kit.md.match(
+      /^\[<picture>.*<\/picture>\]\(([^)]+)\)/,
+    )[1];
+    assert.ok(urlFromPicture.startsWith(toolsURL + "#" + lang + "/v1/"));
+    await p.goto(urlFromPicture);
+    await p.locator("#kit").waitFor({ state: "hidden" });
+    assert.equal(await p.innerText("#peak b"), "3");
+    assert.equal(await p.innerText("#parallel b"), "0.051s");
+  }
+});
+
+test("README ZIP keeps every desk, makes custom links opt-in and preserves long sessions", async (t) => {
+  const p = await hostedPlayer(t);
+  await p.goto(toolsURL + "#en/readme");
+  const file = async (raw, name) =>
+    p.setInputFiles("#kitFile", {
+      name: secret + name,
+      mimeType: "text/plain",
+      buffer: Buffer.from(raw),
+    });
+  await file(log, ".jsonl");
+  await p.locator("#kitOrigin:text('Codex CLI')").waitFor();
+  assert.equal(p.url(), toolsURL + "#en/open");
+  assert.equal(await p.isChecked("#kitLink"), false);
+  assert.doesNotMatch(await p.inputValue("#kitMarkdown"), /\/v1\//);
+  await p.keyboard.press("Escape");
+  assert.equal(await p.inputValue("#kitMarkdown"), "");
+  await p.locator(".desk").first().click();
+  await p.click("#makeKit");
+  await p.check("#kitLink");
+  await p.click("#kitInspect summary");
+  assert.equal((await p.innerText("#kitRows")).split("\n").length, 5);
+  const kit = await downloadMotionKit(p);
+  assert.deepEqual(kit.trace.spans, (await parseLog(log)).spans);
+  assert.equal(kit.trace.skipped, 1);
+  assert.ok(kit.md.includes(toolsURL + "#en/v1/1.0-0-8.0-2-4.2-3-5.4-8-8.end"));
+  await p.click("#kitCopy");
+  assert.deepEqual(await p.evaluate(() => window.writes), [kit.md]);
+  await file(second, ".jsonl");
+  await p.locator("#kitOrigin:text('Claude Code')").waitFor();
+  assert.equal(await p.isChecked("#kitLink"), false);
+  assert.deepEqual(
+    (await downloadMotionKit(p)).trace.spans,
+    (await parseLog(second)).spans,
+  );
+  const spans = Array.from({ length: 300 }, (_, i) => ({
+    g: i % 5,
+    a: i,
+    b: i + 1,
+  }));
+  await file("<svg >" + encodeReplay({ skipped: 0, spans }) + "</svg>", ".svg");
+  await p.locator("#kitLabel:text('1,800')").waitFor();
+  assert(await p.isDisabled("#kitLink"));
+  const long = await downloadMotionKit(p);
+  assert.deepEqual(long.trace.spans, spans);
+  assert(!long.md.includes("/v1/"));
+  assert(long.md.includes(toolsURL + "#en/open"));
+  await p.click("#kitClose");
+  await p.click("#reset");
+  assert(await p.isHidden("#makeKit"));
+  assert.equal(await p.textContent("#kitRows"), "");
+});

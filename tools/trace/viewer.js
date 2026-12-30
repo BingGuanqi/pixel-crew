@@ -711,7 +711,10 @@ async function read(files) {
   if (next.error) {
     issue = next.error;
     render();
-  } else replace(next);
+  } else {
+    replace(next);
+    return next;
+  }
 }
 el("lang").onclick = () => {
   en = !en;

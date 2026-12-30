@@ -1,0 +1,105 @@
+#makeKit {
+  color: var(--mint);
+  border-color: #4d8a82;
+  background: #193638;
+}
+#kit {
+  width: min(760px, 95%);
+  max-width: 95%;
+  max-height: 94dvh;
+  padding: clamp(14px, 2.6vw, 24px);
+  border-radius: 20px;
+  border: 1px solid #665b85;
+  background: var(--box);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+#kit::backdrop {
+  background: #0b091cd9;
+}
+#kitTitle {
+  font-size: clamp(18px, 3.5vw, 25px);
+}
+#kitClose {
+  font-size: 22px;
+  line-height: 1;
+  padding: 8px 12px;
+}
+#kitOrigin {
+  font-size: 14px;
+  color: var(--yellow);
+  font-weight: 650;
+}
+#kitSource {
+  margin: 10px 0;
+}
+#kitOpen,
+#kitView {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+#kitImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 39vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #171529;
+  margin-bottom: 10px;
+}
+#kitOptions {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 14px 0;
+  background: #1b182e;
+}
+#kitOptions label {
+  font-size: 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+#kitLink {
+  margin: 0;
+  accent-color: var(--mint);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+#kitNote,
+#kitHow {
+  margin-top: 7px;
+  font-size: 13px;
+}
+#kitInspect {
+  margin: 8px 0 0;
+  background: none;
+  border: none;
+  padding: 0;
+}
+#kitReview {
+  font-size: 14px;
+  color: var(--mint);
+}
+#kitRows {
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  max-height: 150px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+#kitMarkdown {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+#kitStatus {
+  font-size: 14px;
+  color: var(--mint);
+}

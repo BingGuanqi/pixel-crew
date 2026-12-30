@@ -40,7 +40,12 @@ function replayLinks() {
     set("linkRows", "");
     set("linkStatus", "");
   }
+  const kit = readmeKit((trace) => {
+    const url = base + lang() + "/v1/" + payload(trace);
+    return url.length <= maxLength ? url : "";
+  });
   function reset(next) {
+    kit.close();
     clearPreview();
     if (shared !== next) shared = null;
     invalid = false;
@@ -131,7 +136,12 @@ function replayLinks() {
     set("copyMD", t("复制 Markdown", "Copy Markdown"));
     el("linkText").setAttribute("aria-label", t("回放链接", "Replay link"));
     el("linkBox").hidden = !data || !!issue || !!loading;
-    if (el("linkBox").hidden) clearPreview();
+    el("makeKit").hidden = el("linkBox").hidden;
+    set("makeKit", t("制作 README 动画", "Make a README animation"));
+    if (el("linkBox").hidden) {
+      kit.close();
+      clearPreview();
+    }
     set("linkStatus", "");
     preview();
   }
@@ -166,6 +176,10 @@ function replayLinks() {
     const path = hash.slice(3);
     if (!hash || (locale && !path)) return replace(exampleData);
     if (locale && path === "/open") return render();
+    if (locale && path === "/readme") {
+      replace(exampleData);
+      return kit.show();
+    }
     if (locale && path.startsWith("/v1/")) {
       shared = decode(path.slice(4));
       if (shared) return replace(shared);

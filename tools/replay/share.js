@@ -3,15 +3,18 @@ import { deskArt, deskCover, stillCover } from "./card.js";
 // A small, uncompressed ZIP for three generated text files. Fixed paths
 // and a constant DOS date keep local paths and timestamps out of the archive.
 export function deskZip({ animation, still, markdown }) {
+  return zipTextFiles([
+    ["pixel-crew.svg", animation],
+    ["pixel-crew-still.svg", still],
+    ["embed.md", markdown],
+  ]);
+}
+
+export function zipTextFiles(files) {
   const encoder = new TextEncoder();
   const contents = [],
     directory = [];
   let offset = 0;
-  const files = [
-    ["pixel-crew.svg", animation],
-    ["pixel-crew-still.svg", still],
-    ["embed.md", markdown],
-  ];
   for (const [filename, text] of files) {
     const name = encoder.encode(filename);
     const body = encoder.encode(text);
