@@ -1,12 +1,53 @@
 # Pixel Crew
 
-[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [从 Issue 派单](#从-github-issue-派单) · [查 CI](#让质量主管跟进-github-actions) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml) · [入门任务](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[English](README.md) · [快速启动](#先跑一张真实工单) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-desktop.zip) · [Codex 技能](#用-codex-分析工具等待)
 
-**在本地像素办公室当总经理。** 给 Codex CLI、Claude Code 或 HTTP 模型派单，点开工位看回执，决定验收还是退回。
+**在本地像素办公室当总经理。** 组长拆单，员工并行交付，你来验收。每人可选 Codex CLI、Claude Code 或 HTTP 模型。
 
-[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。" width="720"></picture>](#实录复盘)
 
-[**15 秒体验验收 · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [在 GitHub 阅读](#实录复盘) · [把 Codex 或 Claude Code 会话做成动画](#给会话做一张动图) · [Codex 技能](#用-codex-分析工具等待)
+## 实录复盘
+
+**这份交付能过吗？** 任务是用两行写出启动脚本名和验收步骤。点开工位核对证据。
+
+> The startup script is `start`.<br>
+> Click Create snapshot → Run → Approve.
+
+<details>
+<summary><picture><img src="docs/qa-a.png" width="36" align="absmiddle" alt=""></picture> <strong>审查员 A</strong> · 核对启动脚本</summary>
+
+[当时的项目清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8)列出了 `start` 和 `test`。A 核对了启动脚本名。这次检查没有运行脚本。
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-b.png" width="36" align="absmiddle" alt=""></picture> <strong>审查员 B</strong> · 还在等合稿</summary>
+
+> The combined onboarding tip was not supplied.
+
+派单人给出了「生成快照 → 生成工作单 → 批准完成」的操作顺序。B 能核对第二行，但还没看到合稿，无法确认全文是否只有两行。
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-lead.png" width="36" align="absmiddle" alt=""></picture> <strong>质量主管</strong> · 已交付</summary>
+
+主管收到了两份回复，核对了合稿内容和行数。三份工具回执来自同一次快照。[查看四次调用的分工和时间](docs/handoff.md#一张质量保障部工单)。
+
+</details>
+
+<details>
+<summary><picture><img src="docs/qa-boss.png" width="36" align="absmiddle" alt=""></picture> <strong>你来拍板</strong> · 批准还是退回？</summary>
+
+**只验收两行提示，可以批准。** 脚本名和操作顺序都对，主管也核对了 B 当时看不到的完整两行。
+
+**如果要证明启动成功，就退回补证。** 同一份脚本清单读三次，也不能证明脚本运行过。需要补充启动记录。
+
+实录停在人工验收前。[你还想看到什么证据？](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md) 反馈公开可见，请勿粘贴私人数据。
+
+</details>
+
+[下载交互实录 · HTML ↓](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [自己派这张单](#复现首页协作流程)
 
 ## 先跑一张真实工单
 
@@ -18,28 +59,18 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-cre
 
 点 **生成快照 → 生成工作单**，核对 `start` 和 `test`，再点「跳到验收 ↓」和「批准完成」。只读清单，不执行脚本。
 
-免安装　[回放工单](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [用 package.json 验收交接单](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)
+**下一单** · [接入本机模型](docs/setup.md#本机模型) · [从 Issue 派单](#从-github-issue-派单) · [查 CI](#让质量主管跟进-github-actions) · [把会话做成动画](#给会话做一张动图)
 
 <details>
-<summary><strong>① 打开办公室</strong> · 第一张工单在哪？</summary>
+<summary>首单图解 · 打开办公室、验收、预览分工</summary>
 
 在总经理室上方点「生成快照」。第一次用自带项目即可。确认是 `pixel-crew`，启动时间留空，点「生成工作单」。
 
 ![首次启动的总经理室。生成快照在四个部门上方，派发任务在页面右上角。](docs/first-office-zh.png)
 
-</details>
-
-<details>
-<summary><strong>② 核对交付</strong> · 找不到批准按钮？</summary>
-
 先核对[自带项目的清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json)。脚本名是 `start` 和 `test`，列出 `test` 只说明项目声明了这个脚本。点右上方「跳到验收 ↓」会定位到操作区，点「批准完成」后才会建立对比基准。
 
 ![任务详情里的脚本名和三个开发依赖，批准完成在交付内容下方。](docs/first-check-zh.png)
-
-</details>
-
-<details>
-<summary><strong>③ 预览分工</strong> · 哪一步开始调用模型？</summary>
 
 验收后打开「任务记录」，选「编辑草稿」让[一名员工写交接说明](docs/setup.md#从快照派一张单)，或点「预览分工」查看[组长和两名审查员的任务](#复现首页协作流程)。打开草稿和预览都不调用模型。
 
@@ -47,13 +78,11 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-cre
 
 ![质量主管带两名审查员，预计调用四次，返工另加三次。底部可核对输入、取消或确认派发。](docs/first-plan-zh.png)
 
-</details>
-
 **下一单交给谁？** 个人交接沿用已验收的脚本名。团队审查在执行时读取最新清单。
 
 <picture><source media="(max-width: 600px)" srcset="docs/first-mobile-zh.png"><img src="docs/first-team-zh.png" alt="编辑草稿预计调用模型一次。预览分工可查看三人协作计划，预计四次，返工另加三次。"></picture>
 
-[配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [安装、停止与升级](#安装与升级)
+</details>
 
 <details>
 <summary><strong>换成自己的 Node.js 项目</strong> · 沿用原办公室</summary>
@@ -68,170 +97,75 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-cre
 
 </details>
 
-<details>
-<summary>免安装工具怎么用？</summary>
-
-打开下载的 HTML 即可离线使用。回放器里点「对比两次交付」[查看并行耗时](docs/handoff.md#对比两次交付)。交接工具里拖入一份清单即可生成 Markdown，不上传文件。
-
-</details>
+[配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [安装、停止与升级](#安装与升级)
 
 ## 从 GitHub Issue 派单
 
 在办公室选择 **派发任务 → GitHub Issue → 填入 Pixel Crew #1 → 预览**，试试这条[键盘导航需求](https://github.com/BingGuanqi/pixel-crew/issues/1)。也可粘贴任意公开 Issue 链接或 `owner/repo#123`。预览无需下载仓库或配置模型。
 
+**这次交付** · 团队提出了滑块快捷键方案，指出跳转后可能丢失焦点，并给出验收步骤。我们在本机验收了方案，原 Issue 依然开放。
+
 <details>
-<summary>查看派单草稿、员工分工和预计调用次数</summary>
+<summary>看派单草稿、模型输入和交付时间</summary>
 
 ![Issue 标题、可编辑目标、质量主管、两位审查员和返工调用次数](docs/issue-zh.png)
-
-</details>
 
 1. 核对和编辑引文。预览时从 GitHub 匿名读取标题和正文，不读评论，不导入 PR。长文会标明截断。
 2. 打开 **核对模型与输入**。默认由质量主管拆单，两位审查员并行工作，主管复核方案和验收步骤。预计调用 4 次，返工再加 3 次。质量保障部人数不足时，草稿默认改为单人交付。
 3. 工具默认关闭。先检查已挂载的技能并删去敏感信息，点 **确认派发** 后才会把任务发给选定模型。**批准完成** 只记录本地验收结果，不会在 GitHub 回帖或关闭 Issue。
 
-## 用 Codex 分析工具等待
+**方案中的一项验收步骤**　滑块定位到 13 毫秒。按住 Shift，依次按右、左、左，预期读数为 34、13、5 毫秒，焦点始终留在滑块上。
 
-**哪次工具调用等得最久？** 在 Codex 中粘贴下面这句，安装[独立技能](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay)。需要 Node.js 24，无需启动办公室。
+这张工单调用了 4 次 Codex CLI，耗时 84.733 秒，其中两人并行 29.388 秒。项目工具关闭，未实现或测试快捷键。
 
-```text
-$skill-installer 请从 https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay 安装技能
-```
+</details>
 
-下一轮直接用[公开实录](docs/tool-replay.svg)试一次。
+## 复现首页协作流程
 
-```text
-$pixel-crew-replay 用内置公开实录找出等待最久的一次调用。多条请求同时等待了多久？
-```
-
-7 次调用中，单次最长的是搜索，等了 36 毫秒。106 毫秒的记录里，有 90 毫秒在等结果，其中 51 毫秒有多条请求同时等待。
-
-换自己的会话时，指定一份本地 Codex CLI 或 Claude Code 的 JSONL 文件。脚本在本机计算，助手会看到汇总数字和工具分组。不要把日志粘贴进对话。明确要求生成动画时才会写入 SVG，图中含全部配对请求的分组和相对时间，分享前请先检查。
-
-## 给会话做一张动图
-
-把 Codex CLI 或 Claude Code 的工具调用变成一张可以放在 GitHub README 里的像素动图。亮屏表示工具还在等结果。工位下方是各组总次数，曲线是当前等待数。
-
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒"></picture>
-
-这 106 毫秒来自 Claude Code 在本地固定响应下读取公开文件的记录。第 13 毫秒，1 次读取和 2 次搜索在等结果，所以 3 个请求只点亮 2 个工位。[静态峰值图](docs/tool-replay.svg)
-
-**免安装。** [下载工具回放 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html)，在浏览器中打开。点「查看 7 次调用实录」或选择一份本地 JSONL，再点「生成 GitHub README 配图 → 动画 SVG → 检查嵌入的全部数据」。
-
-**检查一次跳转。** 点「峰值请求数」定位到 13 毫秒，此时有 3 个请求等待结果。点「› 下一时间点」跳到 34 毫秒，还剩 2 个。想改进键盘操作？[用同一段实录参与开发](CONTRIBUTING.md#工具回放入门)。
-
-**用终端生成。** 在空目录中运行，换成自己的会话路径。需要 Node.js 24，Windows 请用 `npx.cmd`。
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.tgz --zh ./session.jsonl
-```
-
-命令在当前目录创建 `pixel-crew-motion.svg` 并打印 Markdown，不覆盖已有文件。也可以[下载独立脚本](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.mjs)，断网运行 `node pixel-crew-motion.mjs --zh ./session.jsonl`。在路径前加 `--inspect` 可只查看分组、起止毫秒数和排除数量。
-
-**请勿分享原始日志。** 本页的动画按 12 秒循环，开启减少动态效果时改用单独的峰值图。图片包含所有配对请求的分类和相对时间，即使筛选过工位。时间含排队、记录延迟和失败请求。核对后再把 SVG 放在 README 旁，粘贴配套 Markdown。工具不会自动发布。
+先为参与员工[配置模型](docs/setup.md#第一张模型工单)，再点击「派发任务」选择模板。可先修改目标、检查员工和通道，再确认派发。
 
 <details>
-<summary><strong>怎样给开启减少动态效果的读者显示静态图？</strong></summary>
+<summary>查看模板分工、调用次数与返工成本</summary>
 
-有些浏览器嵌入 SVG 后仍会播放动画。在工具回放中给同一份会话分别导出「峰值图」和「动画 SVG」。核对内容后，把两张图放到 README 旁并粘贴这段代码。
+| 模板 | 默认分工 | 预计模型调用 | 自动返工一次另加 |
+| --- | --- | ---: | ---: |
+| 新手指引 | 质量主管和两名审查员 | 4 次 | 3 次 |
+| 项目交接清单 | 研发组长和一名工程师 | 3 次 | 2 次 |
 
-```html
+确认后，模型会收到项目清单回执，调用可能产生费用。请先核对已选技能和工具。若模板不可用，请检查项目的 package.json 是否可读，以及组长和所需组员是否都只开启了项目清单工具。
+
+点「本单换模型」可为一名员工或同组员工临时换模型。返工沿用本单选择，员工默认配置不变。可在草稿里[实测模型、查看每名员工接收哪些回执](docs/setup.md#派单前核对)。实测与工单分别发起。模型通道可能重试，预计调用次数不能用来限定费用。
+
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-tools.svg">
-  <img src="pixel-crew-motion.svg" alt="等待结果的工具请求">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
+  <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
 </picture>
-```
 
 </details>
+
+### 让员工协作
+
+点击员工查看分工、耗时和回执。下面是另一张工单的记录，团队用四次模型调用核对了启动说明和验收步骤。
 
 <details>
-<summary><strong>在哪里找日志？如何跟随正在写入的会话？</strong></summary>
+<summary>对照员工电脑和主管交付</summary>
 
-**跟随正在写入的日志。** 在支持本地文件访问的桌面浏览器中，点「跟随 JSONL」选择文件，或拖到该框内。页面可见时约每 2 秒检查一次。亮灯表示日志里还没看到结果，工具可能已经停止。点「停止并回放」释放文件，只回放已配对的调用。没有跟随按钮时，可用普通打开读取一次，更新后重新选择文件。
+| 员工电脑 | 组长交付 |
+| --- | --- |
+| ![员工电脑](docs/desk.png) | ![交付结果](docs/review.png) |
 
-![3 次已配对，终端和读取工位各有 1 次请求未见结果](docs/tool-follow-zh.png)
-
-*将上方公开实录分批写入文件。截图时已有 3 次调用配对，终端和读取工位各有 1 次请求未见结果。*
-
-**分享回放。** 展开「生成 GitHub README 配图 → 可回放 SVG → 检查嵌入的全部数据」。图片在 GitHub 上静态显示，同时保留所有工具分类和相对区间，包括筛选后隐藏的请求。核对后把文件放在 README 同目录，粘贴配套 Markdown。拿到 SVG 原图的人可用工具回放拖动时间轴。截图和默认导出的峰值图不能重新载入。
-
-**用自己的会话。** 选择一份原始 `.jsonl` 文件。请勿上传、提交或分享会话原件。
-
-- Codex CLI 默认存放在 `~/.codex/sessions/年/月/日/rollout-*.jsonl`。按调用编号配对 `response_item` 中的函数、自定义工具请求和对应输出。
-- Claude Code 默认存放在 `~/.claude/projects/<项目>/*.jsonl`。按编号配对助手的 `tool_use` 和用户记录中的 `tool_result`。
-
-点「最长等待」查看单次请求，点亮屏工位筛选同类工具。数字表示当前等待数和该类总数。至少两个请求同时待返回时，重叠时间只累计一次。区间包含排队与记录延迟，也可能是失败结果。未配对的记录不计入时间，页面会提示排除数量。
-
-仅支持上述记录格式，最大 32 MiB，最多 2,000 次工具请求。可以预览并下载整份记录的 SVG，配合 Markdown 放进自己的 README。导出使用固定分类、次数和相对时间。分享前请核对这些信息是否适合公开。[反馈兼容性问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)时只需说明 CLI 版本、浏览器和现象。
+1. 在「员工管理」中配置员工姓名、部门、模型和技能。默认选择 Codex CLI，使用前需要单独安装和登录。点击「实测此模型」可验证当前线路。
+2. 点击部门牌，选择「交给组长」，勾选组员，写明交付要求。组长拆分任务，成员并行处理，组长复核。自动复核未通过时返修一次。
+3. 点击人物查看本人的分工、时间线、工具回执和交付内容。电脑画面来自真实任务事件，不采集系统桌面。
+4. 在「任务记录」核对交付内容，批准完成或写明退回意见。原单和返工单可互相追溯。
 
 </details>
 
-## 实录复盘
+[配置模型和技能](docs/setup.md#第一张模型工单) · [接入调度计划](docs/setup.md#接入本地计划) · [查看排队顺序](docs/setup.md#本地队列)
 
-[下载交互实录](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html)，用浏览器打开 HTML。点工位核对回执，决定批准还是要求补证。你的选择只在当前页面生效。
+### 哪些工作是同时进行的？
 
-**审查员 B 还在等，主管却交单了。你会批准吗？**
-
-这张工单要求写两行新人提示，说明启动脚本名和快照验收步骤。点开三份实录，再决定是否批准。
-
-<details>
-<summary><picture><img src="docs/qa-a.png" width="36" align="absmiddle" alt=""></picture> <strong>审查员 A</strong> · 第一行通过</summary>
-
-> The startup script is `start`.
-
-[当时的项目清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8)列出了 `start` 和 `test`。A 核对了启动脚本名。这次检查没有运行脚本。
-
-</details>
-
-<details>
-<summary><picture><img src="docs/qa-b.png" width="36" align="absmiddle" alt=""></picture> <strong>审查员 B</strong> · 待核实</summary>
-
-> The combined onboarding tip was not supplied.
-
-派单人给出了「生成快照 → 生成工作单 → 批准完成」的操作顺序。B 能核对第二行，但还没看到合稿，无法确认全文是否只有两行。
-
-</details>
-
-<details>
-<summary><picture><img src="docs/qa-lead.png" width="36" align="absmiddle" alt=""></picture> <strong>质量主管</strong> · 提交验收</summary>
-
-主管收齐两份回复，合稿后核对行数，交付原文如下。
-
-> The startup script is `start`.
->
-> Click Create snapshot → Run → Approve.
-
-三份工具回执都来自同一份快照。你会批准这份交付吗？
-
-</details>
-
-<details>
-<summary><picture><img src="docs/qa-boss.png" width="36" align="absmiddle" alt=""></picture> <strong>你来拍板</strong> · 批准还是退回？</summary>
-
-**只验收两行提示，可以批准。** 脚本名和操作顺序都对，主管也核对了 B 当时看不到的完整两行。
-
-**如果要证明启动成功，就退回补证。** 同一份脚本清单读三次，也不能证明脚本运行过。需要补充启动记录。
-
-实录停在人工验收前。
-
-</details>
-
-[先跑一张本地工单](#先跑一张真实工单) · [复现这次协作](#复现首页协作流程) · [制作 CI 回放](docs/actions.md#生成像素回放图)
-
-**把你的工位动画放进 README。** 打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html)，点 **README ↓**。可直接试用上面的实录，也可以载入自己的匿名回执。[下载动画、静态图和嵌入代码](docs/handoff.md#制作工位动画)
-
-<details>
-<summary>下载离线回放器，查看每次调用</summary>
-
-**15 秒回放** · [查看静态图](docs/office.png) · 两名审查员并行调用 Codex 33.677 秒。
-
-[下载交互回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html)，用浏览器打开 HTML 文件。点「代码审查 B」，第 14.147 秒两台电脑同时亮起。点两次「质量主管」，从拆解任务跳到汇总交付。离线可用，免安装，无需模型或密钥。[导入自己的回执](docs/handoff.md#离线回放器)
-
-![审查员 B 核对验收步骤时，审查员 A 还在检查脚本名。](docs/replay-desks-zh.png)
-
-</details>
-
-这张匿名时间表里，**A** 是质量主管，**B** 是审查员 A，**C** 是审查员 B。展开查看四次调用的起止时间。
+首页的新人提示工单耗时 **62.567 秒**，两人并行 **33.677 秒**。用浏览器打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html)，选择「审查员 B」可查看重叠时段。这张匿名时间表里，**A** 是质量主管，**B** 是审查员 A，**C** 是审查员 B。
 
 <details>
 <summary>4 次模型调用 · 交付用时 62.567 秒 · 并行 33.677 秒</summary>
@@ -273,18 +207,114 @@ C  .....+############+.....
 
 </details>
 
-| 想先试什么 | 从这里开始 |
-| --- | --- |
-| 在本机验收一张工单 | [启动办公室](#先跑一张真实工单) · Node.js 24，无需模型 |
-| 回放交付过程 | [跳到最长一次调用，或导出动态 SVG](docs/handoff.md#回放一次交接)，不额外请求模型 |
-| 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型)，无需编辑配置文件 |
-| 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
-| 给 CI 加一张时间线 | [复制五行摘要配置](docs/actions.md#生成像素回放图) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
-| 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
-| 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
-| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
+<details>
+<summary>把协作记录导出到 README 或评审单</summary>
 
-**把自己的 CI 运行变成像素动画**
+**把你的工位动画放进 README。** 打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html)，点 **README ↓**。可直接试用上面的实录，也可以载入自己的匿名回执。[下载动画、静态图和嵌入代码](docs/handoff.md#制作工位动画)
+
+[![质量保障部的真实工单，四次模型调用，两名审查员并行](docs/replay-zh.svg)](docs/handoff.md#一张质量保障部工单)
+
+[查看静态 PNG](docs/timing-zh.png) · [按时间和分工逐项核对](docs/handoff.md#回放一次交接)
+
+打开已交付的模型工单，展开「协作时间图」。悬停看起止时间，点色条跳到调用开始的时刻。用「‹」「›」逐个查看交接点。姓名旁的字母和导出表里的代号一致。回放只读已有回执，不会重新请求模型。
+
+**想把时间表贴进 GitHub？** 在「协作时间图」里展开「预览匿名 Markdown」，检查后复制或下载 `.md`。粘贴到自己的 README 或评审草稿即可折叠显示，无需上传图片。不会自动发布。
+
+展开「预览匿名回放 SVG」即可下载动图，放进自己的 README。需要静态图时，点「预览匿名时间图 PNG」。两种格式均使用固定角色和字母，只保留相对时间和数量。分享前请检查预览。
+
+点「代码审查 B」跳到第 14.147 秒，此时两名审查员都在工作。点两次「质量主管」，从拆单跳到合稿。
+
+[办公室静态图](docs/office.png) · [并行工位](docs/replay-desks-zh.png) · [导入自己的回执](docs/handoff.md#离线回放器) · [对比两次交付](docs/handoff.md#对比两次交付)
+
+</details>
+
+## 用 Codex 分析工具等待
+
+**哪次工具调用等得最久？** 在 Codex 中粘贴下面这句，安装[独立技能](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay)。需要 Node.js 24，无需启动办公室。
+
+```text
+$skill-installer 请从 https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay 安装技能
+```
+
+下一轮直接用[公开实录](docs/tool-replay.svg)试一次。
+
+```text
+$pixel-crew-replay 用内置公开实录找出等待最久的一次调用。多条请求同时等待了多久？
+```
+
+7 次调用中，单次最长的是搜索，等了 36 毫秒。106 毫秒的记录里，有 90 毫秒在等结果，其中 51 毫秒有多条请求同时等待。
+
+换自己的会话时，指定一份本地 Codex CLI 或 Claude Code 的 JSONL 文件。脚本在本机计算，助手会看到汇总数字和工具分组。不要把日志粘贴进对话。明确要求生成动画时才会写入 SVG，图中含全部配对请求的分组和相对时间，分享前请先检查。
+
+## 给会话做一张动图
+
+把 Codex CLI 或 Claude Code 的工具调用变成一张可以放在 GitHub README 里的像素动图。亮屏表示工具还在等结果。工位下方是各组总次数，曲线是当前等待数。
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒"></picture>
+
+这 106 毫秒来自 Claude Code 在本地固定响应下读取公开文件的记录。第 13 毫秒，1 次读取和 2 次搜索在等结果，所以 3 个请求只点亮 2 个工位。[静态峰值图](docs/tool-replay.svg)
+
+**免安装。** [下载工具回放 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html)，在浏览器中打开。点「查看 7 次调用实录」或选择一份本地 JSONL，再点「生成 GitHub README 配图 → 动画 SVG → 检查嵌入的全部数据」。
+
+<details>
+<summary>终端命令和键盘操作</summary>
+
+**检查一次跳转。** 点「峰值请求数」定位到 13 毫秒，此时有 3 个请求等待结果。点「› 下一时间点」跳到 34 毫秒，还剩 2 个。想改进键盘操作？[用同一段实录参与开发](CONTRIBUTING.md#工具回放入门)。
+
+**用终端生成。** 在空目录中运行，换成自己的会话路径。需要 Node.js 24，Windows 请用 `npx.cmd`。
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.tgz --zh ./session.jsonl
+```
+
+命令在当前目录创建 `pixel-crew-motion.svg` 并打印 Markdown，不覆盖已有文件。也可以[下载独立脚本](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-motion.mjs)，断网运行 `node pixel-crew-motion.mjs --zh ./session.jsonl`。在路径前加 `--inspect` 可只查看分组、起止毫秒数和排除数量。
+
+**请勿分享原始日志。** 本页的动画按 12 秒循环，开启减少动态效果时改用单独的峰值图。图片包含所有配对请求的分类和相对时间，即使筛选过工位。时间含排队、记录延迟和失败请求。核对后再把 SVG 放在 README 旁，粘贴配套 Markdown。工具不会自动发布。
+
+</details>
+
+<details>
+<summary><strong>怎样给开启减少动态效果的读者显示静态图？</strong></summary>
+
+有些浏览器嵌入 SVG 后仍会播放动画。在工具回放中给同一份会话分别导出「峰值图」和「动画 SVG」。核对内容后，把两张图放到 README 旁并粘贴这段代码。
+
+```html
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-tools.svg">
+  <img src="pixel-crew-motion.svg" alt="等待结果的工具请求">
+</picture>
+```
+
+</details>
+
+<details>
+<summary><strong>在哪里找日志？如何跟随正在写入的会话？</strong></summary>
+
+**跟随正在写入的日志。** 在支持本地文件访问的桌面浏览器中，点「跟随 JSONL」选择文件，或拖到该框内。页面可见时约每 2 秒检查一次。亮灯表示日志里还没看到结果，工具可能已经停止。点「停止并回放」释放文件，只回放已配对的调用。没有跟随按钮时，可用普通打开读取一次，更新后重新选择文件。
+
+![3 次已配对，终端和读取工位各有 1 次请求未见结果](docs/tool-follow-zh.png)
+
+*将上方公开实录分批写入文件。截图时已有 3 次调用配对，终端和读取工位各有 1 次请求未见结果。*
+
+**分享回放。** 展开「生成 GitHub README 配图 → 可回放 SVG → 检查嵌入的全部数据」。图片在 GitHub 上静态显示，同时保留所有工具分类和相对区间，包括筛选后隐藏的请求。核对后把文件放在 README 同目录，粘贴配套 Markdown。拿到 SVG 原图的人可用工具回放拖动时间轴。截图和默认导出的峰值图不能重新载入。
+
+**用自己的会话。** 选择一份原始 `.jsonl` 文件。请勿上传、提交或分享会话原件。
+
+- Codex CLI 默认存放在 `~/.codex/sessions/年/月/日/rollout-*.jsonl`。按调用编号配对 `response_item` 中的函数、自定义工具请求和对应输出。
+- Claude Code 默认存放在 `~/.claude/projects/<项目>/*.jsonl`。按编号配对助手的 `tool_use` 和用户记录中的 `tool_result`。
+
+点「最长等待」查看单次请求，点亮屏工位筛选同类工具。数字表示当前等待数和该类总数。至少两个请求同时待返回时，重叠时间只累计一次。区间包含排队与记录延迟，也可能是失败结果。未配对的记录不计入时间，页面会提示排除数量。
+
+仅支持上述记录格式，最大 32 MiB，最多 2,000 次工具请求。可以预览并下载整份记录的 SVG，配合 Markdown 放进自己的 README。导出使用固定分类、次数和相对时间。分享前请核对这些信息是否适合公开。[反馈兼容性问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)时只需说明 CLI 版本、浏览器和现象。
+
+</details>
+
+## 让质量主管跟进 GitHub Actions
+
+用浏览器打开 [Actions 看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html)，粘贴公开运行或作业链接，选定要核对的那次重跑。[查看中文操作步骤](docs/actions.md#用像素办公室查看-github-actions)。
+
+<details>
+<summary>给自己的工作流加上像素时间线</summary>
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-replay-zh-still.svg"><img src="docs/ci-replay-zh.svg" alt="三项任务跨度 192 秒，步骤覆盖 175 秒，跨任务步骤重叠 87 秒。"></picture>](docs/actions.md#生成像素回放图)
 
@@ -304,6 +334,8 @@ C  .....+############+.....
 登录 GitHub，打开 **Actions → 这次运行 → Summary**，点「下载像素回放、静态图和 README 片段」。附件保留 7 天。解压后将两张 SVG 放到 README 同级目录，再粘贴 `embed.md` 的内容。公开前先检查时间信息。
 
 单独运行一次 Ubuntu 任务，可能消耗 Actions 分钟数。[只生成摘要](docs/actions.md#生成像素回放图) · [查看工作流](https://github.com/BingGuanqi/pixel-crew/blob/fce19e827e26687b7f741ac53391a18d87180123/.github/workflows/pixel-crew.yml)
+
+</details>
 
 <details>
 <summary><strong>CI · 重叠 89 秒，三项测试就一起跑了 89 秒吗？</strong></summary>
@@ -336,9 +368,62 @@ C  .....+############+.....
 
 </details>
 
+<details>
+<summary>检查取消的作业，或持续跟进仓库</summary>
+
+**Mac 真跑了 15 分钟测试吗？** [下载 v0.23.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html)，用浏览器打开，点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。[查看为什么 901 秒的任务没有步骤记录](docs/actions.md#对比两次运行)。
+
+**手里有作业链接？** 粘贴到看板，点「查询」。试试同一次运行中[取消的 Mac 作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652)和[重跑通过的作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613)。即使后来重跑过，原链接仍会打开原来的批次。[查看作业链接用法](docs/actions.md#用作业链接定位批次)
+
+**算算构建耗时**　在同一个看板点「查看一次真实构建」。[查看 440 秒里的两段空档](docs/actions.md#看一次运行的耗时) 无需安装或登录。
+
+**只核验这一次。** 在看板展开「把这次运行交给本地办公室」。办公室已启动时，在「派发任务 → GitHub Actions」粘贴链接。[查看作业并起草核验单](docs/actions.md#交给质量主管)，确认后再决定是否调用模型。
+
+**持续跟进仓库。** 装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
+```
+
+打开终端打印的网址，点击「生成简报」→「生成工作单」→「批准完成」。失败记录会进入质量主管的待核对列表。默认每三分钟读取公开状态，不调用模型。每个仓库都有独立的数据目录。[查看实际工单及数据范围](docs/actions.md#交给质量主管)
+
+**构建红了，哪一步失败了？** 在办公室内[查看单次运行并起草核验单](docs/actions.md#查看单次运行)，看一条工作流失败却没有失败测试步骤的真实记录。
+
+| 想先试什么 | 从这里开始 |
+| --- | --- |
+| 给 CI 加一张时间线 | [复制五行摘要配置](docs/actions.md#生成像素回放图) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
+| 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
+| 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
+
+</details>
+
+## 上次验收后，项目改了什么？
+
+在 Node 项目目录给启动命令加上 `--project .`，生成并批准第一张快照。修改项目后，在总经理室点「对比快照」，或从「派发任务」再次生成项目快照。可以看新增、修改、移除的脚本和依赖，回看基准，或下载 Markdown 报告。全程无需模型。
+
+<details>
+<summary>对比项目清单，或生成跟进任务</summary>
+
+**交付后项目又改了？** 验收可比较的项目快照时，办公室会重读 `package.json`。如果启动脚本从 `start` 改成 `dev`，可以核对变化后[生成最新快照](docs/setup.md#验收前核对当前项目)，再给员工派单。核对不调用模型。
+
+**先试一份文件。** 打开 [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，任选一侧粘贴 [v0.23.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json)，点「项目交接单」。你会看到 `start`、`test` 和 3 个开发依赖，构建栏未匹配常用名称。下载前可预览 Markdown，里面只列常用脚本名、对应的 `pre` 和 `post` 名称、数量、核对事项和你的选择。工具不会执行脚本。放入两份文件时，「新版交接单」始终取自新版一侧，不受变更筛选影响。
+
+**只追问构建方式。** 在「构建」选「需跟进」，点「生成跟进任务」，复制到对应项目办公室的「交办目标」。草稿只包含需跟进项，不会自动发送。逐项确认后，把三项都标为「已核对」，再点「批准交接」下载 Markdown。批准只记录你对当前交接单的判断，不会批准办公室里的工单。更换被验收的文件会重置选择，即使版本号相同。
+
+**直接用 GitHub 上的文件试一次**　用浏览器打开[离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，分别复制 [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) 和 [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) 的 `package.json` 全文，点两侧的「粘贴 JSON」。每次用 **Ctrl+Enter** 或 **⌘+Enter** 确认。应能看到一项依赖声明有修改，名称为 `lucide-static`。误选锁文件时，可以恢复上一份。
+
+按名称搜索，或点「新增」「修改」「移除」筛选。下载筛选结果会包含**所有页面**中匹配的条目名，点「重置」可恢复完整报告。清单留在本页，分享报告前请检查条目名是否私密。
+
+对比 Pixel Crew [v0.2.0 与 v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)，会发现依赖名没变，但 `lucide-static` 从 `^1.96.0` 改为了 `1.96.0`。对比只覆盖 scripts、dependencies、devDependencies 的直接声明，不检查锁文件或实际安装版本。旧版快照缺少指纹，升级后需重新生成并验收一次。
+
+</details>
+
 ## 安装与升级
 
 需要 **Node.js 24**。第一张项目快照无需账号、模型或密钥。切换启动方式前，先按 Ctrl+C 停止旧服务。
+
+<details>
+<summary>选择安装包、启动与保留已有工单</summary>
 
 | 下载方式 | 打开哪个办公室 |
 | --- | --- |
@@ -365,6 +450,8 @@ C  .....+############+.....
 
 **离线查看指南**　双击解压目录里的 `START-HERE.html`，或在设置里点「离线指南」。截图、回放和配置说明都在 ZIP 的 `office/docs/` 目录里。命令行包保留文字说明，点击图片链接时才会访问 GitHub。
 
+</details>
+
 <details>
 <summary>从源码运行（独立使用仓库内的 .data/ 目录）</summary>
 
@@ -378,91 +465,6 @@ node cli.mjs --data .data --open
 
 </details>
 
-## 让质量主管跟进 GitHub Actions
-
-**Mac 真跑了 15 分钟测试吗？** [下载 v0.23.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew-actions.html)，用浏览器打开，点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。[查看为什么 901 秒的任务没有步骤记录](docs/actions.md#对比两次运行)。
-
-**手里有作业链接？** 粘贴到看板，点「查询」。试试同一次运行中[取消的 Mac 作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652)和[重跑通过的作业](https://github.com/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613)。即使后来重跑过，原链接仍会打开原来的批次。[查看作业链接用法](docs/actions.md#用作业链接定位批次)
-
-**算算构建耗时**　在同一个看板点「查看一次真实构建」。[查看 440 秒里的两段空档](docs/actions.md#看一次运行的耗时) 无需安装或登录。
-
-**只核验这一次。** 在看板展开「把这次运行交给本地办公室」。办公室已启动时，在「派发任务 → GitHub Actions」粘贴链接。[查看作业并起草核验单](docs/actions.md#交给质量主管)，确认后再决定是否调用模型。
-
-**持续跟进仓库。** 装好 Node.js 24，把下面的仓库名换成你的公开仓库，也可以直接查看 Pixel Crew 的真实构建记录。
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-crew.tgz --github BingGuanqi/pixel-crew
-```
-
-打开终端打印的网址，点击「生成简报」→「生成工作单」→「批准完成」。失败记录会进入质量主管的待核对列表。默认每三分钟读取公开状态，不调用模型。每个仓库都有独立的数据目录。[查看实际工单及数据范围](docs/actions.md#交给质量主管)
-
-**构建红了，哪一步失败了？** 在办公室内[查看单次运行并起草核验单](docs/actions.md#查看单次运行)，看一条工作流失败却没有失败测试步骤的真实记录。
-
-## 上次验收后，项目改了什么？
-
-在 Node 项目目录给启动命令加上 `--project .`，生成并批准第一张快照。修改项目后，在总经理室点「对比快照」，或从「派发任务」再次生成项目快照。可以看新增、修改、移除的脚本和依赖，回看基准，或下载 Markdown 报告。全程无需模型。
-
-**交付后项目又改了？** 验收可比较的项目快照时，办公室会重读 `package.json`。如果启动脚本从 `start` 改成 `dev`，可以核对变化后[生成最新快照](docs/setup.md#验收前核对当前项目)，再给员工派单。核对不调用模型。
-
-**先试一份文件。** 打开 [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，任选一侧粘贴 [v0.23.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.23.0/package.json)，点「项目交接单」。你会看到 `start`、`test` 和 3 个开发依赖，构建栏未匹配常用名称。下载前可预览 Markdown，里面只列常用脚本名、对应的 `pre` 和 `post` 名称、数量、核对事项和你的选择。工具不会执行脚本。放入两份文件时，「新版交接单」始终取自新版一侧，不受变更筛选影响。
-
-**只追问构建方式。** 在「构建」选「需跟进」，点「生成跟进任务」，复制到对应项目办公室的「交办目标」。草稿只包含需跟进项，不会自动发送。逐项确认后，把三项都标为「已核对」，再点「批准交接」下载 Markdown。批准只记录你对当前交接单的判断，不会批准办公室里的工单。更换被验收的文件会重置选择，即使版本号相同。
-
-**直接用 GitHub 上的文件试一次**　用浏览器打开[离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，分别复制 [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) 和 [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) 的 `package.json` 全文，点两侧的「粘贴 JSON」。每次用 **Ctrl+Enter** 或 **⌘+Enter** 确认。应能看到一项依赖声明有修改，名称为 `lucide-static`。误选锁文件时，可以恢复上一份。
-
-按名称搜索，或点「新增」「修改」「移除」筛选。下载筛选结果会包含**所有页面**中匹配的条目名，点「重置」可恢复完整报告。清单留在本页，分享报告前请检查条目名是否私密。
-
-对比 Pixel Crew [v0.2.0 与 v0.4.0](https://github.com/BingGuanqi/pixel-crew/compare/v0.2.0...v0.4.0)，会发现依赖名没变，但 `lucide-static` 从 `^1.96.0` 改为了 `1.96.0`。对比只覆盖 scripts、dependencies、devDependencies 的直接声明，不检查锁文件或实际安装版本。旧版快照缺少指纹，升级后需重新生成并验收一次。
-
-## 复现首页协作流程
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/office.png">
-  <img src="docs/tour-zh.gif" alt="组长拆分任务，两名员工并行工作，总经理查看工具回执和交付内容。">
-</picture>
-
-先为参与员工[配置模型](docs/setup.md#第一张模型工单)，再点击「派发任务」选择模板。可先修改目标、检查员工和通道，再确认派发。
-
-| 模板 | 默认分工 | 预计模型调用 | 自动返工一次另加 |
-| --- | --- | ---: | ---: |
-| 新手指引 | 质量主管和两名审查员 | 4 次 | 3 次 |
-| 项目交接清单 | 研发组长和一名工程师 | 3 次 | 2 次 |
-
-确认后，模型会收到项目清单回执，调用可能产生费用。请先核对已选技能和工具。若模板不可用，请检查项目的 package.json 是否可读，以及组长和所需组员是否都只开启了项目清单工具。
-
-点「本单换模型」可为一名员工或同组员工临时换模型。返工沿用本单选择，员工默认配置不变。可在草稿里[实测模型、查看每名员工接收哪些回执](docs/setup.md#派单前核对)。实测与工单分别发起。模型通道可能重试，预计调用次数不能用来限定费用。
-
-## 哪些工作是同时进行的？
-
-看主管 **A** 把任务交给 **B** 和 **C**，再接回两份结果。两名审查员同时调用模型的时间为 **33.677 秒**。即使有三人同时调用，重叠时段也只计一次。仅凭这项数据无法算出节省的时间。
-
-[![质量保障部的真实工单，四次模型调用，两名审查员并行](docs/replay-zh.svg)](docs/handoff.md#一张质量保障部工单)
-
-[查看静态 PNG](docs/timing-zh.png) · [按时间和分工逐项核对](docs/handoff.md#回放一次交接)
-
-打开已交付的模型工单，展开「协作时间图」。悬停看起止时间，点色条跳到调用开始的时刻。用「‹」「›」逐个查看交接点。姓名旁的字母和导出表里的代号一致。回放只读已有回执，不会重新请求模型。
-
-**想把时间表贴进 GitHub？** 在「协作时间图」里展开「预览匿名 Markdown」，检查后复制或下载 `.md`。粘贴到自己的 README 或评审草稿即可折叠显示，无需上传图片。不会自动发布。
-
-上图来自实际导出。展开「预览匿名回放 SVG」即可下载动图，放进自己的 README。需要静态图时，点「预览匿名时间图 PNG」。两种格式均使用固定角色和字母，只保留相对时间和数量。分享前请检查预览。
-
-## 让员工协作
-
-1. 在「员工管理」中配置员工姓名、部门、模型和技能。默认选择 Codex CLI，使用前需要单独安装和登录。点击「实测此模型」可验证当前线路。
-2. 点击部门牌，选择「交给组长」，勾选组员，写明交付要求。组长拆分任务，成员并行处理，组长复核。自动复核未通过时返修一次。
-3. 点击人物查看本人的分工、时间线、工具回执和交付内容。电脑画面来自真实任务事件，不采集系统桌面。
-4. 在「任务记录」核对交付内容，批准完成或写明退回意见。原单和返工单可互相追溯。
-
-下面是另一张工单，目标是写一份首次使用验收清单。两位员工分别检查启动说明和验收步骤，组长负责分工与复核，共调用 4 次 Codex CLI，留下 3 份项目工具回执。
-
-| 员工电脑 | 组长交付 |
-| --- | --- |
-| ![员工电脑](docs/desk.png) | ![交付结果](docs/review.png) |
-
-**已有定时任务？** 打开「自动化 → 预检文件」，[检查并接入调度器导出的计划](docs/setup.md#接入本地计划)。预检在浏览器里完成，不调用模型。
-
-**暂停后哪张工单先跑？** 「自动化」日历只把尚未到点的本地工单放入日期格。点日历上方的首单，查看[实际排位和等待时间](docs/setup.md#本地队列)。
-
 ## 使用边界
 
 默认只监听本机，未设置登录鉴权，请勿转发端口。数据以明文保存在本机。使用模型时，目标、岗位说明、选中的技能正文、协作材料和启用的工具回执可能发往相应服务并产生费用。开源版内置两种只读工具，不会替你运行导入的外部计划、任意技能脚本或修改代码。定时任务需要服务保持运行。
@@ -471,6 +473,6 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-cre
 
 [反馈使用问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)只需选择卡住的步骤，写下预期和实际结果。想提建议，也可以[直接描述想做的事](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。反馈公开可见，请移除私人信息。
 
-想参与开发？可以先[在独立办公室里复现首单](CONTRIBUTING.md#中文贡献指南)，或[仅用 Node 运行核心测试](CONTRIBUTING.md#test-a-change-with-node-alone)。
+[入门任务](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [核心测试](CONTRIBUTING.md#test-a-change-with-node-alone)
 
 [项目封面](docs/social-preview.png) · [MIT 许可](LICENSE) · [Lucide 图标许可](LUCIDE-LICENSE.txt) · [中文贡献指南](CONTRIBUTING.md#中文贡献指南)
