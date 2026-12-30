@@ -83,6 +83,100 @@
         letter-spacing: -1.3px;
         margin: 26px 0 18px;
       }
+      main.receiving {
+        max-width: 760px;
+      }
+      #sharedTarget {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        align-items: center;
+        border: 1px solid #d8d0fa;
+        overflow: hidden;
+        border-radius: 16px;
+        background: white;
+        margin-bottom: 18px;
+        box-shadow: 0 3px 0 #e5e2f5;
+      }
+      #sharedTarget .invite {
+        padding: 20px;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      #destination {
+        font-weight: 760;
+        font-size: 19px;
+      }
+      #identity {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 9px;
+        margin: 10px 0;
+      }
+      #identity span {
+        font-size: 13px;
+        font-weight: 650;
+        color: #413864;
+        background: #f0eefa;
+        border-radius: 6px;
+        padding: 4px 7px;
+      }
+      #explanation {
+        margin: 0;
+        font-size: 14px;
+        color: #57516f;
+      }
+      .receiving form {
+        gap: 10px;
+      }
+      .receiving #go {
+        flex: 1;
+      }
+      @media (max-width: 720px) {
+        main.receiving {
+          max-width: 440px;
+        }
+        #sharedTarget {
+          grid-template-columns: 1fr;
+        }
+        #sharedTarget .invite {
+          padding: 15px;
+        }
+      }
+      .sharePanel {
+        clear: both;
+        color: #403670;
+        border-radius: 10px;
+        background: #eeeaff;
+        padding: 9px 12px;
+      }
+      .sharePanel p {
+        margin: 8px 0;
+        font-size: 13px;
+      }
+      .sharePanel textarea {
+        display: block;
+        width: 100%;
+        font: 13px/1.4 monospace;
+        min-height: 5em;
+        padding: 8px;
+        border: 1px solid #cfc9eb;
+        border-radius: 8px;
+        resize: vertical;
+        overflow-wrap: anywhere;
+      }
+      .sharePanel button {
+        margin: 8px 8px 0 0;
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .sharePanel button:first-of-type {
+        color: white;
+        background: #5939ca;
+      }
+      .sharePanel span {
+        display: inline-block;
+        font-size: 13px;
+      }
       #repo {
         flex: 1;
         min-width: min(250px, 100%);
@@ -850,6 +944,18 @@
         ><button id="lang"></button>
       </header>
       <h1 id="headline"></h1>
+      <section hidden id="sharedTarget">
+        <div class="scene" aria-hidden="true">
+          <canvas id="sky"></canvas>
+          <canvas class="person" id="lead"></canvas>
+          <canvas class="person" id="reviewer"></canvas>
+        </div>
+        <div class="invite">
+          <a id="destination" target="_blank" rel="noopener noreferrer"></a>
+          <span id="identity"></span>
+          <p id="explanation"></p>
+        </div>
+      </section>
       <form>
         <input
           id="repo"
@@ -859,7 +965,8 @@
           maxlength="256"
           required
         />
-        <button id="go"></button>
+        <button id="go"></button
+        ><button id="editTarget" type="button" hidden></button>
         <button type="button" id="example"></button>
         <button type="button" id="sample">Pixel Crew ↗</button>
       </form>
@@ -2330,6 +2437,121 @@ function compareAttempts(box, view, run, current) {
   box.append(group);
 }
 
+// A shared link is an invitation to query one public result. Re-parse
+// identifiers instead of forwarding an arbitrary pasted URL or its suffix.
+function sharedTarget(hash) {
+  if (!/^#(en|zh)\//.test(hash)) return null;
+  const path = hash.slice(4);
+  const target = runTarget("https://github.com/" + path);
+  return target && (target.attempt || target.job) && target.path === path
+    ? target
+    : null;
+}
+
+function showSharedTarget(target) {
+  const panel = $("sharedTarget");
+  panel.hidden = !target;
+  if (!target) return;
+  const label = target.job
+    ? tr("Job ", "作业 ") + target.job
+    : tr("Attempt ", "第 ") + target.attempt + tr("", " 次");
+  $("destination").textContent = target.repo;
+  $("destination").href = "https://github.com/" + target.path;
+  $("identity").replaceChildren(
+    make("span", "", tr("Run ", "运行 ") + target.run),
+    make("span", "", label),
+  );
+  $("explanation").textContent = tr(
+    "Check the jobs and timing for this run. Pixel Crew reads public data from GitHub only when you click Check.",
+    "核对任务明细和并行耗时。点「查询」后才会从 GitHub 读取公开数据。",
+  );
+}
+
+// Keep this separate from the anonymous Markdown export. Even a link
+// with no job titles or logs still identifies the repository.
+function sharePanel(path) {
+  const link = new URL(location.href);
+  link.search = "";
+  link.hash = (zh ? "zh/" : "en/") + path;
+  const target = sharedTarget(link.hash);
+  if (!target) return null;
+  const panel = make("details", "sharePanel");
+  const title = make(
+    "summary",
+    "",
+    target.job
+      ? tr("Share this job", "分享此作业")
+      : tr("Share attempt ", "分享第 ") + target.attempt + tr("", " 次运行"),
+  );
+  const note = make(
+    "p",
+    "",
+    tr(
+      "Includes the repository and IDs. The recipient clicks Check to fetch current results. Comparing a retry doesn’t change this link.",
+      "链接包含仓库名和编号。接收方点「查询」后读取最新数据。对比重跑时仍指向当前批次。",
+    ),
+  );
+  const field = make("textarea");
+  field.readOnly = true;
+  field.rows = 3;
+  field.setAttribute("aria-label", tr("Board link", "看板链接"));
+  const copy = make("button");
+  const format = make("button");
+  const feedback = make("span");
+  feedback.setAttribute("role", "status");
+  const text =
+    tr("Inspect on Pixel Crew", "在 Pixel Crew 查看") +
+    " · " +
+    (target.job
+      ? tr("Job ", "作业 ") + target.job
+      : tr("Run ", "运行 ") +
+        target.run +
+        " · " +
+        tr("Attempt ", "第 ") +
+        target.attempt +
+        tr("", " 次"));
+  const markdown = "[" + text + "](" + link.href + ")";
+  let plain = true;
+  function preview() {
+    field.value = plain ? link.href : markdown;
+    fit();
+    format.textContent = plain
+      ? tr("Preview Markdown", "预览 Markdown")
+      : tr("Preview URL", "预览网址");
+    copy.textContent = plain
+      ? tr("Copy link", "复制链接")
+      : tr("Copy Markdown", "复制 Markdown");
+    feedback.textContent = "";
+  }
+  function fit() {
+    if (!panel.open) return;
+    field.style.height = "auto";
+    field.style.height = field.scrollHeight + 3 + "px";
+  }
+  panel.ontoggle = fit;
+  preview();
+  format.onclick = () => {
+    plain = !plain;
+    preview();
+  };
+  copy.onclick = async () => {
+    const value = field.value;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (field.value === value) feedback.textContent = tr("Copied", "已复制");
+    } catch {
+      if (!field.isConnected || field.value !== value) return;
+      field.select();
+      feedback.textContent = tr(
+        "Selected · copy manually",
+        "已选中，请手动复制",
+      );
+    }
+  };
+  panel.append(title, note, field, copy, format, feedback);
+  return panel;
+}
+
 const $ = (id) => document.getElementById(id);
 const make = (tag, cls = "", str = "") => {
   const e = document.createElement(tag);
@@ -2338,7 +2560,9 @@ const make = (tag, cls = "", str = "") => {
   return e;
 };
 const hosted = document.documentElement.hasAttribute("data-hosted");
-const languageHint = hosted ? location.hash : "";
+let incoming = hosted && sharedTarget(location.hash);
+const languageHint = hosted ? location.hash.split("/")[0] : "";
+if (incoming) $("repo").value = "https://github.com/" + incoming.path;
 let zh =
   languageHint === "#zh" ||
   (languageHint !== "#en" && /^zh/i.test(navigator.language));
@@ -2423,6 +2647,11 @@ const buttons = [0, 1, 2].map((i) => {
   return btn;
 });
 avatar($("logo"), 8);
+if (incoming) {
+  room($("sky"), 1);
+  desk($("lead"), 8, false, 0, true);
+  desk($("reviewer"), 4, false, 0);
+}
 
 // No automatic API retries. The timer only re-enables controls. Both
 // manual endpoints use the same anonymous GitHub API allowance.
@@ -2443,6 +2672,12 @@ function hold(response) {
   }
   return limited;
 }
+// The office handoff and the public board must refer to the same result.
+function resultPath(view, run) {
+  return view.target.job
+    ? view.target.path
+    : view.repo + "/actions/runs/" + run.id + "/attempts/" + run.run_attempt;
+}
 function paint() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("lang").textContent = zh ? "English" : "中文";
@@ -2452,16 +2687,27 @@ function paint() {
     $("tour").textContent = tr("← Team replay", "← 工单回放");
   }
   const direct = !!data?.target.run;
-  $("headline").textContent = direct
-    ? tr("Where did the time go?", "构建时间花在哪？")
-    : tr("Which builds need you?", "哪些构建需要你过目？");
+  const preview = incoming && !data && !busy && !problem;
+  showSharedTarget(preview ? incoming : null);
+  document.querySelector("main").classList.toggle("receiving", !!preview);
+  $("repo").hidden = !!preview;
+  $("editTarget").hidden = !preview;
+  $("editTarget").textContent = tr("Change link", "更换链接");
+  $("headline").textContent = preview
+    ? tr("Review a shared run", "查看分享的构建")
+    : direct
+      ? tr("Where did the time go?", "构建时间花在哪？")
+      : tr("Which builds need you?", "哪些构建需要你过目？");
   $("list").classList.toggle("single", direct);
   const office = $("office");
   if (direct && office.previousElementSibling !== $("list"))
     $("list").after(office);
   if (!direct && office.nextElementSibling !== document.querySelector(".bar"))
     document.querySelector(".bar").before(office);
-  $("rooms").hidden = direct;
+  $("rooms").hidden = direct || !!preview;
+  $("privacy").hidden = !!preview;
+  $("state").parentElement.hidden = !!preview && !waiting();
+  $("example").hidden = $("sample").hidden = !!preview;
   $("branch").hidden = direct;
   $("preview").hidden = direct;
   $("example").disabled = busy || waiting();
@@ -2497,16 +2743,9 @@ function paint() {
   );
   $("office").hidden = !data;
   if (!data) $("office").open = false;
-  const pinned = data?.target.job
-    ? "https://github.com/" + data.target.path
-    : direct
-      ? "https://github.com/" +
-        data.repo +
-        "/actions/runs/" +
-        data.rows[0].id +
-        "/attempts/" +
-        data.rows[0].run_attempt
-      : "";
+  const pinned = direct
+    ? "https://github.com/" + resultPath(data, data.rows[0])
+    : "";
   $("officeTitle").textContent = direct
     ? tr("Review this attempt in Pixel Crew", "把这次运行交给本地办公室")
     : tr("Assign this repository to the QA lead", "交给本地办公室的质量主管");
@@ -2826,6 +3065,13 @@ function addDetails(run) {
           ),
         );
     }
+    if (hosted && !problem && !busy) {
+      const job = view.target.job;
+      if (!job || jobs.some((j) => j.id === job)) {
+        const share = sharePanel(resultPath(view, run));
+        if (share) box.append(share);
+      }
+    }
     const passed = jobs.filter((j) => j.conclusion === "success");
     const failed = jobs.filter((j) => indexOfRun(j) === 1);
     const cancelled = jobs.filter((j) => j.conclusion === "cancelled");
@@ -2962,6 +3208,7 @@ async function loadJobs(view, run, destination = view.details) {
 async function check() {
   if (busy || waiting()) return;
   const target = runTarget($("repo").value);
+  if (incoming && target?.path !== incoming.path) forgetLink();
   const same =
     !!target && data?.target.path.toLowerCase() === target.path.toLowerCase();
   const branch = same ? $("branch").value : "";
@@ -3077,9 +3324,37 @@ $("copyCommand").onclick = async () => {
     );
   }
 };
+function updateFragment() {
+  history.replaceState(
+    null,
+    "",
+    (zh ? "#zh" : "#en") + (incoming ? "/" + incoming.path : ""),
+  );
+}
+function forgetLink() {
+  incoming = null;
+  updateFragment();
+}
+if (hosted) {
+  $("editTarget").onclick = () => {
+    forgetLink();
+    paint();
+    $("repo").select();
+  };
+  $("repo").oninput = () => {
+    if (!incoming) return;
+    forgetLink();
+    paint();
+  };
+  // Opening another shared link in the same tab is a fragment navigation.
+  // Replace any previous results without submitting a second query.
+  window.addEventListener("hashchange", () => {
+    if (sharedTarget(location.hash) || incoming) location.reload();
+  });
+}
 $("lang").onclick = () => {
   zh = !zh;
-  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
+  if (hosted) updateFragment();
   paint();
 };
 $("all").onclick = () => {
