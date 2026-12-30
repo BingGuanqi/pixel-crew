@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="en" data-hosted>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <title>Pixel Crew · Session office</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: #fff8e9;
+        --muted: #c2c2df;
+        --mint: #7bf3cb;
+        --yellow: #ffd181;
+        --ink: #211e3c;
+        --edge: #504c77;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 15% 14%, #302957, transparent 60%), #13142a;
+        color: var(--paper);
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+        min-height: 100vh;
+      }
+      main {
+        max-width: 1110px;
+        margin: auto;
+        padding: 18px 24px 36px;
+      }
+      header,
+      .row,
+      .tools,
+      nav,
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+        padding-bottom: 13px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        font: bold 19px monospace;
+        gap: 10px;
+      }
+      canvas {
+        image-rendering: pixelated;
+      }
+      #logo {
+        width: 36px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      button,
+      a {
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      button {
+        background: #39365a;
+        padding: 9px 16px;
+        color: inherit;
+        border: 1px solid #68638e;
+        border-radius: 9px;
+        box-shadow: 0 3px #121125;
+      }
+      button:hover,
+      a:hover {
+        filter: brightness(1.18);
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #f78dbd;
+        outline-offset: 4px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      nav,
+      small,
+      .line,
+      footer,
+      #note {
+        font-size: 13px;
+      }
+      nav button {
+        padding: 5px 10px;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 38px);
+        line-height: 1.2;
+        margin: 0;
+        letter-spacing: -0.035em;
+      }
+      #intro {
+        margin: 26px 0 15px;
+      }
+      #intro p {
+        margin: 6px 0 0;
+        color: var(--muted);
+      }
+      .primary {
+        background: var(--mint);
+        color: var(--ink);
+        border-color: transparent;
+      }
+      #note {
+        min-height: 24px;
+        color: var(--yellow);
+        margin: 0;
+      }
+      #wall {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(284px, 1fr);
+        gap: 18px;
+      }
+      #floor,
+      #detail {
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 6px #0b0d21;
+      }
+      #floor {
+        border: 2px solid var(--edge);
+        background: #242342;
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+      }
+      #floor.over {
+        border-color: var(--mint);
+      }
+      #sky {
+        position: absolute;
+        top: 42px;
+        width: 100%;
+        height: 210px;
+        z-index: -1;
+      }
+      #totals {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        gap: 6px;
+        padding: 13px 4px;
+        background: #191a33;
+        border-bottom: 5px solid #15132d;
+      }
+      #totals span {
+        font-size: 13px;
+        text-align: center;
+        color: var(--muted);
+      }
+      #totals b {
+        font: bold 21px monospace;
+        color: var(--paper);
+        margin-right: 7px;
+      }
+      #totals span:last-child b {
+        color: var(--yellow);
+      }
+      #seats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        padding: 76px 16px 20px;
+      }
+      .seat {
+        padding: 8px 3px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+        background: linear-gradient(#332950dd, #191932 65%);
+        border: 2px solid #70648e;
+        min-height: 232px;
+      }
+      .seat[aria-pressed="true"] {
+        border-color: var(--mint);
+        background: linear-gradient(#333566ee, #193341);
+      }
+      .seat.empty {
+        border-style: dashed;
+        background: #242242d9;
+      }
+      .seat strong {
+        font: 700 15px monospace;
+        color: var(--yellow);
+        letter-spacing: 0.08em;
+      }
+      .seat canvas {
+        width: min(100%, 116px);
+        aspect-ratio: 1;
+      }
+      .seat small {
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .seat em {
+        font-style: normal;
+        font-size: 13px;
+        color: var(--mint);
+      }
+      .seat .warn {
+        color: var(--yellow);
+      }
+      .plus {
+        font: 42px monospace;
+        color: #cec3ec;
+        margin: auto;
+      }
+      #dropHint {
+        font-size: 14px;
+        color: var(--muted);
+        text-align: center;
+        margin: auto 16px 0;
+        border-top: 1px solid var(--edge);
+        padding: 16px 0;
+      }
+      #detail {
+        background: var(--paper);
+        color: var(--ink);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        min-width: 0;
+      }
+      #detail p,
+      footer p,
+      h2,
+      h3 {
+        margin: 0;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.3;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      #detail p {
+        font-size: 14px;
+        color: #57506a;
+      }
+      #detail code,
+      footer code {
+        display: block;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      #detail code {
+        padding: 9px;
+        background: #eee6db;
+        border-radius: 7px;
+      }
+      #detail .flag {
+        font: 700 13px monospace;
+        letter-spacing: 0.09em;
+        color: #655193;
+      }
+      #detail .step {
+        border-top: 1px dashed #c4b7af;
+        padding-top: 10px;
+      }
+      #detail .line {
+        gap: 3px;
+        padding: 3px 0;
+      }
+      #detail .line b {
+        font: 700 14px monospace;
+      }
+      .bar {
+        flex: 1;
+        margin: 0 10px;
+        height: 7px;
+        border-radius: 2px;
+        background: #e5dccf;
+        overflow: hidden;
+        display: flex;
+      }
+      .bar i {
+        background: #31786d;
+      }
+      .bar i + i {
+        background: #d98b29;
+      }
+      #detail .tools {
+        margin-top: auto;
+        gap: 8px;
+      }
+      #detail button {
+        font-size: 14px;
+        padding: 7px 11px;
+        color: white;
+        background: var(--ink);
+      }
+      #detail button:last-child {
+        color: var(--ink);
+        background: transparent;
+        box-shadow: none;
+      }
+      footer {
+        color: var(--muted);
+        margin-top: 23px;
+      }
+      summary {
+        color: var(--paper);
+        cursor: pointer;
+        width: fit-content;
+      }
+      footer p {
+        margin: 6px 0;
+      }
+      @media (max-width: 890px) {
+        #wall {
+          grid-template-columns: 1fr;
+        }
+        #seats {
+          padding-top: 60px;
+        }
+      }
+      @media (max-width: 570px) {
+        main {
+          padding: 12px;
+        }
+        #seats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+          padding: 32px 9px 12px;
+        }
+        .seat {
+          min-height: 135px;
+          gap: 1px;
+          padding: 6px 1px;
+        }
+        .seat canvas {
+          width: 74px;
+        }
+        #totals b {
+          display: block;
+          margin: 0;
+        }
+        .tools,
+        nav {
+          gap: 7px;
+        }
+        button {
+          font-size: 14px;
+          padding: 9px 10px;
+        }
+        #intro {
+          margin: 16px 0 10px;
+        }
+        #detail {
+          padding: 17px;
+        }
+        #sky {
+          height: 190px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <canvas id="logo" aria-hidden="true"></canvas>Pixel Crew
+        </div>
+        <nav>
+          <a id="save" download="pixel-crew-sessions.html" data-zh="下载离线版"
+            >Save offline</a
+          ><button id="language">中文</button>
+        </nav>
+      </header>
+      <div class="row" id="intro">
+        <div>
+          <h1 data-zh="会话办公室">Session office</h1>
+          <p data-zh="Codex CLI 和 Claude Code · 每份本机日志一个工位">
+            Codex CLI + Claude Code · One local log per desk
+          </p>
+        </div>
+        <div class="tools">
+          <button id="follow" class="primary" data-zh="＋ 跟随日志">
+            + Follow logs
+          </button>
+          <button id="open" data-zh="打开快照">Open snapshots</button
+          ><input id="files" type="file" multiple accept=".jsonl" hidden />
+          <button id="clear" data-zh="清空">Clear</button>
+        </div>
+      </div>
+      <p role="status" id="note"></p>
+      <div id="wall">
+        <section id="floor">
+          <div id="totals">
+            <span><b id="used">0/4</b><span data-zh="工位">Desks</span></span
+            ><span
+              ><b id="paired">0</b><span data-zh="已配对">Paired</span></span
+            ><span
+              ><b id="waiting">0</b
+              ><span data-zh="未见结果">Unanswered</span></span
+            >
+          </div>
+          <canvas id="sky" width="256" height="84" aria-hidden="true"></canvas>
+          <div id="seats"></div>
+          <p id="dropHint"></p>
+        </section>
+        <section id="detail" aria-labelledby="title" tabindex="-1"></section>
+      </div>
+      <footer>
+        <p
+          data-zh="亮屏表示日志中有请求未见结果，工具可能已经停止。已配对也包含失败结果。各工位独立计数。"
+        >
+          Lit screens mark requests without a result. Tools may have stopped.
+          Pairs include failures. Desks count independently.
+        </p>
+        <details>
+          <summary data-zh="文件位置、读取方式与隐私">
+            Log locations, reading modes &amp; privacy
+          </summary>
+          <code>~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl</code>
+          <code>~/.claude/projects/&lt;project&gt;/*.jsonl</code>
+          <p
+            data-zh="每份文件限 32 MiB、2,000 次请求。跟随模式仅在页面可见时约每两秒检查一次。快照只读一次，同一文件的多份快照会重复计数。"
+          >
+            Up to 32 MiB and 2,000 requests per file. Follow checks about every
+            two seconds while visible. Snapshots read once. Repeated snapshots
+            count separately.
+          </p>
+          <p
+            data-zh="只在浏览器中读取所选文件。不上传、写入或执行日志内容。清空或离开页面后需重新选取。离线版只包含空白办公室。"
+          >
+            Only selected files are read in this tab. Nothing is uploaded,
+            written or executed. Clear or leave to forget the files. The offline
+            copy contains an empty office.
+          </p>
+        </details>
+      </footer>
+    </main>
+    <script>
+      "use strict";
+/* MIT License
+
+Copyright (c) 2026 BingGuanqi and Pixel Crew contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ */
+const colors = [
+  "#bb7950",
+  "#57d787",
+  "#ff983c",
+  "#f698bb",
+  "#64affc",
+  "#baa0fe",
+  "#fcf5de",
+  "#78e0d7",
+  "#ffcd70",
+];
+const shade = [
+  "#904932",
+  "#26ab66",
+  "#e86524",
+  "#e66097",
+  "#4376d6",
+  "#8965de",
+  "#dbad78",
+  "#459eaf",
+  "#d88738",
+];
+const ink = "#30243c";
+let ctx, seed;
+function r(x, y, w, h, c) {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+function rand() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+function box(x, y, w, h, c, d = 1) {
+  r(x + d, y, w - 2 * d, h, c);
+  r(x, y + d, w, h - 2 * d, c);
+}
+function star(x, y, c) {
+  r(x - 2, y, 5, 1, c);
+  r(x, y - 2, 1, 5, c);
+}
+function avatar(canvas, i, live = false, f = 0) {
+  canvas.width = 48;
+  canvas.height = 44;
+  ctx = canvas.getContext("2d");
+  const c = colors[i],
+    s = shade[i],
+    w = "#fff9e8";
+  let y = live ? Math.round(Math.sin(f) * 1.2) : 0;
+  ctx.translate(0, y);
+  for (const x of [12, 26]) {
+    box(x, 35, 10, 7, ink, 2);
+    box(x + 2, 36, 6, 4, s);
+  }
+  box(11, 25, 26, 14, ink, 3);
+  box(13, 26, 22, 11, c, 2);
+  box(17, 30, 14, 7, w, 2);
+  for (let x of [8, 29]) {
+    if (i === 0 || i === 5 || i === 6 || i === 8) {
+      box(x, 10, 11, 11, ink, 3);
+      box(x + 2, 12, 7, 7, c, 2);
+      r(x + 4, 14, 4, 4, s);
+    }
+    if (i === 2 || i === 7) {
+      for (let k = 0; k < 12; k++) {
+        let a = x === 8 ? x : x + 10 - k;
+        r(a, 8 + k, k + 2, 1, ink);
+        if (k >= 3) r(a + 2, 8 + k, k - 2, 1, c);
+        if (k >= 6) r(a + 3, 8 + k, k - 5, 1, "#ffb6a0");
+      }
+    }
+    if (i === 3) {
+      box(x + 1, 1, 9, 20, ink, 3);
+      box(x + 3, 3, 5, 17, c);
+      r(x + 4, 6, 3, 10, "#ffdfdf");
+    }
+  }
+  if (i === 1) {
+    r(23, 6, 2, 9, ink);
+    for (let n = 0; n < 2; n++) {
+      let x = 12 + n * 12;
+      box(x, 2 - n, 12, 8, ink, 2);
+      box(x + 2, 4 - n, 8, 4, "#7fe440");
+      r(x + 3, 4 - n, 4, 1, "#d2ff70");
+    }
+  }
+  if (i === 4) {
+    box(20, 7, 9, 8, ink, 2);
+    box(22, 9, 5, 6, c);
+  }
+  box(7, 13, 34, 19, ink, 5);
+  box(10, 11, 28, 22, ink, 4);
+  box(9, 15, 30, 15, s, 3);
+  box(12, 13, 24, 18, s, 2);
+  box(10, 15, 28, 14, c, 3);
+  box(13, 13, 22, 16, c, 2);
+  if (i === 2) for (let x of [19, 23, 27]) r(x, 13, 2, 4, s);
+  if (i === 4 || i === 0 || i === 1) box(12, 18, 24, 12, w, 4);
+  else box(18, 23, 12, 7, w, 2);
+  if (i === 1) {
+    r(14, 15, 5, 2, "#adffbc");
+  }
+  for (let x of [16, 29]) {
+    box(x, 21, 3, 5, ink);
+    r(x, 21, 3, 1, ink);
+    r(x, 22, 1, 1, "white");
+    r(x - 2, 26, 4, 2, "#ff9289");
+  }
+  if (i === 4) box(21, 25, 6, 3, "orange");
+  else {
+    r(22, 25, 4, 2, ink);
+    r(23, 27, 2, 1, ink);
+  }
+  if (i === 5 || i === 8) {
+    for (let x of [13, 26]) {
+      box(x, 19, 10, 9, ink, 2);
+      box(x + 1, 20, 8, 7, w, 1);
+      r(x + 4, 22, 2, 4, ink);
+    }
+    r(22, 21, 5, 2, ink);
+  }
+  if (i === 8) {
+    for (let i = 0; i < 3; i++) {
+      r(15 + 7 * i, 3, 4, 7, ink);
+      r(16 + 7 * i, 4, 2, 7, "#ffe565");
+    }
+    r(15, 8, 18, 6, ink);
+    r(16, 8, 16, 4, "#ffc234");
+    r(23, 8, 3, 3, "#f06143");
+    r(16, 33, 16, 7, ink);
+    r(23, 33, 3, 7, "#e74052");
+  }
+  if (live) {
+    box(20, 31, 23, 12, ink);
+    r(22, 33, 19, 8, "#8b88ac");
+    r(23, 33, 17, 1, "#dedbed");
+    star(31, 37, w);
+    r(12, 40, 10, 3, ink);
+    r(13, 40, 8, 1, "#dedbed");
+    box(12, 33, 7, 6, ink);
+    box(13, 34, 5, 4, c);
+  }
+}
+
+// The room is decorative. Every interactive surface is a native button
+// and every change in activity comes from the same clock as the chart.
+function skyline(canvas) {
+  const ctx = canvas.getContext("2d");
+  const block = (x, y, w, h, fill) => {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+  };
+  const sky = ctx.createLinearGradient(0, 0, 0, 57);
+  ["#48418c", "#9364bd", "#ed87ae", "#ffcf99"].forEach((c, i) =>
+    sky.addColorStop(i / 3, c),
+  );
+  block(0, 0, 256, 84, sky);
+  for (let i = 0; i < 42; i++)
+    block((i * 41) % 256, (i * 31) % 28, 1, 1, "#fcdaf4");
+  for (const x of [39, 97, 150, 237]) {
+    block(x, 10, 1, 5, "#fff4c4");
+    block(x - 2, 12, 5, 1, "#fff4c4");
+  }
+  block(189, 9, 8, 14, "#fff5c3");
+  block(186, 12, 14, 8, "#fff5c3");
+  block(187, 10, 12, 12, "#fff5c3");
+  for (let i = 0; i < 28; i++) {
+    const x = i * 10,
+      y = 26 + ((i * 11) % 15);
+    block(x, y, 10, 32, "#9868a6");
+    block(x + 1, y - 3, 4, 4, "#9868a6");
+  }
+  for (let i = 0; i < 20; i++) {
+    const x = i * 13,
+      y = 30 + ((i * 7) % 17);
+    block(x + 6, y - 8, 1, 8, "#58487f");
+    block(x + 6, y - 9, 1, 1, "#ffdc9c");
+    block(x, y, 12, 27, "#67518f");
+    block(x, y, 3, 27, "#554179");
+    for (let j = 0; j < 5; j++)
+      for (let k = 0; k < 2; k++)
+        block(
+          x + 4 + k * 4,
+          y + 3 + j * 4,
+          2,
+          2,
+          (k + i + j * 3) % 5 < 2 ? "#ffbf94" : "#9270ab",
+        );
+  }
+  for (const x of [0, 62, 125, 207, 251]) {
+    block(x, 0, 5, 56, "#292449");
+    block(x + 4, 0, 1, 56, "#5a4a77");
+  }
+  for (const y of [0, 26, 54]) {
+    block(0, y, 256, 3, "#30274e");
+    block(0, y + 3, 256, 1, "#735281");
+  }
+  block(0, 58, 256, 26, "#403261");
+  for (const x of [11, 80, 171, 241]) {
+    block(x, 0, 1, 11, "#211e3c");
+    block(x - 2, 9, 5, 3, "#342746");
+    block(x - 4, 12, 9, 2, "#211e3c");
+    block(x - 3, 14, 7, 1, "#ffc28a");
+    block(x - 2, 15, 5, 2, "#fff6bd");
+  }
+  for (const x of [2, 18, 225, 243]) {
+    for (let i = 0; i < 7; i++) {
+      block(x + i, 2 * i, 1, 5, "#263955");
+      block(
+        x + i - 1 + 2 * (i % 2),
+        2 * i,
+        3,
+        3,
+        i % 2 ? "#3d877c" : "#54ba94",
+      );
+    }
+  }
+  block(0, 69, 256, 15, "#221d3e");
+  block(0, 70, 256, 5, "#e39479");
+  block(0, 70, 256, 1, "#ffd69f");
+  block(0, 75, 256, 2, "#975673");
+  for (let x = 0; x < 256; x += 24) block(x, 72, 14, 1, "#cd786e");
+}
+
+function deskSprite(canvas, i, active) {
+  const ctx = canvas.getContext("2d");
+  const r = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  const ink = "#26203d";
+  ctx.clearRect(0, 0, 64, 64);
+  const sprite = document.createElement("canvas");
+  avatar(sprite, i, active);
+  r(14, 28, 36, 27, ink);
+  r(16, 30, 32, 25, "#584879");
+  ctx.drawImage(sprite, 8, 10);
+  // A monitor and a small personal item at each station.
+  r(27, 41, 27, 18, ink);
+  r(29, 43, 23, 13, active ? "#184553" : "#484969");
+  r(38, 58, 5, 3, ink);
+  r(33, 60, 15, 2, ink);
+  if (active) {
+    r(31, 45, 4, 1, "#acfde0");
+    r(37, 45, 9, 1, "#f6cd94");
+    r(32, 48, 15, 1, "#70dfc8");
+    r(32, 51, 6, 1, "#dfa3fb");
+    r(39, 51, 8, 1, "#9dffdc");
+    r(31, 53, 2, 1, "#fffcca");
+  } else r(38, 49, 5, 2, "#aea2ca");
+  if (i % 2) {
+    r(6, 51, 12, 2, ink);
+    r(7, 53, 10, 7, ink);
+    r(8, 53, 8, 6, "#e8a27e");
+    r(11, 42, 3, 10, "#408478");
+    r(5, 44, 5, 4, "#72d5a2");
+    r(8, 47, 4, 3, "#51a08b");
+    r(14, 41, 5, 5, "#a4ecc2");
+    r(12, 46, 4, 3, "#5bbc9a");
+  } else {
+    r(6, 52, 15, 6, ink);
+    r(6, 50, 11, 10, ink);
+    r(8, 52, 7, 6, "#ffedba");
+    r(17, 54, 2, 2, "#e29473");
+    r(8, 52, 7, 1, "#b77266");
+  }
+}
+
+// Use the README portraits for the recorded QA handoff only.
+
+// Only return numeric offsets, fixed category indices and counters. Do not
+// expose input strings (even tool names), metadata or parser diagnostics.
+const maxBytes = 32 * 1024 * 1024;
+const groups = [
+  [
+    "exec_command",
+    "shell",
+    "shell_command",
+    "write_stdin",
+    "Bash",
+    "PowerShell",
+  ],
+  ["Read", "read_file", "list_dir", "view_image"],
+  ["Edit", "Write", "MultiEdit", "NotebookEdit", "apply_patch"],
+  ["Grep", "Glob", "WebSearch", "WebFetch", "grep_files", "search_query"],
+];
+function group(name) {
+  const id = groups.findIndex((names) => names.includes(name));
+  return id < 0 ? 4 : id;
+}
+function instant(value) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(
+      value,
+    )
+  )
+    return NaN;
+  return Date.parse(value);
+}
+
+async function parseLog(raw, signal, follow = false) {
+  if (raw.length > maxBytes) return { error: "size" };
+  const pending = new Map(),
+    seen = new Set(),
+    spans = [];
+  let source = 0,
+    skipped = 0,
+    session,
+    error;
+  function add(provider, kind, id, output, time, name, sessionId) {
+    if (source && source !== provider) {
+      error = "mixed";
+      return;
+    }
+    source = provider;
+    if (typeof sessionId === "string") {
+      if (session && session !== sessionId) {
+        error = "mixed";
+        return;
+      }
+      session = sessionId;
+    }
+    if (typeof id !== "string" || !id || id.length > 512) {
+      skipped++;
+      return;
+    }
+    const key = kind + ":" + id;
+    if (!output) {
+      if (seen.has(key)) {
+        error = "duplicate";
+        return;
+      }
+      if (seen.size >= 2000) {
+        error = "many";
+        return;
+      }
+      seen.add(key);
+      pending.set(key, { time, g: group(name) });
+      return;
+    }
+    const start = pending.get(key);
+    pending.delete(key);
+    if (
+      !start ||
+      !Number.isFinite(time) ||
+      !Number.isFinite(start.time) ||
+      time < start.time
+    ) {
+      skipped++;
+      return;
+    }
+    spans.push({ g: start.g, a: start.time, b: time });
+  }
+  // Yield periodically even when the log has many tiny rows.
+  let tick = 0,
+    partial = false;
+  for (let start = 0; start < raw.length;) {
+    if (start >= tick) {
+      if (start) await new Promise((resolve) => setTimeout(resolve, 0));
+      if (signal?.aborted) return null;
+      tick = start + 512 * 1024;
+    }
+    const split = raw.indexOf("\n", start);
+    const end = split < 0 ? raw.length : split;
+    const row = raw.slice(start, end);
+    start = end + 1;
+    if (!row.trim()) continue;
+    let event;
+    try {
+      event = JSON.parse(row);
+    } catch {
+      if (follow && split < 0) {
+        partial = true;
+        break;
+      }
+      return { error: "invalid" };
+    }
+    if (!event || typeof event !== "object" || Array.isArray(event))
+      return { error: "invalid" };
+    if (
+      event.type === "session_meta" &&
+      typeof event.payload?.id === "string"
+    ) {
+      if (session && session !== event.payload.id) return { error: "mixed" };
+      session = event.payload.id;
+    }
+    if (event.type === "response_item") {
+      const p = event.payload;
+      const match = /^(function_call|custom_tool_call)(_output)?$/.exec(
+        typeof p?.type === "string" ? p.type : "",
+      );
+      if (match)
+        add(
+          1,
+          match[1],
+          p.call_id,
+          !!match[2],
+          instant(event.timestamp),
+          p.name,
+        );
+    } else if (
+      ["assistant", "user"].includes(event.type) &&
+      Array.isArray(event.message?.content)
+    ) {
+      for (const item of event.message.content) {
+        const result = event.type === "user" && item?.type === "tool_result";
+        if (result || (event.type === "assistant" && item?.type === "tool_use"))
+          add(
+            2,
+            "tool",
+            result ? item.tool_use_id : item.id,
+            result,
+            instant(event.timestamp),
+            item.name,
+            event.sessionId,
+          );
+      }
+    }
+    if (error) return { error };
+  }
+  if (follow) {
+    // No request IDs, timestamps, source strings or guessed end times.
+    const waiting = [0, 0, 0, 0, 0];
+    for (const request of pending.values()) waiting[request.g]++;
+    return {
+      source,
+      waiting,
+      partial,
+      skipped,
+      replay: spans.length
+        ? summarize(spans, source, skipped + pending.size)
+        : null,
+    };
+  }
+  if (!spans.length) return { error: source ? "unpaired" : "empty" };
+  return summarize(spans, source, skipped + pending.size);
+}
+
+function summarize(spans, source, skipped) {
+  spans.sort((a, b) => a.a - b.a || a.b - b.b);
+  const origin = spans[0].a;
+  for (const span of spans) {
+    span.a -= origin;
+    span.b -= origin;
+  }
+  const times = spans
+    .flatMap(({ a, b }) => [
+      [a, 1],
+      [b, -1],
+    ])
+    .sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  let active = 0,
+    peak = 0,
+    at = 0,
+    elapsed = 0,
+    overlap = 0;
+  for (const [time, delta] of times) {
+    if (active >= 2) overlap += time - elapsed;
+    active += delta;
+    if (active > peak) {
+      peak = active;
+      at = time;
+    }
+    elapsed = time;
+  }
+  return {
+    source,
+    spans,
+    skipped,
+    elapsed,
+    peak,
+    at,
+    overlap,
+  };
+}
+
+// A replay card contains a count followed by triples of category, start
+// and end. Use only relative offsets. Never serialize an imported object.
+
+// This file is bundled with the offline parser and pixel art by sessionsPage.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let zh =
+    location.hash === "#zh" ||
+    (location.hash !== "#en" && navigator.language.startsWith("zh"));
+  const t = (en, cn) => (zh ? cn : en);
+  const letters = "ABCD";
+  const labels = () =>
+    zh
+      ? ["终端", "读取", "编辑", "搜索", "其他"]
+      : ["Shell", "Read", "Edit", "Search", "Other"];
+  const canFollow = typeof window.showOpenFilePicker === "function";
+  const canDrop =
+    typeof window.DataTransferItem?.prototype.getAsFileSystemHandle ===
+    "function";
+  const slots = Array(4).fill(null);
+  const total = (a) => a.reduce((sum, n) => sum + n, 0);
+  const pairs = (s) => s?.data?.replay?.spans.length || 0;
+  const waiting = (s) => (s?.data ? total(s.data.waiting) : 0);
+  const sourceName = (s) =>
+    ["JSONL", "Codex CLI", "Claude Code"][s.data?.source || 0];
+  const duration = (ms) =>
+    ms < 1000 ? ms + " ms" : (ms / 1000).toFixed(2) + " s";
+  let selected = 0,
+    epoch = 0,
+    adding = false,
+    start = 0;
+  const translated = Array.from(
+    document.querySelectorAll("[data-zh]"),
+    (el) => [el, el.textContent],
+  );
+  function language() {
+    document.documentElement.lang = t("en", "zh-CN");
+    for (const [el, en] of translated) el.textContent = t(en, el.dataset.zh);
+    document.title = "Pixel Crew · " + document.querySelector("h1").textContent;
+    $("language").textContent = t("中文", "English");
+
+    $("save").hidden = location.protocol === "file:";
+    $("save").href = location.pathname;
+    $("follow").hidden = !canFollow;
+    $("open").classList.toggle("primary", !canFollow);
+    $("dropHint").textContent = canDrop
+      ? t(
+          "Drop .jsonl files here to follow them · Read only",
+          "拖入 .jsonl 文件即可跟随 · 只读",
+        )
+      : t(
+          "Open or drop .jsonl snapshots · Read once",
+          "选择或拖入 .jsonl 快照 · 仅读取一次",
+        );
+  }
+  $("language").onclick = () => {
+    zh = !zh;
+    $("note").textContent = "";
+    language();
+    render();
+  };
+  language();
+  avatar($("logo"), 1);
+  skyline($("sky"));
+
+  const failure = () => ({
+    size: t("File exceeds 32 MiB.", "文件超过 32 MiB。"),
+    many: t("Over 2,000 tool requests.", "工具请求超过 2,000 次。"),
+    mixed: t("Multiple sessions in one log.", "同一文件中有多个会话。"),
+    duplicate: t("Duplicate request ID.", "有重复请求编号。"),
+    invalid: t("Invalid JSONL or UTF-8.", "JSONL 或 UTF-8 格式异常。"),
+    read: t(
+      "Cannot read this file. Remove it and select again.",
+      "无法读取，请移除后重新选择。",
+    ),
+    short: t(
+      "File shrank. Remove and reopen to start over.",
+      "文件变短，请移除后重新选取。",
+    ),
+  });
+  function mode(s) {
+    if (s.error) return t("Read error", "读取异常");
+    if (!s.data) return t("Reading…", "正在读取…");
+    if (s.handle)
+      return document.hidden ? t("Paused", "已暂停") : t("Following", "跟随中");
+    return s.stopped ? t("Frozen", "已停止") : t("Snapshot", "快照");
+  }
+  function details(s) {
+    const panel = $("detail"),
+      focus = document.activeElement?.id;
+    if (!s) {
+      panel.innerHTML =
+        '<div class="flag">LOCAL　·　JSONL</div><h2 id="title">' +
+        t("Bring your own sessions", "接入你自己的会话") +
+        "</h2><p>" +
+        t(
+          "Choose up to four local files. Pick a desk to inspect its latest results. File names and contents stay off screen.",
+          "选择最多四份本地日志，点工位查看最近的工具回执。页面隐藏文件名和日志原文。",
+        ) +
+        '</p><h3 class="step">Codex CLI</h3><code>~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl</code><h3>Claude Code</h3><code>~/.claude/projects/&lt;project&gt;/*.jsonl</code><p>' +
+        (canFollow
+          ? t(
+              "Follow checks for changes while this tab is visible. Snapshots read once.",
+              "跟随模式在本页可见时检查更新。快照只读取一次。",
+            )
+          : t(
+              "Use snapshots in this browser. Try desktop Chrome or Edge for automatic updates.",
+              "此浏览器可打开快照。要自动更新，可使用桌面版 Chrome 或 Edge。",
+            )) +
+        "</p>";
+      return;
+    }
+    let html =
+      '<div class="flag">' +
+      t("DESK ", "工位 ") +
+      letters[selected] +
+      "　/　" +
+      mode(s) +
+      '</div><h2 id="title">' +
+      sourceName(s) +
+      "</h2>";
+    if (s.error) html += "<p>" + failure()[s.error] + "</p>";
+    if (s.data) {
+      const { replay, waiting: counts, partial, skipped } = s.data;
+      const spans = replay?.spans || [];
+      if (!s.data.source)
+        html +=
+          "<p>" +
+          t("No supported tool events yet.", "尚未读到支持的工具事件。") +
+          "</p>";
+      if (partial)
+        html +=
+          "<p>" +
+          t(
+            "Last line incomplete or invalid. Excluded.",
+            "末行不完整或无效，已排除。",
+          ) +
+          "</p>";
+      if (skipped)
+        html +=
+          "<p>" + t("Skipped records · ", "跳过记录 · ") + skipped + "</p>";
+      html +=
+        '<div class="step"><div class="line"><h3>' +
+        t("Tool", "工具") +
+        "</h3>" +
+        t("Paired / unanswered", "已配对 / 未见结果") +
+        "</div>";
+      const done = labels().map(
+        (_, i) => spans.filter((x) => x.g === i).length,
+      );
+      const max = Math.max(1, ...done.map((n, i) => n + counts[i]));
+      labels().forEach((label, i) => {
+        html +=
+          '<div class="line">' +
+          label +
+          '<span class="bar"><i style="width:' +
+          (100 * done[i]) / max +
+          '%"></i><i style="width:' +
+          (100 * counts[i]) / max +
+          '%"></i></span><b>' +
+          done[i] +
+          " / " +
+          counts[i] +
+          "</b></div>";
+      });
+      html += "</div>";
+      if (replay) {
+        html +=
+          '<div class="step"><h3>' +
+          t("Latest results · round trip", "最近回执 · 请求耗时") +
+          "</h3>";
+        for (const { g, a, b } of [...spans]
+          .sort((x, y) => y.b - x.b)
+          .slice(0, 3)) {
+          html +=
+            '<div class="line">' +
+            labels()[g] +
+            "<b>" +
+            duration(b - a) +
+            "</b></div>";
+        }
+        html +=
+          "</div><p>" +
+          t("Peak parallel pairs ", "配对峰值并发 ") +
+          replay.peak +
+          t(" · Overlap ", " · 重叠 ") +
+          duration(replay.overlap) +
+          "</p>";
+      }
+    }
+    panel.innerHTML =
+      html +
+      '<div class="tools">' +
+      (s.handle && s.data
+        ? '<button id="stop">' + t("Stop following", "停止跟随") + "</button>"
+        : "") +
+      '<button id="remove">' +
+      t("Remove desk", "移除工位") +
+      "</button></div>";
+    if ($("stop"))
+      $("stop").onclick = () => {
+        release(s);
+        s.stopped = true;
+        render();
+        $("remove").focus({ preventScroll: true });
+      };
+    $("remove").onclick = () => {
+      const i = selected;
+      release(s);
+      slots[i] = null;
+      selected = Math.max(0, slots.findIndex(Boolean));
+      render();
+      seats[i].focus({ preventScroll: true });
+    };
+    if (["stop", "remove"].includes(focus))
+      ($(focus) || $("remove")).focus({ preventScroll: true });
+  }
+  const seats = slots.map((_, i) => {
+    const button = document.createElement("button");
+    button.className = "seat";
+    $("seats").append(button);
+    button.onclick = () => {
+      if (!slots[i]) {
+        start = i;
+        (canFollow ? $("follow") : $("open")).click();
+        return;
+      }
+      selected = i;
+      render();
+      if (matchMedia("(max-width:890px)").matches) $("detail").focus();
+    };
+    return button;
+  });
+  function render() {
+    $("used").textContent = slots.filter(Boolean).length + "/4";
+    $("paired").textContent = total(slots.map(pairs));
+    $("waiting").textContent = total(slots.map(waiting));
+    $("clear").disabled = !slots.some(Boolean) && !adding;
+    $("follow").disabled = $("open").disabled = slots.every(Boolean) || adding;
+    seats.forEach((button, i) => {
+      const s = slots[i],
+        n = waiting(s);
+      button.classList.toggle("empty", !s);
+      button.setAttribute("aria-pressed", String(Boolean(s) && i === selected));
+      button.disabled = !s && adding;
+      button.innerHTML =
+        "<strong>" +
+        t("DESK ", "工位 ") +
+        letters[i] +
+        "</strong>" +
+        (s
+          ? '<canvas width="64" height="64" aria-hidden="true"></canvas><span>' +
+            sourceName(s) +
+            "</span><small>" +
+            mode(s) +
+            '</small><em class="' +
+            (s.error || n ? "warn" : "") +
+            '">' +
+            (s.error
+              ? t("Check file", "请检查文件")
+              : n
+                ? n + t(" unanswered", " 未见结果")
+                : pairs(s) + t(" paired", " 已配对")) +
+            "</em>"
+          : '<span class="plus">+</span><small>' +
+            t("Add log", "接入日志") +
+            "</small>");
+      if (s) deskSprite(button.querySelector("canvas"), [1, 2, 3, 5][i], n > 0);
+    });
+    details(slots[selected]);
+  }
+  function release(s) {
+    s.controller.abort();
+    clearTimeout(s.timer);
+    s.handle = null;
+  }
+  async function read(s, file) {
+    const { signal } = s.controller;
+    if (signal.aborted || s.busy || (!file && document.hidden)) return;
+    s.busy = true;
+    try {
+      file ||= await s.handle.getFile();
+      if (signal.aborted) return;
+      if (file.size > maxBytes) throw "size";
+      if (file.size < s.size) throw "short";
+      if (s.size === file.size && s.modified === file.lastModified) return;
+      let data;
+      try {
+        const bytes = await file.arrayBuffer();
+        if (signal.aborted) return;
+        const decoder = new TextDecoder("utf-8", { fatal: true });
+        const raw = decoder.decode(bytes, { stream: true });
+        data = await parseLog(raw, signal, true);
+        if (signal.aborted) return;
+        try {
+          decoder.decode();
+        } catch {
+          data.partial = true;
+        }
+      } catch (err) {
+        throw err instanceof TypeError ? "invalid" : err;
+      }
+      if (data.error) throw data.error;
+      s.data = data;
+      s.size = file.size;
+      s.modified = file.lastModified;
+      s.retried = false;
+      render();
+    } catch (err) {
+      if (signal.aborted) return;
+      if (s.handle && err?.name === "NotReadableError" && !s.retried) {
+        s.retried = true;
+        return;
+      }
+      s.error =
+        typeof err === "string" && Object.hasOwn(failure(), err) ? err : "read";
+      s.data = null;
+      release(s);
+      render();
+    } finally {
+      s.busy = false;
+      if (s.handle && !document.hidden)
+        s.timer = setTimeout(() => read(s), 2000);
+    }
+  }
+  document.addEventListener("visibilitychange", () => {
+    for (const s of slots)
+      if (s?.handle) {
+        clearTimeout(s.timer);
+        if (!document.hidden) read(s);
+      }
+    render();
+  });
+  function clear() {
+    epoch++;
+    for (const s of slots) if (s) release(s);
+    slots.fill(null);
+    selected = 0;
+    start = 0;
+    adding = false;
+    $("files").value = "";
+    $("note").textContent = "";
+    render();
+  }
+  $("clear").onclick = clear;
+  window.addEventListener("pagehide", clear);
+
+  async function add(load, live) {
+    if (adding) return;
+    adding = true;
+    const token = epoch;
+    $("note").textContent = "";
+    render();
+    try {
+      const files = await load();
+      if (token !== epoch || !files.length) return;
+      if (files.length > slots.filter((x) => !x).length) {
+        $("note").textContent = t(
+          "Not enough desks. Remove a desk or select fewer logs.",
+          "空位不足，请移除工位或减少所选文件。",
+        );
+        return;
+      }
+      const seen = slots.flatMap((s) => (s?.handle ? [s.handle] : []));
+      for (const f of files) {
+        if (token !== epoch) return;
+        if (
+          !f ||
+          f.kind === "directory" ||
+          !f.name.toLowerCase().endsWith(".jsonl")
+        ) {
+          $("note").textContent = t(
+            "Choose individual .jsonl files only.",
+            "仅支持单独选择 .jsonl 文件。",
+          );
+          return;
+        }
+        if (live) {
+          for (const h of seen)
+            if (await h.isSameEntry(f)) {
+              if (token === epoch)
+                $("note").textContent = t(
+                  "Already following this file. No desks added.",
+                  "存在重复跟随的文件，未新增工位。",
+                );
+              return;
+            }
+          seen.push(f);
+        }
+      }
+      if (token !== epoch) return;
+      let first = true;
+      for (const f of files) {
+        const i = slots[start] ? slots.indexOf(null) : start;
+        const s = {
+          controller: new AbortController(),
+          handle: live ? f : null,
+        };
+        slots[i] = s;
+        if (first) selected = i;
+        first = false;
+        read(s, live ? null : f);
+      }
+    } catch (err) {
+      if (token === epoch && err?.name !== "AbortError")
+        $("note").textContent = t(
+          "Cannot open selection. Try snapshots.",
+          "无法打开所选文件，请尝试快照。",
+        );
+    } finally {
+      if (token === epoch) {
+        adding = false;
+        start = 0;
+        render();
+      }
+    }
+  }
+  $("follow").onclick = () =>
+    add(
+      () =>
+        window.showOpenFilePicker({
+          multiple: true,
+          types: [
+            {
+              description: "JSONL",
+              accept: { "application/json": [".jsonl"] },
+            },
+          ],
+        }),
+      true,
+    );
+  $("open").onclick = () => $("files").click();
+  $("files").oncancel = () => {
+    start = 0;
+  };
+  $("files").onchange = () => {
+    const files = Array.from($("files").files);
+    $("files").value = "";
+    add(() => files, false);
+  };
+  for (const type of ["dragover", "drop"])
+    window.addEventListener(type, (e) => e.preventDefault());
+  $("floor").ondragover = () => $("floor").classList.add("over");
+  $("floor").ondragleave = () => $("floor").classList.remove("over");
+  $("floor").ondrop = (e) => {
+    $("floor").classList.remove("over");
+    const items = Array.from(e.dataTransfer.items).filter(
+      (i) => i.kind === "file",
+    );
+    add(
+      () =>
+        canDrop
+          ? Promise.all(items.map((i) => i.getAsFileSystemHandle()))
+          : items.map((i) => i.getAsFile()),
+      canDrop,
+    );
+  };
+  render();
+})();
+
+    </script>
+  </body>
+</html>
