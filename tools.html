@@ -1682,7 +1682,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Pages only. A URL is a public copy of every interval, never of a source log.
+// A URL is a public copy of every interval, never of a source log.
 // Keep it out of the address bar and clipboard until the reader chooses to share.
 function replayLinks() {
   const base = "https://bingguanqi.github.io/pixel-crew/tools.html#";
@@ -1777,7 +1777,9 @@ function replayLinks() {
   function renderLinks() {
     generation++;
     const langPath = "#" + lang();
-    el("officeHome").href = "./" + langPath;
+    const desktop = document.documentElement.hasAttribute("data-desktop");
+    el("officeHome").href = (desktop ? "review.html" : "./") + langPath;
+    el("offline").hidden = desktop;
     set("officeHome", t("像素办公室", "Pixel office"));
     el("local").hidden = true;
     set("offline", t("下载离线版 ↓", "Download offline ↓"));
@@ -1940,7 +1942,7 @@ function zipTextFiles(files) {
 }
 
 
-// Pages only. Build every file from the same parsed timing rows, never from
+// Build every file from the same parsed timing rows, never from
 // imported SVG markup, filenames or the current desk filter.
 function readmeKit(replayURL) {
   const dialog = el("kit");
