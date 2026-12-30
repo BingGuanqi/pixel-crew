@@ -155,6 +155,47 @@
       h1 span {
         color: var(--mint);
       }
+      #ci {
+        float: right;
+        margin: 8px 0 8px 18px;
+        padding: 6px 12px;
+        color: var(--sky);
+        font-size: 14px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      #back {
+        display: none;
+      }
+      #reviewLinks {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      #reviewLinks a,
+      #back {
+        color: #55427a;
+        text-decoration: underline;
+      }
+      #reviewLinks button {
+        flex: none;
+      }
+      @media (max-width: 780px) {
+        #ci {
+          float: none;
+          display: inline-block;
+          margin: 0 0 14px;
+          padding: 3px 9px;
+          font-size: 13px;
+        }
+        #back {
+          display: inline-block;
+          margin-top: 15px;
+          font-size: 14px;
+        }
+      }
       .intro p {
         color: var(--muted);
         margin-top: 12px;
@@ -723,11 +764,12 @@
     </header>
     <main>
       <section class="intro">
+        <a hidden id="ci"></a>
         <h1><span id="headline"></span> <b id="subject"></b></h1>
         <p id="brief"></p>
       </section>
       <div class="board">
-        <section class="scene">
+        <section class="scene" id="desks">
           <div class="top row">
             <span class="tag" id="record"></span
             ><span class="mono" id="provider"></span>
@@ -780,7 +822,15 @@
             </div>
             <p id="result" role="status"></p>
             <button id="undo" hidden></button>
+            <div id="reviewLinks" hidden>
+              <button id="next"></button
+              ><a
+                id="suggest"
+                href="https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md"
+              ></a>
+            </div>
             <p id="note"></p>
+            <a href="#desks" id="back"></a>
           </section>
         </section>
       </div>

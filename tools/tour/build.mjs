@@ -46,6 +46,7 @@ const artwork = read("../../public/art.js").replace(
 );
 const desks = read("../replay/desks.js").split("function portrait(")[0];
 const js = [
+  "/*\n" + read("../../LICENSE") + "*/",
   '"use strict";',
   "const trace=" + JSON.stringify(trace) + ";",
   artwork,

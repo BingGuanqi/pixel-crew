@@ -2,7 +2,11 @@ const $ = (id) => document.getElementById(id);
 function set(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
-let zh = /^zh/i.test(navigator.language),
+const hosted = document.documentElement.hasAttribute("data-hosted");
+const languageHint = hosted ? location.hash : "";
+let zh =
+    languageHint === "#zh" ||
+    (languageHint !== "#en" && /^zh/i.test(navigator.language)),
   decision = "",
   selected = 2,
   position = trace.rows[2][0][0],
@@ -29,6 +33,10 @@ function pick(i) {
   selected = i === 0 && selected === 0 ? 3 : i;
   position = selected === 3 ? trace.rows[0][1][0] : trace.rows[i][0][0];
   draw();
+  if (matchMedia("(max-width: 780px)").matches) {
+    $("report").focus({ preventScroll: true });
+    $("report").scrollIntoView({ block: "nearest" });
+  }
 }
 skyline($("view"));
 avatar($("mark"), 8);
@@ -123,6 +131,7 @@ function paper() {
   const last = selected === 3;
   $("options").hidden = !last || !!decision;
   $("undo").hidden = !last || !decision;
+  $("reviewLinks").hidden = !last || !decision;
   if (last) {
     set(
       "question",
@@ -267,6 +276,14 @@ function language() {
   );
   set("language", t("中文", "English"));
   set("launch", t("Run locally", "本地启动"));
+  set("back", t("↑ Back to desks", "↑ 返回工位"));
+  set("next", t("Run your first job", "派发第一张工单"));
+  set("suggest", t("Give feedback on GitHub ↗", "在 GitHub 反馈 ↗"));
+  if (hosted) {
+    $("ci").hidden = false;
+    $("ci").href = "actions.html" + t("#en", "#zh");
+    set("ci", t("Inspect public GitHub Actions →", "查看公开 CI 看板 →"));
+  }
   set("headline", t("Three AI agents.", "三名 AI 员工。"));
   set("subject", t("Your call.", "你来验收。"));
   set(
@@ -309,8 +326,8 @@ function language() {
   set(
     "requirements",
     t(
-      "With Node.js 24, run this in a terminal. On Windows use npx.cmd. The first snapshot needs no model or API key.",
-      "安装 Node.js 24 后在终端运行。Windows 请用 npx.cmd。第一张快照工单不需要模型或密钥。",
+      "Run this in a terminal with Node.js 24+ or 22.x from 22.13.0. On Windows use npx.cmd. The first snapshot needs no model or API key.",
+      "使用 Node.js 24 及以上版本，或 22.13.0 起的 22.x 版本，在终端运行。Windows 请用 npx.cmd。第一张快照工单不需要模型或密钥。",
     ),
   );
   set("download", t("Desktop ZIP ↓", "桌面包 ZIP ↓"));
@@ -329,9 +346,15 @@ function language() {
 }
 $("language").onclick = () => {
   zh = !zh;
+  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
   language();
 };
-$("launch").onclick = () => {
+$("back").onclick = (event) => {
+  event.preventDefault();
+  desks[selected === 3 ? 0 : selected].focus({ preventScroll: true });
+  $("desks").scrollIntoView({ block: "start" });
+};
+$("next").onclick = $("launch").onclick = () => {
   stop();
   draw();
   set("feedback", "");

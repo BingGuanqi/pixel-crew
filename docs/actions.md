@@ -1,10 +1,10 @@
 # A pixel office for GitHub Actions
 
-[Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+[Open in browser](https://bingguanqi.github.io/pixel-crew/actions.html#en) · [Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
 
 The board runs in your browser. Its optional handoff command opens Pixel Crew v0.24.0 with the selected attempt. If you already have an office running, copy the attempt URL instead.
 
-Open the downloaded file in a browser. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
+Open the board online or from the downloaded file. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 ## Inspect a job link
 
@@ -319,11 +319,11 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[在线打开](https://bingguanqi.github.io/pixel-crew/actions.html#zh) · [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
 看板在浏览器里运行。需要交给质量主管时，可用看板生成的命令打开 v0.24.0 办公室并带上所选运行记录。办公室已启动时，直接复制这次运行的链接即可。
 
-用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
+在线打开看板或用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
 ### 用作业链接定位批次
 

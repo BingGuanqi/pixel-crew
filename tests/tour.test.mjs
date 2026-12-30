@@ -107,3 +107,100 @@ test("each desk and the playback controls fit a narrow screen in both languages"
     await page.click("#language");
   }
 });
+
+test("Pages keeps review local and waits for an explicit public CI check", async (t) => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "crew-site-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const out = join(dir, "site");
+  execFileSync(process.execPath, ["tools/build-pages.mjs", out]);
+  assert.deepEqual(readdirSync(out).sort(), [
+    ".nojekyll",
+    "actions.html",
+    "index.html",
+  ]);
+  const root = "https://bingguanqi.github.io/pixel-crew/";
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const [lang, width, doc] of [
+    ["zh", 320, "README.zh-CN.md"],
+    ["en", 1280, "README.md"],
+  ]) {
+    const md = readFileSync(doc, "utf8");
+    const start = root + "#" + lang;
+    const board = root + "actions.html#" + lang;
+    assert(md.includes("](" + start + ")"));
+    assert(md.includes("](" + board + ")"));
+    const page = await browser.newPage({
+      locale: lang === "zh" ? "en-US" : "zh-CN",
+      viewport: { width, height: 720 },
+    });
+    const errors = [],
+      requests = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/*", (route) => {
+      const req = route.request();
+      const url = req.url();
+      if (url === root || url === root + "actions.html")
+        return route.fulfill({
+          path: join(out, url === root ? "index.html" : "actions.html"),
+          contentType: "text/html",
+        });
+      requests.push([req.method(), url]);
+      return route.abort();
+    });
+    const fits = async () =>
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    await page.goto(start);
+    const expected = lang === "zh" ? "zh-CN" : "en";
+    assert.equal(await page.getAttribute("html", "lang"), expected);
+    await page.locator(".desk").nth(2).click();
+    await page.click("#showFinal");
+    await page.click("#return");
+    await fits();
+    assert.equal(
+      await page.getAttribute("#suggest", "href"),
+      "https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md",
+    );
+    await page.click("#next");
+    assert(md.includes(await page.inputValue("#command")));
+    assert.match(await page.innerText("#requirements"), /22\.13\.0/);
+    await page.click("#close");
+    if (width === 320) {
+      await page.click("#back");
+      assert(
+        await page
+          .locator(".desk")
+          .first()
+          .evaluate((e) => e === document.activeElement),
+      );
+    }
+    await page.click("#ci");
+    await page.waitForURL(board);
+    await fits();
+    assert.equal(await page.getAttribute("html", "lang"), expected);
+    await page.click("#lang");
+    await page.click("#tour");
+    await page.waitForURL(root + (lang === "zh" ? "#en" : "#zh"));
+    assert.notEqual(await page.getAttribute("html", "lang"), expected);
+    await page.click("#ci");
+    await page.locator("#sample").waitFor();
+    assert.deepEqual(requests, []);
+    const sent = page.waitForRequest("https://api.github.com/**", {
+      timeout: 5000,
+    });
+    await page.click("#sample");
+    const query = await sent;
+    assert.match(
+      query.url(),
+      /^https:\/\/api\.github\.com\/repos\/BingGuanqi\/pixel-crew\/actions\/runs\?/i,
+    );
+    assert.deepEqual(requests, [["GET", query.url()]]);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});

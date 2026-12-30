@@ -7,6 +7,8 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
     <title>Pixel Crew · GitHub Actions</title>
     <style>
       * {
@@ -708,8 +710,8 @@
         font-size: 13px;
         padding: 8px 12px;
       }
-      .runnerCheck button[aria-disabled=true] {
-        opacity: .65;
+      .runnerCheck button[aria-disabled="true"] {
+        opacity: 0.65;
       }
       @media (max-width: 620px) {
         .runnerCheck {
@@ -844,6 +846,7 @@
       <header>
         <canvas id="logo"></canvas>Pixel Crew
         <span style="color: #76718f">/ GitHub Actions</span
+        ><a hidden id="tour" style="color: #5941a6; font-size: 14px"></a
         ><button id="lang"></button>
       </header>
       <h1 id="headline"></h1>

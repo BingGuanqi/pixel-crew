@@ -4,6 +4,8 @@
 
 **Run an AI team in a local pixel office.** Watch agents work in parallel and review the result. Mix Codex CLI, Claude Code and HTTP models.
 
+**[Review a real handoff in 15s →](https://bingguanqi.github.io/pixel-crew/#en)** · [Check public GitHub Actions](https://bingguanqi.github.io/pixel-crew/actions.html#en) · No install or sign-in
+
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff." width="720"></picture>](#inside-the-recording)
 
 ## Inside the recording
@@ -47,7 +49,7 @@ The recording stops before human approval. [What evidence would you want?](https
 
 </details>
 
-[15s review · HTML ↓](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Try this handoff](#try-the-handoff-from-the-replay)
+[Offline review · includes the v0.22.0 command ↓](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Try this handoff](#try-the-handoff-from-the-replay)
 
 ## Quick start
 
@@ -358,7 +360,7 @@ Only those record types are supported. Maximum 32 MiB and 2,000 tool requests. P
 
 ## Put the QA lead on GitHub Actions duty
 
-[Open the Actions board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) in a browser and paste a public run or job URL. Select the exact attempt you want reviewed. [Hand it to the QA lead](docs/actions.md#hand-off-to-the-qa-lead).
+[Open the Actions board](https://bingguanqi.github.io/pixel-crew/actions.html#en) and paste a public run or job URL. Select the exact attempt you want reviewed. [Hand it to the QA lead](docs/actions.md#hand-off-to-the-qa-lead).
 
 <details>
 <summary>Add the pixel timeline to your own workflow</summary>

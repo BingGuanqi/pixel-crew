@@ -4,6 +4,8 @@
 
 **在本地像素办公室当总经理。** 组长拆单，员工并行交付，你来验收。每人可选 Codex CLI、Claude Code 或 HTTP 模型。
 
+**[用 15 秒验收一张真实工单 →](https://bingguanqi.github.io/pixel-crew/#zh)** · [查看公开 CI 看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh) · 免安装，无需登录
+
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。" width="720"></picture>](#实录复盘)
 
 ## 实录复盘
@@ -47,7 +49,7 @@
 
 </details>
 
-[下载交互实录 · HTML ↓](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [自己派这张单](#复现首页协作流程)
+[下载离线实录 · 内含 v0.22.0 启动命令 ↓](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [自己派这张单](#复现首页协作流程)
 
 ## 先跑一张真实工单
 
@@ -359,7 +361,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixe
 
 ## 让质量主管跟进 GitHub Actions
 
-用浏览器打开 [Actions 看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html)，粘贴公开运行或作业链接，选定要核对的那次重跑。[查看中文操作步骤](docs/actions.md#用像素办公室查看-github-actions)。
+打开 [Actions 看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh)，粘贴公开运行或作业链接，选定要核对的那次重跑。[查看中文操作步骤](docs/actions.md#用像素办公室查看-github-actions)。
 
 <details>
 <summary>给自己的工作流加上像素时间线</summary>

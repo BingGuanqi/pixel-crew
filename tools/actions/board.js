@@ -5,7 +5,11 @@ const make = (tag, cls = "", str = "") => {
   e.textContent = str;
   return e;
 };
-let zh = navigator.language.toLowerCase().startsWith("zh");
+const hosted = document.documentElement.hasAttribute("data-hosted");
+const languageHint = hosted ? location.hash : "";
+let zh =
+  languageHint === "#zh" ||
+  (languageHint !== "#en" && /^zh/i.test(navigator.language));
 const tr = (en, cn) => (zh ? cn : en);
 let loadingJobs = false,
   data = null,
@@ -110,6 +114,11 @@ function hold(response) {
 function paint() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("lang").textContent = zh ? "English" : "中文";
+  if (hosted) {
+    $("tour").hidden = false;
+    $("tour").href = "./" + tr("#en", "#zh");
+    $("tour").textContent = tr("← Team replay", "← 工单回放");
+  }
   const direct = !!data?.target.run;
   $("headline").textContent = direct
     ? tr("Where did the time go?", "构建时间花在哪？")
@@ -738,6 +747,7 @@ $("copyCommand").onclick = async () => {
 };
 $("lang").onclick = () => {
   zh = !zh;
+  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
   paint();
 };
 $("all").onclick = () => {
