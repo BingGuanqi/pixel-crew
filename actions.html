@@ -142,18 +142,44 @@
           padding: 15px;
         }
       }
-      .sharePanel {
+      #repoBadge {
+        margin: 12px 0;
+        border: 1px solid #dcd7f0;
+        padding: 12px 15px;
+        background: white;
+      }
+      #repoBadge summary {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      #badgeTitle {
+        display: inline-block;
+      }
+      #repoBadge img {
+        max-width: 100%;
+        vertical-align: middle;
+        margin: 3px 8px 3px 0;
+      }
+      #badgeDestination {
+        display: inline-block;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+        font-weight: 700;
+      }
+      :is(.sharePanel, #repoBadge) {
         clear: both;
         color: #403670;
         border-radius: 10px;
         background: #eeeaff;
         padding: 9px 12px;
       }
-      .sharePanel p {
+      :is(.sharePanel, #repoBadge) p {
         margin: 8px 0;
         font-size: 13px;
       }
-      .sharePanel textarea {
+      :is(.sharePanel, #repoBadge) textarea {
         display: block;
         width: 100%;
         font: 13px/1.4 monospace;
@@ -164,16 +190,16 @@
         resize: vertical;
         overflow-wrap: anywhere;
       }
-      .sharePanel button {
+      :is(.sharePanel, #repoBadge) button {
         margin: 8px 8px 0 0;
         padding: 7px 10px;
         font-size: 13px;
       }
-      .sharePanel button:first-of-type {
+      :is(.sharePanel, #repoBadge) button:first-of-type {
         color: white;
         background: #5939ca;
       }
-      .sharePanel span {
+      :is(.sharePanel, #repoBadge) span {
         display: inline-block;
         font-size: 13px;
       }
@@ -1052,6 +1078,20 @@
         <div id="state"></div>
         <p id="hint"></p>
       </div>
+      <details id="repoBadge" hidden>
+  <summary>
+    <img alt="" width="182" height="26" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22182%22%20height%3D%2226%22%20viewBox%3D%220%200%20182%2026%22%20role%3D%22img%22%20aria-label%3D%22Pixel%20Crew%3A%20CI%20board%22%3E%0A%20%20%3Ctitle%3EOpen%20the%20CI%20board%20in%20Pixel%20Crew%3C%2Ftitle%3E%0A%20%20%3Crect%20width%3D%22182%22%20height%3D%2226%22%20rx%3D%226%22%20fill%3D%22%2330274d%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M99%200h77q6%200%206%206v14q0%206-6%206H99z%22%20fill%3D%22%2394efcd%22%2F%3E%0A%20%20%3Cg%20transform%3D%22translate(6%204)%22%20shape-rendering%3D%22crispEdges%22%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23c1a5ff%22%20d%3D%22M1%201h4v2h2v1h4V3h2V1h4v6h1v8h-2v2H2v-2H0V7h1z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%238565cd%22%20d%3D%22M2%203h2v2H2zm12%200h2v2h-2zM0%2012h18v3h-2v2H2v-2H0z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23fff1ce%22%20d%3D%22M3%207h12v2h1v4h-2v2H4v-2H2V9h1z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2330274d%22%20d%3D%22M5%209h2v3H5zm6%200h2v3h-2zm-3%203h2v1H8z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23ff8b94%22%20d%3D%22M3%2012h2v1H3zm10%200h2v1h-2z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20font-family%3D%22Verdana%2CArial%2Csans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%3E%0A%20%20%20%20%3Ctext%20x%3D%2261%22%20textLength%3D%2261%22%20lengthAdjust%3D%22spacingAndGlyphs%22%20y%3D%2217.3%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EPixel%20Crew%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22131%22%20textLength%3D%2252%22%20lengthAdjust%3D%22spacingAndGlyphs%22%20y%3D%2217.3%22%20fill%3D%22%2323223c%22%20text-anchor%3D%22middle%22%3ECI%20board%3C%2Ftext%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20fill%3D%22none%22%20stroke%3D%22%2323223c%22%20stroke-width%3D%221.6%22%20d%3D%22M165%2017l8-8m-7%200h7v7%22%2F%3E%0A%3C%2Fsvg%3E%0A" /><strong
+      id="badgeTitle"
+    ></strong>
+  </summary>
+  <a id="badgeDestination" target="_blank" rel="noopener noreferrer"></a>
+  <p id="badgeNotice"></p>
+  <textarea readonly rows="3" id="badgeText" spellcheck="false"></textarea>
+  <button id="badgeCopy"></button>
+  <button id="badgeFormat"></button>
+  <span id="badgeStatus" role="status"></span>
+</details>
+
       <details hidden id="office">
         <summary id="officeTitle"></summary>
         <p id="officeNote"></p>
@@ -1064,7 +1104,8 @@
         ><button id="copyCommand"></button>
       </details>
       <div class="bar" hidden>
-        <button id="all"></button><button id="preview"></button
+        <button id="all"></button><button id="others" hidden></button
+        ><button id="preview"></button
         ><select id="branch"></select>
       </div>
       <div id="list"></div>
@@ -2820,11 +2861,15 @@ function compareAttempts(box, view, run, current) {
   box.append(group);
 }
 
-// A shared link is an invitation to query one public result. Re-parse
+// A shared link is an invitation to query a public board or result. Re-parse
 // identifiers instead of forwarding an arbitrary pasted URL or its suffix.
 function sharedTarget(hash) {
   if (!/^#(en|zh)\//.test(hash)) return null;
   const path = hash.slice(4);
+  if (path.startsWith("repo/")) {
+    const repo = runTarget(path.slice(5));
+    if (repo && !repo.run && sharedPath(repo) === path) return repo;
+  }
   const target = runTarget("https://github.com/" + path);
   return target && (target.attempt || target.job) && target.path === path
     ? target
@@ -2835,10 +2880,22 @@ function showSharedTarget(target) {
   const panel = $("sharedTarget");
   panel.hidden = !target;
   if (!target) return;
+  $("destination").textContent = target.repo;
+  if (!target.run) {
+    $("destination").href = "https://github.com/" + target.repo + "/actions";
+    $("identity").replaceChildren(
+      make("span", "", tr("All branches", "所有分支")),
+      make("span", "", tr("Up to 50 runs", "最近 50 次运行")),
+    );
+    $("explanation").textContent = tr(
+      "Choose Check to see what’s running, what passed and what needs review. No sign-in or automatic refresh.",
+      "点「查询」后查看哪些构建正在运行、已经通过或需要关注。无需登录，不会自动刷新。",
+    );
+    return;
+  }
   const label = target.job
     ? tr("Job ", "作业 ") + target.job
     : tr("Attempt ", "第 ") + target.attempt + tr("", " 次");
-  $("destination").textContent = target.repo;
   $("destination").href = "https://github.com/" + target.path;
   $("identity").replaceChildren(
     make("span", "", tr("Run ", "运行 ") + target.run),
@@ -2946,6 +3003,77 @@ function copyOnClick(copy, field, feedback) {
   };
 }
 
+// Repository links show the next reader's latest results. Never silently
+// turn a missing run/attempt ID into a repository-wide request.
+function sharedPath(target) {
+  return target.run ? target.path : "repo/" + target.repo;
+}
+
+function paintBadge() {
+  const panel = $("repoBadge");
+  const input = runTarget($("repo").value);
+  const repo = data?.repo;
+  if (
+    !repo ||
+    busy ||
+    problem ||
+    data.target.run ||
+    input?.path !== data.target.path
+  ) {
+    panel.hidden = true;
+    panel.open = false;
+    $("badgeText").value = "";
+    $("badgeDestination").removeAttribute("href");
+    $("badgeDestination").textContent = "";
+    $("badgeStatus").textContent = "";
+    return;
+  }
+  const base = "https://bingguanqi.github.io/pixel-crew/";
+  const link =
+    base + "actions.html#" + (zh ? "zh/" : "en/") + sharedPath(data.target);
+  const image =
+    "![" +
+    tr("Open the Pixel Crew CI board", "打开 Pixel Crew 构建看板") +
+    "](" +
+    base +
+    "ci.svg)";
+  const markdown = "[" + image + "](" + link + ")";
+  const field = $("badgeText");
+  panel.hidden = false;
+  $("badgeTitle").textContent = tr("Add a README badge", "添加 README 徽章");
+  $("badgeDestination").href = link;
+  $("badgeDestination").textContent = repo + " ↗";
+  $("badgeNotice").textContent = tr(
+    "Opens the latest runs across all branches after the reader clicks Check. The image is static. Only the repository name and language are in the link.",
+    "读者点击「查询」后可查看所有分支的最近运行。徽章是静态入口，链接只包含仓库名和语言。",
+  );
+  field.setAttribute(
+    "aria-label",
+    tr("Badge Markdown or board URL", "徽章 Markdown 或看板网址"),
+  );
+  if (field.value === markdown || field.value === link) return;
+  const copy = $("badgeCopy");
+  const format = $("badgeFormat");
+  const status = $("badgeStatus");
+  function show(asLink) {
+    field.value = asLink ? link : markdown;
+    format.textContent = asLink
+      ? tr("Show badge", "查看徽章代码")
+      : tr("Show URL", "查看网址");
+    copy.textContent = asLink
+      ? tr("Copy link", "复制链接")
+      : tr("Copy Markdown", "复制 Markdown");
+    status.textContent = "";
+    if (panel.open) fitField(field);
+  }
+  panel.ontoggle = () => {
+    if (panel.open) fitField(field);
+  };
+  format.onclick = () => show(field.value === markdown);
+  copyOnClick(copy, field, status);
+  show(false);
+}
+
 const $ = (id) => document.getElementById(id);
 const make = (tag, cls = "", str = "") => {
   const e = document.createElement(tag);
@@ -2957,7 +3085,9 @@ const hosted = document.documentElement.hasAttribute("data-hosted");
 let incoming = hosted && sharedTarget(location.hash);
 const desktop = document.documentElement.hasAttribute("data-desktop");
 const languageHint = hosted || desktop ? location.hash.split("/")[0] : "";
-if (incoming) $("repo").value = "https://github.com/" + incoming.path;
+if (incoming)
+  $("repo").value =
+    "https://github.com/" + (incoming.run ? incoming.path : incoming.repo);
 let zh =
   languageHint === "#zh" ||
   (languageHint !== "#en" && /^zh/i.test(navigator.language));
@@ -3089,7 +3219,9 @@ function paint() {
   $("editTarget").hidden = !preview;
   $("editTarget").textContent = tr("Change link", "更换链接");
   $("headline").textContent = preview
-    ? tr("Review a shared run", "查看分享的构建")
+    ? incoming.run
+      ? tr("Review a shared run", "查看分享的构建")
+      : tr("Repository CI board", "仓库构建看板")
     : direct
       ? tr("Where did the time go?", "构建时间花在哪？")
       : tr("Which builds need you?", "哪些构建需要你过目？");
@@ -3136,6 +3268,7 @@ function paint() {
     "Read-only · No AI calls",
     "只读查看 · 不调用模型",
   );
+  if (hosted) paintBadge();
   $("office").hidden = !data;
   if (!data) $("office").open = false;
   const pinned = direct
@@ -3199,6 +3332,10 @@ function paint() {
   const rows = (data?.rows || []).filter(
     (r) => !$("branch").value || r.head_branch === $("branch").value,
   );
+  const otherCount = rows.filter((run) => indexOfRun(run) === 3).length;
+  $("others").hidden = direct || (!otherCount && selected !== 3);
+  $("others").setAttribute("aria-pressed", selected === 3);
+  $("others").textContent = labels()[3] + " · " + otherCount;
   buttons.forEach((btn, i) => {
     const matches = rows.filter((r) => indexOfRun(r) === i);
     btn.querySelector(".label span").textContent = labels()[i];
@@ -3296,6 +3433,13 @@ function paint() {
       ),
     );
   }
+  const otherHint =
+    otherCount || selected === 3
+      ? tr(
+          " Other includes cancelled and skipped runs.",
+          "「其他」包含已取消或跳过的运行。",
+        )
+      : "";
   $("hint").textContent = direct
     ? tr(
         "The office link keeps this exact attempt, even when comparing two attempts.",
@@ -3305,10 +3449,12 @@ function paint() {
       ? tr(
           "Latest " +
             data.rows.length +
-            " runs across branches (up to 50). Pick a room to filter or open a run on GitHub. Cancelled and skipped runs appear under All runs.",
+            " runs across branches (up to 50). Pick a room to filter or open a run on GitHub." +
+            otherHint,
           "最近 " +
             data.rows.length +
-            " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。已取消和跳过的记录在「全部记录」中。",
+            " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。" +
+            otherHint,
         )
       : tr(
           "Try the Pixel Crew repository or enter your own. Each room filters real workflow runs.",
@@ -3734,7 +3880,7 @@ function updateFragment() {
   history.replaceState(
     null,
     "",
-    (zh ? "#zh" : "#en") + (incoming ? "/" + incoming.path : ""),
+    (zh ? "#zh" : "#en") + (incoming ? "/" + sharedPath(incoming) : ""),
   );
 }
 function forgetLink() {
@@ -3748,7 +3894,7 @@ if (hosted) {
     $("repo").select();
   };
   $("repo").oninput = () => {
-    if (!incoming) return;
+    if (!incoming) return paintBadge();
     forgetLink();
     paint();
   };
@@ -3770,6 +3916,10 @@ $("all").onclick = () => {
     return;
   }
   selected = -1;
+  paint();
+};
+$("others").onclick = () => {
+  selected = selected === 3 ? -1 : 3;
   paint();
 };
 $("branch").onchange = paint;
