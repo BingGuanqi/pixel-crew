@@ -1,0 +1,550 @@
+const el = (id) => document.getElementById(id);
+const set = (id, text) => (el(id).textContent = text);
+let en = !/^zh/i.test(navigator.language),
+  data = null,
+  loading = null,
+  issue = "",
+  filter = -1,
+  chosen = -1,
+  position = 0,
+  frame = null,
+  svg = "",
+  previewURL = "",
+  revision = 0;
+const t = (cn, eng) => (en ? eng : cn);
+const names = () =>
+  en
+    ? ["Shell", "Read", "Edit", "Search", "Other"]
+    : ["终端", "读取", "编辑", "搜索", "其他"];
+const inks = ["#80ebc5", "#ffce8b", "#ee97d4", "#acbaff", "#81d9ff"];
+const secs = (ms) => (ms / 1000).toFixed(3) + "s";
+const lengthOf = (s) => s.b - s.a;
+const at = (s, ms) => s.a <= ms && ms < s.b;
+const hot = (ms) => data.spans.filter((s) => at(s, ms));
+const indexes = [0, 1, 2, 3, 4];
+const counts = (spans) =>
+  indexes.map((i) => spans.filter((s) => s.g === i).length);
+const faces = [1, 2, 3, 5, 4];
+const desksUI = indexes.map((i) => {
+  const b = document.createElement("button"),
+    c = document.createElement("canvas");
+  c.width = c.height = 64;
+  b.className = "desk";
+  b.append(c, document.createElement("span"));
+  el("room").append(b);
+  b.onclick = () => chooseGroup(filter === i ? -1 : i);
+  return b;
+});
+skyline(el("sky"));
+function message() {
+  const messages = {
+    size: t(
+      "文件超过 32 MiB，请选择较小的会话。",
+      "This file exceeds 32 MiB. Choose a smaller session.",
+    ),
+    many: t(
+      "工具请求超过 2,000 次，请换一个会话。",
+      "Over 2,000 tool requests. Choose a shorter session.",
+    ),
+    invalid: t(
+      "无法读取。请选择 UTF-8 编码的原始 JSONL 会话。",
+      "Cannot read this file. Choose the original UTF-8 JSONL session.",
+    ),
+    mixed: t("请只载入一个会话。", "Open one session at a time."),
+    duplicate: t(
+      "请求编号重复，无法可靠配对。",
+      "Repeated tool ID. Cannot match results reliably.",
+    ),
+    empty: t(
+      "没找到支持的工具记录。请使用原始 JSONL 会话文件。",
+      "No supported tool records. Choose an original JSONL session.",
+    ),
+    unpaired: t(
+      "没有能与结果配对且时间有效的工具请求。",
+      "No tool request has a matching, correctly timed result.",
+    ),
+    reading: t("正在本机读取…", "Reading locally…"),
+  };
+  set(
+    "status",
+    issue
+      ? messages[issue] +
+          (data && issue !== "reading"
+            ? t(" 仍显示上一份。", " Previous session retained.")
+            : "")
+      : "",
+  );
+}
+function render() {
+  document.documentElement.lang = en ? "en" : "zh-CN";
+  set("lang", t("English", "中文"));
+  set("local", t("本机离线", "Offline"));
+  set(
+    "open",
+    data
+      ? t("换一份记录", "Open another")
+      : t("选择 .jsonl 文件", "Open .jsonl file"),
+  );
+  set("reset", t("清空", "Clear"));
+  el("reset").hidden = !data && !loading;
+  set(
+    "title",
+    data
+      ? (data.source === 1 ? "Codex CLI" : "Claude Code") +
+          " · " +
+          data.spans.length +
+          t(
+            " 次工具调用",
+            " tool " + (data.spans.length === 1 ? "call" : "calls"),
+          )
+      : t("回放你的工具调用", "Replay your tool calls"),
+  );
+  set(
+    "hint",
+    data
+      ? t(
+          "点击工位筛选工具。数字是等待数 / 总数。",
+          "Select a desk to filter. Desks show pending / total.",
+        )
+      : t(
+          "拖入一份 Codex CLI 或 Claude Code 会话，查看哪些工具同时在等结果。",
+          "Drop a Codex CLI or Claude Code session to see which tool requests overlapped.",
+        ),
+  );
+  el("guide").hidden = !!data;
+  set("where", t("在哪里找会话文件？", "Where are my sessions?"));
+  set(
+    "guideText",
+    t(
+      "以上是默认目录。文件选择器中，macOS 用 ⌘ ⇧ G，Linux 用 Ctrl L 输入路径，Windows 从 %USERPROFILE% 开始。选一份原始 JSONL，不要上传或分享原文件。",
+      "These are default locations. In the picker use ⌘ ⇧ G on macOS or Ctrl L on Linux. On Windows start at %USERPROFILE%. Choose one original JSONL file. Never upload or share the log.",
+    ),
+  );
+  set(
+    "privacy",
+    t(
+      "本页不联网、不保存会话。仅配对工具请求与结果，不展示提示词、参数、路径或返回内容。限 32 MiB、2,000 次工具请求。",
+      "No network or saved sessions. Only request and result pairs are used. Prompts, arguments, paths and outputs stay out of the view. Up to 32 MiB and 2,000 tool requests.",
+    ),
+  );
+  message();
+  for (const id of ["transport", "events", "share"]) el(id).hidden = !data;
+  paint();
+  if (!data) return;
+  const { peak, overlap, at: peakAt, elapsed, skipped, spans } = data;
+  const biggest = spans.reduce((a, b) => (lengthOf(a) >= lengthOf(b) ? a : b));
+  for (const [id, title, value] of [
+    ["peak", t("峰值请求数", "Peak pending"), peak],
+    ["parallel", t("重叠时间", "Overlap"), secs(overlap)],
+    ["longest", t("最长等待", "Longest wait"), secs(lengthOf(biggest))],
+  ]) {
+    el(id).firstElementChild.textContent = title;
+    el(id).lastElementChild.textContent = value;
+  }
+  el("peak").onclick = () => jump(peakAt);
+  el("parallel").disabled = !overlap;
+  el("parallel").onclick = () => {
+    const active = [];
+    for (const s of spans) {
+      if (!lengthOf(s)) continue;
+      if (active.some((end) => end > s.a)) {
+        jump(s.a);
+        return;
+      }
+      active.push(s.b);
+    }
+  };
+  el("longest").onclick = () => jump(biggest.a, spans.indexOf(biggest));
+  el("clock").max = elapsed;
+  el("clock").disabled = !elapsed;
+  el("play").disabled = !elapsed;
+  for (const [id, label] of [
+    ["back", t("上一时间点", "Previous boundary")],
+    ["next", t("下一时间点", "Next boundary")],
+    ["clock", t("记录中的相对时间", "Relative time")],
+    ["sort", t("排序", "Sort")],
+    ["md", t("用于 README 的 Markdown", "README Markdown")],
+  ]) {
+    el(id).setAttribute("aria-label", label);
+    el(id).title = label;
+  }
+  set(
+    "how",
+    t(
+      "从首个请求计时。点上方数字可跳转。重叠时间只计算至少两个请求同时等待的区间。播放按比例缩放至 15 秒。",
+      "Time starts at the first paired request. Select a metric to jump. Overlap counts each instant with two or more pending requests once. Playback scales to 15 seconds.",
+    ),
+  );
+  set(
+    "partial",
+    skipped
+      ? t(
+          "排除了 " + skipped + " 条无法配对或计时的记录。",
+          "Excluded " + skipped + " unmatched or invalid timing records.",
+        )
+      : "",
+  );
+  set("all", t("全部", "All"));
+  el("sort").options[0].textContent = t("按开始时间", "Start time");
+  el("sort").options[1].textContent = t("等待最长优先", "Longest first");
+  set(
+    "select",
+    t(
+      "工位按工具名分类，含失败结果。区间包含排队与记录延迟，不代表实际执行耗时或执行成功。",
+      "Desks group tool names. Intervals include waiting and logging delays, including failed results. They measure neither execution time nor success.",
+    ),
+  );
+  set(
+    "shareTitle",
+    t("生成 GitHub README 配图", "Make a GitHub README graphic"),
+  );
+  set(
+    "notice",
+    t(
+      "预览展示整份记录的分类、次数、相对时间与峰值工位。核对后将 SVG 和 README 放在同一目录，粘贴下方 Markdown。不会自动发布。",
+      "Check the categories, counts, relative timing and peak desks for the entire session. Save the SVG next to your README and paste the Markdown below. Nothing is posted.",
+    ),
+  );
+  set("download", t("保存 SVG", "Save SVG"));
+  set("snippet", t("复制 Markdown", "Copy Markdown"));
+  list();
+  if (el("share").open) card();
+}
+let buttons = [];
+function list() {
+  const order = data.spans
+    .map((s, i) => i)
+    .filter((i) => filter < 0 || data.spans[i].g === filter);
+  if (el("sort").value === "duration")
+    order.sort((i, j) => lengthOf(data.spans[j]) - lengthOf(data.spans[i]));
+  set(
+    "table",
+    (filter < 0 ? t("请求与结果", "Requests and results") : names()[filter]) +
+      " · " +
+      order.length,
+  );
+  el("all").disabled = filter < 0;
+  const root = el("list");
+  root.replaceChildren();
+  root.scrollTop = 0;
+  buttons = [];
+  for (const i of order) {
+    const s = data.spans[i],
+      b = document.createElement("button"),
+      n = document.createElement("span"),
+      track = document.createElement("span"),
+      bar = document.createElement("i");
+    b.className = "event";
+    b.onclick = () => jump(s.a, i, true);
+    b.setAttribute("aria-pressed", i === chosen);
+    const scale = 100 / (data.elapsed || 1);
+    track.className = "track";
+    bar.style.cssText =
+      "background:" +
+      inks[s.g] +
+      ";left:min(calc(100% - 2px)," +
+      s.a * scale +
+      "%);width:" +
+      lengthOf(s) * scale +
+      "%";
+    track.append(bar);
+    n.className = "num";
+    n.textContent = secs(s.a) + " → " + secs(s.b) + " · " + secs(lengthOf(s));
+    b.append("#" + (i + 1) + " " + names()[s.g], track, n);
+    root.append(b);
+    buttons[i] = b;
+  }
+}
+function paint() {
+  const pending = data ? hot(position) : [],
+    live = counts(pending),
+    total = data ? counts(data.spans) : [];
+  desksUI.forEach((desk, i) => {
+    desk.disabled = !total[i];
+    desk.setAttribute("aria-pressed", filter === i);
+    desk.classList.toggle("live", live[i] > 0);
+    const label = names()[i] + (data ? " " + live[i] + "/" + total[i] : "");
+    if (desk.lastChild.textContent !== label) {
+      desk.lastChild.textContent = names()[i];
+      if (data) {
+        const counter = document.createElement("b");
+        counter.textContent = " " + live[i] + "/" + total[i];
+        desk.lastChild.append(counter);
+      }
+      deskSprite(desk.firstChild, faces[i], live[i] > 0);
+    }
+  });
+  if (!data) return;
+  el("clock").value = position;
+  set("position", secs(position) + " / " + secs(data.elapsed));
+  el("back").disabled = position === 0;
+  el("next").disabled = position === data.elapsed;
+  set("play", frame === null ? t("▶ 播放", "▶ Play") : t("Ⅱ 暂停", "Ⅱ Pause"));
+  const s = data.spans[chosen];
+  set(
+    "focus",
+    (s
+      ? "#" +
+        (chosen + 1) +
+        " " +
+        names()[s.g] +
+        " · " +
+        secs(lengthOf(s)) +
+        " · "
+      : "") +
+      pending.length +
+      t(" 个请求等待结果", " pending"),
+  );
+}
+function pause() {
+  cancelAnimationFrame(frame);
+  frame = null;
+}
+function jump(ms, i = -1, retain = false) {
+  pause();
+  if (!retain && filter !== -1) {
+    filter = -1;
+    list();
+  }
+  buttons[chosen]?.setAttribute("aria-pressed", "false");
+  chosen = i;
+  buttons[chosen]?.setAttribute("aria-pressed", "true");
+  if (!retain && buttons[i])
+    el("list").scrollTop =
+      buttons[i].offsetTop - buttons[i].parentNode.firstChild.offsetTop;
+  position = ms;
+  paint();
+}
+function chooseGroup(i) {
+  filter = i;
+  list();
+  const selected = data.spans.findIndex((s) => s.g === i);
+  jump(selected < 0 ? position : data.spans[selected].a, selected, true);
+}
+el("all").onclick = () => chooseGroup(-1);
+el("sort").onchange = list;
+el("clock").oninput = () => jump(+el("clock").value, -1, true);
+function step(dir) {
+  const stops = [...new Set(data.spans.flatMap((s) => [s.a, s.b]))].sort(
+    (a, b) => dir * (a - b),
+  );
+  jump(stops.find((ms) => (ms - position) * dir > 0) ?? position, -1, true);
+}
+el("back").onclick = () => step(-1);
+el("next").onclick = () => step(1);
+el("play").onclick = () => {
+  if (frame !== null) {
+    pause();
+    paint();
+    return;
+  }
+  jump(position === data.elapsed ? 0 : position, -1, true);
+  const start = performance.now(),
+    from = position;
+  function tick(now) {
+    position = Math.min(
+      data.elapsed,
+      from + Math.floor((Math.max(0, now - start) * data.elapsed) / 15000),
+    );
+    frame = position < data.elapsed ? requestAnimationFrame(tick) : null;
+    paint();
+  }
+  tick(start);
+};
+function clearCard() {
+  revision++;
+  set("copied", "");
+  el("md").value = "";
+  svg = "";
+  el("card").removeAttribute("src");
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  previewURL = "";
+}
+function card() {
+  if (!data) return;
+  clearCard();
+  const art = deskArt(faces);
+  const { spans, peak, at: when, elapsed, overlap } = data;
+  const peaks = counts(hot(when)),
+    total = counts(spans);
+  const title =
+    t("工具请求峰值", "Peak pending tools") + " · " + peak + " · " + secs(when);
+  const desc =
+    spans.length +
+    t(" 次工具调用", " tool " + (spans.length === 1 ? "call" : "calls")) +
+    " · " +
+    t("区间 ", "Window ") +
+    secs(elapsed) +
+    " · " +
+    t("重叠 ", "Overlap ") +
+    secs(overlap) +
+    (data.skipped ? " · " + t("已排除 ", "Excluded ") + data.skipped : "");
+  const groups = indexes
+    .map((i) => {
+      const scale = 168 / (elapsed || 1);
+      const bars = spans
+        .filter((s) => s.g === i)
+        .map(
+          (s) =>
+            '<rect y="349" x="' +
+            Math.min(167, scale * s.a).toFixed(3) +
+            '" width="' +
+            Math.max(1, scale * lengthOf(s)).toFixed(3) +
+            '" height="10"/>',
+        )
+        .join("");
+      return (
+        '<g transform="translate(' +
+        (18 + 205 * i) +
+        ' 0)"><g transform="translate(1 100) scale(2.6)" shape-rendering="crispEdges">' +
+        art.desks[i][0] +
+        (peaks[i] ? art.desks[i][1] : "") +
+        '</g><text x="84" y="315" text-anchor="middle" font-size="24" fill="' +
+        inks[i] +
+        '">' +
+        names()[i] +
+        " " +
+        peaks[i] +
+        "/" +
+        total[i] +
+        '</text><rect width="168" y="349" height="10" rx="4" fill="#484363"/><g fill="' +
+        inks[i] +
+        '">' +
+        bars +
+        "</g></g>"
+      );
+    })
+    .join("");
+  svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="464" viewBox="0 0 1024 464" role="img"><title>' +
+    title +
+    " · " +
+    desc +
+    '</title><rect width="1024" height="464" fill="#231f36"/><g transform="translate(0 2) scale(4 3.05)" shape-rendering="crispEdges">' +
+    art.window +
+    '</g><g fill="#fff" font-weight="700" font-family="system-ui,sans-serif"><rect x="8" y="8" width="1008" height="70" rx="14" fill="#201c36" opacity=".88"/><text x="30" y="54" font-size="30">' +
+    title +
+    '</text><text x="994" y="54" font-size="30" text-anchor="end" fill="#80ebc5">Pixel Crew</text>' +
+    groups +
+    '<text x="512" y="420" font-size="' +
+    Math.min(25, Math.floor(1450 / desc.length)) +
+    '" text-anchor="middle">' +
+    desc +
+    "</text></g></svg>";
+  previewURL = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  el("card").src = previewURL;
+  el("card").alt = title + " · " + desc;
+  el("md").value =
+    "![" +
+    el("card").alt +
+    "](pixel-crew-tools.svg)\n\n[Pixel Crew](https://github.com/BingGuanqi/pixel-crew) · " +
+    t(
+      "工位数字为峰值时等待数 / 总请求数。含等待和记录延迟。",
+      "Pending at peak / total per desk. Includes waiting and logging delays.",
+    ) +
+    "\n";
+}
+el("share").ontoggle = () => {
+  if (el("share").open && data) card();
+};
+el("download").onclick = () => {
+  if (!previewURL) return;
+  const link = document.createElement("a");
+  link.download = "pixel-crew-tools.svg";
+  link.href = previewURL;
+  link.click();
+};
+el("snippet").onclick = async () => {
+  const id = revision;
+  try {
+    await navigator.clipboard.writeText(el("md").value);
+    if (id === revision) set("copied", t("已复制", "Copied"));
+  } catch {
+    if (id === revision) {
+      el("md").select();
+      set("copied", t("已选中，请手动复制", "Selected. Copy manually."));
+    }
+  }
+};
+function replace(next) {
+  pause();
+  data = next;
+  position = data?.at || 0;
+  chosen = filter = -1;
+  issue = "";
+  buttons = [];
+  el("list").replaceChildren();
+  el("share").open = false;
+  clearCard();
+  el("sort").value = "time";
+  el("guide").open = false;
+  for (const id of ["table", "partial", "focus", "position"]) set(id, "");
+  for (const id of ["peak", "parallel", "longest"]) {
+    el(id).onclick = null;
+    el(id).lastElementChild.textContent = "";
+  }
+  el("clock").value = 0;
+  el("clock").max = 0;
+  render();
+}
+function stopRead() {
+  loading?.abort();
+  loading = null;
+}
+async function read(files) {
+  stopRead();
+  if (files.length !== 1) {
+    issue = "mixed";
+    render();
+    return;
+  }
+  pause();
+  issue = "reading";
+  const token = (loading = new AbortController());
+  render();
+  const file = files[0];
+  let next;
+  try {
+    if (file.size > maxBytes) next = { error: "size" };
+    else {
+      const buffer = await file.arrayBuffer();
+      if (token.signal.aborted) return;
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+      next = await parseLog(text, token.signal);
+    }
+  } catch {
+    next = { error: "invalid" };
+  }
+  if (token.signal.aborted) return;
+  loading = null;
+  if (next.error) {
+    issue = next.error;
+    message();
+    el("reset").hidden = !data;
+  } else replace(next);
+}
+el("lang").onclick = () => {
+  en = !en;
+  render();
+};
+el("reset").onclick = () => {
+  stopRead();
+  replace(null);
+};
+el("open").onclick = () => el("pick").click();
+el("pick").onchange = () => {
+  const files = [...el("pick").files];
+  el("pick").value = "";
+  if (files.length) read(files);
+};
+document.ondragover = (e) => {
+  e.preventDefault();
+  el("intro").classList.add("over");
+};
+document.ondragleave = () => el("intro").classList.remove("over");
+document.ondrop = (e) => {
+  e.preventDefault();
+  el("intro").classList.remove("over");
+  read(e.dataTransfer.files);
+};
+render();

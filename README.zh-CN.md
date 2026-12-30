@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒
+[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [回放自己的 Codex 或 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.0.0/pixel-crew-tools.html)
 
 ## 先跑一张真实工单
 
@@ -72,6 +72,20 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 <summary>免安装工具怎么用？</summary>
 
 打开下载的 HTML 即可离线使用。回放器里点「对比两次交付」[查看并行耗时](docs/handoff.md#对比两次交付)。交接工具里拖入一份清单即可生成 Markdown，不上传文件。
+
+</details>
+
+<details>
+<summary><strong>手头有 Codex CLI 或 Claude Code 会话？</strong> 哪些工具在同时等结果？</summary>
+
+[下载工具回放页](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.0.0/pixel-crew-tools.html)，用浏览器在本机打开，无需安装 Pixel Crew。只选择一份原始 `.jsonl` 文件。**请勿上传、提交或分享会话原件。**
+
+- Codex CLI 默认存放在 `~/.codex/sessions/年/月/日/rollout-*.jsonl`。按调用编号配对 `response_item` 中的函数、自定义工具请求和对应输出。
+- Claude Code 默认存放在 `~/.claude/projects/<项目>/*.jsonl`。按编号配对助手的 `tool_use` 和用户记录中的 `tool_result`。
+
+点「最长等待」查看单次请求，点亮屏工位筛选同类工具。数字表示当前等待数和该类总数。至少两个请求同时待返回时，重叠时间只累计一次。区间包含排队与记录延迟，也可能是失败结果。未配对的记录不计入时间，页面会提示排除数量。
+
+仅支持上述记录格式，最大 32 MiB，最多 2,000 次工具请求。可以预览并下载整份记录的 SVG，配合 Markdown 放进自己的 README。导出使用固定分类、次数和相对时间。分享前请核对这些信息是否适合公开。[反馈兼容性问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)时只需说明 CLI 版本、浏览器和现象。
 
 </details>
 

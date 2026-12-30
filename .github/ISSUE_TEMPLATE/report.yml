@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         This report will be public. Use the bundled project or a public repository.
-        Leave out logs, prompts, file paths, employee names, provider URLs and keys.
+        Leave out session files, logs, prompts, file paths, employee names, provider URLs and keys.
         [Troubleshooting](https://github.com/BingGuanqi/pixel-crew/blob/main/docs/help.md) · [中文反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
   - type: dropdown
     id: step
@@ -18,6 +18,7 @@ body:
         - Assign or schedule work
         - Inspect, return or approve a job
         - Replay a timeline or import anonymous Markdown
+        - Replay Codex CLI or Claude Code tools offline
         - GitHub Actions report or offline board
         - Other
     validations:
