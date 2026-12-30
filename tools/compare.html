@@ -420,6 +420,104 @@
         font-weight: 650;
         font-size: 14px;
       }
+      .role {
+        display: flex;
+        flex-direction: column;
+      }
+      .decision {
+        margin-top: auto;
+        padding-top: 14px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .decision button {
+        background: white;
+        color: #393953;
+        font-size: 13px;
+        min-height: 40px;
+        padding: 6px 8px;
+        border: 1px solid var(--edge);
+        flex: 1 0 auto;
+      }
+      .decision button[aria-pressed="true"] {
+        background: #17674c;
+        color: white;
+        border-color: transparent;
+      }
+      .decision button[aria-pressed="true"]::before {
+        content: "✓ ";
+      }
+      .decision button.follow[aria-pressed="true"]::before {
+        content: "↺ ";
+      }
+      .decision button.follow[aria-pressed="true"] {
+        background: #984516;
+      }
+      #manager {
+        border-radius: 14px;
+        padding: 15px;
+        background: #28234c;
+        color: white;
+        margin-bottom: 12px;
+      }
+      #manager canvas {
+        width: 50px;
+      }
+      #reviewStatus {
+        flex: 1 1 200px;
+      }
+      #reviewStatus p {
+        color: #dbdaf2;
+        font-size: 13px;
+        margin: 3px 0;
+      }
+      #saveApproval,
+      #managerAction {
+        background: #9af2d0;
+        color: #143c38;
+      }
+      #managerAction.reopen {
+        color: white;
+        background: #484174;
+      }
+      #managerAction:disabled {
+        opacity: 1;
+        background: #443e6a;
+        color: #d2cfe5;
+      }
+      #manager button:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 2px;
+      }
+      #followUp {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #514c78;
+      }
+      #followUp p {
+        color: #e8e5ff;
+        margin: 0;
+      }
+      #taskText {
+        display: block;
+        width: 100%;
+        resize: vertical;
+        margin: 10px 0;
+        border-radius: 10px;
+        background: #faf9ff;
+        color: #262541;
+        padding: 12px;
+        font:
+          14px/1.6 ui-monospace,
+          monospace;
+      }
+      #taskText:focus {
+        outline: 3px solid #9af2d0;
+      }
+      #copyStatus {
+        font-size: 13px;
+      }
       #briefText {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
@@ -604,6 +702,32 @@
         </div>
         <p id="inventory" role="status"></p>
         <div id="roles"></div>
+        <div id="manager">
+          <div class="bar">
+            <canvas id="managerFace" aria-hidden="true"></canvas>
+            <div id="reviewStatus" role="status" aria-atomic="true">
+              <strong id="progress"></strong>
+              <p id="decisionHint"></p>
+            </div>
+            <button id="managerAction"></button>
+            <button id="saveApproval" hidden></button>
+          </div>
+          <div id="followUp" hidden>
+            <p id="taskHint"></p>
+            <textarea
+              id="taskText"
+              readonly
+              rows="8"
+              spellcheck="false"
+              aria-labelledby="taskHint"
+            ></textarea>
+            <div class="bar">
+              <button id="copyTask"></button>
+              <button id="saveTask" class="secondary"></button>
+              <span id="copyStatus" role="status"></span>
+            </div>
+          </div>
+        </div>
         <p id="briefNote"></p>
         <details id="briefPreview">
           <summary id="briefLabel"></summary>

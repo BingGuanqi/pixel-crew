@@ -499,3 +499,183 @@ test("Clearing a pending replacement cannot revive an older handoff", async (t) 
   assert.equal(await page.isVisible("#briefSave"), false);
   assert.equal(await page.textContent("#briefText"), "");
 });
+
+async function downloadText(page, button, filename) {
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click(button),
+  ]);
+  assert.equal(file.suggestedFilename(), filename);
+  return readFileSync(await file.path(), "utf8");
+}
+test("A handoff needs three checks and an explicit decision, which can be reopened", async (t) => {
+  const { page, load } = await openTool(t);
+  await load(
+    "before",
+    JSON.stringify({ scripts: { start: "private", test: "private" } }),
+  );
+  const checked = page.locator(".decision .checked");
+  const action = page.locator("#managerAction");
+  for (let i = 0; i < 3; i++) {
+    assert(await action.isDisabled());
+    await checked.nth(i).press("Space");
+    assert.equal(await checked.nth(i).getAttribute("aria-pressed"), "true");
+  }
+  assert.equal(await action.isDisabled(), false);
+  assert.doesNotMatch(await page.innerText("#briefText"), /approved/i);
+  await action.press("Enter");
+  const md = await downloadText(
+    page,
+    "#saveApproval",
+    "pixel-crew-approved.md",
+  );
+  assert.equal(md, await page.textContent("#briefText"));
+  assert.match(md, /Handoff approved by the reviewer/);
+  assert.equal(md.match(/- \[x\]/g).length, 3);
+  assert.match(md, /No scripts ran/);
+  assert.ok(!md.includes("private"));
+  await page.click("#lang");
+  assert.match(await page.textContent("#progress"), /已人工批准/);
+  await action.click();
+  assert.equal(await page.isVisible("#saveApproval"), false);
+  assert.doesNotMatch(await page.textContent("#briefText"), /已人工批准/);
+  await action.click();
+  await checked.first().click();
+  assert(await action.isDisabled());
+  assert.equal(await page.isVisible("#saveApproval"), false);
+  assert.doesNotMatch(await page.textContent("#briefText"), /已人工批准/);
+  assert.equal(
+    await page.locator('.decision [aria-pressed="true"]').count(),
+    2,
+  );
+});
+
+test("Task export includes only flagged roles and selected fixed names, with manual copy fallback", async (t) => {
+  const { page, load } = await openTool(t);
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          throw Error("unavailable");
+        },
+      },
+    }),
+  );
+  await load(
+    "after",
+    JSON.stringify({
+      name: "private-project",
+      scripts: {
+        dev: "private",
+        test: "private",
+        pretest: "private",
+        build: "private",
+        "test:internal": "private",
+      },
+      dependencies: { "dep-canary-927": "private" },
+    }),
+  );
+  await page.locator(".checked").first().click();
+  await page.locator(".follow").nth(1).click();
+  await page.click("#managerAction");
+  assert.equal(
+    await page.evaluate(() => document.activeElement.id),
+    "taskText",
+  );
+  const draft = await page.inputValue("#taskText");
+  assert.match(draft, /## Check/);
+  assert.match(draft, /pretest/);
+  assert.doesNotMatch(
+    draft,
+    /## Build|## Launch|dev|private|internal|dep-canary-927|approved/i,
+  );
+  assert.equal(
+    await downloadText(page, "#saveTask", "pixel-crew-follow-up.md"),
+    draft,
+  );
+  await page.click("#copyTask");
+  await page.waitForSelector("#copyStatus:not(:empty)");
+  assert.equal(
+    await page
+      .locator("#taskText")
+      .evaluate((e) => e.value.slice(e.selectionStart, e.selectionEnd)),
+    draft,
+  );
+  await page.locator(".follow").last().click();
+  assert.equal(await page.inputValue("#taskText"), "");
+  assert.equal(await page.isVisible("#saveTask"), false);
+  await page.click("#managerAction");
+  assert.match(await page.inputValue("#taskText"), /## Build/);
+  assert.match(await page.textContent("#briefText"), /Follow up · /);
+  assert.equal(await page.isVisible("#saveApproval"), false);
+  await page.click("#lang");
+  assert.match(await page.inputValue("#taskText"), /## 构建/);
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+    0,
+  );
+});
+
+test("Approval follows the exact reviewed input, even on a same-name and version replacement", async (t) => {
+  const { page, load } = await openTool(t);
+  const pkg = (cmd) =>
+    JSON.stringify({ name: "project", version: "1", scripts: { start: cmd } });
+  await load("after", pkg("old"));
+  await page.waitForSelector(".checked");
+  for (const btn of await page.locator(".checked").all()) await btn.click();
+  await page.click("#managerAction");
+  await load("before", pkg("baseline"));
+  await page.waitForSelector("#save");
+  await page.fill("#query", "none");
+  assert(await page.isVisible("#saveApproval"));
+  await load("after", "{");
+  await page.waitForSelector(".slot.error");
+  assert.equal(await page.textContent("#briefText"), "");
+  assert.equal(await page.isVisible("#saveApproval"), false);
+  await page.click(".restore:visible");
+  assert(await page.isVisible("#saveApproval"));
+  await load("after", pkg("new"));
+  await page.waitForSelector("#save");
+  assert(await page.isDisabled("#managerAction"));
+  assert.equal(await page.isVisible("#saveApproval"), false);
+  assert.equal(
+    await page.locator('.decision [aria-pressed="true"]').count(),
+    0,
+  );
+  await page.locator(".follow").first().click();
+  await page.click("#managerAction");
+  await page.click("#swap");
+  assert.equal(await page.inputValue("#taskText"), "");
+  assert(await page.isDisabled("#managerAction"));
+});
+test("An old clipboard response cannot announce a copy of a different task", async (t) => {
+  const { page, load } = await openTool(t);
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: (value) =>
+          new Promise((resolve) => {
+            window.sent = value;
+            window.finish = resolve;
+          }),
+      },
+    }),
+  );
+  await load("before", JSON.stringify({ scripts: { start: "private" } }));
+  await page.locator(".follow").first().click();
+  await page.click("#managerAction");
+  await page.click("#copyTask");
+  assert.equal(
+    await page.evaluate(() => window.sent),
+    await page.inputValue("#taskText"),
+  );
+  await page.locator(".follow").last().click();
+  await page.click("#managerAction");
+  await page.evaluate(() => window.finish());
+  assert.equal(await page.innerText("#copyStatus"), "");
+  await page.click("#clear");
+  assert.equal(await page.inputValue("#taskText"), "");
+  assert.equal(await page.textContent("#briefText"), "");
+});

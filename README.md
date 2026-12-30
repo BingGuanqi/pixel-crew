@@ -18,7 +18,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 Choose **Create snapshot → Run**. Check for `start` and `test`, then choose **Actions ↓** and **Approve**. The snapshot never runs scripts.
 
-No install · [Replay a job](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [Get a checklist from package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html)
+No install · [Replay a job](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [Review a package.json handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)
 
 <details>
 <summary><strong>① Open the office</strong> · Where do I start?</summary>
@@ -189,7 +189,7 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Add a chart to CI | [Copy the job summary workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788), a 211 s gap separated the Windows finish from the Mac start. |
 | Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
-| Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html) to search changes and export matching names. No Node.js required. |
+| Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) to search changes and export matching names. No Node.js required. |
 
 **What did your CI run look like?**
 
@@ -296,9 +296,11 @@ Run the launcher with `--project .` in your Node project. Approve a snapshot. Af
 
 **Changed the project before approving?** The office rereads `package.json` when you approve a comparable snapshot. If `start` became `dev`, you can see both names and [create a fresh snapshot](docs/setup.md#check-a-pending-snapshot) before handing the task to an agent. This check costs no model calls.
 
-**Start with one file.** Open [Compare 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html) and paste the [v0.22.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json) into either panel. Choose **Project handoff**. You should see `start`, `test`, no matching build name and three dev dependencies. Preview the Markdown before downloading it. Only common script names, matching `pre` and `post` names, counts and review prompts appear. It never runs the scripts. With two files, **New version handoff** follows the right panel, even when you filter changes.
+**Start with one file.** Open [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) and paste the [v0.22.0 manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json) into either panel. Choose **Project handoff**. You should see `start`, `test`, no matching build name and three dev dependencies. Preview the Markdown before downloading it. The checklist keeps common script names, matching `pre` and `post` names, counts and your review decisions. It never runs the scripts. With two files, **New version handoff** follows the right panel, even when you filter changes.
 
-**Try two files from GitHub.** Open the [offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html) in your browser. Copy the full `package.json` from [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) and [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) into **Paste JSON** on each side. Press **Ctrl+Enter** or **⌘+Enter** to apply each paste. You should see one changed dependency, `lucide-static`. If you pick a lockfile by mistake, restore the previous input.
+**Hand back one question.** Mark **Build → Follow up** and choose **Draft follow-up**. Copy the task into the **Goal** of a new job in the office for that project. Only flagged items go into the draft. Nothing is sent automatically. After you verify each item, mark all three **Checked**, then choose **Approve handoff** and save the Markdown. Approval records your review of the loaded handoff only. It never approves an office job. Replacing the reviewed file resets the review, even at the same version.
+
+**Try two files from GitHub.** Open the [offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) in your browser. Copy the full `package.json` from [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) and [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) into **Paste JSON** on each side. Press **Ctrl+Enter** or **⌘+Enter** to apply each paste. You should see one changed dependency, `lucide-static`. If you pick a lockfile by mistake, restore the previous input.
 
 Search by name or select **Added**, **Changed** or **Removed**. A filtered download includes matching names from **all pages**. Reset the filters to export the full report. The manifests stay on the page. Check for private names before sharing.
 

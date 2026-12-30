@@ -87,8 +87,8 @@ function render() {
     "生成项目交接单或对比变更",
   );
   $("intro").textContent = text(
-    "Choose or paste one package.json on either side for a handoff. Add a second file to compare scripts and direct dependencies.",
-    "任选一侧放入或粘贴一份 package.json 生成交接单。再加一份，对比脚本和直接依赖的变化。",
+    "Choose or paste one package.json to review a handoff and draft follow-up tasks. Add another to compare scripts and direct dependencies.",
+    "任选一侧放入或粘贴一份 package.json，验收交接单或起草跟进任务。再加一份，对比脚本和直接依赖。",
   );
   $("privacy").textContent = text(
     "Offline · No uploads, saved inputs or project script execution",
@@ -460,6 +460,170 @@ function saveText(filename, content) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
+// Decisions belong to a parsed input, never to a name or version string.
+// A baseline-only edit must not rewrite a review of the new side.
+let signoff;
+let copyVersion = 0;
+function closeTask() {
+  copyVersion++;
+  $("followUp").hidden = true;
+  $("taskText").value = "";
+  $("copyStatus").textContent = "";
+}
+function addDecision(card, label, index, update) {
+  const group = add(card, "div", "", "decision");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", label);
+  for (const [key, caption] of [
+    ["checked", text("Checked", "已核对")],
+    ["follow", text("Follow up", "需跟进")],
+  ]) {
+    const btn = add(group, "button", caption, key);
+    btn.onclick = () => {
+      signoff.picks[index] = signoff.picks[index] === key ? null : key;
+      signoff.approved = false;
+      signoff.draft = false;
+      update();
+    };
+  }
+  return group;
+}
+function taskDraft(items) {
+  const task = [
+    text("# Handoff follow-up", "# 交接跟进任务"),
+    "",
+    text(
+      "Use available evidence from the current project’s package.json or documentation to answer only the questions below. Do not run scripts or change files.",
+      "请根据能看到的项目清单或文档，只回答以下待跟进事项。不要执行脚本或修改文件。",
+    ),
+  ];
+  for (const { section, check } of items)
+    task.push(...section, "", "- [ ] " + check);
+  task.push(
+    "",
+    text(
+      "For each item, cite the file and section behind your answer. Flag missing evidence and suggest a next step. Do not include secrets or claim a check ran.",
+      "逐项列出结论和依据的文件与段落。证据不足时说明还缺什么，并给出下一步。不要包含密钥，不要声称已执行检查。",
+    ),
+    "",
+  );
+  return task.join("\n");
+}
+function renderDecision(items, header, footer) {
+  const { picks, approved, draft } = signoff;
+  const flagged = items.filter((_, i) => picks[i] === "follow");
+  const reviewed = picks.filter(Boolean).length;
+  const ready = reviewed === items.length && !flagged.length;
+  const action = $("managerAction");
+  action.classList.toggle("reopen", approved);
+  $("saveApproval").hidden = !approved;
+  $("saveApproval").textContent = text("Save approval .md", "下载验收单 .md");
+  const follow = text("Follow up", "需跟进");
+  const lines = [...header];
+  const verdict = text("Handoff approved by the reviewer", "交接单已人工批准");
+  if (approved) lines.push("", "**" + verdict + "**");
+  for (const [i, { section, check, group }] of items.entries()) {
+    const pick = picks[i];
+    for (const btn of group.children)
+      btn.setAttribute("aria-pressed", String(btn.className === pick));
+    lines.push(
+      ...section,
+      "",
+      "- [" +
+        (pick === "checked" ? "x" : " ") +
+        "] " +
+        (pick === "follow" ? follow + " · " : "") +
+        check,
+    );
+  }
+  $("briefText").textContent = [...lines, ...footer].join("\n");
+  $("briefSave").textContent = approved
+    ? text("Download approval .md", "下载验收单 .md")
+    : text("Download .md", "下载交接单 .md");
+  $("progress").textContent = approved
+    ? verdict
+    : text("Your review · ", "经理验收 · ") +
+      reviewed +
+      " / " +
+      items.length +
+      (flagged.length ? " · " + follow + " " + flagged.length : "");
+  $("decisionHint").textContent = approved
+    ? text(
+        "Download your record before closing. This is not a test result.",
+        "关闭前请下载留存。仅批准交接内容，不代表测试通过。",
+      )
+    : flagged.length
+      ? text(
+          "The draft includes only flagged items. Nothing is sent.",
+          "草稿只包含需跟进项，不会自动发送。",
+        )
+      : ready
+        ? text(
+            "All items checked. Approve the handoff when ready.",
+            "已核对全部事项，请确认是否批准交接。",
+          )
+        : text(
+            "Check each item or flag it for follow-up. Click again to undo.",
+            "逐项核对或标记需跟进，再点一次可撤销。",
+          );
+  action.disabled = !ready && !flagged.length;
+  action.textContent = flagged.length
+    ? draft
+      ? text("Hide draft", "收起草稿")
+      : text("Draft follow-up", "生成跟进任务")
+    : approved
+      ? text("Reopen review", "重新验收")
+      : text("Approve handoff", "批准交接");
+  action.removeAttribute("aria-expanded");
+  action.removeAttribute("aria-controls");
+  if (flagged.length) {
+    action.setAttribute("aria-expanded", String(draft));
+    action.setAttribute("aria-controls", "followUp");
+  }
+  closeTask();
+  if (draft) {
+    $("taskHint").textContent = text(
+      "Copy this draft into a new Pixel Crew job or send it to a teammate yourself.",
+      "复制到 Pixel Crew 的「交办目标」，或自行交给同事。",
+    );
+    $("copyTask").textContent = text("Copy task", "复制任务");
+    $("saveTask").textContent = text("Save task .md", "下载任务 .md");
+    $("taskText").value = taskDraft(flagged);
+    $("followUp").hidden = false;
+    $("taskText").setSelectionRange(0, 0);
+    $("taskText").scrollTop = 0;
+  }
+  action.onclick = () => {
+    if (flagged.length) signoff.draft = !signoff.draft;
+    else if (ready) signoff.approved = !signoff.approved;
+    renderDecision(items, header, footer);
+    if (signoff.draft) $("taskText").focus();
+  };
+}
+$("saveTask").onclick = () => {
+  if (!$("followUp").hidden)
+    saveText("pixel-crew-follow-up.md", $("taskText").value);
+};
+$("copyTask").onclick = async () => {
+  if ($("followUp").hidden) return;
+  const version = ++copyVersion;
+  const box = $("taskText");
+  try {
+    await navigator.clipboard.writeText(box.value);
+    if (version === copyVersion)
+      $("copyStatus").textContent = text("Copied", "已复制");
+  } catch {
+    if (version !== copyVersion) return;
+    box.focus();
+    box.select();
+    $("copyStatus").textContent = text(
+      "Text selected. Copy it manually or save the file.",
+      "已选中文本，请手动复制或下载文件。",
+    );
+  }
+};
+avatar($("managerFace"), 8);
+
 // Never interpolate manifest text into the brief. Even a script name can be
 // private. Match an exact, bounded vocabulary and count everything else.
 function renderBrief() {
@@ -470,7 +634,14 @@ function renderBrief() {
   $("roles").replaceChildren();
   for (const id of ["briefText", "inventory", "briefOrigin", "briefNote"])
     $(id).textContent = "";
+  closeTask();
+  $("managerAction").onclick = null;
+  $("saveApproval").hidden = true;
+  if (signoff?.file !== file)
+    signoff = file ? { file, picks: [], approved: false, draft: false } : null;
   if (!available) {
+    $("progress").textContent = $("decisionHint").textContent = "";
+    $("managerAction").disabled = true;
     $("briefPreview").open = false;
     return;
   }
@@ -516,7 +687,6 @@ function renderBrief() {
   $("briefOrigin").textContent = title(side) + " · package.json";
   $("briefJump").textContent =
     (changes ? text("New version handoff", "新版交接单") : heading) + " ↓";
-  $("briefSave").textContent = text("Download .md", "下载交接单 .md");
   $("briefLabel").textContent = text("Preview Markdown", "预览 Markdown");
   const inventory = [
     text("Scripts ", "脚本 ") + scripts.length,
@@ -528,7 +698,9 @@ function renderBrief() {
     "Only declarations were read. No scripts ran.",
     "仅核对了清单声明，未执行任何脚本。",
   );
-  const lines = ["# " + heading, "", inventory, "", disclaimer];
+  const header = ["# " + heading, "", inventory, "", disclaimer];
+  const items = [];
+  const update = () => renderDecision(items, header, footer);
   let shown = 0;
   for (const [face, label, names, present, absent] of profiles) {
     const card = add($("roles"), "section", "", "role");
@@ -542,23 +714,28 @@ function renderBrief() {
       .flatMap((name) => ["pre" + name, "post" + name])
       .filter((name) => keys.has(name));
     shown += found.length + hooks.length;
-    lines.push("", "## " + label, "");
+    const section = ["", "## " + label, ""];
     if (found.length) {
-      for (const name of found) add(card, "code", name);
-      lines.push(found.map((name) => "`" + name + "`").join(" · "));
+      const tags = add(card, "div", "");
+      for (const name of found) add(tags, "code", name);
+      section.push(found.map((name) => "`" + name + "`").join(" · "));
     } else {
       const missing = text("No common name found", "未匹配常用名称");
       add(card, "p", missing);
-      lines.push(missing);
+      section.push(missing);
     }
     if (hooks.length) {
       const hint = text("Related names · ", "相关名称 · ") + hooks.join(" · ");
       add(card, "p", hint);
-      lines.push("", hint);
+      section.push("", hint);
     }
     const check = found.length ? present : absent;
     add(card, "p", check);
-    lines.push("", "- [ ] " + check);
+    items.push({
+      section,
+      check,
+      group: addDecision(card, label, items.length, update),
+    });
   }
   const hidden =
     text("Other script names omitted · ", "其余未列出的脚本名 · ") +
@@ -569,8 +746,8 @@ function renderBrief() {
   );
   $("briefNote").textContent =
     hidden + text(". ", "。") + note + " " + disclaimer;
-  lines.push("", hidden, "", note, "");
-  $("briefText").textContent = lines.join("\n");
+  const footer = ["", hidden, "", note, ""];
+  update();
 }
 $("briefJump").onclick = () => {
   $("briefTitle").focus({ preventScroll: true });
@@ -578,6 +755,12 @@ $("briefJump").onclick = () => {
 };
 $("briefSave").onclick = () => {
   if (!$("handoff").hidden && $("briefText").textContent)
-    saveText("pixel-crew-handoff.md", $("briefText").textContent);
+    saveText(
+      signoff.approved ? "pixel-crew-approved.md" : "pixel-crew-handoff.md",
+      $("briefText").textContent,
+    );
+};
+$("saveApproval").onclick = () => {
+  if (signoff?.approved) $("briefSave").click();
 };
 render();

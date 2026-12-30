@@ -18,7 +18,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 点 **生成快照 → 生成工作单**，核对 `start` 和 `test`，再点「跳到验收 ↓」和「批准完成」。只读清单，不执行脚本。
 
-免安装　[回放工单](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [用 package.json 生成交接单](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html)
+免安装　[回放工单](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [用 package.json 验收交接单](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)
 
 <details>
 <summary><strong>① 打开办公室</strong> · 第一张工单在哪？</summary>
@@ -189,7 +189,7 @@ C  .....+############+.....
 | 给 CI 加一张时间线 | [复制工作流片段](docs/actions.md#在运行摘要里看并行耗时) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
 | 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
-| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
+| 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
 
 **把自己的 CI 运行变成像素动画**
 
@@ -296,9 +296,11 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 **交付后项目又改了？** 验收可比较的项目快照时，办公室会重读 `package.json`。如果启动脚本从 `start` 改成 `dev`，可以核对变化后[生成最新快照](docs/setup.md#验收前核对当前项目)，再给员工派单。核对不调用模型。
 
-**先试一份文件。** 打开 [Compare 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html)，任选一侧粘贴 [v0.22.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json)，点「项目交接单」。你会看到 `start`、`test` 和 3 个开发依赖，构建栏未匹配常用名称。下载前可预览 Markdown，里面只列常用脚本名、对应的 `pre` 和 `post` 名称、数量和核对事项。工具不会执行脚本。放入两份文件时，「新版交接单」始终取自新版一侧，不受变更筛选影响。
+**先试一份文件。** 打开 [Compare 1.4](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，任选一侧粘贴 [v0.22.0 清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json)，点「项目交接单」。你会看到 `start`、`test` 和 3 个开发依赖，构建栏未匹配常用名称。下载前可预览 Markdown，里面只列常用脚本名、对应的 `pre` 和 `post` 名称、数量、核对事项和你的选择。工具不会执行脚本。放入两份文件时，「新版交接单」始终取自新版一侧，不受变更筛选影响。
 
-**直接用 GitHub 上的文件试一次**　用浏览器打开[离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html)，分别复制 [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) 和 [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) 的 `package.json` 全文，点两侧的「粘贴 JSON」。每次用 **Ctrl+Enter** 或 **⌘+Enter** 确认。应能看到一项依赖声明有修改，名称为 `lucide-static`。误选锁文件时，可以恢复上一份。
+**只追问构建方式。** 在「构建」选「需跟进」，点「生成跟进任务」，复制到对应项目办公室的「交办目标」。草稿只包含需跟进项，不会自动发送。逐项确认后，把三项都标为「已核对」，再点「批准交接」下载 Markdown。批准只记录你对当前交接单的判断，不会批准办公室里的工单。更换被验收的文件会重置选择，即使版本号相同。
+
+**直接用 GitHub 上的文件试一次**　用浏览器打开[离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html)，分别复制 [v0.2.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.2.0/package.json) 和 [v0.4.0](https://github.com/BingGuanqi/pixel-crew/blob/v0.4.0/package.json) 的 `package.json` 全文，点两侧的「粘贴 JSON」。每次用 **Ctrl+Enter** 或 **⌘+Enter** 确认。应能看到一项依赖声明有修改，名称为 `lucide-static`。误选锁文件时，可以恢复上一份。
 
 按名称搜索，或点「新增」「修改」「移除」筛选。下载筛选结果会包含**所有页面**中匹配的条目名，点「重置」可恢复完整报告。清单留在本页，分享报告前请检查条目名是否私密。
 
