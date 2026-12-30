@@ -459,7 +459,7 @@ cd pixel-crew
 node cli.mjs --data .data --open
 ```
 
-Omit `--open` to leave the browser closed. Only contributors running tests need `npm ci`. To inspect a different Node project, run `node cli.mjs --data .data --project "../my project"` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
+Omit `--open` to leave the browser closed. Check [one order and a restart](CONTRIBUTING.md#check-one-order) with Node alone. The full browser suite requires `npm ci` and Chromium. To inspect a different Node project, run `node cli.mjs --data .data --project "../my project"` from Pixel Crew. Only the selected project's package manifest is used by the project reader.
 
 </details>
 
@@ -473,6 +473,6 @@ The public build ships with two read-only tools. It does not edit repositories, 
 
 Which handoff is still hard to understand? [Open an issue](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml) with the step, expected outcome and what you saw. Have an idea? [Describe the workflow you want](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md). Please redact private data.
 
-[Good first issues](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Contribution guide](CONTRIBUTING.md) · [Core tests](CONTRIBUTING.md#test-a-change-with-node-alone)
+[Good first issues](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Contribution guide](CONTRIBUTING.md) · [Verify one order](CONTRIBUTING.md#check-one-order) · [Core tests](CONTRIBUTING.md#test-a-change-with-node-alone)
 
 [Project cover](docs/social-preview.png) · [MIT](LICENSE) · Icons from [Lucide](https://lucide.dev) are bundled under [their original licenses](LUCIDE-LICENSE.txt).

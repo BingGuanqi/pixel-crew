@@ -1,8 +1,24 @@
 # Contributing to Pixel Crew
 
-[中文贡献指南](#中文贡献指南) · [Run the full suite](#browser-tests) · [Check the desktop ZIP](#offline-desktop-zip)
+[中文贡献指南](#中文贡献指南) · [Check one order](#check-one-order) · [Run the full suite](#browser-tests) · [Check the desktop ZIP](#offline-desktop-zip)
 
 [Open starter tasks](https://github.com/BingGuanqi/pixel-crew/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Tool Replay](#tool-replay) · [工具回放入门](#工具回放入门)
+
+## Check one order
+
+[Download the source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip) and extract it, or use a checkout. Run this from the project root with Node.js 24. No npm install, browser or model account is needed.
+
+```sh
+node --test tests/office.test.mjs
+```
+
+Look for **one passing test** and three checkpoints.
+
+1. The CLI starts a temporary office on loopback. A snapshot of Pixel Crew arrives for review with no approval yet.
+2. The test approves only that snapshot and checks the script names `start` and `test`. The office does not run those scripts.
+3. A new CLI process reads the same approved delivery. Submitting the original request ID again still leaves one job.
+
+The test removes its temporary office. It does not open your saved jobs. To see the same steps in the browser, try [your first contribution](#first-contribution). To check the automated run on GitHub, open a recent [Test run](https://github.com/BingGuanqi/pixel-crew/actions/workflows/test.yml), choose a platform and expand **Verify dispatch and approval before installing dependencies**.
 
 ## Tool replay
 
@@ -63,11 +79,29 @@ For example, change a test fixture to make three calls overlap. The timeline sho
 
 ## 中文贡献指南
 
+### 自动验收一单
+
+解压[源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)，在项目根目录用 Node.js 24 运行下面的命令。无需安装依赖、打开浏览器或配置模型。
+
+```sh
+node --test tests/office.test.mjs
+```
+
+成功时有一项测试通过，输出三条记录。
+
+1. 在本机临时办公室派发 Pixel Crew 项目快照，确认交付仍待验收。
+2. 测试只批准这张临时工单，核对脚本名 `start` 和 `test`。办公室不运行脚本。
+3. 重启后读回原交付，再提交同一个请求，确认只有一张已验收工单。
+
+测试结束后清理临时办公室，不读取已有工单。也可以打开 [GitHub 测试记录](https://github.com/BingGuanqi/pixel-crew/actions/workflows/test.yml)，选择系统，展开 **Verify dispatch and approval before installing dependencies**。
+
+### 在浏览器里手动验收
+
 用 Node.js 24 在新解压的[源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)或新检出的仓库根目录运行 `node cli.mjs --data .data/first-check --port 4323 --open`。若该目录已有数据，改用 `.data/` 下未使用的子目录。这次测试使用自带项目，无需模型账号。
 
 点「生成快照 → 生成工作单 → 批准完成」，按 Ctrl+C 停止，再用同一命令打开。在「任务记录」中查找刚才批准的快照。[反馈使用问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)时写清操作、预期、实际结果、系统、浏览器和 Node 版本。有同类问题时可在原帖补充复现条件。也可以[提出使用建议](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。公开文字和截图中请移除私人数据、提示词、员工名、凭据、模型地址、路径和原始日志。
 
-[上方五组测试](#test-a-change-with-node-alone)无需安装依赖，依次检查端口占用、快照对比、工具回执分发、并行计时和返工差异。例如同时有三次模型调用时，重叠的时段只应计一次，可用 `node --test tests/timing.test.mjs` 验证。修改界面请按下文安装依赖，使用全新办公室和公开输入，在桌面端及 390 像素宽度检查截图。提交 PR 时说明对历史工单和模型输入的影响。
+[更多核心测试](#test-a-change-with-node-alone)也无需安装依赖，覆盖端口占用、快照对比、工具回执分发、并行计时、返工差异和回放技能。例如同时有三次模型调用时，重叠的时段只应计一次，可用 `node --test tests/timing.test.mjs` 验证。修改界面请按下文安装依赖，使用全新办公室和公开输入，在桌面端及 390 像素宽度检查截图。提交 PR 时说明对历史工单和模型输入的影响。
 
 ## Replay skill
 

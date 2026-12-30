@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
+      - name: Verify dispatch and approval before installing dependencies
+        run: node --test tests/office.test.mjs
       - run: npm ci
       - if: runner.os == 'Linux'
         run: npx playwright install-deps chromium

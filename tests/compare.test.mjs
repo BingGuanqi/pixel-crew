@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { join } from "node:path";
@@ -7,26 +7,51 @@ import { pathToFileURL } from "node:url";
 import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
+// Share the build and browser process only. Each case gets a fresh, offline
+// browser context, download store and file URL.
+let browser, bundle;
+before(async () => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-build-"));
+  try {
+    const html = join(dir, "compare.html");
+    execFileSync(process.execPath, ["tools/build-compare.mjs", html]);
+    bundle = readFileSync(html);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+});
+
 async function openTool(t) {
   const root = mkdtempSync(join(tmpdir(), "crew-compare-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  let context;
+  t.after(async () => {
+    try {
+      await context?.close();
+    } finally {
+      rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+    }
+  });
   const html = join(root, "compare.html");
-  execFileSync(process.execPath, ["tools/build-compare.mjs", html]);
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  writeFileSync(html, bundle);
   const requests = [],
     errors = [];
-  const page = await browser.newPage({
+  context = await browser.newContext({
     locale: "en-US",
     viewport: { width: 320, height: 800 },
     offline: true,
   });
+  const page = await context.newPage();
   page.setDefaultTimeout(4000);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (r) => {
     if (!r.url().startsWith("file:")) requests.push(r.url());
   });
-  await page.goto(pathToFileURL(html).href);
+  // Allow for a cold renderer on shared runners, not slower interactions.
+  await page.goto(pathToFileURL(html).href, { timeout: 15000 });
   assert.deepEqual(errors, []);
   const load = async (field, raw) =>
     page.locator("#" + field).setInputFiles({
