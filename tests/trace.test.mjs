@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
+  existsSync,
   mkdtempSync,
   rmSync,
   readFileSync,
@@ -338,7 +339,7 @@ test("A shared SVG reopens all lanes offline without carrying over markup or the
   );
   const receipt = await p.inputValue("#md");
   assert(receipt.includes("pixel-crew-tool-replay.svg"));
-  assert.match(receipt, /tools-v1\.2\.0/);
+  assert.match(receipt, /tools-v1\.3\.0/);
   await p.click("#reset");
   async function open(text) {
     await p.setInputFiles("#pick", {
@@ -499,4 +500,116 @@ test("Stopping a follow cancels stale reads, including a picker that returns aft
     return [unopened, retained, !watch, issue];
   }, log);
   assert.deepEqual(result, [true, true, true, "size"]);
+});
+
+test("the standalone tool generates re-openable animations from both logs without printing inputs or replacing files", async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "trace-cli-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  execFileSync(process.execPath, ["tools/trace/pack.mjs", cwd]);
+  const source = join(cwd, secret + " file.jsonl"),
+    image = join(cwd, "pixel-crew-motion.svg");
+  function run(...args) {
+    const { stdout, stderr, status } = spawnSync(
+      process.execPath,
+      ["pixel-crew-motion.mjs", ...args],
+      { cwd, encoding: "utf8" },
+    );
+    assert(!(stdout + stderr).includes(secret));
+    return { stdout, stderr, status };
+  }
+  for (const input of [log, second]) {
+    writeFileSync(source, input);
+    const before = run("--inspect", source);
+    assert.equal(before.status, 0);
+    assert(!existsSync(image));
+    const result = run(source);
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /\]\(pixel-crew-motion\.svg\)/);
+    const svg = readFileSync(image, "utf8");
+    assert(!svg.includes(secret));
+    assert.doesNotMatch(svg, /2025-01-02|<script|href=|<image/);
+    assert.deepEqual(parseReplay(svg), {
+      ...(await parseLog(input)),
+      source: 0,
+    });
+    assert.deepEqual(run("--inspect", image), before);
+    assert.match(run("--zh", "--inspect", image).stdout, /开始毫秒/);
+    assert.equal(run(image).status, 1);
+    assert.equal(readFileSync(image, "utf8"), svg);
+    rmSync(image);
+  }
+  for (const bad of [secret, log + "\n" + second, text(codex(1, 1, "Read"))]) {
+    writeFileSync(source, bad);
+    assert.equal(run(source).status, 1);
+    assert(!existsSync(image));
+  }
+});
+test("animated desks light for the union of requests and revert to the first peak with reduced motion", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "motion-desks-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const viewer = join(dir, "viewer.html");
+  execFileSync(process.execPath, ["tools/trace/build.mjs", viewer]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    offline: true,
+    locale: "en-US",
+    reducedMotion: "no-preference",
+    viewport: { width: 320, height: 780 },
+  });
+  const unexpected = [];
+  p.on("request", (r) => {
+    if (/^https?:/.test(r.url())) unexpected.push(r.url());
+  });
+  p.on("pageerror", (e) => unexpected.push(e.message));
+  await p.goto(pathToFileURL(viewer).href);
+  await p.click("#recording");
+  await p.locator(".desk").nth(3).click();
+  await p.click("#share summary");
+  await p.check("#motion");
+  await p.click("#inspect summary");
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  assert.equal((await p.textContent("#rows")).split("\n").length, 7);
+  const [download] = await Promise.all([
+    p.waitForEvent("download"),
+    p.click("#download"),
+  ]);
+  assert.equal(download.suggestedFilename(), "pixel-crew-motion.svg");
+  const path = join(dir, download.suggestedFilename());
+  await download.saveAs(path);
+  const svg = readFileSync(path, "utf8");
+  const sample = parseReplay(readFileSync("docs/tool-replay.svg", "utf8"));
+  assert.deepEqual(parseReplay(svg), sample);
+  assert.deepEqual(
+    parseReplay(readFileSync("docs/tool-motion.svg", "utf8")),
+    sample,
+  );
+  assert.match(await p.inputValue("#md"), /pixel-crew-motion\.svg/);
+  await p.goto(pathToFileURL(path).href);
+  const read = async (ms) =>
+    p.evaluate((ms) => {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = (ms / 106) * 12000;
+      }
+      return [...document.querySelectorAll("[class^=monitor]")].map((d) =>
+        Number(getComputedStyle(d).opacity),
+      );
+    }, ms);
+  for (const ms of [1, 8, 14, 36, 41.5, 47, 64, 83, 94, 105]) {
+    assert.deepEqual(
+      await read(ms),
+      [0, 1, 2, 3, 4].map(
+        (i) =>
+          +sample.spans.some(({ a, b, g }) => g === i && a <= ms && ms < b),
+      ),
+    );
+  }
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await read(1), [0, 1, 0, 1, 0]);
+  assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
+  assert.deepEqual(unexpected, []);
 });

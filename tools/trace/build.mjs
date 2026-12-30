@@ -26,6 +26,7 @@ const script = [
   part("../replay/desks.js", "function portrait("),
   part("../replay/card.js", "function deskCover("),
   part("parse.js"),
+  part("motion.js"),
   "const exampleData=" + JSON.stringify(example) + ";",
   read("viewer.js"),
 ].join("\n");

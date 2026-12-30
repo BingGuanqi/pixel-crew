@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**15 秒体验验收 · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [在 GitHub 阅读](#实录复盘) · [跟随或回放 Codex CLI 和 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
+[**15 秒体验验收 · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [在 GitHub 阅读](#实录复盘) · [把 Codex 或 Claude Code 会话做成动画](#给会话做一张动图)
 
 ## 先跑一张真实工单
 
@@ -75,20 +75,34 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 </details>
 
-<details>
-<summary><strong>手头有 Codex CLI 或 Claude Code 会话？</strong> 哪些工具在同时等结果？</summary>
+## 给会话做一张动图
 
-[下载工具回放 1.2](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)，用浏览器在本机打开。点「查看 7 次调用实录」就能复盘下图，无需安装 Pixel Crew。
+把 Codex CLI 或 Claude Code 的工具调用变成一张可以放在 GitHub README 里的像素动图。亮屏表示工具还在等结果。工位下方是各组总次数，曲线是当前等待数。
+
+![7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒](docs/tool-motion.svg)
+
+这 106 毫秒来自 Claude Code 在本地固定响应下读取公开文件的记录。第 13 毫秒，1 次读取和 2 次搜索在等结果，所以 3 个请求只点亮 2 个工位。[静态峰值图](docs/tool-replay.svg)
+
+**免安装。** [下载工具回放 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-tools.html)，在浏览器中打开。点「查看 7 次调用实录」或选择一份本地 JSONL，再点「生成 GitHub README 配图 → 动画 SVG → 检查嵌入的全部数据」。
+
+**用终端生成。** 在空目录中运行，换成自己的会话路径。需要 Node.js 24，Windows 请用 `npx.cmd`。
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.tgz --zh ./session.jsonl
+```
+
+命令在当前目录创建 `pixel-crew-motion.svg` 并打印 Markdown，不覆盖已有文件。也可以[下载独立脚本](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.mjs)，断网运行 `node pixel-crew-motion.mjs --zh ./session.jsonl`。在路径前加 `--inspect` 可只查看分组、起止毫秒数和排除数量。
+
+**请勿分享原始日志。** 动画按 12 秒循环，系统开启减少动态效果时显示首次峰值。图片包含所有配对请求的分类和相对时间，即使筛选过工位。时间含排队、记录延迟和失败请求。核对后再把 SVG 放在 README 旁，粘贴配套 Markdown。工具不会自动发布。
+
+<details>
+<summary><strong>在哪里找日志？如何跟随正在写入的会话？</strong></summary>
 
 **跟随正在写入的日志。** 在支持本地文件访问的桌面浏览器中，点「跟随 JSONL」选择文件，或拖到该框内。页面可见时约每 2 秒检查一次。亮灯表示日志里还没看到结果，工具可能已经停止。点「停止并回放」释放文件，只回放已配对的调用。没有跟随按钮时，可用普通打开读取一次，更新后重新选择文件。
 
 ![3 次已配对，终端和读取工位各有 1 次请求未见结果](docs/tool-follow-zh.png)
 
-*将下方公开实录分批写入文件。截图时已有 3 次调用配对，终端和读取工位各有 1 次请求未见结果。*
-
-![106 毫秒里有 7 次调用。第 13 毫秒时，1 次读取和 2 次搜索正在等待结果。曲线表示等待中的请求数。](docs/tool-replay.svg)
-
-**峰值是 3，为什么只有两个工位亮着？** 第 13 毫秒时，1 次读取和 2 次搜索正在等待结果。点「搜索」可以分开查看两次请求。本次实录由本机固定响应驱动 Claude Code 读取公开项目文件，时间包含排队和记录延迟。
+*将上方公开实录分批写入文件。截图时已有 3 次调用配对，终端和读取工位各有 1 次请求未见结果。*
 
 **分享回放。** 展开「生成 GitHub README 配图 → 可回放 SVG → 检查嵌入的全部数据」。图片在 GitHub 上静态显示，同时保留所有工具分类和相对区间，包括筛选后隐藏的请求。核对后把文件放在 README 同目录，粘贴配套 Markdown。拿到 SVG 原图的人可用工具回放拖动时间轴。截图和默认导出的峰值图不能重新载入。
 

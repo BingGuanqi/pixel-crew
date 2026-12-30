@@ -8,15 +8,11 @@ let en = !/^zh/i.test(navigator.language),
   chosen = -1,
   position = 0,
   frame = null,
-  svg = "",
   previewURL = "",
   revision = 0;
 const t = (cn, eng) => (en ? eng : cn);
-const names = () =>
-  en
-    ? ["Shell", "Read", "Edit", "Search", "Other"]
-    : ["终端", "读取", "编辑", "搜索", "其他"];
-const inks = ["#80ebc5", "#ffce8b", "#ee97d4", "#acbaff", "#81d9ff"];
+const names = () => motionGroups(en);
+const inks = motionColors;
 const secs = (ms) => (ms / 1000).toFixed(3) + "s";
 const lengthOf = (s) => s.b - s.a;
 const at = (s, ms) => s.a <= ms && ms < s.b;
@@ -24,7 +20,7 @@ const hot = (ms) => data.spans.filter((s) => at(s, ms));
 const indexes = [0, 1, 2, 3, 4];
 const counts = (spans) =>
   indexes.map((i) => spans.filter((s) => s.g === i).length);
-const faces = [1, 2, 3, 5, 4];
+const faces = motionFaces;
 const desksUI = indexes.map((i) => {
   const b = document.createElement("button"),
     c = document.createElement("canvas");
@@ -47,8 +43,8 @@ function message() {
       "File shrank. Following stopped. Select the session again.",
     ),
     card: t(
-      "未读到回放数据。请用「可回放 SVG」导出的原图，普通图片和峰值图不能载入。",
-      "No replay data found. Use an original Replay SVG. A still graphic or screenshot cannot be reopened.",
+      "未读到回放数据。请用「可回放 SVG」或「动画 SVG」导出的原图，普通图片和峰值图不能载入。",
+      "No replay data found. Use an original Replay SVG or Animated SVG. A still graphic or screenshot cannot be reopened.",
     ),
     size: t(
       "文件超过 32 MiB，请选择较小的会话。",
@@ -240,6 +236,7 @@ function render() {
   );
   set("formatLabel", t("选择分享范围", "Choose what to share"));
   set("stillLabel", t("峰值图", "Still image"));
+  set("motionLabel", t("动画 SVG", "Animated SVG"));
   set("portableLabel", t("可回放 SVG", "Replay SVG"));
   set("inspectLabel", t("检查嵌入的全部数据", "Inspect all embedded data"));
   set("snippet", t("复制 Markdown", "Copy Markdown"));
@@ -252,8 +249,8 @@ function shareInfo(portable) {
     set(
       "notice",
       t(
-        "图片包含整份记录的每一段等待时间，即使你筛选了工位。任何人都能在工具回放 1.2 中载入原图。分享前请确认这些时间可以公开。",
-        "Includes every interval, even for filtered-out desks. Anyone with the original SVG can replay it in Tool Replay 1.2. Review the timings before sharing.",
+        "图片包含整份记录的每一段等待时间，即使你筛选了工位。任何人都能在工具回放 1.3 中载入原图。分享前请确认这些时间可以公开。",
+        "Includes every interval, even for filtered-out desks. Anyone with the original SVG can replay it in Tool Replay 1.3. Review the timings before sharing.",
       ),
     );
     set(
@@ -267,7 +264,12 @@ function shareInfo(portable) {
       "rows",
       data.spans.map((s) => [names()[s.g], s.a, s.b].join(" · ")).join("\n"),
     );
-    set("download", t("保存可回放 SVG", "Save replay SVG"));
+    set(
+      "download",
+      el("motion").checked
+        ? t("保存动画 SVG", "Save animation")
+        : t("保存可回放 SVG", "Save replay SVG"),
+    );
     return;
   }
   set("rows", "");
@@ -435,7 +437,6 @@ function clearCard() {
   revision++;
   set("copied", "");
   el("md").value = "";
-  svg = "";
   el("card").removeAttribute("src");
   if (previewURL) URL.revokeObjectURL(previewURL);
   previewURL = "";
@@ -468,12 +469,26 @@ function activityGraph({ spans, elapsed, peak, at }) {
  <text x="976" y="634" text-anchor="end">${secs(elapsed)}</text></g>
  <text x="512" y="699" font-size="23" text-anchor="middle" fill="#bbb5d7">${t("含等待数曲线 · 用工具回放打开原图", "Pending requests · Open the original SVG in Tool Replay")}</text>`;
 }
+function preview(source, alt) {
+  previewURL = URL.createObjectURL(
+    new Blob([source], { type: "image/svg+xml" }),
+  );
+  el("card").src = previewURL;
+  el("card").alt = alt;
+}
 function card() {
   if (!data) return;
   clearCard();
   const portable = el("portable").checked;
-  shareInfo(portable);
+  const motion = el("motion").checked;
+  shareInfo(portable || motion);
   const art = deskArt(faces);
+  if (motion) {
+    const image = motionCard(data, art, en);
+    preview(image.svg, image.alt);
+    el("md").value = image.md;
+    return;
+  }
   const { spans, peak, at: when, elapsed, overlap } = data;
   const peaks = counts(hot(when)),
     total = counts(spans);
@@ -526,7 +541,7 @@ function card() {
     })
     .join("");
   const height = portable ? 726 : 464;
-  svg =
+  const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="${height}" viewBox="0 0 1024 ${height}" role="img">` +
     (portable ? encodeReplay(data) : "") +
     "<title>" +
@@ -546,17 +561,15 @@ function card() {
     "</text>" +
     (portable ? activityGraph(data) : "") +
     "</g></svg>";
-  previewURL = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-  el("card").src = previewURL;
-  el("card").alt = title + " · " + desc;
+  preview(svg, title + " · " + desc);
   if (portable) {
     el("md").value =
       "![" +
       el("card").alt +
       "](pixel-crew-tool-replay.svg)\n\n" +
       t(
-        "下载[原图](pixel-crew-tool-replay.svg)，用 [Pixel Crew 工具回放](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.2.0) 打开 SVG。工位显示峰值时等待数 / 总数，时间包含排队与记录延迟。",
-        "Save the [original SVG](pixel-crew-tool-replay.svg) and open it in [Pixel Crew Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.2.0). Desks show pending at peak / total. Times include waiting and logging delays.",
+        "下载[原图](pixel-crew-tool-replay.svg)，用 [Pixel Crew 工具回放](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.3.0) 打开 SVG。工位显示峰值时等待数 / 总数，时间包含排队与记录延迟。",
+        "Save the [original SVG](pixel-crew-tool-replay.svg) and open it in [Pixel Crew Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.3.0). Desks show pending at peak / total. Times include waiting and logging delays.",
       ) +
       "\n";
     return;
@@ -578,9 +591,11 @@ el("share").ontoggle = () => {
 el("download").onclick = () => {
   if (!previewURL) return;
   const link = document.createElement("a");
-  link.download = el("portable").checked
-    ? "pixel-crew-tool-replay.svg"
-    : "pixel-crew-tools.svg";
+  link.download = el("motion").checked
+    ? motionFile
+    : el("portable").checked
+      ? "pixel-crew-tool-replay.svg"
+      : "pixel-crew-tools.svg";
   link.href = previewURL;
   link.click();
 };

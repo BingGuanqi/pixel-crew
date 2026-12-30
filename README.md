@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review in 15s · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Read on GitHub](#inside-the-recording) · [Follow or replay Codex CLI and Claude Code tools](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
+[**Review in 15s · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Read on GitHub](#inside-the-recording) · [Animate a Codex or Claude Code session](#animate-a-session)
 
 ## Quick start
 
@@ -75,20 +75,34 @@ Open either downloaded HTML file offline. In the player, choose **Compare two jo
 
 </details>
 
-<details>
-<summary><strong>Already using Codex CLI or Claude Code?</strong> See which tools waited for results together.</summary>
+## Animate a session
 
-[Download Tool Replay 1.2](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html) and open the HTML locally. Choose **Open the 7-call recording** to inspect this picture without installing Pixel Crew.
+Turn Codex CLI or Claude Code tool calls into a pixel animation for your GitHub README. A lit desk is waiting for a result. The labels count calls per group. The graph tracks pending requests.
+
+![Seven calls with three requests pending at the peak and 51 ms of overlap](docs/tool-motion.svg)
+
+These 106 ms come from Claude Code reading public files with a fixed local test provider. At 13 ms, one read and two searches were waiting. Three requests light up just two desks. [Still at the first peak](docs/tool-replay.svg)
+
+**No install.** [Download Tool Replay 1.3](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-tools.html) and open the HTML in a browser. Choose **Open the 7-call recording** or select a local JSONL file. Open **Make a GitHub README graphic → Animated SVG → Inspect all embedded data**.
+
+**From a terminal.** In an empty folder, substitute your session path. Use Node.js 24 and `npx.cmd` on Windows.
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.tgz ./session.jsonl
+```
+
+The command creates `pixel-crew-motion.svg` and prints Markdown. It will never replace an existing file. For offline use, [download the standalone script](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.mjs) and run `node pixel-crew-motion.mjs ./session.jsonl`. Add `--inspect` before the path to list groups, relative intervals and exclusions without writing anything.
+
+**Keep the original log private.** The animation loops in 12 seconds or holds at the first peak with reduced motion. It carries every matched category and relative interval, even for filtered-out desks. Times include queue and logging delays and failed requests. Review the data before putting the SVG beside your README and pasting the Markdown. Nothing is posted automatically.
+
+<details>
+<summary><strong>Where are my logs? Can I follow a running session?</strong></summary>
 
 **Watch a session as it changes.** In a supported desktop browser, choose **Follow JSONL** or drop a file on that box. The visible page checks it about every two seconds. A lit desk means the log has no result yet. The tool may have stopped. **Stop & replay** releases the file and replays timed pairs. No Follow button? Open a snapshot and reselect the file to refresh.
 
 ![A file with three matched results and two unanswered requests, one at Shell and one at Read](docs/tool-follow-en.png)
 
-*From the public recording below, fed to the viewer in batches. Three results have arrived. Shell and Read each have a request without a result.*
-
-![Seven tool calls over 106 ms. At 13 ms, one read and two searches were waiting. The line traces the number of outstanding requests.](docs/tool-replay.svg)
-
-**Why are only two desks lit at a peak of three?** At 13 ms, one read and two searches were waiting for results. Select **Search** to inspect both requests. This recording comes from Claude Code reading public project files with a fixed local test provider. Timing includes queue and logging delays.
+*From the public recording above, fed to the viewer in batches. Three results have arrived. Shell and Read each have a request without a result.*
 
 **Share a replay.** Open **Make a GitHub README graphic → Replay SVG → Inspect all embedded data**. The SVG looks like a still image on GitHub. It also carries every tool group and relative interval, even when you filter the list. Check the timings before sharing. Save it beside your README and paste the supplied Markdown. Anyone with the original SVG can open it in Tool Replay to scrub the timeline. Screenshots and the default **Still image** cannot be reopened.
 
