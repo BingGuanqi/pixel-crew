@@ -38,6 +38,10 @@ const desksUI = indexes.map((i) => {
 skyline(el("sky"));
 function message() {
   const messages = {
+    card: t(
+      "未读到回放数据。请用「可回放 SVG」导出的原图，普通图片和峰值图不能载入。",
+      "No replay data found. Use an original Replay SVG. A still graphic or screenshot cannot be reopened.",
+    ),
     size: t(
       "文件超过 32 MiB，请选择较小的会话。",
       "This file exceeds 32 MiB. Choose a smaller session.",
@@ -83,14 +87,29 @@ function render() {
     "open",
     data
       ? t("换一份记录", "Open another")
-      : t("选择 .jsonl 文件", "Open .jsonl file"),
+      : t("选择 JSONL 或 SVG", "Open JSONL or SVG"),
+  );
+  el("example").hidden = !!data;
+  set("recording", t("查看 7 次调用实录", "Open the 7-call recording"));
+  set(
+    "aboutExample",
+    t(
+      "本机固定响应驱动 Claude Code 读取公开项目文件。只载入相对时间，不会执行工具。",
+      "Claude Code read public files using a fixed local test provider. Only the recorded timings load. No tools run.",
+    ),
   );
   set("reset", t("清空", "Clear"));
   el("reset").hidden = !data && !loading;
   set(
     "title",
     data
-      ? (data.source === 1 ? "Codex CLI" : "Claude Code") +
+      ? (data === exampleData
+          ? t("公开测试实录", "Test recording")
+          : data.source === 0
+            ? t("回放图", "Replay SVG")
+            : data.source === 1
+              ? "Codex CLI"
+              : "Claude Code") +
           " · " +
           data.spans.length +
           t(
@@ -107,10 +126,23 @@ function render() {
           "Select a desk to filter. Desks show pending / total.",
         )
       : t(
-          "拖入一份 Codex CLI 或 Claude Code 会话，查看哪些工具同时在等结果。",
-          "Drop a Codex CLI or Claude Code session to see which tool requests overlapped.",
+          "拖入一份 Codex CLI 或 Claude Code 会话，或打开可回放 SVG，查看哪些工具同时在等结果。",
+          "Drop a Codex CLI or Claude Code session, or a Replay SVG, to inspect overlapping requests.",
         ),
   );
+  if (data?.source === 0) {
+    const note =
+      data === exampleData
+        ? t(
+            "Claude Code 本地测试 · 固定响应，未评估模型速度。",
+            "Claude Code with a fixed local provider. No model speed measurement.",
+          )
+        : t(
+            "根据图中数据重新绘制，无法验证来源。",
+            "Rebuilt from embedded times. Origin unverified.",
+          );
+    set("hint", note + " " + el("hint").textContent);
+  }
   el("guide").hidden = !!data;
   set("where", t("在哪里找会话文件？", "Where are my sessions?"));
   set(
@@ -155,7 +187,6 @@ function render() {
     }
   };
   el("longest").onclick = () => jump(biggest.a, spans.indexOf(biggest));
-  el("clock").max = elapsed;
   el("clock").disabled = !elapsed;
   el("play").disabled = !elapsed;
   for (const [id, label] of [
@@ -198,6 +229,40 @@ function render() {
     "shareTitle",
     t("生成 GitHub README 配图", "Make a GitHub README graphic"),
   );
+  set("formatLabel", t("选择分享范围", "Choose what to share"));
+  set("stillLabel", t("峰值图", "Still image"));
+  set("portableLabel", t("可回放 SVG", "Replay SVG"));
+  set("inspectLabel", t("检查嵌入的全部数据", "Inspect all embedded data"));
+  set("snippet", t("复制 Markdown", "Copy Markdown"));
+  list();
+  if (el("share").open) card();
+}
+function shareInfo(portable) {
+  el("inspect").hidden = !portable;
+  if (portable) {
+    set(
+      "notice",
+      t(
+        "图片包含整份记录的每一段等待时间，即使你筛选了工位。任何人都能在工具回放 1.1 中载入原图。分享前请确认这些时间可以公开。",
+        "Includes every interval, even for filtered-out desks. Anyone with the original SVG can replay it in Tool Replay 1.1. Review the timings before sharing.",
+      ),
+    );
+    set(
+      "columns",
+      t(
+        "每行是工具分类、开始与结束毫秒数。另含排除记录数 ",
+        "Group, start and end in milliseconds. Excluded records ",
+      ) + data.skipped,
+    );
+    set(
+      "rows",
+      data.spans.map((s) => [names()[s.g], s.a, s.b].join(" · ")).join("\n"),
+    );
+    set("download", t("保存可回放 SVG", "Save replay SVG"));
+    return;
+  }
+  set("rows", "");
+  el("inspect").open = false;
   set(
     "notice",
     t(
@@ -206,9 +271,6 @@ function render() {
     ),
   );
   set("download", t("保存 SVG", "Save SVG"));
-  set("snippet", t("复制 Markdown", "Copy Markdown"));
-  list();
-  if (el("share").open) card();
 }
 let buttons = [];
 function list() {
@@ -360,9 +422,39 @@ function clearCard() {
   if (previewURL) URL.revokeObjectURL(previewURL);
   previewURL = "";
 }
+// Draw a step function. Several requests at one desk can be pending together.
+// Keep the entire time axis, including gaps, even for an all-zero recording.
+function activityGraph({ spans, elapsed, peak, at }) {
+  const changes = new Map();
+  for (const { a, b } of spans) {
+    changes.set(a, (changes.get(a) || 0) + 1);
+    changes.set(b, (changes.get(b) || 0) - 1);
+  }
+  const x = (ms) => +(48 + (928 * ms) / (elapsed || 1)).toFixed(3);
+  let n = 0,
+    path = "M48 595";
+  for (const [ms, delta] of [...changes].sort((a, b) => a[0] - b[0])) {
+    if (!delta) continue;
+    n += delta;
+    path += "H" + x(ms) + "V" + (595 - (110 * n) / (peak || 1)).toFixed(3);
+  }
+  path += "H976";
+  return `<rect x="18" y="448" width="988" height="209" rx="16" fill="#171629"/>
+ <path d="M48 485H976M48 540H976M48 595H976" stroke="#47425f" stroke-width="2" stroke-dasharray="6 6"/>
+ <path d="${path}Z" fill="#32595b"/>
+ <path d="${path}" fill="none" stroke="#80ebc5" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M${x(at)} 474V601" stroke="#ffcf83" stroke-width="3" stroke-dasharray="7 4"/>
+ <circle cx="${x(at)}" cy="${peak ? 485 : 595}" r="7" fill="#ffcf83"/>
+ <g font-size="22"><text x="48" y="634">0s</text>
+ <text x="512" y="634" text-anchor="middle" fill="#ffcf83">${t("首次峰值", "First peak")} · ${secs(at)}</text>
+ <text x="976" y="634" text-anchor="end">${secs(elapsed)}</text></g>
+ <text x="512" y="699" font-size="23" text-anchor="middle" fill="#bbb5d7">${t("含等待数曲线 · 用工具回放打开原图", "Pending requests · Open the original SVG in Tool Replay")}</text>`;
+}
 function card() {
   if (!data) return;
   clearCard();
+  const portable = el("portable").checked;
+  shareInfo(portable);
   const art = deskArt(faces);
   const { spans, peak, at: when, elapsed, overlap } = data;
   const peaks = counts(hot(when)),
@@ -415,12 +507,15 @@ function card() {
       );
     })
     .join("");
+  const height = portable ? 726 : 464;
   svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="464" viewBox="0 0 1024 464" role="img"><title>' +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="${height}" viewBox="0 0 1024 ${height}" role="img">` +
+    (portable ? encodeReplay(data) : "") +
+    "<title>" +
     title +
     " · " +
     desc +
-    '</title><rect width="1024" height="464" fill="#231f36"/><g transform="translate(0 2) scale(4 3.05)" shape-rendering="crispEdges">' +
+    `</title><rect width="1024" height="${height}" fill="#231f36"/><g transform="translate(0 2) scale(4 3.05)" shape-rendering="crispEdges">` +
     art.window +
     '</g><g fill="#fff" font-weight="700" font-family="system-ui,sans-serif"><rect x="8" y="8" width="1008" height="70" rx="14" fill="#201c36" opacity=".88"/><text x="30" y="54" font-size="30">' +
     title +
@@ -430,10 +525,24 @@ function card() {
     Math.min(25, Math.floor(1450 / desc.length)) +
     '" text-anchor="middle">' +
     desc +
-    "</text></g></svg>";
+    "</text>" +
+    (portable ? activityGraph(data) : "") +
+    "</g></svg>";
   previewURL = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   el("card").src = previewURL;
   el("card").alt = title + " · " + desc;
+  if (portable) {
+    el("md").value =
+      "![" +
+      el("card").alt +
+      "](pixel-crew-tool-replay.svg)\n\n" +
+      t(
+        "下载[原图](pixel-crew-tool-replay.svg)，用 [Pixel Crew 工具回放](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.1.0) 打开 SVG。工位显示峰值时等待数 / 总数，时间包含排队与记录延迟。",
+        "Save the [original SVG](pixel-crew-tool-replay.svg) and open it in [Pixel Crew Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.1.0). Desks show pending at peak / total. Times include waiting and logging delays.",
+      ) +
+      "\n";
+    return;
+  }
   el("md").value =
     "![" +
     el("card").alt +
@@ -444,13 +553,16 @@ function card() {
     ) +
     "\n";
 }
+el("mode").onchange = card;
 el("share").ontoggle = () => {
   if (el("share").open && data) card();
 };
 el("download").onclick = () => {
   if (!previewURL) return;
   const link = document.createElement("a");
-  link.download = "pixel-crew-tools.svg";
+  link.download = el("portable").checked
+    ? "pixel-crew-tool-replay.svg"
+    : "pixel-crew-tools.svg";
   link.href = previewURL;
   link.click();
 };
@@ -475,6 +587,9 @@ function replace(next) {
   buttons = [];
   el("list").replaceChildren();
   el("share").open = false;
+  el("still").checked = true;
+  el("inspect").open = false;
+  set("rows", "");
   clearCard();
   el("sort").value = "time";
   el("guide").open = false;
@@ -484,7 +599,7 @@ function replace(next) {
     el(id).lastElementChild.textContent = "";
   }
   el("clock").value = 0;
-  el("clock").max = 0;
+  el("clock").max = data?.elapsed ?? 0;
   render();
 }
 function stopRead() {
@@ -510,7 +625,10 @@ async function read(files) {
       const buffer = await file.arrayBuffer();
       if (token.signal.aborted) return;
       const text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
-      next = await parseLog(text, token.signal);
+      next =
+        text.trimStart().startsWith("<") || /\.svg$/i.test(file.name)
+          ? parseReplay(text.trim())
+          : await parseLog(text, token.signal);
     }
   } catch {
     next = { error: "invalid" };
@@ -546,5 +664,10 @@ document.ondrop = (e) => {
   e.preventDefault();
   el("intro").classList.remove("over");
   read(e.dataTransfer.files);
+};
+
+el("recording").onclick = () => {
+  stopRead();
+  replace(exampleData);
 };
 render();

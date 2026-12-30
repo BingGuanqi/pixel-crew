@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { parseLog } from "../tools/trace/parse.js";
+import { parseLog, parseReplay, encodeReplay } from "../tools/trace/parse.js";
 
 const secret = "excluded-marker";
 const ts = (ms) => new Date(Date.UTC(2025, 0, 2) + ms).toISOString();
@@ -220,5 +220,145 @@ test("Offline tool replay filters, scrubs, exports fixed labels and clears state
   await p.click("#reset");
   assert.equal(await p.locator(".event").count(), 0);
   assert.equal(await p.locator("#events").isVisible(), false);
+  assert.deepEqual(errors, []);
+});
+
+const wrap = (payload) =>
+  '<svg xmlns="http://www.w3.org/2000/svg">' + payload + "</svg>";
+test("Replay cards discard session identity and recompute peak, overlap, counts and exclusions", async () => {
+  for (const raw of [log, second, text(codex(2, 1, "Bash"), codex(2, 1))]) {
+    const original = await parseLog(raw);
+    const metadata = encodeReplay({
+      ...original,
+      extra: secret,
+      peak: 123,
+      overlap: 123,
+    });
+    assert(!metadata.includes(secret));
+    const trace = parseReplay(wrap(metadata + "<title>untrusted</title>"));
+    assert.deepEqual(trace, { ...original, source: 0 });
+    assert.equal(encodeReplay(trace), metadata);
+  }
+  const picture = readFileSync("docs/tool-replay.svg", "utf8");
+  const example = parseReplay(picture);
+  assert.deepEqual(
+    [example.at, example.peak, example.elapsed, example.overlap],
+    [13, 3, 106, 51],
+  );
+  assert.deepEqual(
+    example.spans
+      .filter((s) => s.a <= example.at && s.b > example.at)
+      .map((s) => s.g),
+    [1, 3, 3],
+  );
+  for (const path of ["README.md", "README.zh-CN.md"])
+    assert(readFileSync(path, "utf8").includes("](docs/tool-replay.svg)"));
+});
+test("Only bounded ordered numeric tuples can become a tool replay", () => {
+  const mark = (s) => '<metadata id="pixel-crew-tools-v1">' + s + "</metadata>";
+  const item = mark("[0,[1,0,1]]");
+  const rows = Array.from({ length: 2000 }, (_, i) => [i % 5, i, i + 2]);
+  const full = wrap(mark(JSON.stringify([0, ...rows])));
+  assert.equal(parseReplay(full).overlap, 1999);
+  for (const input of [
+    "",
+    wrap(""),
+    wrap(item + item),
+    wrap(item).slice(0, -2),
+    wrap(item + " ".repeat(1024 * 1024)),
+    wrap(item.replace("v1", "v2")),
+    wrap(mark(JSON.stringify([0, ...rows, rows.at(-1)]))),
+    ...[
+      "[]",
+      "[0]",
+      "[0,[0,0,1],null]",
+      "[0,[0,1,2]]",
+      "[0,[0,0,3],[0,2,1]]",
+      "[0,[2,0,2],[2,0,1]]",
+      "[0,[5,0,2]]",
+      "[0,[0,0,1.5]]",
+      "[0,[0,0,01]]",
+      "[0,[0,0,1e7]]",
+      "[0,[0,0,1234567890123456]]",
+      "[0,[0,0,1,2]]",
+      '[0,[0,0,"private"]]',
+    ].map((x) => wrap(mark(x))),
+  ]) {
+    assert.deepEqual(parseReplay(input), { error: "card" });
+  }
+});
+test("A shared SVG reopens all lanes offline without carrying over markup or the previous sharing preference", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "replay-svg-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "viewer.html");
+  execFileSync(process.execPath, ["tools/trace/build.mjs", path]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    offline: true,
+    viewport: { width: 320, height: 770 },
+    locale: "en-US",
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url());
+  });
+  await p.goto(pathToFileURL(path).href);
+  await p.click("#recording");
+  assert.equal(await p.innerText("#parallel b"), "0.051s");
+  assert.equal(await p.locator(".desk.live").count(), 2);
+  await p.locator(".desk").nth(3).click();
+  assert.equal(await p.locator(".event").count(), 3);
+  await p.click("#share summary");
+  assert(await p.isChecked("#still"));
+  async function save(name) {
+    const [dl] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#download"),
+    ]);
+    assert.equal(dl.suggestedFilename(), name);
+    return readFileSync(await dl.path(), "utf8");
+  }
+  const still = await save("pixel-crew-tools.svg");
+  assert(!still.includes("<metadata"));
+  await p.check("#portable");
+  await p.click("#inspect summary");
+  assert.equal((await p.textContent("#rows")).split("\n").length, 7);
+  const card = await save("pixel-crew-tool-replay.svg");
+  assert.deepEqual(
+    parseReplay(card),
+    parseReplay(readFileSync("docs/tool-replay.svg", "utf8")),
+  );
+  const receipt = await p.inputValue("#md");
+  assert(receipt.includes("pixel-crew-tool-replay.svg"));
+  assert.match(receipt, /tools-v1\.1\.0/);
+  await p.click("#reset");
+  async function open(text) {
+    await p.setInputFiles("#pick", {
+      name: secret + ".svg",
+      mimeType: "image/svg+xml",
+      buffer: Buffer.from(text),
+    });
+  }
+  await open(card.replace("<title>", "<title>" + secret));
+  await p.waitForSelector("#events");
+  assert.equal(await p.locator(".event").count(), 7);
+  assert.equal(await p.inputValue("#clock"), "13");
+  assert.equal(await p.innerText("#peak b"), "3");
+  assert.equal(await p.innerText("#rows"), "");
+  assert.equal(await p.inputValue("#md"), "");
+  await p.click("#share summary");
+  assert(await p.isChecked("#still"));
+  assert.equal(await save("pixel-crew-tools.svg"), still);
+  await p.check("#portable");
+  assert.equal(await save("pixel-crew-tool-replay.svg"), card);
+  assert(!((await p.content()) + (await p.inputValue("#md"))).includes(secret));
+  await open(still);
+  await p.getByText(/No replay data/).waitFor();
+  assert.equal(await p.innerText("#peak b"), "3");
+  await p.check("#still");
+  assert.equal(await p.textContent("#rows"), "");
+  assert.equal(await p.locator("#inspect").isVisible(), false);
   assert.deepEqual(errors, []);
 });

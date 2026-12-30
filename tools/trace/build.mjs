@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { parseReplay } from "./parse.js";
 import { ok } from "node:assert";
 const read = (p) =>
   readFileSync(new URL(p, import.meta.url), "utf8").replaceAll("\r\n", "\n");
@@ -10,12 +11,22 @@ function part(path, end) {
   if (end) ok(read(path).includes(end));
   return body;
 }
+const example = parseReplay(read("../../docs/tool-replay.svg").trim());
+ok(
+  example.peak === 3 &&
+    example.elapsed === 106 &&
+    example.overlap === 51 &&
+    example.spans.length === 7,
+);
+// Bring only the reviewed relative data into the player, never the image markup.
+
 const script = [
   '"use strict";',
   part("../../public/art.js"),
   part("../replay/desks.js", "function portrait("),
   part("../replay/card.js", "function deskCover("),
   part("parse.js"),
+  "const exampleData=" + JSON.stringify(example) + ";",
   read("viewer.js"),
 ].join("\n");
 ok(!/<\/script/i.test(script));

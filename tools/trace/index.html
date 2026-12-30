@@ -410,6 +410,70 @@
           flex: 1;
         }
       }
+      #example {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 16px 0 0;
+      }
+      #example p {
+        flex: 1 1 220px;
+        font-size: 13px;
+      }
+      #recording {
+        color: var(--yellow);
+      }
+      #mode {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        border: 0;
+        margin: 14px 0;
+        padding: 0;
+      }
+      #mode legend {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      #mode label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        cursor: pointer;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      #mode label:has(:checked) {
+        background: #183f41;
+        color: var(--mint);
+        border-color: var(--mint);
+      }
+      #mode input {
+        accent-color: var(--mint);
+        margin: 0;
+      }
+      #inspect {
+        padding: 12px 14px;
+        background: #191827;
+      }
+      #inspect summary {
+        font-size: 14px;
+        color: var(--yellow);
+      }
+      #rows {
+        max-height: 220px;
+        overflow: auto;
+        font:
+          13px/1.7 ui-monospace,
+          monospace;
+        margin-bottom: 0;
+      }
     </style>
   </head>
   <body>
@@ -430,7 +494,11 @@
               ><button class="primary" id="open"></button>
             </nav>
           </div>
-          <input hidden id="pick" type="file" accept=".jsonl" />
+          <input hidden id="pick" type="file" accept=".jsonl,.svg" />
+          <div id="example">
+            <button id="recording"></button>
+            <p id="aboutExample"></p>
+          </div>
           <details id="guide">
             <summary id="where"></summary>
             <p>
@@ -481,7 +549,30 @@
       </section>
       <details id="share" hidden>
         <summary id="shareTitle"></summary>
+        <fieldset id="mode">
+          <legend id="formatLabel"></legend>
+          <label
+            ><input
+              type="radio"
+              checked
+              name="format"
+              value="still"
+              id="still" /><span id="stillLabel"></span
+          ></label>
+          <label
+            ><input
+              type="radio"
+              name="format"
+              value="replay"
+              id="portable" /><span id="portableLabel"></span
+          ></label>
+        </fieldset>
         <p id="notice"></p>
+        <details id="inspect" hidden>
+          <summary id="inspectLabel"></summary>
+          <p id="columns"></p>
+          <pre id="rows" tabindex="0"></pre>
+        </details>
         <img id="card" alt="" />
         <div class="line">
           <button class="primary" id="download"></button

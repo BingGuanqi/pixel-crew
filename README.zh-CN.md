@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [回放自己的 Codex 或 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.0.0/pixel-crew-tools.html)
+[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [回放自己的 Codex 或 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html)
 
 ## 先跑一张真实工单
 
@@ -78,7 +78,15 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 <details>
 <summary><strong>手头有 Codex CLI 或 Claude Code 会话？</strong> 哪些工具在同时等结果？</summary>
 
-[下载工具回放页](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.0.0/pixel-crew-tools.html)，用浏览器在本机打开，无需安装 Pixel Crew。只选择一份原始 `.jsonl` 文件。**请勿上传、提交或分享会话原件。**
+[下载工具回放 1.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html)，用浏览器在本机打开。点「查看 7 次调用实录」就能复盘下图，无需安装 Pixel Crew。
+
+![106 毫秒里有 7 次调用。第 13 毫秒时，1 次读取和 2 次搜索正在等待结果。曲线表示等待中的请求数。](docs/tool-replay.svg)
+
+**峰值是 3，为什么只有两个工位亮着？** 第 13 毫秒时，1 次读取和 2 次搜索正在等待结果。点「搜索」可以分开查看两次请求。本次实录由本机固定响应驱动 Claude Code 读取公开项目文件，时间包含排队和记录延迟。
+
+**分享回放。** 展开「生成 GitHub README 配图 → 可回放 SVG → 检查嵌入的全部数据」。图片在 GitHub 上静态显示，同时保留所有工具分类和相对区间，包括筛选后隐藏的请求。核对后把文件放在 README 同目录，粘贴配套 Markdown。拿到 SVG 原图的人可用工具回放拖动时间轴。截图和默认导出的峰值图不能重新载入。
+
+**用自己的会话。** 选择一份原始 `.jsonl` 文件。请勿上传、提交或分享会话原件。
 
 - Codex CLI 默认存放在 `~/.codex/sessions/年/月/日/rollout-*.jsonl`。按调用编号配对 `response_item` 中的函数、自定义工具请求和对应输出。
 - Claude Code 默认存放在 `~/.claude/projects/<项目>/*.jsonl`。按编号配对助手的 `tool_use` 和用户记录中的 `tool_result`。

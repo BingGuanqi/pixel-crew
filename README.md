@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap · [Replay your own Codex or Claude Code tools](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.0.0/pixel-crew-tools.html)
+[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap · [Replay your own Codex or Claude Code tools](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html)
 
 ## Quick start
 
@@ -78,7 +78,15 @@ Open either downloaded HTML file offline. In the player, choose **Compare two jo
 <details>
 <summary><strong>Already using Codex CLI or Claude Code?</strong> See which tools waited for results together.</summary>
 
-[Download Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.0.0/pixel-crew-tools.html) and open the HTML in a local browser. You can use it without installing Pixel Crew. Choose one original `.jsonl` session. **Never upload, commit or share the log.**
+[Download Tool Replay 1.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html) and open the HTML locally. Choose **Open the 7-call recording** to inspect this picture without installing Pixel Crew.
+
+![Seven tool calls over 106 ms. At 13 ms, one read and two searches were waiting. The line traces the number of outstanding requests.](docs/tool-replay.svg)
+
+**Why are only two desks lit at a peak of three?** At 13 ms, one read and two searches were waiting for results. Select **Search** to inspect both requests. This recording comes from Claude Code reading public project files with a fixed local test provider. Timing includes queue and logging delays.
+
+**Share a replay.** Open **Make a GitHub README graphic → Replay SVG → Inspect all embedded data**. The SVG looks like a still image on GitHub. It also carries every tool group and relative interval, even when you filter the list. Check the timings before sharing. Save it beside your README and paste the supplied Markdown. Anyone with the original SVG can open it in Tool Replay to scrub the timeline. Screenshots and the default **Still image** cannot be reopened.
+
+**Use your own session.** Choose one original `.jsonl` file. Never upload, commit or share the log.
 
 - Codex CLI usually writes `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`. The viewer pairs function and custom tool calls with their outputs by ID in `response_item` records.
 - Claude Code usually writes `~/.claude/projects/<project>/*.jsonl`. The viewer matches assistant `tool_use` blocks with user `tool_result` blocks by ID.

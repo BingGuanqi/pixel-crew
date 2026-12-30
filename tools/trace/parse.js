@@ -145,6 +145,10 @@ export async function parseLog(raw, signal) {
     if (error) return { error };
   }
   if (!spans.length) return { error: source ? "unpaired" : "empty" };
+  return summarize(spans, source, skipped + pending.size);
+}
+
+function summarize(spans, source, skipped) {
   spans.sort((a, b) => a.a - b.a || a.b - b.b);
   const origin = spans[0].a;
   for (const span of spans) {
@@ -174,10 +178,57 @@ export async function parseLog(raw, signal) {
   return {
     source,
     spans,
-    skipped: skipped + pending.size,
+    skipped,
     elapsed,
     peak,
     at,
     overlap,
   };
+}
+
+// A replay card contains a count followed by triples of category, start
+// and end. Use only relative offsets. Never serialize an imported object.
+const marker = '<metadata id="pixel-crew-tools-v1">';
+export function encodeReplay({ spans, skipped }) {
+  return (
+    marker +
+    JSON.stringify([skipped, ...spans.map(({ g, a, b }) => [g, a, b])]) +
+    "</metadata>"
+  );
+}
+
+// Read the bounded numeric block as text. Do not load, insert, render or
+// copy any SVG supplied by the reader. All charts are drawn from scratch.
+export function parseReplay(text) {
+  const invalid = { error: "card" };
+  if (
+    text.length > 1024 * 1024 ||
+    !text.startsWith("<svg ") ||
+    !text.endsWith("</svg>")
+  )
+    return invalid;
+  const start = text.indexOf(marker);
+  if (start < 0 || start !== text.lastIndexOf(marker)) return invalid;
+  const stop = text.indexOf("</metadata>", start);
+  if (stop < 0 || stop - start > 100000) return invalid;
+  const raw = text.slice(start + marker.length, stop);
+  if (!/^\[\d{1,8}(?:,\[[0-4],\d{1,15},\d{1,15}\])+\]$/.test(raw))
+    return invalid;
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    return invalid;
+  }
+  if (payload.length > 2001 || payload[1][1] !== 0) return invalid;
+  const [skipped, ...rows] = payload;
+  const spans = [];
+  for (const [g, a, b] of rows) {
+    if (a > b) return invalid;
+    const previous = spans.at(-1);
+    if (previous && (a < previous.a || (a === previous.a && b < previous.b)))
+      return invalid;
+    spans.push({ g, a, b });
+  }
+  return summarize(spans, 0, skipped);
 }
