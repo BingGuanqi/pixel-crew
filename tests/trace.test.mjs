@@ -625,7 +625,7 @@ test("each README switches the embedded tool animation to a separate peak image"
   });
   for (const name of ["README.md", "README.zh-CN.md"]) {
     const line = readFileSync(name, "utf8")
-      .split("\n")
+      .split(/\r?\n/)
       .find(
         (s) => s.startsWith("[<picture>") && s.includes("docs/tool-motion.svg"),
       );
