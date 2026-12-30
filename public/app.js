@@ -928,6 +928,10 @@ function panel(i, title, body, extra = "", wide = false) {
     "</section>"
   );
 }
+const sessionLink = () =>
+  '<a class="sessionLink" target="_blank" rel="noopener noreferrer" href="/sessions.html#' +
+  (english ? 'en">Session office' : 'zh">会话办公室') +
+  " ↗</a>";
 const actions = () =>
   Object.entries(state.workflows)
     .map(([k, v]) => btn("flow" + k, icon("file-text") + v, "secondary"))
@@ -1854,6 +1858,7 @@ function render() {
         tr("我的工作流"),
         '<div class="filters">' +
           actions() +
+          sessionLink() +
           "</div>" +
           data.facts.map((t) => '<p class="note">' + esc(t) + "</p>").join(""),
       ) +
@@ -1874,6 +1879,7 @@ function render() {
               tr("我的工作流"),
               '<div class="filters">' +
                 actions() +
+                sessionLink() +
                 '</div><p class="note">' +
                 tr("当前项目") +
                 "　" +

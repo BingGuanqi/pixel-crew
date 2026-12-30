@@ -1,5 +1,6 @@
 // node tools/build-pages.mjs <new-directory>
 // Publish only the contents of this directory to the gh-pages branch.
+import { sessionsPage } from "../lib/sessions.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -8,6 +9,10 @@ import { fileURLToPath } from "node:url";
 if (process.argv.length !== 3) throw new Error("Supply a new output directory");
 const dir = resolve(process.argv[2]);
 mkdirSync(dir);
+writeFileSync(
+  join(dir, "sessions.html"),
+  sessionsPage().replace('<html lang="en">', '<html lang="en" data-hosted>'),
+);
 for (const [builder, file] of [
   ["./tour/build.mjs", "index.html"],
   ["./issue/build.mjs", "issue.html"],

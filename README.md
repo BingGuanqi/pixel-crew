@@ -10,6 +10,8 @@
 
 ## Quick start
 
+**[Watch Codex CLI and Claude Code side by side](https://bingguanqi.github.io/pixel-crew/sessions.html#en)** · Open up to four JSONL logs, one per pixel desk. Pick a desk to see which tools still lack a result. Logs stay in your browser. Save the empty office to work offline.
+
 **[Review a package.json in your browser](https://bingguanqi.github.io/pixel-crew/handoff.html#en)** · Choose **Review Pixel Crew** or drop in your own file. Try **Build → Follow up → Draft follow-up**, or check all three items and download your approval. No uploads, script execution or model calls.
 
 **Run the local office** · **Node.js 24+ or 22.x from 22.13** · No key needed. On Windows use `npx.cmd`.
@@ -369,6 +371,8 @@ Some browsers keep animating an embedded SVG when reduced motion is on. The brow
 
 <details>
 <summary><strong>Where are my logs? Can I follow a running session?</strong></summary>
+
+**[Session office](https://bingguanqi.github.io/pixel-crew/sessions.html#en)** follows multiple files together. Also available under **Workflows** in a source checkout. Checks pause in background tabs. Snapshots read once. Stopping freezes the last reading. Desks match independently, so duplicate snapshots count twice. Clear or leave the page to forget all files.
 
 **Watch a session as it changes.** In a supported desktop browser, choose **Follow JSONL** or drop a file on that box. The visible page checks it about every two seconds. A lit desk means the log has no result yet. The tool may have stopped. **Stop & replay** releases the file and replays timed pairs. No Follow button? Open a snapshot and reselect the file to refresh.
 

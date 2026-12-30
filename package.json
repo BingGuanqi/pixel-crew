@@ -23,7 +23,7 @@
     "pixel-crew": "cli.mjs"
   },
   "files": [
-    "cli.mjs",
+    "/cli.mjs",
     "lib/departments.mjs",
     "lib/duties.mjs",
     "lib/inference.mjs",
@@ -32,6 +32,9 @@
     "lib/personal.mjs",
     "lib/probes.mjs",
     "server.mjs",
+    "lib/sessions.mjs",
+    "tools/replay/desks.js",
+    "tools/trace/pixel-crew-replay/scripts/parse.mjs",
     "lib/staff.mjs",
     "lib/runtime.mjs",
     "verify.mjs",

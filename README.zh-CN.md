@@ -10,6 +10,8 @@
 
 ## 先跑一张真实工单
 
+**[同屏看 Codex CLI 和 Claude Code 工作](https://bingguanqi.github.io/pixel-crew/sessions.html#zh)** · 每份 JSONL 一个像素工位，最多四个。点工位看哪些工具请求还没收到结果。日志留在浏览器里，可下载空白看板离线用。
+
 **[免安装验收交接单](https://bingguanqi.github.io/pixel-crew/handoff.html#zh)** · 点「核对 Pixel Crew」或拖入自己的 `package.json`。试试「构建 → 需跟进 → 生成跟进任务」，也可核对三项后批准并下载。文件留在浏览器里，不执行脚本，不调用模型。
 
 **启动本地办公室** · **Node.js 24+ 或 22.x（从 22.13 起）** · 首单无需密钥。Windows 用 `npx.cmd`。
@@ -370,6 +372,8 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixe
 
 <details>
 <summary><strong>在哪里找日志？如何跟随正在写入的会话？</strong></summary>
+
+**[会话办公室](https://bingguanqi.github.io/pixel-crew/sessions.html#zh)** 支持同时跟随多个文件。也可以从源码版「我的工作流」打开。页面隐藏时暂停检查。快照只读一次，停止跟随后保留最后一次读数。每个工位独立配对，重复导入的快照会分别计数。清空或离开页面后需要重新选择文件。
 
 **跟随正在写入的日志。** 在支持本地文件访问的桌面浏览器中，点「跟随 JSONL」选择文件，或拖到该框内。页面可见时约每 2 秒检查一次。亮灯表示日志里还没看到结果，工具可能已经停止。点「停止并回放」释放文件，只回放已配对的调用。没有跟随按钮时，可用普通打开读取一次，更新后重新选择文件。
 

@@ -23,6 +23,7 @@ LISTED = {
     "package/" + item
     for item in json.loads((HERE.parent.parent / "package.json").read_text(encoding="utf8"))["files"]
     if re.fullmatch(r"lib/(?:[a-z]+\.mjs|icons\.json)", item)
+    or item in {"tools/replay/desks.js", "tools/trace/pixel-crew-replay/scripts/parse.mjs"}
     or re.fullmatch(r"docs/[a-z0-9-]+\.(md|png|gif|svg)", item)
 }
 

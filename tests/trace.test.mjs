@@ -974,3 +974,129 @@ test("README ZIP keeps every desk, makes custom links opt-in and preserves long 
   assert(await p.isHidden("#makeKit"));
   assert.equal(await p.textContent("#kitRows"), "");
 });
+
+async function office(t, locale = "en-US") {
+  const { sessionsPage } = await import("../lib/sessions.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "crew-desks-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const path = join(dir, "sessions.html");
+  writeFileSync(path, sessionsPage());
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    offline: true,
+    locale,
+    viewport: { width: 320, height: 800 },
+  });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (!r.url().startsWith("file:")) errors.push(r.url());
+  });
+  await page.goto(pathToFileURL(path).href);
+  const counts = (paired, waiting) =>
+    page.waitForFunction(
+      ([a, b]) =>
+        document.querySelector("#paired").textContent === String(a) &&
+        document.querySelector("#waiting").textContent === String(b),
+      [paired, waiting],
+      { timeout: 15000 },
+    );
+  return { dir, page, counts, errors };
+}
+
+test("session office follows two independent files, freezes one and discards stale counts on truncation", async (t) => {
+  const { dir, page: p, counts, errors } = await office(t);
+  const a = join(dir, secret + "1.jsonl"),
+    b = join(dir, secret + "2.jsonl");
+  const c = await p.context().newCDPSession(p);
+  async function drop(files) {
+    const zone = p.locator("#floor");
+    await zone.scrollIntoViewIfNeeded();
+    const { x, y } = await zone.boundingBox();
+    for (const type of ["dragEnter", "dragOver", "drop"])
+      await c.send("Input.dispatchDragEvent", {
+        type,
+        x: x + 30,
+        y: y + 30,
+        data: { items: [], files, dragOperationsMask: 1 },
+      });
+  }
+  writeFileSync(a, text(codex(0, 1, "exec_command")) + "\n{");
+  writeFileSync(
+    b,
+    text(
+      claude(1, "assistant", [
+        { type: "tool_use", id: secret + 1, name: "Read" },
+      ]),
+    ),
+  );
+  await drop([a, b]);
+  await counts(0, 2);
+  assert.match(await p.innerText("#detail"), /Last line/);
+  await drop([a]);
+  await p.locator("#note").filter({ hasText: "Already following" }).waitFor();
+  assert.equal(await p.innerText("#used"), "2/4");
+  appendFileSync(a, text(codex(81, 1)).slice(1) + "\n");
+  await counts(1, 1);
+  assert.match(await p.innerText("#detail"), /81 ms/);
+  await p.click("#stop");
+  appendFileSync(a, text(codex(100, 2, "Read")));
+  appendFileSync(
+    b,
+    "\n" +
+      text(
+        claude(61, "user", [
+          { type: "tool_result", tool_use_id: secret + 1, content: secret },
+        ]),
+      ),
+  );
+  await counts(2, 0);
+  assert.match(await p.innerText("#detail"), /Frozen/);
+  await p.locator(".seat").nth(1).click();
+  assert.match(await p.innerText("#detail"), /60 ms/);
+  writeFileSync(b, "");
+  await counts(1, 0);
+  assert.match(await p.innerText("#detail"), /shrank/);
+  assert(!(await p.content()).includes(secret));
+  await p.click("#remove");
+  assert.equal(await p.innerText("#used"), "1/4");
+  await p.click("#clear");
+  await counts(0, 0);
+  assert.deepEqual(errors, []);
+});
+
+test("snapshot desks handle invalid input, full capacity and switching language without showing file data", async (t) => {
+  const { page: p, counts, errors } = await office(t, "zh-CN");
+  const file = (str) => ({
+    name: secret + ".jsonl",
+    mimeType: "application/json",
+    buffer: Buffer.from(str),
+  });
+  const files = [
+    file(text(codex(1, 1, "apply_patch"), codex(6, 1))),
+    file(text(codex(1, 1, "Read"))),
+    file(secret + "\n"),
+    file(text(codex(2, 1, "Read"), codex(3, 1, "Read"))),
+  ];
+  await p.setInputFiles("#files", [...files, files[0]]);
+  assert.equal(await p.innerText("#used"), "0/4");
+  assert.match(await p.innerText("#note"), /空位不足/);
+  await p.setInputFiles("#files", files);
+  await counts(1, 1);
+  assert.equal(await p.isDisabled("#open"), true);
+  await p.locator(".seat").nth(2).click();
+  await p.locator("#detail").filter({ hasText: "格式异常" }).waitFor();
+  await p.click("#language");
+  await p.locator(".seat").nth(3).click();
+  await p.locator("#detail").filter({ hasText: "Duplicate request" }).waitFor();
+  assert(!(await p.content()).includes(secret));
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await counts(0, 0);
+  assert.equal(await p.innerText("#used"), "0/4");
+  assert.deepEqual(errors, []);
+});

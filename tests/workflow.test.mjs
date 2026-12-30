@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -868,7 +869,10 @@ test("Reopening never substitutes a different lead, owner or employee", () => {
 
 async function queueOffice(t) {
   const dir = mkdtempSync(join(tmpdir(), "crew receipt "));
-  const port = 33000 + (process.pid % 1500);
+  const socket = createServer().listen(0, "127.0.0.1");
+  await once(socket, "listening");
+  const port = socket.address().port;
+  await new Promise((resolve) => socket.close(resolve));
   const url = "http://127.0.0.1:" + port;
   let child;
   async function start() {

@@ -8,6 +8,7 @@ import {
   approvalConflict,
 } from "./lib/manifest.mjs";
 import { actionsOverview, githubFeed } from "./lib/github.mjs";
+import { sessionsPage } from "./lib/sessions.mjs";
 import { requireRuntime } from "./lib/runtime.mjs";
 import { probe, recordProbe } from "./lib/probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
@@ -561,6 +562,8 @@ office
       return send(403, {});
     try {
       if (req.method === "GET") {
+        if (path === "/sessions.html")
+          return send(200, sessionsPage(), "text/html");
         if (path === "/catalog") return send(200, publicCatalog(catalog));
         if (path === "/api") {
           const tag = etag();

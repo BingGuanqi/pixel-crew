@@ -769,6 +769,14 @@ dialog h3 {
   flex-wrap: wrap;
   padding: 0 22px 15px;
 }
+.sessionLink {
+  align-self: center;
+  color: var(--purple);
+  padding: 9px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
 .filters button,
 .group .secondary {
   font-size: 13px;

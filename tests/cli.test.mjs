@@ -67,6 +67,8 @@ test(
       readFileSync("package.json", "utf8"),
     ).files.filter(
       (name) =>
+        name === "tools/replay/desks.js" ||
+        name === "tools/trace/pixel-crew-replay/scripts/parse.mjs" ||
         /^lib\/(?:[a-z]+\.mjs|icons\.json)$/.test(name) ||
         /^docs\/[a-z0-9-]+\.(md|png|gif|svg)$/.test(name),
     );
@@ -174,6 +176,13 @@ test(
     );
     assert.match(await (await fetch(url + "/icons/users.svg")).text(), /<svg/);
     await firstJob.waitFor();
+    const officePath = await p
+      .locator("#columns .sessionLink")
+      .getAttribute("href");
+    assert.equal(officePath, "/sessions.html#en");
+    const office = await fetch(url + officePath);
+    assert.equal(office.status, 200);
+    assert.match(await office.text(), /async function parseLog/);
     await firstJob.focus();
     await p.evaluate(() =>
       document.dispatchEvent(new Event("fullscreenchange")),

@@ -121,6 +121,7 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     "handoff.html",
     "index.html",
     "issue.html",
+    "sessions.html",
     "tools.html",
   ]);
   const root = "https://bingguanqi.github.io/pixel-crew/";
@@ -135,6 +136,7 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     const board = root + "actions.html#" + lang;
     assert(md.includes("](" + start + ")"));
     assert(md.includes("](" + board + ")"));
+    assert(md.includes("](" + root + "sessions.html#" + lang + ")"));
     assert(md.includes("](" + root + "tools.html#" + lang + ")"));
     const page = await browser.newPage({
       locale: lang === "zh" ? "en-US" : "zh-CN",
