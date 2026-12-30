@@ -2,6 +2,7 @@ const el = (id) => document.getElementById(id);
 const text = (id, value) => {
   el(id).textContent = value;
 };
+const desktop = document.documentElement.hasAttribute("data-desktop");
 const sample = "BingGuanqi/pixel-crew#1";
 const route = /^#(en|zh)(?:\/([^/]+)\/([^/]+)\/(\d+))?$/.exec(location.hash);
 let english = route ? route[1] === "en" : !/^zh/i.test(navigator.language);
@@ -20,9 +21,11 @@ document.querySelectorAll("#scene canvas:not(#sky)").forEach((canvas, i) => {
 
 function stageLink(issue) {
   const [path, id] = issue.label.split("#");
-  return (
-    location.origin + location.pathname + "#" + lang() + "/" + path + "/" + id
-  );
+  // Shared links must never contain an extracted ZIP's local path.
+  const page = desktop
+    ? "https://bingguanqi.github.io/pixel-crew/issue.html"
+    : location.origin + location.pathname;
+  return page + "#" + lang() + "/" + path + "/" + id;
 }
 // A fragment only prefills the public locator. Never fetch on navigation.
 const preset =
@@ -103,7 +106,9 @@ function render() {
     "recording",
     t("Watch a recorded QA handoff →", "看一张质量部工单实录 →"),
   );
-  el("recording").href = "./#" + lang() + "/parallel";
+  el("recording").href = desktop
+    ? "review.html#" + lang()
+    : "./#" + lang() + "/parallel";
   text("team", t("Default QA team", "默认质量保障部"));
   text("calls", t("4 calls · +3 for revision", "4 次调用 · 返工再加 3 次"));
   text("assign", t("QA lead", "质量主管"));
@@ -162,6 +167,16 @@ function render() {
       "在终端运行以下命令，需要 Node.js 24 及以上或 22.13 起的 22.x。Windows 请用 npx.cmd。",
     ),
   );
+  if (desktop) {
+    text(
+      "run",
+      t(
+        "In the extracted Pixel Crew folder, use Node.js 24+ or 22.x from 22.13 to start the office.",
+        "在解压后的 Pixel Crew 目录中启动办公室，需要 Node.js 24 及以上或 22.13 起的 22.x。",
+      ),
+    );
+    el("run").nextElementSibling.textContent = "node office/cli.mjs --open";
+  }
   text(
     "next",
     t(
@@ -324,7 +339,7 @@ el("language").onclick = () => {
   history.replaceState(
     null,
     "",
-    preset && el("target").value === preset.label
+    !desktop && preset && el("target").value === preset.label
       ? stageLink(preset)
       : "#" + lang(),
   );

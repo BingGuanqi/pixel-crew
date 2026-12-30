@@ -28,6 +28,9 @@ async function checkToolkit(browser, dir) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("request", (r) => {
+      // The animation preview renders its SVG from memory.
+      if (r.resourceType() === "image" && r.url().startsWith("blob:null/"))
+        return;
       if (!r.url().startsWith("file:")) errors.push(r.url());
     });
     await page.goto(start + "#" + lang);
@@ -38,9 +41,11 @@ async function checkToolkit(browser, dir) {
     );
     for (const [name, control] of Object.entries({
       review: "#launch",
-      trace: "#open",
+      sessions: ".seat.empty",
+      trace: "#makeKit",
+      issue: "#target",
       replay: "#compare",
-      compare: "#swap",
+      compare: "#useProject",
       actions: "#go",
     })) {
       await page.click("main:visible [data-tool=" + name + "]");
@@ -55,6 +60,99 @@ async function checkToolkit(browser, dir) {
         ),
         name,
       );
+      if (name === "sessions") {
+        assert.equal(await page.locator(".seat.empty").count(), 4);
+        assert(await page.isHidden("#save"));
+        const log = {
+          name: "private.jsonl",
+          mimeType: "application/json",
+          buffer: Buffer.from(
+            JSON.stringify({
+              type: "response_item",
+              timestamp: "2026-01-01T00:00:00Z",
+              payload: {
+                type: "function_call",
+                name: "Read",
+                call_id: "local",
+              },
+            }),
+          ),
+        };
+        await page.setInputFiles("#files", [log, log]);
+        await page.waitForFunction(
+          () => document.getElementById("waiting").textContent === "2",
+        );
+        assert(!(await page.innerText("body")).includes(log.name));
+      }
+      if (name === "trace") {
+        await page.click("#makeKit");
+        await page.locator("#kitImage[src]").evaluate((img) => img.decode());
+        assert(await page.isEnabled("#kitSave"));
+        await page.click("#kitClose");
+        assert.equal(
+          await page.getAttribute("#officeHome", "href"),
+          "review.html#" + lang,
+        );
+      }
+      if (name === "compare") {
+        assert.equal(
+          await page.getAttribute("#tour", "href"),
+          "review.html#" + lang,
+        );
+        await page.click("#useProject");
+        assert.deepEqual(await page.locator(".role code").allTextContents(), [
+          "start",
+          "test",
+        ]);
+        assert(await page.isDisabled("#managerAction"));
+      }
+      if (name === "issue") {
+        assert.equal(
+          await page.getAttribute("#recording", "href"),
+          "review.html#" + lang,
+        );
+        assert.equal(
+          await page.textContent("#run + code"),
+          "node office/cli.mjs --open",
+        );
+        assert.equal(await page.inputValue("#target"), "");
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, "clipboard", {
+            value: {
+              writeText: async (value) => {
+                window.sharedIssue = value;
+              },
+            },
+          });
+          window.fetch = async (url) => {
+            if (
+              url !== "https://api.github.com/repos/example/project/issues/12"
+            )
+              throw Error("Unexpected request");
+            return new Response(
+              JSON.stringify({
+                number: 12,
+                html_url: "https://github.com/example/project/issues/12",
+                title: "Test",
+                body: "Private draft",
+              }),
+            );
+          };
+        });
+        await page.fill("#target", "example/project#12");
+        await page.click("#load");
+        await page.fill("#focus", "Check keyboard focus");
+        await page.click("#share");
+        assert.equal(
+          await page.evaluate(() => window.sharedIssue),
+          "https://bingguanqi.github.io/pixel-crew/issue.html#" +
+            lang +
+            "/example/project/12",
+        );
+        assert(
+          (await page.inputValue("#goal")).includes("Check keyboard focus"),
+        );
+      }
       if (name === "review") {
         await page.click("#showFinal");
         await page.click("#launch");

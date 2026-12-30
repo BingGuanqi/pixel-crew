@@ -5,7 +5,7 @@ const scripts = ["../public/art.js", "../public/manifest-diff.js"].map((path) =>
   source(path).replace(/^export function /gm, "function "),
 );
 let html = source("compare.html");
-if (process.argv[3] === "--pages") {
+if (["--pages", "--desktop"].includes(process.argv[3])) {
   // Bundle only the fields used in this review. No fetch or URL input.
   const {
     name,

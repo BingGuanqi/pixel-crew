@@ -1,4 +1,4 @@
-// Pages only. Build every file from the same parsed timing rows, never from
+// Build every file from the same parsed timing rows, never from
 // imported SVG markup, filenames or the current desk filter.
 function readmeKit(replayURL) {
   const dialog = el("kit");

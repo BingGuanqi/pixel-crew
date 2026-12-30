@@ -1,4 +1,4 @@
-// Pages only. The public project takes the same path as a pasted manifest.
+// The public project takes the same path as a pasted manifest.
 function handoffPage() {
   const release = parseManifest(bundledProject, "package.json");
   const repo = "https://github.com/BingGuanqi/pixel-crew";
@@ -60,7 +60,10 @@ function handoffPage() {
       "Pixel Crew · 项目交接单",
     );
     tour.textContent = text("← Job replay", "← 工单回放");
-    tour.href = "./" + (zh ? "#zh" : "#en");
+    tour.href =
+      (document.documentElement.hasAttribute("data-desktop")
+        ? "review.html"
+        : "./") + (zh ? "#zh" : "#en");
     document.querySelector(".kicker").textContent = text(
       "LOCAL REVIEW / package.json",
       "本机核对 / package.json",

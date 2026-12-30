@@ -3,12 +3,16 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { sessionsPage } from "../../lib/sessions.mjs";
+
 const root = process.argv[2];
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
 const css = read(new URL("kit.css", import.meta.url));
 const tools = {
   review: "../tour/build.mjs",
+  sessions: null,
   trace: "../trace/build.mjs",
+  issue: "../issue/build.mjs",
   replay: "../replay/build.mjs",
   compare: "../build-compare.mjs",
   actions: "../actions/build.mjs",
@@ -21,11 +25,18 @@ const back = `<div class="kit-back">
 mkdirSync(join(root, "tools"), { recursive: true });
 for (const [name, builder] of Object.entries(tools)) {
   const path = join(root, "tools", name + ".html");
-  execFileSync(process.execPath, [
-    fileURLToPath(new URL(builder, import.meta.url)),
-    path,
-  ]);
-  const page = read(path)
+  let html;
+  if (name === "sessions") {
+    html = sessionsPage();
+  } else {
+    execFileSync(process.execPath, [
+      fileURLToPath(new URL(builder, import.meta.url)),
+      path,
+      "--desktop",
+    ]);
+    html = read(path);
+  }
+  const page = html
     .replace('<html lang="en">', '<html lang="en" data-desktop>')
     .replace(
       "</head>",
@@ -45,12 +56,21 @@ function launcher(lang) {
   const t = (en, zh) => (lang === "zh" ? zh : en);
   const cards = [
     [
+      "sessions",
+      "lead",
+      t("Session office", "会话办公室"),
+      t(
+        "Watch up to four Codex CLI or Claude Code logs side by side.",
+        "同屏查看最多四份 Codex CLI 或 Claude Code 日志。",
+      ),
+    ],
+    [
       "trace",
       "a",
-      t("Trace tool calls", "看工具调用"),
+      t("Replay tool calls", "工具回放"),
       t(
-        "Open a Codex or Claude Code JSONL log.",
-        "打开 Codex 或 Claude Code 的 JSONL 日志。",
+        "Turn a JSONL log into an animation for your README.",
+        "回看一份 JSONL 日志，导出 README 动画。",
       ),
     ],
     [
@@ -65,10 +85,19 @@ function launcher(lang) {
     [
       "compare",
       "lead",
-      t("Compare manifests", "核对项目变更"),
+      t("Review a project", "验收项目交接单"),
       t(
-        "See what changed between two package.json files.",
-        "比较两份 package.json 中的脚本与依赖。",
+        "Check one package.json or compare two versions.",
+        "核对一份 package.json，或对比两个版本。",
+      ),
+    ],
+    [
+      "issue",
+      "a",
+      t("Plan an issue", "Issue 派单"),
+      t(
+        "Read a public GitHub issue and draft a task for your team.",
+        "读取公开 GitHub Issue，勾选范围后起草任务。",
       ),
     ],
     [
@@ -105,7 +134,7 @@ function launcher(lang) {
             text,
           ]) => `<a data-tool="${name}" href="tools/${name}.html#${lang}">
         <img alt="" width="36" height="36" src="office/docs/qa-${icon}.png">
-        <span><strong>${title}</strong>${name === "actions" ? ` <em>${t("Online", "联网")}</em>` : ""}<small>${text}</small></span>
+        <span><strong>${title}</strong>${["actions", "issue"].includes(name) ? ` <em>${t("Online", "联网")}</em>` : ""}<small>${text}</small></span>
       </a>`,
         )
         .join("\n")}

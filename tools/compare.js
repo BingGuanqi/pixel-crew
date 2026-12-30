@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const hosted = document.documentElement.hasAttribute("data-hosted");
+const hasHandoff = typeof handoffPage === "function";
 const slots = Array.from(document.querySelectorAll(".slot"));
 let zh =
   location.hash === "#zh" ||
@@ -13,7 +13,7 @@ const inputs = [null, null];
 const issues = [null, null];
 const limit = 1_000_000;
 const title = (i) =>
-  hosted && !i && !inputs.some(Boolean)
+  hasHandoff && !i && !inputs.some(Boolean)
     ? text("Your own package.json", "自己的 package.json")
     : i
       ? text("New version", "新版本")
@@ -86,7 +86,7 @@ const add = (parent, tag, label, cls = "") => {
   parent.append(item);
   return item;
 };
-const refreshHandoff = hosted ? handoffPage() : null;
+const refreshHandoff = hasHandoff ? handoffPage() : null;
 function render() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("lang").textContent = zh ? "English" : "中文";
@@ -344,7 +344,7 @@ async function loadFile(i, files) {
   const result = await readFile(files);
   if (token !== versions[i]) return;
   replaceInput(i, result);
-  if (hosted && !result.error && !$("handoff").hidden && $("report").hidden)
+  if (hasHandoff && !result.error && !$("handoff").hidden && $("report").hidden)
     $("briefJump").click();
 }
 
@@ -399,11 +399,11 @@ $("apply").onclick = () => {
   replaceInput(editing, result);
   closePaste();
   if (!$("report").hidden) review();
-  else if (hosted && !$("handoff").hidden) $("briefJump").click();
+  else if (hasHandoff && !$("handoff").hidden) $("briefJump").click();
   else slots[1 - editing].querySelector(".paste").focus();
 };
 avatar($("logo"), 1);
-if (!hosted) avatar($("boss"), 8);
+if (!hasHandoff) avatar($("boss"), 8);
 slots.forEach((slot, i) => {
   avatar(slot.querySelector("canvas"), i ? 5 : 2);
   const file = slot.querySelector("input");
@@ -430,7 +430,7 @@ slots.forEach((slot, i) => {
 window.ondragover = window.ondrop = (e) => e.preventDefault();
 $("lang").onclick = () => {
   zh = !zh;
-  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
+  if (hasHandoff) history.replaceState(null, "", zh ? "#zh" : "#en");
   render();
 };
 $("clear").onclick = () => {

@@ -20,7 +20,7 @@ ok(
 );
 // Bring only the reviewed relative data into the player, never the image markup.
 
-const hosted = process.argv[3] === "--pages";
+const hosted = ["--pages", "--desktop"].includes(process.argv[3]);
 const script = [
   '"use strict";',
   part("../../public/art.js"),

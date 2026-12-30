@@ -2,10 +2,12 @@ Pixel Crew  /  像素办公室
 ===========================
 
 Extract the entire ZIP. Open START-HERE.html in a browser for the recorded
-handoff, tool calls, delivery replay and package comparison. These work
-offline without Node.js. GitHub Actions needs a connection when you query it.
-完整解压，在浏览器打开 START-HERE.html。工单实录、工具调用、交付回放和清单对比
-可离线使用，无需 Node.js。查询 GitHub Actions 时需要联网。
+handoff, session office, tool replay, delivery replay and project review.
+These work offline without Node.js. Looking up public issues or Actions
+runs connects to GitHub only after you request it.
+完整解压，在浏览器打开 START-HERE.html。工单实录、会话办公室、工具回放、
+交付对比和项目交接单可离线使用，无需 Node.js。主动查询公开 Issue 或
+Actions 运行记录时才会连接 GitHub。
 
 To run the office, install Node.js 24+ or 22.x from 22.13.0 on PATH.
 For setup and troubleshooting see office/docs/setup.md and help.md.
