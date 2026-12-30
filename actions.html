@@ -1,0 +1,3284 @@
+<!doctype html>
+<html lang="en" data-hosted>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>Pixel Crew · GitHub Actions</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f5fc;
+        color: #252346;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1040px, 94%);
+        margin: auto;
+        padding: 24px 0;
+      }
+      header,
+      form,
+      .bar,
+      footer,
+      .label,
+      .intro {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+      }
+      #logo {
+        width: 48px;
+      }
+      canvas {
+        image-rendering: pixelated;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        font-weight: 600;
+        border: 1px solid #d8d6ec;
+        border-radius: 10px;
+        padding: 10px 14px;
+        background: white;
+        color: inherit;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover,
+      a:hover {
+        filter: brightness(0.94);
+      }
+      :focus-visible {
+        outline: 3px solid #ea942d;
+        outline-offset: 2px;
+      }
+      #lang {
+        margin-left: auto;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+        line-height: 1.15;
+        letter-spacing: -1.3px;
+        margin: 26px 0 18px;
+      }
+      #repo {
+        flex: 1;
+        min-width: min(250px, 100%);
+      }
+      #go {
+        background: #6247de;
+        color: white;
+        border-color: #6247de;
+      }
+      #go:disabled {
+        opacity: 0.6;
+      }
+      #privacy,
+      #hint,
+      footer,
+      .meta {
+        color: #625e7c;
+        font-size: 13px;
+      }
+      #privacy {
+        margin: 10px 0 22px;
+      }
+      #rooms {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .room {
+        border: 2px solid #51405d;
+        overflow: hidden;
+        background: var(--paper);
+        padding: 0;
+        box-shadow: 0 4px #493851;
+        border-radius: 14px;
+      }
+      .room[aria-pressed="true"] {
+        outline: 3px solid #7757ee;
+        outline-offset: 3px;
+      }
+      .label {
+        padding: 9px 14px;
+        font-weight: 780;
+        font-size: 16px;
+      }
+      .count {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+        border-radius: 7px;
+        background: #fff9;
+        padding: 0 9px;
+      }
+      .scene {
+        position: relative;
+        display: block;
+      }
+      .scene canvas:first-child {
+        width: 100%;
+        display: block;
+      }
+      .person {
+        position: absolute;
+        width: 41%;
+        bottom: 4%;
+        left: 7%;
+      }
+      .person:last-child {
+        left: 51%;
+      }
+      #state {
+        font-weight: 700;
+        margin: 24px 0 4px;
+        overflow-wrap: anywhere;
+      }
+      #state.warning {
+        background: #fff2da;
+        color: #713d13;
+        padding: 12px;
+        border-left: 4px solid #cf7629;
+        border-radius: 6px;
+      }
+      .wait {
+        font-variant-numeric: tabular-nums;
+        margin: 5px 0;
+      }
+      #state a {
+        color: inherit;
+      }
+      #hint {
+        margin: 0 0 16px;
+      }
+      .bar {
+        margin: 20px 0 12px;
+        gap: 8px;
+      }
+      #branch {
+        margin-left: auto;
+        max-width: 60%;
+      }
+      .bar button[aria-pressed="true"] {
+        background: #353057;
+        color: white;
+      }
+      #list {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px #27215c12;
+      }
+      .run {
+        display: grid;
+        grid-template-columns: 128px minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+        color: inherit;
+        text-decoration: none;
+        padding: 15px 18px;
+        border-bottom: 1px solid #edecf6;
+      }
+      .run:focus-visible {
+        outline-offset: -3px;
+      }
+      .run:hover {
+        background: #f6f4ff;
+      }
+      .badge {
+        justify-self: start;
+        max-width: 100%;
+        background: var(--paper);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 7px;
+        overflow-wrap: anywhere;
+      }
+      .line {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .title {
+        font-size: 15px;
+        line-height: 1.35;
+        margin-bottom: 4px;
+      }
+      a {
+        color: #5131c3;
+        font-weight: 650;
+      }
+      footer {
+        justify-content: space-between;
+        margin: 26px 0;
+      }
+      #extra {
+        margin: 14px 0 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 670px) {
+        main {
+          padding-top: 12px;
+        }
+        header {
+          font-size: 17px;
+          gap: 6px;
+        }
+        #logo {
+          width: 34px;
+        }
+        #rooms {
+          gap: 7px;
+        }
+        .room {
+          border-width: 1px;
+          border-radius: 9px;
+        }
+        .label {
+          padding: 6px 2px;
+          gap: 2px;
+          font-size: 12px;
+          justify-content: center;
+          flex-direction: column;
+        }
+        .count {
+          margin: auto;
+        }
+        form {
+          gap: 7px;
+        }
+        .run {
+          grid-template-columns: 1fr auto;
+          gap: 8px;
+          padding: 12px;
+        }
+        .copy {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        #branch {
+          max-width: 54%;
+        }
+        button,
+        select {
+          font-size: 13px;
+          padding: 9px;
+        }
+      }
+      .details {
+        background: #f7f6ff;
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      .inspect {
+        font-size: 13px;
+        color: #5131c3;
+        padding: 6px 12px;
+      }
+      .details strong,
+      .details details {
+        margin-top: 10px;
+      }
+      .details summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .details a {
+        margin-top: 8px;
+      }
+      dialog {
+        padding: 20px;
+        width: min(800px, 96%);
+        border: 0;
+        color: inherit;
+        border-radius: 16px;
+      }
+      dialog::backdrop {
+        background: #241944a6;
+      }
+      #card {
+        width: 100%;
+        image-rendering: auto;
+        border-radius: 10px;
+      }
+      #save {
+        background: #6247de;
+        color: white;
+        margin-left: auto;
+      }
+      #preview {
+        color: #5633be;
+      }
+      #sheet h2 {
+        margin: 0 0 6px;
+      }
+      #explain {
+        margin: 0 0 16px;
+        color: #625e7c;
+      }
+      #hideName {
+        accent-color: #6247de;
+      }
+      #office {
+        background: #eeecff;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-top: 16px;
+      }
+      #office summary {
+        color: #4f35aa;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      #office p {
+        margin: 8px 0;
+      }
+      #office textarea {
+        width: 100%;
+        height: 5em;
+        resize: vertical;
+        border: 1px solid #bcb6da;
+        border-radius: 8px;
+        padding: 10px;
+        overflow-wrap: anywhere;
+      }
+      #office button {
+        margin-top: 6px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.62;
+      }
+      #example {
+        color: #5432b8;
+        background: #eeebff;
+      }
+      .single .run {
+        background: #fcfbff;
+      }
+      .single .details {
+        padding-top: 10px;
+      }
+      .single .inspect {
+        float: right;
+      }
+      .lanes {
+        clear: both;
+        margin: 18px 0 10px;
+        background: white;
+        border-radius: 14px;
+        padding: 16px;
+        border: 1px solid #e2def7;
+        font-variant-numeric: tabular-nums;
+      }
+      .spanHead,
+      .laneTime,
+      .laneTitle {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        justify-content: space-between;
+      }
+      .spanHead {
+        flex-wrap: wrap;
+        font-size: 16px;
+      }
+      .spanHead span,
+      .laneTime span,
+      .laneTitle span {
+        color: #625e7c;
+        font-size: 12px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .metrics div {
+        background: #f1efff;
+        border-radius: 9px;
+        padding: 9px 12px;
+        overflow-wrap: anywhere;
+      }
+      .metrics div:nth-child(2) {
+        background: #e3f7ef;
+      }
+      .metrics div:last-child {
+        background: #fff1df;
+      }
+      .metrics b {
+        display: block;
+        font-size: clamp(16px, 2.1vw, 22px);
+      }
+      .limits {
+        margin-top: 3px;
+        color: #625e7c;
+        font-size: 13px;
+      }
+      .coverage .metrics {
+        margin: 10px 0;
+      }
+      .coverage .metrics span:before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        margin-right: 5px;
+      }
+      .phase1,
+      .coverage .metrics div:first-child span:before {
+        background: #7152d3;
+      }
+      .phase2,
+      .coverage .metrics div:nth-child(2) span:before {
+        background: #118668;
+      }
+      .phase0,
+      .coverage .metrics div:last-child span:before {
+        background: repeating-linear-gradient(
+          -45deg,
+          #ffedc9 0 4px,
+          #d7913a 4px 6px
+        );
+      }
+      .phaseStrip {
+        display: flex;
+        height: 18px;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .phaseStrip span {
+        flex-shrink: 0;
+      }
+      .phaseStrip .selected {
+        box-shadow: inset 0 0 0 2px #974f0c;
+        border-radius: 3px;
+      }
+      .gapPanel {
+        margin: 12px 0 4px;
+        padding: 10px 12px;
+        background: #fffbf1;
+        border: 1px solid #f3dbb0;
+        border-radius: 10px;
+        color: #77430c;
+        overflow-wrap: anywhere;
+      }
+      .gapControls,
+      .gapBounds > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 10px;
+        flex-wrap: wrap;
+      }
+      .gapControls select {
+        font-size: 13px;
+        color: #734007;
+        border-color: #dfc39b;
+        padding: 6px 9px;
+      }
+      .gapBounds {
+        margin: 8px 0;
+        font-size: 13px;
+      }
+      .gapBounds > div {
+        justify-content: flex-start;
+        padding: 3px 0;
+      }
+      .gapBounds span {
+        min-width: 115px;
+        font-variant-numeric: tabular-nums;
+      }
+      .details .gapBounds a {
+        margin: 0;
+        min-width: 0;
+      }
+      .gapNote {
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .lane {
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(0, 30%) minmax(0, 1fr) minmax(
+            132px,
+            auto
+          );
+        gap: 16px;
+        padding: 10px 0;
+        border-bottom: 1px solid #eeedf6;
+      }
+      .details .lane a {
+        margin: 0;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .laneTitle,
+      .laneTime {
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .laneTime b,
+      .laneTime span {
+        display: inline-block;
+      }
+      .longest b {
+        color: #924408;
+      }
+      .rail {
+        position: relative;
+        background: repeating-linear-gradient(
+          to right,
+          #efedf9 0,
+          #efedf9 calc(25% - 1px),
+          #d8d5ed calc(25% - 1px),
+          #d8d5ed 25%
+        );
+        border-radius: 5px;
+        height: 16px;
+        overflow: hidden;
+      }
+      .ink {
+        position: absolute;
+        min-width: 2px;
+        max-width: 100%;
+        height: 100%;
+        border-radius: 4px;
+        box-shadow: inset 0 -3px #0002;
+      }
+      .lanes .meta,
+      .partial {
+        margin: 12px 0 0;
+      }
+      .partial {
+        color: #88441a;
+      }
+      @media (max-width: 760px) {
+        .single .inspect {
+          float: none;
+        }
+        .lane {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+        .details,
+        .lanes {
+          padding: 10px;
+        }
+        .metrics {
+          gap: 4px;
+          font-size: 12px;
+        }
+        .metrics div {
+          padding: 7px;
+        }
+        .metrics b {
+          font-size: 14px;
+        }
+        .laneTitle a {
+          font-size: 13px;
+        }
+        .laneTime {
+          font-size: 12px;
+        }
+        .rail {
+          height: 12px;
+        }
+      }
+      .worker {
+        width: 30px;
+        height: 30px;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      .laneTitle {
+        align-items: center;
+      }
+      .laneTitle a {
+        text-decoration: none;
+      }
+      .laneTitle a:hover {
+        text-decoration: underline;
+      }
+      .single .details {
+        display: flow-root;
+      }
+      @media (max-width: 670px) {
+        #repo {
+          flex: 1 1 70%;
+          min-width: 0;
+        }
+        #go {
+          flex: 1 0 auto;
+          white-space: nowrap;
+        }
+        #example,
+        #sample {
+          flex: 1 0 44%;
+          padding: 7px 3px;
+        }
+        header {
+          font-size: 14px;
+        }
+        header span {
+          font-size: 12px;
+        }
+        #lang {
+          font-size: 12px;
+          padding: 6px;
+        }
+        #privacy {
+          margin-bottom: 12px;
+        }
+        #state {
+          margin-top: 16px;
+        }
+        .worker {
+          width: 22px;
+          height: 22px;
+        }
+        h1 {
+          margin: 15px 0;
+        }
+        .bar {
+          margin-top: 10px;
+        }
+      }
+
+      .runnerCheck {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        margin: 12px 0;
+        padding: 12px;
+        background: #f1eeff;
+        border: 1px solid #ddd6fd;
+        border-radius: 12px;
+        font-size: 13px;
+        color: #392d75;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      .details .checkedJob {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        margin: 0 0 3px;
+      }
+      .runnerCheck.unassigned {
+        color: #6b370b;
+        border-color: #efcf9e;
+        background: #fff4df;
+      }
+      .runnerCheck span {
+        display: block;
+        margin-top: 3px;
+      }
+      .runnerCheck button {
+        color: #553acc;
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+      .runnerCheck button[aria-disabled="true"] {
+        opacity: 0.65;
+      }
+      @media (max-width: 620px) {
+        .runnerCheck {
+          grid-template-columns: 30px minmax(0, 1fr);
+        }
+        .runnerCheck button {
+          grid-column: 2;
+          justify-self: start;
+        }
+      }
+      .retryExample {
+        padding: 2px;
+        border: 0;
+        background: transparent;
+        color: #5131c3;
+      }
+      .compareAttempts {
+        clear: both;
+        padding-top: 12px;
+        overflow-wrap: anywhere;
+      }
+      .pairToggle {
+        color: #5131c3;
+        padding: 7px 12px;
+      }
+      .pairToggle[aria-disabled="true"] {
+        opacity: 0.6;
+      }
+      .pairStatus {
+        margin-top: 6px;
+        color: #625e7c;
+        font-size: 13px;
+      }
+      .attemptReport {
+        color: #262246;
+        border: 1px solid #d9d4f9;
+        padding: 14px;
+        border-radius: 14px;
+        background: white;
+      }
+      .attemptReport p {
+        margin: 8px 0 0;
+      }
+      .pairTitle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+      }
+      .pairRow {
+        border-top: 1px solid #eceaf7;
+        margin-top: 12px;
+        padding-top: 12px;
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(
+            0,
+            1fr
+          );
+        gap: 10px;
+        font-size: 14px;
+      }
+      .details .attemptSide {
+        margin: 0;
+        display: grid;
+        gap: 3px;
+        align-content: center;
+        background: var(--tint);
+        padding: 10px;
+        border-radius: 10px;
+        color: inherit;
+        font-size: 13px;
+        text-decoration: none;
+        align-self: stretch;
+        font-variant-numeric: tabular-nums;
+      }
+      .attemptSide b {
+        font-size: 15px;
+        text-transform: capitalize;
+      }
+      .attemptSide:hover b,
+      .attemptSide:focus-visible b {
+        text-decoration: underline;
+      }
+      .samePairs summary {
+        color: #5131c3;
+        padding: 6px 0;
+      }
+      @media (max-width: 670px) {
+        .pairRow {
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          gap: 6px;
+        }
+        .pairName {
+          grid-column: 1/-1;
+        }
+        .details .attemptSide {
+          padding: 7px;
+        }
+        .attemptReport {
+          padding: 10px;
+        }
+      }
+      .exportTimeline {
+        border-top: 1px solid #eeedf6;
+        padding-top: 10px;
+      }
+      .exportTimeline summary {
+        color: #5131c3;
+      }
+      .exportTimeline textarea {
+        display: block;
+        width: 100%;
+        resize: vertical;
+        height: 11rem;
+        padding: 8px;
+        border: 1px solid #cdcae1;
+        border-radius: 8px;
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+      }
+      .exportTimeline button {
+        background: #6247de;
+        color: white;
+        font-size: 13px;
+        padding: 7px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <canvas id="logo"></canvas>Pixel Crew
+        <span style="color: #76718f">/ GitHub Actions</span
+        ><a hidden id="tour" style="color: #5941a6; font-size: 14px"></a
+        ><button id="lang"></button>
+      </header>
+      <h1 id="headline"></h1>
+      <form>
+        <input
+          id="repo"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="owner/repo"
+          maxlength="256"
+          required
+        />
+        <button id="go"></button>
+        <button type="button" id="example"></button>
+        <button type="button" id="sample">Pixel Crew ↗</button>
+      </form>
+      <p id="privacy"></p>
+      <section id="rooms"></section>
+      <div role="status">
+        <div id="state"></div>
+        <p id="hint"></p>
+      </div>
+      <details hidden id="office">
+        <summary id="officeTitle"></summary>
+        <p id="officeNote"></p>
+        <code
+          hidden
+          id="attemptURL"
+          style="overflow-wrap: anywhere; user-select: all"
+        ></code>
+        <textarea readonly id="command" spellcheck="false"></textarea
+        ><button id="copyCommand"></button>
+      </details>
+      <div class="bar" hidden>
+        <button id="all"></button><button id="preview"></button
+        ><select id="branch"></select>
+      </div>
+      <div id="list"></div>
+      <footer>
+        <a
+          id="more"
+          href="https://github.com/BingGuanqi/pixel-crew"
+          target="_blank"
+          rel="noopener noreferrer"
+        ></a
+        ><span id="note"></span>
+      </footer>
+    </main>
+    <dialog id="sheet" aria-labelledby="heading">
+      <h2 id="heading"></h2>
+      <p id="explain"></p>
+      <canvas id="card" width="1200" height="630" role="img"></canvas>
+      <div class="bar">
+        <label
+          ><input type="checkbox" id="hideName" /><span id="hideLabel"></span
+        ></label>
+        <button id="save"></button><button id="dismiss"></button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+      /*
+MIT License
+
+Copyright (c) 2026 BingGuanqi and Pixel Crew contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const avatar=(()=>{const colors = [
+  "#bb7950",
+  "#57d787",
+  "#ff983c",
+  "#f698bb",
+  "#64affc",
+  "#baa0fe",
+  "#fcf5de",
+  "#78e0d7",
+  "#ffcd70",
+];
+const shade = [
+  "#904932",
+  "#26ab66",
+  "#e86524",
+  "#e66097",
+  "#4376d6",
+  "#8965de",
+  "#dbad78",
+  "#459eaf",
+  "#d88738",
+];
+const ink = "#30243c";
+let ctx, seed;
+function r(x, y, w, h, c) {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+function rand() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+function box(x, y, w, h, c, d = 1) {
+  r(x + d, y, w - 2 * d, h, c);
+  r(x, y + d, w, h - 2 * d, c);
+}
+function star(x, y, c) {
+  r(x - 2, y, 5, 1, c);
+  r(x, y - 2, 1, 5, c);
+}
+function avatar(canvas, i, live = false, f = 0) {
+  canvas.width = 48;
+  canvas.height = 44;
+  ctx = canvas.getContext("2d");
+  const c = colors[i],
+    s = shade[i],
+    w = "#fff9e8";
+  let y = live ? Math.round(Math.sin(f) * 1.2) : 0;
+  ctx.translate(0, y);
+  for (const x of [12, 26]) {
+    box(x, 35, 10, 7, ink, 2);
+    box(x + 2, 36, 6, 4, s);
+  }
+  box(11, 25, 26, 14, ink, 3);
+  box(13, 26, 22, 11, c, 2);
+  box(17, 30, 14, 7, w, 2);
+  for (let x of [8, 29]) {
+    if (i === 0 || i === 5 || i === 6 || i === 8) {
+      box(x, 10, 11, 11, ink, 3);
+      box(x + 2, 12, 7, 7, c, 2);
+      r(x + 4, 14, 4, 4, s);
+    }
+    if (i === 2 || i === 7) {
+      for (let k = 0; k < 12; k++) {
+        let a = x === 8 ? x : x + 10 - k;
+        r(a, 8 + k, k + 2, 1, ink);
+        if (k >= 3) r(a + 2, 8 + k, k - 2, 1, c);
+        if (k >= 6) r(a + 3, 8 + k, k - 5, 1, "#ffb6a0");
+      }
+    }
+    if (i === 3) {
+      box(x + 1, 1, 9, 20, ink, 3);
+      box(x + 3, 3, 5, 17, c);
+      r(x + 4, 6, 3, 10, "#ffdfdf");
+    }
+  }
+  if (i === 1) {
+    r(23, 6, 2, 9, ink);
+    for (let n = 0; n < 2; n++) {
+      let x = 12 + n * 12;
+      box(x, 2 - n, 12, 8, ink, 2);
+      box(x + 2, 4 - n, 8, 4, "#7fe440");
+      r(x + 3, 4 - n, 4, 1, "#d2ff70");
+    }
+  }
+  if (i === 4) {
+    box(20, 7, 9, 8, ink, 2);
+    box(22, 9, 5, 6, c);
+  }
+  box(7, 13, 34, 19, ink, 5);
+  box(10, 11, 28, 22, ink, 4);
+  box(9, 15, 30, 15, s, 3);
+  box(12, 13, 24, 18, s, 2);
+  box(10, 15, 28, 14, c, 3);
+  box(13, 13, 22, 16, c, 2);
+  if (i === 2) for (let x of [19, 23, 27]) r(x, 13, 2, 4, s);
+  if (i === 4 || i === 0 || i === 1) box(12, 18, 24, 12, w, 4);
+  else box(18, 23, 12, 7, w, 2);
+  if (i === 1) {
+    r(14, 15, 5, 2, "#adffbc");
+  }
+  for (let x of [16, 29]) {
+    box(x, 21, 3, 5, ink);
+    r(x, 21, 3, 1, ink);
+    r(x, 22, 1, 1, "white");
+    r(x - 2, 26, 4, 2, "#ff9289");
+  }
+  if (i === 4) box(21, 25, 6, 3, "orange");
+  else {
+    r(22, 25, 4, 2, ink);
+    r(23, 27, 2, 1, ink);
+  }
+  if (i === 5 || i === 8) {
+    for (let x of [13, 26]) {
+      box(x, 19, 10, 9, ink, 2);
+      box(x + 1, 20, 8, 7, w, 1);
+      r(x + 4, 22, 2, 4, ink);
+    }
+    r(22, 21, 5, 2, ink);
+  }
+  if (i === 8) {
+    for (let i = 0; i < 3; i++) {
+      r(15 + 7 * i, 3, 4, 7, ink);
+      r(16 + 7 * i, 4, 2, 7, "#ffe565");
+    }
+    r(15, 8, 18, 6, ink);
+    r(16, 8, 16, 4, "#ffc234");
+    r(23, 8, 3, 3, "#f06143");
+    r(16, 33, 16, 7, ink);
+    r(23, 33, 3, 7, "#e74052");
+  }
+  if (live) {
+    box(20, 31, 23, 12, ink);
+    r(22, 33, 19, 8, "#8b88ac");
+    r(23, 33, 17, 1, "#dedbed");
+    star(31, 37, w);
+    r(12, 40, 10, 3, ink);
+    r(13, 40, 8, 1, "#dedbed");
+    box(12, 33, 7, 6, ink);
+    box(13, 34, 5, 4, c);
+  }
+}
+;return avatar})();
+const {room,desk}=(()=>{
+let ctx, s;
+function r(x, y, w, h, c) {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+function random() {
+  return (s = (s * 16807) % 2147483647) / 2147483647;
+}
+function box(x, y, w, h, c, d = 1) {
+  r(x + d, y, w - d * 2, h, c);
+  r(x, y + d, w, h - d * 2, c);
+}
+function frame(x, y, w, h, c, b = "#513343", d = 2) {
+  box(x, y, w, h, b, d);
+  box(x + 2, y + 2, w - 4, h - 4, c, 1);
+}
+function shadow(x, y, w) {
+  box(x - w / 2, y, w, 8, "#8b484432", 4);
+  box(x - w / 2 + 5, y + 1, w - 10, 5, "#9f5b4633", 2);
+}
+const dark = "#523447",
+  gold = "#ffca69",
+  paper = "#fff3d7",
+  wood = "#bd6844",
+  rim = "#803e36",
+  light = "#ffcf89";
+function pot(x, y, k = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  shadow(0, -4, 24);
+  for (let [a, b] of [
+    [-10, -24],
+    [5, -30],
+    [-6, -35],
+    [1, -23],
+    [-11, -18],
+    [8, -18],
+  ]) {
+    box(a, b, 10, 11, "#34584a", 2);
+    box(a + 1, b + 1, 8, 8, "#45874b", 2);
+    r(a + 2, b + 1, 5, 3, "#95c955");
+    r(a + 4, b + 8, 2, -b - 15, "#376443");
+  }
+  frame(-8, -14, 17, 15, "#e27e50", rim);
+  r(-5, -12, 3, 10, "#ffbd71");
+  r(-9, -14, 19, 3, rim);
+  r(-8, -13, 17, 2, "#ffd38b");
+  ctx.restore();
+}
+function shelf(x, y) {
+  shadow(x + 18, y + 45, 49);
+  frame(x, y, 38, 50, "#904839", rim);
+  for (let n = 0; n < 3; n++) {
+    let h = y + 14 + n * 15;
+    for (let j = 0; j < 6; j++) {
+      let a = x + 4 + j * 5,
+        t = Math.floor(7 + random() * 6);
+      r(
+        a,
+        h - t,
+        4,
+        t,
+        ["#da7157", "#608cad", "#87aa6a", "#ffca74", "#9a7bb5", "#fff1bf"][
+          Math.floor(random() * 6)
+        ],
+      );
+      r(a, h - t + 2, 4, 1, paper);
+    }
+    r(x + 2, h, 34, 3, wood);
+    r(x + 2, h, 34, 1, light);
+  }
+  r(x - 1, y - 1, 40, 3, rim);
+  r(x, y, 38, 2, light);
+}
+function windowView(x, w) {
+  frame(x, 2, w, 61, "#96ddff", "#93524a");
+  const g = ctx.createLinearGradient(0, 4, 0, 61);
+  g.addColorStop(0, "#68baf4");
+  g.addColorStop(0.6, "#b2e4ff");
+  g.addColorStop(1, "#fff5de");
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x + 3, 4, w - 6, 55);
+  ctx.clip();
+  r(x, 4, w, 56, g);
+  for (let j = 0; j < 5; j++) {
+    let a = x + Math.floor(random() * w),
+      b = 12 + Math.floor(random() * 20);
+    for (let [u, v, p, h] of [
+      [-19, 0, 42, 4],
+      [-12, -4, 25, 6],
+      [-5, -8, 11, 8],
+      [7, -2, 11, 5],
+    ])
+      box(a + u, b + v, p, h, "#fffaf0", 2);
+  }
+  for (let n = 0; n < 2; n++)
+    for (let i = x; i < x + w; i += 11 + Math.floor(random() * 11)) {
+      let y = 28 + Math.floor(random() * 23) + n * 8;
+      r(i, y, 15, 41, n ? "#739ccc" : "#9ebee1");
+      r(i + 10, y, 5, 41, n ? "#6689be" : "#87afd8");
+      r(i + 3, y - 3, 6, 3, "#91acce");
+      for (let a = 2; a < 13; a += 4)
+        for (let b = y + 2; b < 59; b += 5)
+          r(i + a, b, 2, 3, random() > 0.7 ? "#fff1c7" : "#bbdbf5");
+    }
+  for (let i = x + 25; i < x + w; i += 67) {
+    for (let k = 0; k < 50; k++) {
+      r(i - k, 6 + k, 13, 1, "#ffffff43");
+      r(i + 16 - k, 6 + k, 4, 1, "#ffffff42");
+    }
+  }
+  ctx.restore();
+  for (let a = x; a <= x + w - 3; a += 40) {
+    r(a, 3, 4, 56, "#8d5247");
+    r(a + 1, 3, 2, 56, "#ffc886");
+  }
+  r(x, 15, w, 3, "#a1604c");
+  r(x, 15, w, 1, light);
+  r(x, 58, w, 5, "#965042");
+  r(x - 2, 58, w + 4, 3, light);
+  r(x, 4, w, 3, "#4668ac45");
+}
+function lamp(x) {
+  r(x, 0, 2, 14, dark);
+  r(x - 2, 11, 6, 4, dark);
+  box(x - 9, 17, 20, 7, dark, 1);
+  box(x - 7, 14, 16, 7, dark, 2);
+  box(x - 7, 18, 16, 5, gold);
+  r(x - 5, 16, 12, 4, "#fc9941");
+  r(x - 7, 21, 16, 2, "#fff8b7");
+  box(x - 3, 24, 8, 3, "#fff5cb");
+}
+function couch(x, y) {
+  shadow(x, y + 23, 74);
+  frame(x - 33, y, 66, 29, "#467586");
+  for (let i = 0; i < 3; i++) {
+    const a = x - 28 + i * 19;
+    frame(a, y + 1, 20, 17, "#67a8ab", "#3c5868");
+    r(a + 3, y + 3, 15, 2, "#99d2bf");
+    frame(a, y + 16, 20, 9, "#5e9a9c", "#3c5868");
+  }
+  for (let a of [x - 34, x + 26]) frame(a, y + 10, 9, 19, "#83bfaf", "#3c5868");
+  frame(x - 23, y + 9, 12, 11, "#ffbe57", rim);
+}
+function room(canvas, n) {
+  const boss = n === 4,
+    w = (canvas.width = boss ? 140 : 256),
+    h = (canvas.height = boss ? 260 : 130);
+  ctx = canvas.getContext("2d");
+  s = 396 + n * 817;
+  const [wall, trim, rug] = [
+    ["#a3dbcb", "#36796d", "#70baa6"],
+    ["#a6ceee", "#41669a", "#7eabda"],
+    ["#ffc0a9", "#ab5750", "#ed917a"],
+    ["#d3bcf8", "#72539b", "#aa88d3"],
+    ["#f5c27e", "#7f4338", "#ba5654"],
+  ][n];
+  r(0, 0, w, h, wall);
+  for (let x = 0; x < w; x += 10) {
+    r(x, 0, 1, 60, "#ffffff47");
+    r(x + 1, 0, 1, 60, "#63243515");
+  }
+  for (let y = 52; y < h; y += 10) {
+    r(0, y, w, 10, "#c7865d");
+    for (let x = -Math.floor(random() * 41); x < w; x += 42) {
+      r(
+        x,
+        y + 1,
+        41,
+        9,
+        ["#f8cb91", "#f6c188", "#f4bc81"][Math.floor(random() * 3)],
+      );
+      r(x, y + 1, 41, 1, "#ffda9e");
+      r(x + 9, y + 5, 12, 1, "#bb64352a");
+    }
+  }
+  r(0, 47, w, 6, rim);
+  r(0, 48, w, 3, wood);
+  ctx.save();
+  ctx.translate(boss ? 9 : 131, -3);
+  ctx.scale(1, 0.79);
+  windowView(0, boss ? 122 : 106);
+  ctx.restore();
+  for (let i = 0; i < 40; i++)
+    r((boss ? 15 : 142) - i * 0.6, 53 + i, 56, 1, "#fff9b640");
+  r(0, 0, w, 3, rim);
+  r(0, 2, w, 1, light);
+  if (boss) {
+    lamp(15);
+    lamp(124);
+    for (const [k, c] of [
+      [0, trim],
+      [2, "#ffda8a"],
+      [4, rug],
+      [7, "#ffb967"],
+      [8, rug],
+    ])
+      box(9 + k, 73 + k, 122 - 2 * k, 130 - 2 * k, c, 5);
+    for (let i = 0; i < 13; i++) r(17 + i * 8, 203, 4, 3, light);
+    pot(16, 85, 0.95);
+    pot(124, 85, 0.95);
+    couch(70, 219);
+    pot(15, 246, 0.82);
+    pot(125, 246, 0.82);
+  } else {
+    lamp(122);
+    lamp(240);
+    ctx.save();
+    ctx.translate(-3, 27);
+    ctx.scale(0.68, 0.68);
+    shelf(0, 0);
+    ctx.restore();
+    pot(246, 68, 0.72);
+    frame(23, 69, 210, 47, rug, trim, 5);
+    for (let i = 0; i < 2; i++) {
+      r(30, 73 + i * 38, 196, 1, "#ffffff80");
+      r(28 + i * 199, 75, 1, 35, "#ffffff80");
+    }
+    for (let i = 0; i < 7; i++) r(32 + i * 31, 94, 10, 2, "#ffffff45");
+  }
+}
+function mug(x, y) {
+  r(x + 6, y + 1, 3, 4, dark);
+  frame(x, y, 8, 8, paper, dark, 1);
+  r(x + 2, y + 1, 4, 2, "#885543");
+}
+function desk(canvas, index, active, phase, boss = false) {
+  canvas.width = 106;
+  canvas.height = 81;
+  ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const a = document.createElement("canvas");
+  avatar(a, boss ? 8 : index, false);
+  const b = boss ? 5 : 0;
+  shadow(53, 69, 96 + b);
+  frame(31, 21 - b, 44, 38, boss ? "#8c3645" : "#66678a", dark, 5);
+  box(36, 24 - b, 34, 28, boss ? "#af4854" : "#8586a7", 3);
+  const y = active ? Math.round(Math.sin(phase) * 1.4) : 0;
+  ctx.drawImage(
+    a,
+    boss ? 22 : 29,
+    boss ? 0 : 7 + y,
+    boss ? 62 : 48,
+    boss ? 55 : 44,
+  );
+  frame(14 - b, 52, 78 + b * 2, 22, boss ? "#945039" : "#9f593e", dark);
+  r(20 - b, 62, 66 + b * 2, 12, dark);
+  r(22 - b, 64, 62 + b * 2, 10, "#c27d55");
+  frame(17 - b, 57, 72 + b * 2, 13, "#c6774a", rim);
+  r(20 - b, 60, 66 + b * 2, 2, "#eea557");
+  r(48, 63, 10, 2, gold);
+  frame(11 - b, 43, 84 + b * 2, 16, "#de8953", dark);
+  r(13 - b, 45, 80 + b * 2, 9, "#ffc680");
+  r(14 - b, 45, 77 + b * 2, 2, "#ffedb0");
+  r(13 - b, 53, 80 + b * 2, 1, "#ffdb90");
+  if (boss) {
+    frame(34, 46, 38, 8, "#587972", "#685044");
+    r(48, 47, 14, 5, paper);
+    r(50, 49, 8, 1, "#c8b9bb");
+    frame(17, 33, 6, 17, "#ffbd35", rim);
+    r(18, 29, 3, 6, rim);
+    frame(11, 24, 16, 10, "#659b78");
+    r(11, 32, 16, 2, "#ffe883");
+    mug(78, 43);
+  } else {
+    r(37, 50, 35, 3, wood);
+    frame(40, 35, 30, 17, "#605f85", dark);
+    r(42, 37, 26, 2, "#a099bb");
+    r(52, 43, 6, 4, active ? "#aaffcb" : "#efe7ff");
+    r(53, 42, 4, 6, paper);
+    r(36, 51, 38, 2, dark);
+    mug(76, 44);
+    const col = [
+      "#ff916a",
+      "#52b58b",
+      "#e66c46",
+      "#de6793",
+      "#4678bf",
+      "#8264be",
+    ][index % 6];
+    if (index % 2 === 1) pot(26, 50, 0.45);
+    else {
+      r(19, 46, 15, 5, rim);
+      r(19, 46, 14, 3, col);
+      r(20, 43, 13, 3, paper);
+      r(21, 44, 8, 1, "#c9bdd2");
+    }
+  }
+}
+;return {room,desk}})();
+const officeVersion="0.24.0";
+// Only wait for a quota reset when the response actually exhausted it.
+// A reset on a bucket with remaining requests is not a retry instruction.
+function githubWait(response, now) {
+  if (!response.ok && ![403, 429, 503].includes(response.status))
+    return { limited: false, retryAt: 0 };
+  const header = (name) => response.headers?.get(name)?.trim() || "";
+  const retry = response.ok ? "" : header("retry-after");
+  const reset = header("x-ratelimit-reset");
+  const exhausted = header("x-ratelimit-remaining") === "0";
+  const times = [];
+  if (/^\d+$/.test(retry)) times.push(now + Number(retry) * 1000);
+  else if (retry.endsWith(" GMT")) times.push(Date.parse(retry));
+  if (exhausted && /^\d+$/.test(reset)) times.push(Number(reset) * 1000);
+  const retryAt = Math.max(
+    0,
+    ...times.filter((t) => Number.isSafeInteger(t) && t > now && t < 8.64e15),
+  );
+  const limited =
+    (response.ok && exhausted) ||
+    response.status === 429 ||
+    (response.status === 403 && (exhausted || retryAt > 0));
+  return { limited, retryAt };
+}
+
+// A failed-only retry can carry over successful jobs with new IDs and
+// attempt numbers but their original times. Exclude a span only when its
+// recorded finish predates creation of the new job record.
+function earlierJob(job) {
+  return (
+    job.run_attempt > 1 &&
+    job.status === "completed" &&
+    job.conclusion !== "skipped" &&
+    Date.parse(job.completed_at) < Date.parse(job.created_at)
+  );
+}
+
+// Use only closed spans. A cancellation may include runner allocation
+// time. The chart describes API timestamps, never billable runner time.
+function jobSpans(jobs) {
+  const lanes = [];
+  const events = [];
+  for (const job of jobs) {
+    if (
+      job.status !== "completed" ||
+      job.conclusion === "skipped" ||
+      earlierJob(job)
+    )
+      continue;
+    const start = Date.parse(job.started_at),
+      end = Date.parse(job.completed_at);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start)
+      continue;
+    lanes.push({ job, start, end, length: end - start });
+    events.push([start, 1], [end, -1]);
+  }
+  if (!lanes.length) return null;
+  lanes.sort(
+    (a, b) => a.start - b.start || b.length - a.length || a.job.id - b.job.id,
+  );
+  const start = lanes[0].start;
+  // Adjacent spans with equal concurrency form a single period. An
+  // instantaneous job has no duration and cannot split an uncovered gap.
+  const phases = [],
+    durations = [0, 0, 0];
+  let previous = start,
+    active = 0,
+    peak = 0,
+    peakAt = null;
+  for (const [time, delta] of events.sort((a, b) => a[0] - b[0])) {
+    if (time > previous) {
+      // Only count nonempty intervals, after all events at the same
+      // timestamp. An instantaneous handoff cannot raise the peak.
+      if (active > peak) {
+        peak = active;
+        peakAt = previous - start;
+      }
+      const level = Math.min(2, active);
+      durations[level] += time - previous;
+      if (phases.at(-1)?.level === level) phases.at(-1).end = time;
+      else phases.push({ level, start: previous, end: time });
+    }
+    active += delta;
+    previous = time;
+  }
+  const gaps = phases
+    .filter((p) => p.level === 0)
+    .map(({ start: from, end: to }) => {
+      // Prefer a job of positive duration when a point shares a boundary.
+      const boundary = (key, at) => {
+        const index = lanes.findIndex((l) => l[key] === at && l.length);
+        return index >= 0 ? index : lanes.findIndex((l) => l[key] === at);
+      };
+      return {
+        from: from - start,
+        to: to - start,
+        length: to - from,
+        before: boundary("end", from),
+        after: boundary("start", to),
+      };
+    })
+    .sort((a, b) => b.length - a.length || a.from - b.from);
+  return {
+    start,
+    elapsed: previous - start,
+    peak,
+    peakAt,
+    overlap: durations[2],
+    solo: durations[1],
+    gap: durations[0],
+    phases,
+    gaps,
+    longest: Math.max(...lanes.map((x) => x.length)),
+    lanes,
+  };
+}
+
+// Match only GitHub repository, run, job and attempt URLs. Rebuild API paths
+// from the identifiers so no pasted query string or fragment leaves the page.
+const positive = (n) => Number.isSafeInteger(n) && n > 0;
+function runTarget(input) {
+  if (typeof input !== "string") return null;
+  const value = input.trim();
+  const match =
+    /^(https:\/\/github\.com\/)?([a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100})(?:\/actions\/runs\/([1-9]\d*)(?:\/attempts\/([1-9]\d*)|\/job\/([1-9]\d*))?)?\/?(?:[?#].*)?$/i.exec(
+      value,
+    );
+  if (!match || /\/\.{1,2}$/.test(match[2])) return null;
+  const [, prefix, repo, run, attempt, job] = match;
+  if (!prefix && (run || /[?#]/.test(value))) return null;
+  if ([run, attempt, job].some((id) => id && !positive(+id))) return null;
+  if (job)
+    return {
+      repo,
+      run: +run,
+      job: +job,
+      path: repo + "/actions/runs/" + run + "/job/" + job,
+    };
+  const path =
+    repo +
+    "/actions/runs" +
+    (run ? "/" + run + (attempt ? "/attempts/" + attempt : "") : "");
+  return { repo, path, run: Number(run || 0), attempt: Number(attempt || 0) };
+}
+
+// Job URLs do not contain an attempt number. Resolve it from the job
+// metadata before reading the run, even if there is already a newer retry.
+function jobAttempt(target, item) {
+  const origin = runTarget(item?.html_url);
+  if (
+    !target.job ||
+    item?.id !== target.job ||
+    item.run_id !== target.run ||
+    origin?.path.toLowerCase() !== target.path.toLowerCase() ||
+    !positive(item.run_attempt)
+  )
+    return null;
+  return runTarget(
+    "https://github.com/" +
+      target.repo +
+      "/actions/runs/" +
+      target.run +
+      "/attempts/" +
+      item.run_attempt,
+  );
+}
+
+function matchesRun(target, row) {
+  return (
+    !target.job &&
+    !!row &&
+    row.id === target.run &&
+    positive(row.run_attempt) &&
+    (!target.attempt || row.run_attempt === target.attempt) &&
+    typeof row.repository?.full_name === "string" &&
+    row.repository.full_name.toLowerCase() === target.repo.toLowerCase()
+  );
+}
+
+function validJobs(run, result) {
+  const jobs = result?.jobs;
+  return (
+    Array.isArray(jobs) &&
+    jobs.length <= 100 &&
+    (result.total_count === undefined ||
+      (Number.isSafeInteger(result.total_count) &&
+        result.total_count >= jobs.length)) &&
+    new Set(jobs.map((j) => j?.id)).size === jobs.length &&
+    jobs.every(
+      (j) =>
+        positive(j?.id) &&
+        j.run_id === run.id &&
+        j.run_attempt === run.run_attempt &&
+        Array.isArray(j.steps ?? []),
+    )
+  );
+}
+
+function jobLink(repo, run, job, cls) {
+  const a = make("a", cls, job.name || "#" + job.id);
+  a.href =
+    "https://github.com/" + repo + "/actions/runs/" + run.id + "/job/" + job.id;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function metricsFor(items, seconds) {
+  const metrics = make("div", "metrics");
+  for (const [label, ms] of items) {
+    const stat = make("div");
+    stat.append(make("span", "", label), make("b", "", seconds(ms)));
+    metrics.append(stat);
+  }
+  return metrics;
+}
+
+function coverage(repo, run, spans, seconds) {
+  const { elapsed, start, phases, solo, overlap, gap, gaps, lanes, longest } =
+    spans;
+  const area = make("div", "coverage");
+  area.append(
+    make(
+      "div",
+      "limits",
+      tr("Window ", "时间跨度 ") +
+        seconds(elapsed) +
+        "  ·  " +
+        tr("Longest job ", "最长单项 ") +
+        seconds(longest),
+    ),
+  );
+  const metrics = metricsFor(
+    [
+      [tr("One job", "单项运行"), solo],
+      [tr("2+ jobs", "并行运行"), overlap],
+      [tr("Gaps", "计时空档"), gap],
+    ],
+    seconds,
+  );
+  area.append(metrics);
+  if (!elapsed) return area;
+  const strip = make("div", "phaseStrip");
+  strip.setAttribute("aria-hidden", "true");
+  for (const phase of phases) {
+    const mark = make("span", "phase" + phase.level);
+    mark.style.width = ((phase.end - phase.start) / elapsed) * 100 + "%";
+    strip.append(mark);
+  }
+  area.append(strip);
+  if (!gaps.length) return area;
+
+  const panel = make("div", "gapPanel");
+  const controls = make("div", "gapControls");
+  const title = make("b");
+  const select = make("select");
+  select.setAttribute(
+    "aria-label",
+    tr("Inspect gap by duration", "按时长查看空档"),
+  );
+  gaps.forEach((item, i) => {
+    const option = make(
+      "option",
+      "",
+      i + 1 + " / " + gaps.length + " · " + seconds(item.length),
+    );
+    option.value = String(i);
+    select.append(option);
+  });
+  controls.append(title);
+  if (gaps.length > 1) controls.append(select);
+  const bounds = make("div", "gapBounds");
+  bounds.setAttribute("aria-live", "polite");
+  const choose = () => {
+    const index = Number(select.value),
+      item = gaps[index];
+    title.textContent =
+      (index === 0 ? tr("Longest gap", "最长空档") : tr("Gap", "计时空档")) +
+      " · " +
+      seconds(item.length);
+    for (const [i, phase] of phases.entries()) {
+      strip.children[i].classList.toggle(
+        "selected",
+        phase.level === 0 && phase.start - start === item.from,
+      );
+    }
+    bounds.replaceChildren();
+    for (const [which, at, text] of [
+      [item.before, item.from, tr("Ended", "结束")],
+      [item.after, item.to, tr("Started", "开始")],
+    ]) {
+      const row = make("div");
+      row.append(
+        make("span", "", text + " +" + seconds(at)),
+        jobLink(repo, run, lanes[which].job, ""),
+      );
+      bounds.append(row);
+    }
+  };
+  select.onchange = choose;
+  choose();
+  panel.append(
+    controls,
+    bounds,
+    make(
+      "div",
+      "gapNote",
+      tr(
+        "No timed job covers this interval. Open the adjacent job logs to investigate.",
+        "这段时间没有计时任务覆盖，点开前后任务的日志可进一步核对。",
+      ),
+    ),
+  );
+  area.append(panel);
+  return area;
+}
+
+function cancellationNote(lanes) {
+  const indices = lanes.flatMap(({ job }, i) =>
+    job.conclusion === "cancelled" && !job.steps?.length ? [i + 1] : [],
+  );
+  if (!indices.length) return "";
+  return (
+    tr("Cancelled without step records · ", "已取消且无步骤记录 · ") +
+    indices.join(", ") +
+    tr(
+      ". The timeline includes these spans, but they do not prove a runner started.",
+      "。时间线包含对应时段，无法据此确认执行机器已启动。",
+    )
+  );
+}
+
+function drawLanes(box, repo, run, result) {
+  const spans = jobSpans(result.jobs);
+  const prior = result.jobs.filter(earlierJob).length;
+  if (prior)
+    box.append(
+      make(
+        "p",
+        "partial",
+        tr("Earlier results excluded from timing", "未计入耗时的早期结果") +
+          " · " +
+          prior +
+          tr(
+            ". These jobs finished before their retry records were created.",
+            "。这些任务在本次重跑记录创建之前就已结束。",
+          ),
+      ),
+    );
+  if (!spans) {
+    box.append(
+      make(
+        "p",
+        "meta",
+        tr(
+          "No completed job with usable start and end times.",
+          "暂无起止时间完整的已结束任务。",
+        ),
+      ),
+    );
+    return;
+  }
+  const { start, elapsed, overlap, longest, lanes } = spans;
+  const seconds = (ms) => ms / 1000 + tr(" s", " 秒");
+  const section = make("section", "lanes");
+  const top = make("div", "spanHead");
+  const n = result.total_count;
+  top.append(
+    make("b", "", tr("Job timeline", "任务时间线")),
+    make(
+      "span",
+      "",
+      lanes.length + " / " + (n ?? "?") + tr(" timed", " 项有时间记录"),
+    ),
+  );
+  section.append(top);
+  const notice = cancellationNote(lanes);
+  if (notice) section.append(make("p", "partial", notice));
+  if (result.jobs.length === n) {
+    section.append(coverage(repo, run, spans, seconds));
+  } else {
+    section.append(
+      metricsFor(
+        [
+          [tr("Window", "时间跨度"), elapsed],
+          [tr("Overlap", "重叠时间"), overlap],
+          [tr("Longest", "最长单项"), longest],
+        ],
+        seconds,
+      ),
+    );
+  }
+  const drawn = make("div", "tracks");
+  const rest = make("details");
+  if (lanes.length > 6)
+    rest.append(
+      make(
+        "summary",
+        "",
+        tr("More timed jobs", "其余有时间记录的任务") +
+          " (" +
+          (lanes.length - 6) +
+          ")",
+      ),
+    );
+  lanes.forEach(({ job, start: at, length }, i) => {
+    const row = make("div", "lane");
+    const a = jobLink(repo, run, job, "");
+    const person = make("canvas", "worker");
+    person.setAttribute("aria-hidden", "true");
+    avatar(person, [4, 1, 5, 3, 7, 2][i % 6]);
+    a.prepend(person);
+    const group = indexOfRun(job);
+    const status = job.conclusion || job.status;
+    const title = make("div", "laneTitle");
+    title.append(
+      a,
+      make(
+        "span",
+        "",
+        zh && Object.hasOwn(labelsCN, status) ? labelsCN[status] : status,
+      ),
+    );
+    const track = make("div", "rail");
+    const bar = make("span", "ink");
+    bar.style.backgroundColor = ["#3187d0", "#bd4a27", "#17816a", "#736d91"][
+      group
+    ];
+    bar.style.left =
+      "min(calc(100% - 2px), " + ((at - start) / (elapsed || 1)) * 100 + "%)";
+    bar.style.width = (length / (elapsed || 1)) * 100 + "%";
+    track.append(bar);
+    const times = make("div", "laneTime");
+    times.append(
+      make("span", "", "+" + seconds(at - start)),
+      make("b", "", seconds(length)),
+    );
+    if (length === longest && longest > 0) times.classList.add("longest");
+    row.append(title, track, times);
+    (i < 6 ? drawn : rest).append(row);
+  });
+  section.append(drawn);
+  if (lanes.length > 6) section.append(rest);
+  section.append(
+    make(
+      "p",
+      "meta",
+      tr(
+        "Offsets start at the first timed job. Overlap counts time with 2+ jobs once. Recorded spans can include waiting.",
+        "从首项开始计时。两项或以上重叠的时段只统计一次。记录时长可能包含等待。",
+      ),
+    ),
+  );
+  if (lanes.length !== n)
+    section.append(
+      make(
+        "p",
+        "partial",
+        tr(
+          "Only the timed jobs shown are included. Open, skipped or missing jobs are excluded.",
+          "仅统计列出的时间段，未结束、已跳过或缺少记录的任务不计入。",
+        ),
+      ),
+    );
+  if (!problem && !busy)
+    section.append(timelineMarkdown(spans, n, result.jobs.length === n, prior));
+  box.append(section);
+}
+
+// Give each lane an ordinal and use relative times only. No API strings,
+// absolute times, workflow IDs or links are copied into the Markdown.
+function timelineMarkdown(
+  { start, elapsed, overlap, lanes, solo, gap, gaps },
+  total,
+  complete,
+  prior,
+) {
+  const sec = (ms) => ms / 1000 + tr(" s", " 秒");
+  const lines = [
+    tr(
+      "**Pixel Crew · GitHub Actions timeline**",
+      "**Pixel Crew · GitHub Actions 时间线**",
+    ),
+    "",
+    lanes.length +
+      "/" +
+      (total ?? "?") +
+      tr(" timed jobs", " 项有时间记录") +
+      " · " +
+      tr("Window ", "跨度 ") +
+      sec(elapsed) +
+      " · " +
+      tr("Overlap ", "重叠 ") +
+      sec(overlap),
+    "",
+    tr(
+      "| Job | Start (s) | End (s) | Duration (s) |",
+      "| 任务 | 开始（秒） | 结束（秒） | 耗时（秒） |",
+    ),
+    "| --- | ---: | ---: | ---: |",
+    ...lanes.map(
+      ({ start: at, end, length }, i) =>
+        "| " +
+        [i + 1, (at - start) / 1000, (end - start) / 1000, length / 1000].join(
+          " | ",
+        ) +
+        " |",
+    ),
+    "",
+    tr(
+      "Relative to the first timed job. Overlap counts time with 2+ jobs once. Spans can include waiting.",
+      "相对首项的开始时间。两项及以上重叠的时段只计一次，时长可能包含等待。",
+    ),
+  ];
+  const notice = cancellationNote(lanes);
+  if (notice) lines.push("", notice);
+  if (complete) {
+    lines.push(
+      "",
+      tr("One job ", "单项运行 ") +
+        sec(solo) +
+        " · " +
+        tr("No timed job ", "计时空档 ") +
+        sec(gap),
+    );
+    if (gaps.length) {
+      const first = gaps[0];
+      lines.push(
+        "",
+        tr("Longest gap", "最长空档") +
+          " · " +
+          sec(first.length) +
+          " (" +
+          first.from / 1000 +
+          " → " +
+          sec(first.to) +
+          ") · " +
+          tr("Job ", "任务 ") +
+          (first.before + 1) +
+          " → " +
+          tr("Job ", "任务 ") +
+          (first.after + 1),
+      );
+    }
+  }
+  if (prior)
+    lines.push(
+      "",
+      tr("Earlier results excluded from timing", "未计入耗时的早期结果") +
+        " · " +
+        prior,
+    );
+  if (lanes.length !== total)
+    lines.push(
+      "",
+      tr(
+        "Partial view. Only jobs with complete timing are included.",
+        "仅统计部分任务，限起止时间完整的记录。",
+      ),
+    );
+  const panel = make("details", "exportTimeline");
+  const label = tr("Preview anonymous Markdown", "预览匿名 Markdown");
+  const output = make("textarea");
+  output.setAttribute("aria-label", label);
+  output.readOnly = true;
+  output.spellcheck = false;
+  output.value = lines.join("\n");
+  const copy = make("button", "", tr("Copy Markdown", "复制 Markdown"));
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(output.value);
+      copy.textContent = tr("Copied", "已复制");
+    } catch {
+      output.focus();
+      output.select();
+      copy.textContent = tr("Selected · copy manually", "已选中，请手动复制");
+    }
+  };
+  panel.append(
+    make("summary", "", label),
+    make(
+      "p",
+      "meta",
+      tr(
+        "Job numbers follow the chart order. Only counts, relative times and timing caveats are included. Nothing is posted.",
+        "按图中顺序编号，只含数量、相对时间和计时说明。复制后不会自动发布。",
+      ),
+    ),
+    output,
+    copy,
+  );
+  return panel;
+}
+
+// A timestamp span can include time spent waiting for a machine. Only
+// offer the check for this attempt's own job with an explicit empty step list.
+function runnerCheck(parent, view, run, job) {
+  const path = view.repo + "/check-runs/" + job.id;
+  if (
+    job.status !== "completed" ||
+    job.conclusion !== "cancelled" ||
+    earlierJob(job) ||
+    job.runner_id ||
+    job.runner_name ||
+    job.steps?.length !== 0 ||
+    typeof job.check_run_url !== "string" ||
+    job.check_run_url.toLowerCase() !==
+      ("https://api.github.com/repos/" + path).toLowerCase()
+  )
+    return;
+
+  const panel = make("div", "runnerCheck");
+  const title = make("b");
+  const detail = make("span");
+  const control = make("button");
+  const body = make("div");
+  body.setAttribute("role", "status");
+  const link = jobLink(view.repo, run, job, "checkedJob");
+  link.title = link.textContent;
+  body.append(link, title, detail);
+  const icon = make("canvas", "worker");
+  avatar(icon, 2);
+  icon.setAttribute("aria-hidden", "true");
+  panel.append(icon, body, control);
+  parent.append(panel);
+  const key = [run.id, job.run_attempt, job.id].join("/");
+  const draw = () => {
+    const state = view.runnerNotes.get(key);
+    const pending = state === "pending";
+    const finished = state === "unassigned" || state === "unknown";
+    control.disabled = waiting() || busy || !!problem;
+    control.setAttribute("aria-disabled", String(pending || control.disabled));
+    const action = pending
+      ? tr("Checking…", "核对中…")
+      : finished
+        ? tr("Check again", "重新核对")
+        : tr("Check runner", "核对执行机");
+    control.textContent = action;
+    const attempt = tr(
+      "Attempt " + job.run_attempt,
+      "第 " + job.run_attempt + " 次",
+    );
+    control.setAttribute(
+      "aria-label",
+      action + " · " + attempt + " · " + (job.name || "#" + job.id),
+    );
+    panel.classList.toggle("unassigned", state === "unassigned");
+    let heading = tr("Did a runner start?", "执行机启动了吗？");
+    let note = tr(
+      "Read public annotations · 1 request",
+      "读取公开注释 · 1 次请求",
+    );
+    if (state === "unassigned") {
+      const ms = jobSpans([job])?.elapsed;
+      heading = tr("No runner picked up this job", "未分配到执行机");
+      note = tr(
+        "GitHub reports a runner allocation failure. " +
+          (ms === undefined
+            ? "No steps recorded."
+            : ms / 1000 + " s between timestamps · 0 steps recorded."),
+        "GitHub 注释确认执行机分配失败。" +
+          (ms === undefined
+            ? "没有步骤记录。"
+            : "起止相差 " + ms / 1000 + " 秒，记录了 0 个步骤。"),
+      );
+    } else if (state === "unknown") {
+      heading = tr("Reason unconfirmed", "取消原因未确认");
+      note = tr(
+        "No matching allocation failure in the first 100 annotations. Open the job for details.",
+        "前 100 条注释中未找到执行机分配失败的记录。请打开任务核对。",
+      );
+    } else if (state === "error" || state === "limit") {
+      heading =
+        state === "limit"
+          ? tr("GitHub rate limit", "GitHub 请求受限")
+          : tr("Annotations unavailable", "无法读取注释");
+      note = tr(
+        "Reason unknown. Try again later or open the job.",
+        "原因未知。请稍后重试或打开任务核对。",
+      );
+    }
+    title.textContent = attempt + " · " + heading;
+    detail.textContent = note;
+  };
+  control.onclick = async () => {
+    if (
+      busy ||
+      waiting() ||
+      problem ||
+      view !== data ||
+      view.runnerNotes.get(key) === "pending"
+    )
+      return;
+    view.runnerNotes.set(key, "pending");
+    draw();
+    let state = "error";
+    try {
+      const response = await request(path + "/annotations?per_page=100");
+      if (!response.ok) {
+        if (hold(response)) state = "limit";
+      } else {
+        const rows = await response.json();
+        // Keep a classification only. Capacity notices, arbitrary step output
+        // and absent logs cannot establish why a job was cancelled.
+        if (Array.isArray(rows) && rows.length <= 100) {
+          state = rows.some(
+            (a) =>
+              a?.path === ".github" &&
+              a.annotation_level === "failure" &&
+              a.message ===
+                "The job was not acquired by Runner of type hosted even after multiple attempts",
+          )
+            ? "unassigned"
+            : "unknown";
+        }
+      }
+    } catch {
+      // Reading annotations never invalidates the job records.
+    }
+    view.runnerNotes.set(key, state);
+    if (waiting()) paint();
+    else if (view === data) {
+      if (panel.isConnected) draw();
+      else paint();
+    }
+  };
+  draw();
+}
+
+// Names are display labels, not job identities. Only pair unique, exact
+// labels on complete lists. The links on both sides keep their own IDs.
+function pairAttempts(before, current) {
+  function index({ jobs }) {
+    const map = new Map();
+    for (const job of jobs) {
+      const name = job.name;
+      if (typeof name === "string" && name.trim())
+        map.set(name, map.has(name) ? null : job);
+    }
+    return map;
+  }
+  const first = index(before),
+    second = index(current);
+  const pairs = [];
+  for (const [name, job] of second) {
+    const old = first.get(name);
+    if (old && job) {
+      const changed =
+        (old.conclusion || old.status) !== (job.conclusion || job.status);
+      pairs.push({ name, old, job, changed });
+    }
+  }
+  return pairs.sort((a, b) => Number(b.changed) - Number(a.changed));
+}
+
+function attemptSide(view, run, job, number) {
+  const raw = job.conclusion || job.status || "unknown";
+  const state =
+    zh && Object.hasOwn(labelsCN, raw)
+      ? labelsCN[raw]
+      : raw.replaceAll("_", " ");
+  const link = jobLink(view.repo, run, job, "attemptSide");
+  link.replaceChildren(
+    make("span", "", tr("Attempt ", "第 ") + number + tr(" ↗", " 次 ↗")),
+    make("b", "", state),
+  );
+  link.style.setProperty("--tint", colors[indexOfRun(job)]);
+  let note;
+  if (earlierJob(job)) note = tr("Earlier result", "早期结果");
+  else if (job.conclusion === "cancelled" && !job.steps?.length)
+    note = tr("No steps reported", "无步骤记录");
+  else {
+    const ms = jobSpans([job])?.elapsed;
+    if (ms !== undefined) note = ms / 1000 + tr(" s", " 秒");
+  }
+  if (note) link.append(make("span", "", note));
+  return link;
+}
+
+function attemptReport(view, run, previous, current) {
+  const area = make("div", "attemptReport");
+  if (
+    previous.total_count !== previous.jobs.length ||
+    current.total_count !== current.jobs.length
+  ) {
+    area.append(
+      make(
+        "p",
+        "",
+        tr(
+          "Incomplete job lists. Open both attempts on GitHub to compare.",
+          "任务列表不完整，请在 GitHub 查看两次运行。",
+        ),
+      ),
+    );
+    return area;
+  }
+  const pairs = pairAttempts(previous, current);
+  const changes = pairs.filter((pair) => pair.changed).length;
+  const title = make("div", "pairTitle");
+  const lead = make("canvas", "worker");
+  avatar(lead, 4);
+  lead.setAttribute("aria-hidden", "true");
+  title.append(
+    lead,
+    make(
+      "b",
+      "",
+      tr(
+        changes + " of " + pairs.length + " matched jobs changed status",
+        "状态变化 " + changes + " 项 · 配对 " + pairs.length + " 项",
+      ),
+    ),
+  );
+  area.append(title);
+  const carried = pairs.filter((pair) => earlierJob(pair.job)).length;
+  const omitted = [previous, current].map(
+    (list) => list.jobs.length - pairs.length,
+  );
+  if (omitted.some(Boolean))
+    area.append(
+      make(
+        "p",
+        "meta",
+        tr(
+          "Unpaired by name (previous / current) · " +
+            omitted.join(" / ") +
+            ". Duplicate or missing names are excluded.",
+          "未配对（上次 / 本次）· " +
+            omitted.join(" / ") +
+            "。不匹配重名或缺少名称的任务。",
+        ),
+      ),
+    );
+  if (!pairs.length) {
+    title.lastChild.textContent = tr(
+      "No unique matches",
+      "没有可唯一配对的任务",
+    );
+    return area;
+  }
+  const rest = make("details", "samePairs");
+  rest.append(
+    make(
+      "summary",
+      "",
+      tr("Same status", "状态未变") + " · " + (pairs.length - changes),
+    ),
+  );
+  if (carried)
+    title.after(
+      make(
+        "p",
+        "meta",
+        tr("Earlier results in this attempt", "本次配对中沿用的早期结果") +
+          " · " +
+          carried,
+      ),
+    );
+  for (const { name, job, old, changed } of pairs) {
+    const row = make("div", "pairRow");
+    row.append(
+      make("b", "pairName", name),
+      attemptSide(view, run, old, run.run_attempt - 1),
+      make("span", "flowArrow", "→"),
+      attemptSide(view, run, job, run.run_attempt),
+    );
+    (changed ? area : rest).append(row);
+    runnerCheck(changed ? area : rest, view, run, old);
+  }
+  if (rest.children.length > 1) {
+    rest.open = !changes && pairs.length <= 6;
+    area.append(rest);
+  }
+  area.append(
+    make(
+      "p",
+      "meta",
+      tr(
+        "Matched by unique name. Open a record to check the steps. Times can include waiting.",
+        "按唯一同名任务配对。点任一记录查看步骤。时长可能包含等待。",
+      ),
+    ),
+  );
+  return area;
+}
+
+function compareAttempts(box, view, run, current) {
+  if (run.run_attempt < 2) return;
+  if (current.total_count !== current.jobs.length) {
+    box.append(
+      make(
+        "p",
+        "meta",
+        tr(
+          "Comparison needs a complete list of current jobs.",
+          "本次任务列表不完整，无法与上次对比。",
+        ),
+      ),
+    );
+    return;
+  }
+  const n = run.run_attempt - 1;
+  const group = make("div", "compareAttempts");
+  const control = make("button", "pairToggle");
+  const status = make("div", "pairStatus");
+  status.setAttribute("aria-live", "polite");
+  const key = run.id;
+  const refresh = () => {
+    const previous = view.previous.get(key);
+    const expanded = !!previous?.jobs && !view.collapsed.has(key);
+    const pending = previous === "pending";
+    // A pending fetch must not drop keyboard focus.
+    control.disabled = !previous?.jobs && (waiting() || busy || !!problem);
+    control.setAttribute("aria-disabled", String(pending || control.disabled));
+    control.setAttribute("aria-expanded", String(expanded));
+    control.textContent = pending
+      ? tr("Reading attempt ", "正在读取第 ") + n + tr("…", " 次…")
+      : expanded
+        ? tr("Hide comparison", "收起对比")
+        : tr("Compare with attempt ", "对比上次 · 第 ") + n + tr("", " 次");
+    status.replaceChildren();
+    if (expanded) status.append(attemptReport(view, run, previous, current));
+    else if (previous === "mismatch")
+      status.textContent = tr(
+        "Previous jobs did not match this run and attempt.",
+        "上次任务不属于指定运行或批次，未对比。",
+      );
+    else if (previous === "error" || previous === "limit")
+      status.textContent = tr(
+        "Previous jobs unavailable. Current jobs are unchanged.",
+        "暂时无法获取上次记录，本次任务保持不变。",
+      );
+    else if (!previous)
+      status.textContent = tr(
+        "One more GitHub request",
+        "额外查询 GitHub 一次",
+      );
+  };
+  control.onclick = async () => {
+    if (view.previous.get(key)?.jobs) {
+      if (!view.collapsed.delete(key)) view.collapsed.add(key);
+      refresh();
+      return;
+    }
+    if (waiting() || busy || problem || view.previous.get(key) === "pending")
+      return;
+    view.previous.set(key, "pending");
+    refresh();
+    const hadWait = !!retryAt;
+    await loadJobs(view, { ...run, run_attempt: n }, view.previous);
+    if (view !== data) {
+      if (waiting()) paint();
+      return;
+    }
+    if (hadWait || retryAt || !group.isConnected) paint();
+    else refresh();
+  };
+  group.append(control, status);
+  refresh();
+  box.append(group);
+}
+
+const $ = (id) => document.getElementById(id);
+const make = (tag, cls = "", str = "") => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.textContent = str;
+  return e;
+};
+const hosted = document.documentElement.hasAttribute("data-hosted");
+const languageHint = hosted ? location.hash : "";
+let zh =
+  languageHint === "#zh" ||
+  (languageHint !== "#en" && /^zh/i.test(navigator.language));
+const tr = (en, cn) => (zh ? cn : en);
+let loadingJobs = false,
+  data = null,
+  selected = -1,
+  problem = "",
+  checkedPath = "",
+  retryAt = 0,
+  busy = false;
+const colors = ["#d8edff", "#ffe2ce", "#d1f4e2", "#ebe8fa"];
+const labels = () => [
+  tr("In flight", "进行中"),
+  tr("Needs review", "需关注"),
+  tr("Passed", "通过"),
+  tr("Other", "其他"),
+];
+const indexOfRun = (r) =>
+  r.status !== "completed"
+    ? 0
+    : r.conclusion === "success"
+      ? 2
+      : ["failure", "timed_out", "startup_failure", "action_required"].includes(
+            r.conclusion,
+          )
+        ? 1
+        : 3;
+const labelsCN = {
+  queued: "排队中",
+  waiting: "等待中",
+  in_progress: "运行中",
+  requested: "已请求",
+  pending: "待处理",
+  success: "成功",
+  failure: "失败",
+  cancelled: "已取消",
+  skipped: "已跳过",
+  neutral: "中性",
+  action_required: "需操作",
+  timed_out: "超时",
+  startup_failure: "启动失败",
+  stale: "过期",
+};
+const fmt = (time) =>
+  new Date(time).toLocaleString(zh ? "zh-CN" : "en", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+const buttons = [0, 1, 2].map((i) => {
+  const btn = make("button", "room"),
+    label = make("span", "label"),
+    scene = make("span", "scene"),
+    bg = make("canvas");
+  btn.style.setProperty("--paper", colors[i]);
+  label.append(make("span"), make("span", "count"));
+  room(bg, [1, 2, 0][i]);
+  scene.append(bg);
+  for (let j = 0; j < 2; j++) {
+    const sprite = make("canvas", "person");
+    desk(
+      sprite,
+      [
+        [4, 5],
+        [2, 3],
+        [1, 7],
+      ][i][j],
+      false,
+      0,
+    );
+    scene.append(sprite);
+  }
+  btn.append(label, scene);
+  $("rooms").append(btn);
+  btn.onclick = () => {
+    selected = selected === i ? -1 : i;
+    paint();
+  };
+  return btn;
+});
+avatar($("logo"), 8);
+
+// No automatic API retries. The timer only re-enables controls. Both
+// manual endpoints use the same anonymous GitHub API allowance.
+let wake;
+const waiting = () => retryAt > Date.now();
+function hold(response) {
+  const now = Date.now();
+  const { limited, retryAt: deadline } = githubWait(response, now);
+  retryAt = Math.max(retryAt, deadline || (limited ? now + 60000 : 0));
+  if (waiting()) {
+    clearTimeout(wake);
+    const resume = () => {
+      if (waiting())
+        wake = setTimeout(resume, Math.min(retryAt - Date.now(), 2147483647));
+      else paint();
+    };
+    resume();
+  }
+  return limited;
+}
+function paint() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  $("lang").textContent = zh ? "English" : "中文";
+  if (hosted) {
+    $("tour").hidden = false;
+    $("tour").href = "./" + tr("#en", "#zh");
+    $("tour").textContent = tr("← Team replay", "← 工单回放");
+  }
+  const direct = !!data?.target.run;
+  $("headline").textContent = direct
+    ? tr("Where did the time go?", "构建时间花在哪？")
+    : tr("Which builds need you?", "哪些构建需要你过目？");
+  $("list").classList.toggle("single", direct);
+  const office = $("office");
+  if (direct && office.previousElementSibling !== $("list"))
+    $("list").after(office);
+  if (!direct && office.nextElementSibling !== document.querySelector(".bar"))
+    document.querySelector(".bar").before(office);
+  $("rooms").hidden = direct;
+  $("branch").hidden = direct;
+  $("preview").hidden = direct;
+  $("example").disabled = busy || waiting();
+  $("example").textContent = tr("Inspect a real run", "查看一次真实构建");
+  $("repo").placeholder = tr(
+    "owner/repo, run or job URL",
+    "owner/repo、运行或作业链接",
+  );
+  $("repo").setAttribute(
+    "aria-label",
+    tr(
+      "Public GitHub repository, run, attempt or job URL",
+      "公开 GitHub 仓库、运行、重跑或作业链接",
+    ),
+  );
+  $("go").textContent = busy ? tr("Checking…", "查询中…") : tr("Check", "查询");
+  $("sample").textContent = tr("Check Pixel Crew", "查看 Pixel Crew");
+  $("go").disabled = $("sample").disabled = busy || waiting();
+  $("preview").disabled = busy;
+  $("repo").readOnly = busy;
+  $("branch").disabled = busy;
+  $("privacy").textContent = tr(
+    "Public only. Job links open the original attempt. Only the repo and requested IDs go to GitHub’s API. No sign-in or polling.",
+    "仅限公开仓库。作业链接会定位到原始批次。只向 GitHub API 发送仓库名和所查编号，不带登录凭据，不在后台刷新。",
+  );
+  $("more").textContent = tr(
+    "Run the full Pixel Crew office ↗",
+    "启动完整的 Pixel Crew 办公室 ↗",
+  );
+  $("note").textContent = tr(
+    "Read-only · No AI calls",
+    "只读查看 · 不调用模型",
+  );
+  $("office").hidden = !data;
+  if (!data) $("office").open = false;
+  const pinned = data?.target.job
+    ? "https://github.com/" + data.target.path
+    : direct
+      ? "https://github.com/" +
+        data.repo +
+        "/actions/runs/" +
+        data.rows[0].id +
+        "/attempts/" +
+        data.rows[0].run_attempt
+      : "";
+  $("officeTitle").textContent = direct
+    ? tr("Review this attempt in Pixel Crew", "把这次运行交给本地办公室")
+    : tr("Assign this repository to the QA lead", "交给本地办公室的质量主管");
+  $("officeNote").textContent = direct
+    ? tr(
+        "Use Node.js 24 to open this attempt, then click Inspect jobs. Already running? Paste this exact link under New job → GitHub Actions. You decide whether to dispatch a review.",
+        "用 Node.js 24 运行下方命令，打开后点「查看作业」。办公室已启动时，可在「派发任务 → GitHub Actions」粘贴这条链接。查看后再决定是否派单。",
+      )
+    : tr(
+        "Run in a Node.js 24 terminal. A separate local office checks public runs every three minutes. Open its printed URL, then select Create report. No model required. Stop with Ctrl+C.",
+        "在装有 Node.js 24 的终端运行下方命令。独立办公室每三分钟查询公开运行记录。打开终端打印的网址，点「生成简报」。无需模型，按 Ctrl+C 停止。",
+      );
+  $("attemptURL").hidden = !direct;
+  $("attemptURL").textContent = pinned;
+  $("command").setAttribute(
+    "aria-label",
+    tr("Local launch command", "本地启动命令"),
+  );
+  $("command").value = data
+    ? "npx https://github.com/BingGuanqi/pixel-crew/releases/download/v" +
+      officeVersion +
+      "/pixel-crew.tgz " +
+      (direct ? "--review " + pinned + " --open" : "--github " + data.repo)
+    : "";
+  $("copyCommand").textContent = tr("Copy command", "复制命令");
+  $("preview").textContent = tr("Snapshot PNG", "生成状态图");
+  $("heading").textContent = problem
+    ? tr("Previous results", "上次结果")
+    : tr("Preview snapshot", "预览状态图");
+  $("explain").textContent = tr(
+    "Includes all branches and outcomes from this check, regardless of filters. The image stays on your device.",
+    "汇总本次查询的全部分支和运行结果，不受筛选影响。图片只在本机生成。",
+  );
+  $("hideLabel").textContent = tr("Hide repository name", "隐藏仓库名");
+  $("save").textContent = tr("Download PNG", "下载 PNG");
+  $("dismiss").textContent = tr("Close", "关闭");
+  $("all").textContent = direct
+    ? tr("Check latest runs", "查看最近运行")
+    : tr("All runs", "全部记录");
+  $("all").disabled = direct && (busy || waiting());
+  if (direct) $("all").removeAttribute("aria-pressed");
+  else $("all").setAttribute("aria-pressed", selected === -1);
+  $("branch").setAttribute("aria-label", tr("Branch", "分支"));
+  if ($("branch").options.length)
+    $("branch").options[0].text = tr("All branches", "所有分支");
+  const rows = (data?.rows || []).filter(
+    (r) => !$("branch").value || r.head_branch === $("branch").value,
+  );
+  buttons.forEach((btn, i) => {
+    const matches = rows.filter((r) => indexOfRun(r) === i);
+    btn.querySelector(".label span").textContent = labels()[i];
+    btn.querySelector(".count").textContent = data ? matches.length : "—";
+    btn.disabled = !data;
+    btn.setAttribute("aria-pressed", selected === i);
+    if (i === 0)
+      btn
+        .querySelectorAll(".person")
+        .forEach((sprite, k) =>
+          desk(
+            sprite,
+            4 + k,
+            k < matches.filter((r) => r.status === "in_progress").length,
+            0,
+          ),
+        );
+  });
+  document.querySelector(".bar").hidden = !data?.rows.length;
+  $("list").replaceChildren();
+
+  const errors = {
+    input: tr(
+      "Enter owner/repo or a public github.com repository, run, attempt or job URL.",
+      "请输入 owner/repo 或 GitHub 公开仓库、运行、重跑或作业链接。",
+    ),
+    mismatch: tr(
+      "The response did not match this run. Open the original on GitHub.",
+      "返回记录与指定运行不一致，请查看 GitHub 原页。",
+    ),
+    absent: tr(
+      "Run unavailable. Check the run number, attempt and public access.",
+      "无法读取运行记录，请核对运行编号、重跑批次和公开访问权限。",
+    ),
+    missing: tr(
+      "Repository unavailable. Check spelling and public access.",
+      "仓库不可用，请核对拼写及公开访问权限。",
+    ),
+    limit: tr(
+      "GitHub denied the request or reached its API limit. Try later.",
+      "GitHub 拒绝了请求或已达调用上限，请稍后再试。",
+    ),
+    network: tr(
+      "Could not load GitHub Actions. Check your network and retry.",
+      "未能读取 GitHub Actions，请检查网络后重试。",
+    ),
+  };
+  const state = $("state");
+  state.classList.toggle("warning", Boolean(problem));
+  state.textContent = busy
+    ? loadingJobs
+      ? tr("Reading jobs…", "正在读取任务明细…")
+      : tr("Checking GitHub…", "正在查询 GitHub…")
+    : errors[problem] ||
+      (data
+        ? ""
+        : tr("Start with a public repository", "选择一个公开仓库开始"));
+  if (problem && problem !== "input") {
+    const link = make(
+      "a",
+      "",
+      tr("Open Actions on GitHub ↗", "在 GitHub 查看运行记录 ↗"),
+    );
+    link.href = "https://github.com/" + checkedPath;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    state.append(" ", link);
+  }
+  if (waiting()) {
+    state.classList.add("warning");
+    state.append(
+      make(
+        "div",
+        "wait",
+        tr("Retry after ", "建议重试时间 ") +
+          fmt(retryAt) +
+          tr(" · Checks paused", " · 查询已暂停"),
+      ),
+    );
+  } else if (retryAt && !busy) {
+    state.append(
+      make("div", "wait", tr("Ready to check again", "可以重新查询")),
+    );
+  }
+  if (data) {
+    const label =
+      problem || (busy && !loadingJobs)
+        ? tr("Previous results · ", "上次结果 · ")
+        : "";
+    state.append(
+      make(
+        "div",
+        "",
+        label + data.repo + " · " + tr("Checked ", "查询于 ") + fmt(data.at),
+      ),
+    );
+  }
+  $("hint").textContent = direct
+    ? tr(
+        "The office link keeps this exact attempt, even when comparing two attempts.",
+        "即使对比两次结果，交给办公室的链接仍指向本次。",
+      )
+    : data
+      ? tr(
+          "Latest " +
+            data.rows.length +
+            " runs across branches (up to 50). Pick a room to filter or open a run on GitHub. Cancelled and skipped runs appear under All runs.",
+          "最近 " +
+            data.rows.length +
+            " 条跨分支记录（最多 50 条）。点工位筛选，点记录打开 GitHub 原页。已取消和跳过的记录在「全部记录」中。",
+        )
+      : tr(
+          "Try the Pixel Crew repository or enter your own. Each room filters real workflow runs.",
+          "可查询 Pixel Crew 自身或你的公开仓库。每间办公室按真实运行状态筛选。",
+        );
+  if (!data) {
+    if (!problem && !busy) {
+      const example = make(
+        "button",
+        "retryExample",
+        tr("Explore a real retry →", "看看一次真实重跑 →"),
+      );
+      example.onclick = () => {
+        $("repo").value =
+          "https://github.com/BingGuanqi/pixel-crew/actions/runs/52577082744/attempts/2";
+        check();
+      };
+      $("hint").append(" ", example);
+    }
+    return;
+  }
+  for (const run of rows) {
+    const group = indexOfRun(run);
+    if (selected !== -1 && selected !== group) continue;
+    const a = make("a", "run");
+    a.href =
+      "https://github.com/" +
+      data.repo +
+      "/actions/runs/" +
+      run.id +
+      (Number.isSafeInteger(run.run_attempt)
+        ? "/attempts/" + run.run_attempt
+        : "");
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    const raw = run.conclusion || run.status;
+    const tag = make(
+      "span",
+      "badge",
+      zh && Object.hasOwn(labelsCN, raw)
+        ? labelsCN[raw]
+        : raw.replaceAll("_", " "),
+    );
+    tag.style.setProperty("--paper", colors[group]);
+    const copy = make("span", "copy");
+    copy.append(
+      make("b", "title line", run.display_title || run.name || String(run.id)),
+      make(
+        "span",
+        "meta line",
+        [
+          run.name,
+          run.head_branch,
+          run.event,
+          "#" + run.run_number,
+          positive(run.run_attempt)
+            ? tr("Attempt ", "第 ") + run.run_attempt + tr("", " 次")
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      ),
+    );
+    a.append(tag, copy, make("span", "meta", fmt(run.updated_at) + " ↗"));
+    $("list").append(a);
+    if (positive(run.run_attempt)) addDetails(run);
+  }
+  if (!$("list").children.length)
+    $("list").append(
+      make("div", "line run", tr("No matching runs", "没有匹配的运行记录")),
+    );
+}
+async function request(path) {
+  const response = await fetch("https://api.github.com/repos/" + path, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(18000),
+  });
+  if (response.ok) hold(response);
+  return response;
+}
+function addDetails(run) {
+  const view = data,
+    box = make("section", "details");
+  $("list").append(box);
+  const button = make("button", "inspect");
+  const draw = () => {
+    box.replaceChildren(button);
+    const result = view.hidden.has(run.id) ? null : view.details.get(run.id);
+    button.disabled =
+      result === "pending" ||
+      (!view.details.get(run.id)?.jobs && (waiting() || busy));
+    button.textContent =
+      result === "pending"
+        ? tr("Reading jobs…", "读取中…")
+        : result === "error" || result === "limit" || result === "mismatch"
+          ? tr("Retry job check", "重试查询")
+          : result
+            ? tr("Hide jobs", "收起任务")
+            : tr("Inspect jobs", "查看任务明细");
+    button.setAttribute("aria-expanded", !!result);
+    if (result === "limit")
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "GitHub limited the job check. The run list is unchanged.",
+            "作业明细查询已限流。运行列表保持不变。",
+          ),
+        ),
+      );
+    if (result === "mismatch")
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "Could not verify the jobs for this attempt. Open the original run.",
+            "无法核对该批次的任务明细，请查看原记录。",
+          ),
+        ),
+      );
+    if (result === "error")
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "Jobs unavailable. Check GitHub or try later.",
+            "未能读取任务，请查看 GitHub 或稍后重试。",
+          ),
+        ),
+      );
+    if (!result?.jobs) return;
+    const jobs = result.jobs;
+    if (view.target.job) {
+      const selectedJob = jobs.find((j) => j.id === view.target.job);
+      if (selectedJob) {
+        const focus = jobLink(view.repo, run, selectedJob, "line linkedJob");
+        focus.prepend(tr("Linked job · ", "链接指定的作业 · "));
+        const label = selectedJob.conclusion || selectedJob.status;
+        focus.append(
+          " · ",
+          zh && Object.hasOwn(labelsCN, label) ? labelsCN[label] : label,
+        );
+        box.append(focus);
+      } else
+        box.append(
+          make(
+            "strong",
+            "line",
+            tr(
+              "Linked job missing from this list. Check the original job on GitHub.",
+              "列表中未找到指定作业，请打开 GitHub 原始作业核对。",
+            ),
+          ),
+        );
+    }
+    const passed = jobs.filter((j) => j.conclusion === "success");
+    const failed = jobs.filter((j) => indexOfRun(j) === 1);
+    const cancelled = jobs.filter((j) => j.conclusion === "cancelled");
+    const other =
+      jobs.length - passed.length - failed.length - cancelled.length;
+    const counts = tr(
+      "Attempt " +
+        run.run_attempt +
+        " · " +
+        passed.length +
+        " passed · " +
+        failed.length +
+        " need review · " +
+        cancelled.length +
+        " cancelled",
+      "第 " +
+        run.run_attempt +
+        " 次 · 通过 " +
+        passed.length +
+        " · 需关注 " +
+        failed.length +
+        " · 取消 " +
+        cancelled.length,
+    );
+    box.append(
+      make(
+        "strong",
+        "line",
+        counts + (other ? tr(" · Other ", " · 其他 ") + other : ""),
+      ),
+    );
+
+    if (!failed.length && indexOfRun(run) === 1)
+      box.append(
+        make(
+          "span",
+          "line",
+          tr(
+            "No failed job in these results. Check GitHub’s run annotations for the cause.",
+            "这些任务中未见失败项，请打开 GitHub 运行页面核对原因。",
+          ),
+        ),
+      );
+    for (const job of cancelled) runnerCheck(box, view, run, job);
+    compareAttempts(box, view, run, result);
+    drawLanes(box, view.repo, run, result);
+    const rest = make("details");
+    if (jobs.length > failed.length + cancelled.length) {
+      rest.append(make("summary", "", tr("More job details", "更多任务明细")));
+    }
+    for (const job of jobs) {
+      const target =
+        indexOfRun(job) === 1 || job.conclusion === "cancelled" ? box : rest;
+      const a = jobLink(view.repo, run, job, "line");
+      const status = job.conclusion || job.status;
+      const state =
+        zh && Object.hasOwn(labelsCN, status) ? labelsCN[status] : status;
+      const note = earlierJob(job)
+        ? tr(" · Earlier result", " · 早期结果")
+        : job.conclusion === "cancelled" && !job.steps?.length
+          ? tr(" · No steps reported", " · 无步骤记录")
+          : "";
+      target.append(a, make("span", "line", state + note));
+      for (const step of job.steps || []) {
+        if (indexOfRun(step) === 1 || step.conclusion === "cancelled") {
+          const label =
+            zh && Object.hasOwn(labelsCN, step.conclusion)
+              ? labelsCN[step.conclusion]
+              : step.conclusion;
+          target.append(
+            make(
+              "span",
+              "line",
+              label + " · " + step.number + ". " + step.name,
+            ),
+          );
+        }
+      }
+    }
+    if (rest.children.length) box.append(rest);
+    if (result.total_count > result.jobs.length)
+      box.append(
+        make(
+          "span",
+          "line",
+          tr("Showing only the first 100 jobs.", "只检查前 100 个任务。"),
+        ),
+      );
+  };
+  draw();
+  button.onclick = async () => {
+    if (view.details.get(run.id)?.jobs) {
+      if (!view.hidden.delete(run.id)) view.hidden.add(run.id);
+      draw();
+      return;
+    }
+    if (waiting() || busy || view.details.get(run.id) === "pending") return;
+    view.details.set(run.id, "pending");
+    draw();
+    const hadWait = !!retryAt;
+    await loadJobs(view, run);
+    if (view === data && box.isConnected && !hadWait && !retryAt) draw();
+    else paint();
+  };
+}
+
+async function loadJobs(view, run, destination = view.details) {
+  if (retryAt && !waiting() && !problem) retryAt = 0;
+  try {
+    const res = await request(
+      view.repo +
+        "/actions/runs/" +
+        run.id +
+        "/attempts/" +
+        run.run_attempt +
+        "/jobs?per_page=100",
+    );
+    if (!res.ok) {
+      const limited = hold(res);
+      if (view === data) destination.set(run.id, limited ? "limit" : "error");
+      return;
+    }
+    const result = await res.json();
+    if (!validJobs(run, result)) {
+      destination.set(run.id, "mismatch");
+      return;
+    }
+    destination.set(run.id, result);
+  } catch {
+    destination.set(run.id, "error");
+  }
+}
+
+async function check() {
+  if (busy || waiting()) return;
+  const target = runTarget($("repo").value);
+  const same =
+    !!target && data?.target.path.toLowerCase() === target.path.toLowerCase();
+  const branch = same ? $("branch").value : "";
+  const clear = () => {
+    data = null;
+    selected = -1;
+    $("branch").replaceChildren();
+  };
+  if (!same) clear();
+  problem = "";
+  retryAt = 0;
+  if (!target) {
+    problem = "input";
+    paint();
+    return;
+  }
+  const { repo, path } = target;
+  checkedPath = target.run ? path : repo + "/actions";
+  busy = true;
+  paint();
+  try {
+    async function metadata(endpoint) {
+      const res = await request(endpoint);
+      if (!res.ok) {
+        if (res.status === 404) clear();
+        problem = hold(res)
+          ? "limit"
+          : [403, 404].includes(res.status)
+            ? target.run
+              ? "absent"
+              : "missing"
+            : "network";
+        return;
+      }
+      return { item: await res.json() };
+    }
+    let attempt = target;
+    if (target.job) {
+      const job = await metadata(repo + "/actions/jobs/" + target.job);
+      if (!job) return;
+      attempt = jobAttempt(target, job.item);
+      if (!attempt) {
+        clear();
+        problem = "mismatch";
+        return;
+      }
+      if (waiting()) {
+        problem = "limit";
+        return;
+      }
+    }
+    const result = await metadata(
+      attempt.path + (target.run ? "" : "?per_page=50"),
+    );
+    if (!result) return;
+    const body = result.item;
+    if (target.run && !matchesRun(attempt, body)) {
+      clear();
+      problem = "mismatch";
+      return;
+    }
+    const rows = target.run ? [body] : body.workflow_runs;
+    if (
+      !Array.isArray(rows) ||
+      rows.some((r) => !positive(r?.id) || typeof r.status !== "string")
+    )
+      throw Error();
+    $("branch").replaceChildren(new Option("", ""));
+    for (const branch of new Set(
+      rows.map((r) => r.head_branch).filter(Boolean),
+    ))
+      $("branch").add(new Option(branch, branch));
+    if (branch && rows.some((r) => r.head_branch === branch))
+      $("branch").value = branch;
+    data = {
+      target,
+      repo,
+      rows,
+      at: Date.now(),
+      details: new Map(),
+      runnerNotes: new Map(),
+      previous: new Map(),
+      collapsed: new Set(),
+      hidden: new Set(),
+    };
+    if (target.run) {
+      loadingJobs = true;
+      data.details.set(body.id, "pending");
+      paint();
+      if (waiting()) data.details.delete(body.id);
+      else await loadJobs(data, body);
+    }
+  } catch {
+    problem = "network";
+  } finally {
+    loadingJobs = false;
+    busy = false;
+    paint();
+  }
+}
+$("copyCommand").onclick = async () => {
+  const cmd = $("command").value;
+  if (!cmd) return;
+  try {
+    await navigator.clipboard.writeText(cmd);
+    if (cmd === $("command").value)
+      $("copyCommand").textContent = tr("Copied", "已复制");
+  } catch {
+    $("command").select();
+    $("copyCommand").textContent = tr(
+      "Selected · copy manually",
+      "已选中，请手动复制",
+    );
+  }
+};
+$("lang").onclick = () => {
+  zh = !zh;
+  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
+  paint();
+};
+$("all").onclick = () => {
+  if (data?.target.run) {
+    $("repo").value = data.repo;
+    check();
+    return;
+  }
+  selected = -1;
+  paint();
+};
+$("branch").onchange = paint;
+$("example").onclick = () => {
+  $("repo").value =
+    "https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1";
+  check();
+};
+$("sample").onclick = () => {
+  $("repo").value = "BingGuanqi/pixel-crew";
+  check();
+};
+document.querySelector("form").onsubmit = (e) => {
+  e.preventDefault();
+  check();
+};
+paint();
+
+// Always show the full returned sample. Never include branch names, job names,
+// run titles or log text. This canvas is also the exact download preview.
+function drawCard() {
+  const canvas = $("card"),
+    ctx = canvas.getContext("2d");
+  const ink = "#29223f",
+    muted = "#645e79";
+  const box = (x, y, w, h, r, c) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+  };
+  function write(
+    value,
+    x,
+    y,
+    size,
+    weight,
+    color = ink,
+    align = "left",
+    width = 1120,
+  ) {
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.font = weight + " " + size + "px system-ui,sans-serif";
+    while (size > 26 && ctx.measureText(value).width > width)
+      ctx.font = weight + " " + --size + "px system-ui,sans-serif";
+    if (ctx.measureText(value).width > width) {
+      let len = 24;
+      while (
+        len > 2 &&
+        ctx.measureText(value.slice(0, len) + "…" + value.slice(-len)).width >
+          width
+      )
+        len--;
+      value = value.slice(0, len) + "…" + value.slice(-len);
+    }
+    ctx.fillText(value, x, y);
+  }
+  const counts = labels().map(
+    (_, i) => data.rows.filter((r) => indexOfRun(r) === i).length,
+  );
+  ctx.imageSmoothingEnabled = false;
+  box(0, 0, 1200, 630, 0, "#f6f4ff");
+  ctx.drawImage($("logo"), 38, 16, 66, 60);
+  write("Pixel Crew", 114, 58, 30, 850);
+  write("/  GitHub Actions", 300, 58, 26, 650, muted);
+  const stamp =
+    new Date(data.at).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  const stampLabel = problem
+    ? tr("Previous results · ", "上次结果 · ") + stamp
+    : stamp;
+  write(
+    stampLabel,
+    1152,
+    56,
+    23,
+    600,
+    problem ? "#98480f" : muted,
+    "right",
+    558,
+  );
+  const name = $("hideName").checked
+    ? tr("Workflow snapshot", "工作流快照")
+    : data.repo;
+  write(name, 48, 146, 56, 800, ink, "left", 1104);
+  for (let i = 0; i < 3; i++) {
+    const x = 48 + i * 374,
+      y = 186,
+      canvases = buttons[i].querySelectorAll("canvas");
+    box(x, y + 6, 356, 252, 16, ink);
+    box(x, y, 356, 252, 16, ink);
+    box(x + 4, y + 4, 348, 244, 12, colors[i]);
+    write(labels()[i], x + 22, y + 44, 25, 750);
+    write(String(counts[i]), x + 333, y + 46, 33, 850, ink, "right");
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x + 4, y + 65, 348, 183, [0, 0, 12, 12]);
+    ctx.clip();
+    ctx.drawImage(canvases[0], x + 4, y + 65, 348, 183);
+    for (let k = 0; k < 2; k++) {
+      let sprite = canvases[k + 1];
+      if (i === 0) {
+        sprite = make("canvas");
+        desk(
+          sprite,
+          k + 4,
+          k < data.rows.filter((r) => r.status === "in_progress").length,
+          0,
+        );
+      }
+      ctx.drawImage(sprite, x + 27 + k * 154, y + 128, 144, 110);
+    }
+    ctx.restore();
+  }
+  write(
+    tr(
+      (problem ? "Saved " : "Latest ") +
+        data.rows.length +
+        " runs · All branches",
+      (problem ? "已保存 " : "最近 ") + data.rows.length + " 次运行 · 全部分支",
+    ),
+    48,
+    505,
+    25,
+    720,
+  );
+  write(
+    tr("Other outcomes", "其他结果") + "  " + counts[3],
+    1152,
+    505,
+    23,
+    650,
+    muted,
+    "right",
+  );
+  const palette = ["#4878c5", "#d46139", "#218663", "#938eae"];
+  const order = [...data.rows]
+      .reverse()
+      .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)),
+    step = 1104 / order.length;
+  order.forEach((run, i) =>
+    box(
+      48 + i * step,
+      527,
+      step - Math.min(6, step * 0.14),
+      28,
+      5,
+      palette[indexOfRun(run)],
+    ),
+  );
+  write(tr("Oldest", "较早"), 48, 596, 21, 600, muted);
+  write(tr("Newest", "最新"), 1152, 596, 21, 600, muted, "right");
+  write(
+    $("hideName").checked
+      ? "GitHub Actions"
+      : "github.com/BingGuanqi/pixel-crew",
+    600,
+    596,
+    21,
+    650,
+    muted,
+    "center",
+  );
+  canvas.setAttribute(
+    "aria-label",
+    name +
+      " · " +
+      stampLabel +
+      " · " +
+      labels()
+        .map((label, i) => label + " " + counts[i])
+        .join(" · "),
+  );
+}
+$("preview").onclick = () => {
+  drawCard();
+  $("sheet").showModal();
+};
+$("hideName").onchange = drawCard;
+$("dismiss").onclick = () => $("sheet").close();
+$("save").onclick = () => {
+  const a = make("a");
+  a.download =
+    (problem ? "pixel-crew-actions-previous-" : "pixel-crew-actions-") +
+    new Date(data.at).toISOString().slice(0, 10) +
+    ".png";
+  a.href = $("card").toDataURL("image/png");
+  a.click();
+};
+
+    </script>
+  </body>
+</html>

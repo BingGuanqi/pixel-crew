@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="en" data-hosted>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Pixel Crew · One job, three agents</title>
+    <meta
+      name="description"
+      content="Watch three AI agents split, check and deliver a real Codex CLI assignment. Inspect the evidence and make a local review decision."
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #131122;
+        --ink: #f8f7ff;
+        --muted: #c6bfdc;
+        --panel: #211e36;
+        --line: #474160;
+        --mint: #7fedc5;
+        --peach: #ffd385;
+        --sky: #9ecbff;
+        --violet: #cfadff;
+        --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse 880px 560px at 29% 30%, #29244b, transparent),
+          var(--bg);
+        font:
+          16px/1.54 system-ui,
+          sans-serif;
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      header,
+      main,
+      footer {
+        width: min(1152px, 92%);
+        margin: auto;
+      }
+      header,
+      nav,
+      .row,
+      footer,
+      .controls,
+      .links,
+      .line,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      header,
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid #ffffff20;
+      }
+      .brand {
+        font-size: 22px;
+        letter-spacing: -0.7px;
+        font-weight: 840;
+        gap: 9px;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+      #mark {
+        width: 42px;
+      }
+      nav {
+        gap: 12px;
+      }
+      button,
+      a {
+        font: inherit;
+        font-weight: 680;
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button,
+      .btn {
+        background: #322d4c;
+        border: 1px solid #595272;
+        border-radius: 9px;
+        padding: 10px 16px;
+        line-height: 1.4;
+        font-size: 14px;
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .primary {
+        background: var(--mint);
+        color: #132c29;
+        border-color: transparent;
+        box-shadow: 0 3px #358268;
+      }
+      button:hover,
+      .btn:hover {
+        filter: brightness(1.16);
+      }
+      a:not(.btn):hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #f7b343;
+        outline-offset: 4px;
+      }
+      #language,
+      nav a {
+        background: none;
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .intro {
+        padding: 34px 0 27px;
+      }
+      h1 {
+        font-size: clamp(28px, 3.5vw, 46px);
+        line-height: 1.17;
+        letter-spacing: -0.042em;
+        font-weight: 780;
+        text-wrap: balance;
+      }
+      h1 span {
+        color: var(--mint);
+      }
+      #ci {
+        float: right;
+        margin: 8px 0 8px 18px;
+        padding: 6px 12px;
+        color: var(--sky);
+        font-size: 14px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      #back {
+        display: none;
+      }
+      #reviewLinks {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      #reviewLinks a,
+      #back {
+        color: #55427a;
+        text-decoration: underline;
+      }
+      #reviewLinks button {
+        flex: none;
+      }
+      @media (max-width: 780px) {
+        #ci {
+          float: none;
+          display: inline-block;
+          margin: 0 0 14px;
+          padding: 3px 9px;
+          font-size: 13px;
+        }
+        #back {
+          display: inline-block;
+          margin-top: 15px;
+          font-size: 14px;
+        }
+      }
+      .intro p {
+        color: var(--muted);
+        margin-top: 12px;
+        font-size: 17px;
+        text-wrap: pretty;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: minmax(0, 1.82fr) minmax(320px, 1fr);
+        gap: 22px;
+      }
+      .scene,
+      .paper,
+      dialog {
+        border-radius: 19px;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        background: var(--panel);
+      }
+      .top {
+        padding: 15px 20px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .tag {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .tag:before {
+        content: "";
+        background: var(--peach);
+        width: 9px;
+        height: 9px;
+        box-shadow: 0 0 0 3px #ffd38523;
+      }
+      .mono {
+        font: 600 13px/1.5 var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .top .mono {
+        color: var(--muted);
+      }
+      #room {
+        width: 100%;
+        min-width: 0;
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+        padding: 0 4% 9px;
+        height: clamp(190px, 20.4vw, 258px);
+        background: #27213e;
+      }
+      #view {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+      .desk {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: end;
+        padding: 0;
+        border: none;
+        background: none;
+        gap: 6px;
+        min-width: 0;
+        height: 100%;
+        font-size: 14px;
+      }
+      .desk canvas {
+        width: min(78%, 174px);
+        min-width: 72px;
+      }
+      .desk span {
+        border-radius: 6px;
+        padding: 5px 11px;
+        background: #1b1832;
+        color: #efeaff;
+        border: 1px solid #585273;
+      }
+      .desk.on span {
+        background: var(--mint);
+        border-color: var(--mint);
+        color: #17382f;
+      }
+      .desk[aria-pressed="true"] span {
+        outline: 2px solid var(--peach);
+        outline-offset: 3px;
+      }
+      .desk[aria-pressed="true"]:before {
+        content: "";
+        width: 16px;
+        height: 9px;
+        background: var(--peach);
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 33%,
+          75% 33%,
+          75% 66%,
+          62% 66%,
+          62% 100%,
+          38% 100%,
+          38% 66%,
+          25% 66%,
+          25% 33%,
+          0 33%
+        );
+        position: absolute;
+        bottom: 84%;
+      }
+      .desk:hover {
+        filter: brightness(1.14);
+      }
+      .player {
+        padding: 19px 22px 21px;
+      }
+      .controls {
+        gap: 14px;
+      }
+      #play {
+        min-width: 104px;
+      }
+      input[type="range"] {
+        flex: 1;
+        min-width: 0;
+        accent-color: var(--mint);
+        height: 32px;
+        cursor: pointer;
+        margin: 0;
+      }
+      #clock {
+        font-weight: 550;
+        color: var(--muted);
+      }
+      #clock b {
+        color: var(--ink);
+      }
+      #tracks {
+        margin: 20px 0 0;
+      }
+      .lane {
+        display: grid;
+        width: 100%;
+        grid-template-columns: 98px auto;
+        gap: 8px;
+        padding: 0 0 0 4px;
+        background: none;
+        border: 0;
+        text-align: left;
+        min-height: 34px;
+        justify-content: stretch;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .lane[aria-pressed="true"] {
+        color: var(--peach);
+      }
+      .rail {
+        background: #151329;
+        height: 17px;
+        border-radius: 5px;
+        position: relative;
+        display: block;
+      }
+      .rail i {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        border-radius: 4px;
+        opacity: 0.63;
+      }
+      .rail i.active {
+        opacity: 1;
+      }
+      .rail:after {
+        content: "";
+        background: #fff;
+        position: absolute;
+        left: var(--at);
+        height: 35px;
+        width: 2px;
+        top: -9px;
+      }
+      #caption {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.52;
+      }
+      .paper {
+        position: relative;
+        background: #fff6df;
+        color: #282039;
+        padding: 23px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        box-shadow: inset 0 0 0 4px #fffdf355;
+      }
+      .paper .row {
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #938497;
+        gap: 8px;
+      }
+      .paper .mono {
+        color: #69546a;
+        letter-spacing: 0.035em;
+      }
+      #face {
+        width: 52px;
+      }
+      #person {
+        font-size: 21px;
+        line-height: 1.3;
+        letter-spacing: -0.025em;
+      }
+      #stage {
+        font: 600 13px/1.4 var(--mono);
+        color: #70577b;
+        margin-top: 3px;
+      }
+      .copy {
+        padding: 19px 0 21px;
+        flex: 1;
+      }
+      #detail {
+        font-size: 16px;
+        line-height: 1.52;
+        margin-bottom: 14px;
+      }
+      blockquote {
+        white-space: pre-line;
+        font: 550 14px/1.65 var(--mono);
+        border-left: 3px solid #8267c5;
+        background: #ede3d2;
+        padding: 12px 14px;
+        margin: 14px 0;
+        color: #332941;
+        overflow-wrap: anywhere;
+      }
+      blockquote span {
+        display: block;
+        position: relative;
+        padding-left: 22px;
+        font:
+          500 15px/1.45 system-ui,
+          sans-serif;
+      }
+      blockquote span::before {
+        content: "1";
+        font: 600 13px/1.65 var(--mono);
+        color: #725e88;
+        position: absolute;
+        left: 0;
+      }
+      blockquote span + span {
+        margin-top: 6px;
+      }
+      blockquote span + span::before {
+        content: "2";
+      }
+      #source {
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        color: #594676;
+      }
+      #review {
+        font-size: 14px;
+        border-top: 1px dashed #938497;
+        padding-top: 16px;
+      }
+      #question {
+        font-weight: 760;
+        font-size: 17px;
+        line-height: 1.4;
+        margin-bottom: 12px;
+      }
+      .choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .paper #showFinal {
+        width: 100%;
+      }
+      .paper button {
+        color: var(--ink);
+        background: #373057;
+        border: 1px solid #373057;
+        flex: 1;
+        padding: 10px 12px;
+      }
+      .paper #return {
+        background: transparent;
+        color: #3e3154;
+      }
+      .paper #undo {
+        background: none;
+        border: 0;
+        color: #57436c;
+        font-size: 13px;
+        text-decoration: underline;
+        padding: 0;
+      }
+      #note {
+        font-size: 13px;
+        color: #725e70;
+        margin-top: 11px;
+      }
+      #result {
+        font-size: 15px;
+        line-height: 1.48;
+      }
+      footer {
+        margin-top: 22px;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 15px 0 28px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--mint);
+      }
+      .links {
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      dialog {
+        margin: auto;
+        width: min(94%, 540px);
+        color: var(--ink);
+        padding: 26px;
+        overflow: auto;
+        box-shadow: 0 26px 66px #0c0a1dcc;
+      }
+      dialog::backdrop {
+        background: #0e0b20bc;
+        backdrop-filter: blur(5px);
+      }
+      dialog .row {
+        margin-bottom: 20px;
+      }
+      dialog h2 {
+        font-size: 22px;
+      }
+      dialog p {
+        color: var(--muted);
+      }
+      dialog .links {
+        margin-top: 20px;
+        gap: 12px;
+      }
+      textarea {
+        margin: 18px 0 4px;
+        display: block;
+        width: 100%;
+        height: 92px;
+        font: 14px/1.55 var(--mono);
+        padding: 12px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: #121024;
+        color: var(--mint);
+        resize: vertical;
+        overflow-wrap: anywhere;
+      }
+      #close {
+        padding: 6px 12px;
+        font-size: 19px;
+      }
+      #feedback {
+        font-size: 14px;
+        color: var(--mint);
+        margin-top: 10px;
+      }
+      @media (max-width: 945px) {
+        .board {
+          grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+          gap: 14px;
+        }
+        .desk {
+          font-size: 13px;
+        }
+        .desk span {
+          padding: 5px 8px;
+        }
+        .player,
+        .paper {
+          padding: 16px;
+        }
+        .controls {
+          flex-wrap: wrap;
+          gap: 9px;
+        }
+        #clock {
+          font-size: 12px;
+        }
+        .line {
+          gap: 8px;
+        }
+        #person {
+          font-size: 19px;
+        }
+        #detail {
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 780px) {
+        .board {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        main,
+        header,
+        footer {
+          width: min(94%, 600px);
+        }
+        header {
+          padding: 12px 0;
+        }
+        .brand {
+          font-size: 18px;
+          gap: 5px;
+        }
+        #mark {
+          width: 30px;
+        }
+        nav {
+          gap: 7px;
+        }
+        #language,
+        nav a,
+        #launch {
+          font-size: 13px;
+          padding: 8px 10px;
+        }
+        .intro {
+          padding: 22px 3px 18px;
+        }
+        .intro p {
+          font-size: 15px;
+          margin-top: 10px;
+        }
+        .paper {
+          padding: 18px;
+        }
+        .top {
+          font-size: 12px;
+          padding: 11px 15px;
+        }
+        .top .mono {
+          font-size: 12px;
+        }
+        .player {
+          padding: 15px;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          gap: 8px;
+        }
+        input[type="range"] {
+          grid-area: 2/1/3/3;
+          width: 100%;
+          height: 25px;
+        }
+        #clock {
+          text-align: right;
+        }
+        #tracks {
+          margin-top: 8px;
+        }
+        .lane {
+          grid-template-columns: 80px auto;
+          min-height: 29px;
+          font-size: 12px;
+        }
+        .rail {
+          height: 14px;
+        }
+        .rail:after {
+          height: 29px;
+          top: -8px;
+        }
+        footer {
+          margin-top: 6px;
+        }
+        blockquote {
+          font-size: 13px;
+        }
+        #room {
+          height: clamp(161px, 42vw, 221px);
+          padding-inline: 1%;
+        }
+        .desk canvas {
+          width: min(84%, 132px);
+        }
+        #caption {
+          font-size: 13px;
+        }
+        .desk {
+          font-size: 12px;
+        }
+        .desk span {
+          padding: 4px 7px;
+        }
+      }
+      @media (max-width: 520px) {
+        nav a {
+          display: none;
+        }
+        .links {
+          gap: 12px;
+        }
+        #play {
+          min-width: 82px;
+        }
+        .top {
+          gap: 6px;
+        }
+        .top .mono {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 360px) {
+        .brand {
+          font-size: 16px;
+        }
+        #launch,
+        #language {
+          padding: 7px;
+        }
+        .desk span {
+          padding: 4px;
+        }
+        .top {
+          font-size: 11px;
+        }
+        #mark {
+          width: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="https://github.com/BingGuanqi/pixel-crew"
+        ><canvas id="mark" aria-hidden="true"></canvas>Pixel Crew</a
+      >
+      <nav>
+        <a href="https://github.com/BingGuanqi/pixel-crew">GitHub ↗</a
+        ><button id="language"></button
+        ><button id="launch" class="primary"></button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <a hidden id="ci"></a>
+        <h1><span id="headline"></span> <b id="subject"></b></h1>
+        <p id="brief"></p>
+      </section>
+      <div class="board">
+        <section class="scene" id="desks">
+          <div class="top row">
+            <span class="tag" id="record"></span
+            ><span class="mono" id="provider"></span>
+          </div>
+          <div id="room">
+            <canvas
+              id="view"
+              width="256"
+              height="84"
+              aria-hidden="true"
+            ></canvas>
+          </div>
+          <div class="player">
+            <div class="controls">
+              <button class="primary" id="play"></button
+              ><input id="scrub" type="range" min="0" step="1" /><span
+                class="mono"
+                id="clock"
+                ><b id="elapsed"></b> / 62.567 s</span
+              >
+            </div>
+            <div id="tracks"></div>
+            <p id="caption"></p>
+          </div>
+        </section>
+        <section class="paper" id="report" tabindex="-1">
+          <div class="row">
+            <div class="line">
+              <canvas id="face" aria-hidden="true"></canvas>
+              <div>
+                <h2 id="person"></h2>
+                <div id="stage"></div>
+              </div>
+            </div>
+            <span id="ref" class="mono"></span>
+          </div>
+          <div class="copy">
+            <p id="detail"></p>
+            <blockquote id="quote"></blockquote>
+            <a
+              id="source"
+              href="https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8"
+            ></a>
+          </div>
+          <section id="review">
+            <p id="question"></p>
+            <button id="showFinal" hidden></button>
+            <div id="options" class="choices">
+              <button id="approve"></button><button id="return"></button>
+            </div>
+            <p id="result" role="status"></p>
+            <button id="undo" hidden></button>
+            <div id="reviewLinks" hidden>
+              <button id="next"></button
+              ><a
+                id="suggest"
+                href="https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md"
+              ></a>
+            </div>
+            <p id="note"></p>
+            <a href="#desks" id="back"></a>
+          </section>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="links">
+        <a id="evidence"></a
+        ><a id="project" href="https://github.com/BingGuanqi/pixel-crew"></a
+        ><a
+          id="other"
+          href="https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html"
+        ></a>
+      </div>
+      <span>MIT · Pixel Crew</span>
+    </footer>
+    <dialog id="setup" aria-labelledby="install">
+      <div class="row">
+        <h2 id="install"></h2>
+        <button id="close">×</button>
+      </div>
+      <p id="requirements"></p>
+      <textarea readonly spellcheck="false" id="command">npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --open</textarea>
+      <div class="links">
+        <button class="primary" id="copy"></button
+        ><a
+          class="btn"
+          id="download"
+          href="https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-desktop.zip"
+        ></a>
+      </div>
+      <div id="feedback" role="status"></div>
+      <p id="task"></p>
+    </dialog>
+    <noscript
+      >Enable JavaScript to play the recording.
+      <a href="https://github.com/BingGuanqi/pixel-crew#inside-the-recording"
+        >Read it on GitHub.</a
+      ></noscript
+    >
+    <script>
+      /*
+MIT License
+
+Copyright (c) 2026 BingGuanqi and Pixel Crew contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+"use strict";
+const trace={"elapsed":62567,"overlap":33677,"count":4,"rows":[[[2,14141],[47826,62565]],[[14144,47825]],[[14147,47824]]]};
+const colors = [
+  "#bb7950",
+  "#57d787",
+  "#ff983c",
+  "#f698bb",
+  "#64affc",
+  "#baa0fe",
+  "#fcf5de",
+  "#78e0d7",
+  "#ffcd70",
+];
+const shade = [
+  "#904932",
+  "#26ab66",
+  "#e86524",
+  "#e66097",
+  "#4376d6",
+  "#8965de",
+  "#dbad78",
+  "#459eaf",
+  "#d88738",
+];
+const ink = "#30243c";
+let ctx, seed;
+function r(x, y, w, h, c) {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+function rand() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+function box(x, y, w, h, c, d = 1) {
+  r(x + d, y, w - 2 * d, h, c);
+  r(x, y + d, w, h - 2 * d, c);
+}
+function star(x, y, c) {
+  r(x - 2, y, 5, 1, c);
+  r(x, y - 2, 1, 5, c);
+}
+function avatar(canvas, i, live = false, f = 0) {
+  canvas.width = 48;
+  canvas.height = 44;
+  ctx = canvas.getContext("2d");
+  const c = colors[i],
+    s = shade[i],
+    w = "#fff9e8";
+  let y = live ? Math.round(Math.sin(f) * 1.2) : 0;
+  ctx.translate(0, y);
+  for (const x of [12, 26]) {
+    box(x, 35, 10, 7, ink, 2);
+    box(x + 2, 36, 6, 4, s);
+  }
+  box(11, 25, 26, 14, ink, 3);
+  box(13, 26, 22, 11, c, 2);
+  box(17, 30, 14, 7, w, 2);
+  for (let x of [8, 29]) {
+    if (i === 0 || i === 5 || i === 6 || i === 8) {
+      box(x, 10, 11, 11, ink, 3);
+      box(x + 2, 12, 7, 7, c, 2);
+      r(x + 4, 14, 4, 4, s);
+    }
+    if (i === 2 || i === 7) {
+      for (let k = 0; k < 12; k++) {
+        let a = x === 8 ? x : x + 10 - k;
+        r(a, 8 + k, k + 2, 1, ink);
+        if (k >= 3) r(a + 2, 8 + k, k - 2, 1, c);
+        if (k >= 6) r(a + 3, 8 + k, k - 5, 1, "#ffb6a0");
+      }
+    }
+    if (i === 3) {
+      box(x + 1, 1, 9, 20, ink, 3);
+      box(x + 3, 3, 5, 17, c);
+      r(x + 4, 6, 3, 10, "#ffdfdf");
+    }
+  }
+  if (i === 1) {
+    r(23, 6, 2, 9, ink);
+    for (let n = 0; n < 2; n++) {
+      let x = 12 + n * 12;
+      box(x, 2 - n, 12, 8, ink, 2);
+      box(x + 2, 4 - n, 8, 4, "#7fe440");
+      r(x + 3, 4 - n, 4, 1, "#d2ff70");
+    }
+  }
+  if (i === 4) {
+    box(20, 7, 9, 8, ink, 2);
+    box(22, 9, 5, 6, c);
+  }
+  box(7, 13, 34, 19, ink, 5);
+  box(10, 11, 28, 22, ink, 4);
+  box(9, 15, 30, 15, s, 3);
+  box(12, 13, 24, 18, s, 2);
+  box(10, 15, 28, 14, c, 3);
+  box(13, 13, 22, 16, c, 2);
+  if (i === 2) for (let x of [19, 23, 27]) r(x, 13, 2, 4, s);
+  if (i === 4 || i === 0 || i === 1) box(12, 18, 24, 12, w, 4);
+  else box(18, 23, 12, 7, w, 2);
+  if (i === 1) {
+    r(14, 15, 5, 2, "#adffbc");
+  }
+  for (let x of [16, 29]) {
+    box(x, 21, 3, 5, ink);
+    r(x, 21, 3, 1, ink);
+    r(x, 22, 1, 1, "white");
+    r(x - 2, 26, 4, 2, "#ff9289");
+  }
+  if (i === 4) box(21, 25, 6, 3, "orange");
+  else {
+    r(22, 25, 4, 2, ink);
+    r(23, 27, 2, 1, ink);
+  }
+  if (i === 5 || i === 8) {
+    for (let x of [13, 26]) {
+      box(x, 19, 10, 9, ink, 2);
+      box(x + 1, 20, 8, 7, w, 1);
+      r(x + 4, 22, 2, 4, ink);
+    }
+    r(22, 21, 5, 2, ink);
+  }
+  if (i === 8) {
+    for (let i = 0; i < 3; i++) {
+      r(15 + 7 * i, 3, 4, 7, ink);
+      r(16 + 7 * i, 4, 2, 7, "#ffe565");
+    }
+    r(15, 8, 18, 6, ink);
+    r(16, 8, 16, 4, "#ffc234");
+    r(23, 8, 3, 3, "#f06143");
+    r(16, 33, 16, 7, ink);
+    r(23, 33, 3, 7, "#e74052");
+  }
+  if (live) {
+    box(20, 31, 23, 12, ink);
+    r(22, 33, 19, 8, "#8b88ac");
+    r(23, 33, 17, 1, "#dedbed");
+    star(31, 37, w);
+    r(12, 40, 10, 3, ink);
+    r(13, 40, 8, 1, "#dedbed");
+    box(12, 33, 7, 6, ink);
+    box(13, 34, 5, 4, c);
+  }
+}
+
+// The room is decorative. Every interactive surface is a native button
+// and every change in activity comes from the same clock as the chart.
+function skyline(canvas) {
+  const ctx = canvas.getContext("2d");
+  const block = (x, y, w, h, fill) => {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+  };
+  const sky = ctx.createLinearGradient(0, 0, 0, 57);
+  ["#48418c", "#9364bd", "#ed87ae", "#ffcf99"].forEach((c, i) =>
+    sky.addColorStop(i / 3, c),
+  );
+  block(0, 0, 256, 84, sky);
+  for (let i = 0; i < 42; i++)
+    block((i * 41) % 256, (i * 31) % 28, 1, 1, "#fcdaf4");
+  for (const x of [39, 97, 150, 237]) {
+    block(x, 10, 1, 5, "#fff4c4");
+    block(x - 2, 12, 5, 1, "#fff4c4");
+  }
+  block(189, 9, 8, 14, "#fff5c3");
+  block(186, 12, 14, 8, "#fff5c3");
+  block(187, 10, 12, 12, "#fff5c3");
+  for (let i = 0; i < 28; i++) {
+    const x = i * 10,
+      y = 26 + ((i * 11) % 15);
+    block(x, y, 10, 32, "#9868a6");
+    block(x + 1, y - 3, 4, 4, "#9868a6");
+  }
+  for (let i = 0; i < 20; i++) {
+    const x = i * 13,
+      y = 30 + ((i * 7) % 17);
+    block(x + 6, y - 8, 1, 8, "#58487f");
+    block(x + 6, y - 9, 1, 1, "#ffdc9c");
+    block(x, y, 12, 27, "#67518f");
+    block(x, y, 3, 27, "#554179");
+    for (let j = 0; j < 5; j++)
+      for (let k = 0; k < 2; k++)
+        block(
+          x + 4 + k * 4,
+          y + 3 + j * 4,
+          2,
+          2,
+          (k + i + j * 3) % 5 < 2 ? "#ffbf94" : "#9270ab",
+        );
+  }
+  for (const x of [0, 62, 125, 207, 251]) {
+    block(x, 0, 5, 56, "#292449");
+    block(x + 4, 0, 1, 56, "#5a4a77");
+  }
+  for (const y of [0, 26, 54]) {
+    block(0, y, 256, 3, "#30274e");
+    block(0, y + 3, 256, 1, "#735281");
+  }
+  block(0, 58, 256, 26, "#403261");
+  for (const x of [11, 80, 171, 241]) {
+    block(x, 0, 1, 11, "#211e3c");
+    block(x - 2, 9, 5, 3, "#342746");
+    block(x - 4, 12, 9, 2, "#211e3c");
+    block(x - 3, 14, 7, 1, "#ffc28a");
+    block(x - 2, 15, 5, 2, "#fff6bd");
+  }
+  for (const x of [2, 18, 225, 243]) {
+    for (let i = 0; i < 7; i++) {
+      block(x + i, 2 * i, 1, 5, "#263955");
+      block(
+        x + i - 1 + 2 * (i % 2),
+        2 * i,
+        3,
+        3,
+        i % 2 ? "#3d877c" : "#54ba94",
+      );
+    }
+  }
+  block(0, 69, 256, 15, "#221d3e");
+  block(0, 70, 256, 5, "#e39479");
+  block(0, 70, 256, 1, "#ffd69f");
+  block(0, 75, 256, 2, "#975673");
+  for (let x = 0; x < 256; x += 24) block(x, 72, 14, 1, "#cd786e");
+}
+
+function deskSprite(canvas, i, active) {
+  const ctx = canvas.getContext("2d");
+  const r = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  const ink = "#26203d";
+  ctx.clearRect(0, 0, 64, 64);
+  const sprite = document.createElement("canvas");
+  avatar(sprite, i, active);
+  r(14, 28, 36, 27, ink);
+  r(16, 30, 32, 25, "#584879");
+  ctx.drawImage(sprite, 8, 10);
+  // A monitor and a small personal item at each station.
+  r(27, 41, 27, 18, ink);
+  r(29, 43, 23, 13, active ? "#184553" : "#484969");
+  r(38, 58, 5, 3, ink);
+  r(33, 60, 15, 2, ink);
+  if (active) {
+    r(31, 45, 4, 1, "#acfde0");
+    r(37, 45, 9, 1, "#f6cd94");
+    r(32, 48, 15, 1, "#70dfc8");
+    r(32, 51, 6, 1, "#dfa3fb");
+    r(39, 51, 8, 1, "#9dffdc");
+    r(31, 53, 2, 1, "#fffcca");
+  } else r(38, 49, 5, 2, "#aea2ca");
+  if (i % 2) {
+    r(6, 51, 12, 2, ink);
+    r(7, 53, 10, 7, ink);
+    r(8, 53, 8, 6, "#e8a27e");
+    r(11, 42, 3, 10, "#408478");
+    r(5, 44, 5, 4, "#72d5a2");
+    r(8, 47, 4, 3, "#51a08b");
+    r(14, 41, 5, 5, "#a4ecc2");
+    r(12, 46, 4, 3, "#5bbc9a");
+  } else {
+    r(6, 52, 15, 6, ink);
+    r(6, 50, 11, 10, ink);
+    r(8, 52, 7, 6, "#ffedba");
+    r(17, 54, 2, 2, "#e29473");
+    r(8, 52, 7, 1, "#b77266");
+  }
+}
+
+// Use the README portraits for the recorded QA handoff only.
+
+const $ = (id) => document.getElementById(id);
+function set(id, value) {
+  if ($(id).textContent !== value) $(id).textContent = value;
+}
+const hosted = document.documentElement.hasAttribute("data-hosted");
+const languageHint = hosted ? location.hash : "";
+let zh =
+    languageHint === "#zh" ||
+    (languageHint !== "#en" && /^zh/i.test(navigator.language)),
+  decision = "",
+  selected = 2,
+  position = trace.rows[2][0][0],
+  frame = null,
+  fresh = true;
+const t = (en, ch) => (zh ? ch : en);
+const seconds = (ms) => (ms / 1000).toFixed(3);
+const repo = "https://github.com/BingGuanqi/pixel-crew";
+const people = () => [
+  t("QA lead", "质量主管"),
+  t("Review A", "审查员 A"),
+  t("Review B", "审查员 B"),
+];
+const desks = [],
+  bars = [],
+  tracks = [];
+const first = "The startup script is start.";
+const final = first + "\nClick Create snapshot → Run → Approve.";
+const colorsByRole = ["#91c5ff", "#d6a1ff", "#ffdb90"];
+const active = ([start, end]) => start <= position && position < end;
+function pick(i) {
+  stop();
+  fresh = false;
+  selected = i === 0 && selected === 0 ? 3 : i;
+  position = selected === 3 ? trace.rows[0][1][0] : trace.rows[i][0][0];
+  draw();
+  if (matchMedia("(max-width: 780px)").matches) {
+    $("report").focus({ preventScroll: true });
+    $("report").scrollIntoView({ block: "nearest" });
+  }
+}
+skyline($("view"));
+avatar($("mark"), 8);
+$("scrub").max = trace.elapsed;
+trace.rows.forEach((slots, i) => {
+  const desk = document.createElement("button");
+  desk.className = "desk";
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  canvas.setAttribute("aria-hidden", "true");
+  desk.append(canvas, document.createElement("span"));
+  $("room").append(desk);
+  desks.push(desk);
+  const lane = document.createElement("button");
+  lane.className = "lane";
+  const rail = document.createElement("span");
+  rail.className = "rail";
+  lane.append(document.createElement("span"), rail);
+  $("tracks").append(lane);
+  tracks.push(lane);
+  bars.push(
+    slots.map(([a, b]) => {
+      const part = document.createElement("i");
+      rail.append(part);
+      part.style.left = (a * 100) / trace.elapsed + "%";
+      part.style.width = ((b - a) * 100) / trace.elapsed + "%";
+      part.style.background = colorsByRole[i];
+      return part;
+    }),
+  );
+  for (const button of [lane, desk]) {
+    button.setAttribute("aria-controls", "report");
+    button.onclick = () => pick(i);
+  }
+});
+let previousPaper = "";
+function paper() {
+  const key = [zh, selected, decision].join("/");
+  if (key === previousPaper) return;
+  previousPaper = key;
+  const lane = selected === 3 ? 0 : selected;
+  const [a, b] = trace.rows[lane][selected === 3 ? 1 : 0];
+  avatar($("face"), lane + 4);
+  set(
+    "person",
+    selected === 3 ? t("The delivery", "交付原文") : people()[lane],
+  );
+  set("ref", ["01", "02", "03", "04"][selected] + " / 04");
+  set("stage", seconds(a) + " – " + seconds(b) + " s");
+  const notes = [
+    t(
+      "The lead gave Review A the startup check and Review B the approval instructions. Both received the same package snapshot.",
+      "主管把启动脚本交给 A，把验收步骤交给 B。两人拿到同一份项目快照。",
+    ),
+    t(
+      "A found start and test in package.json and confirmed the script name. The tool only read the manifest.",
+      "A 在 package.json 里找到了 start 和 test，确认了启动脚本名。工具只读取了清单。",
+    ),
+    t(
+      "B checked the steps against the brief. The lead had yet to combine the two lines, so B left the length check open.",
+      "B 按派单要求核对了操作顺序。当时还没有合稿，B 无法核对全文是否只有两行。",
+    ),
+    t(
+      "Review B never saw the final wording. The lead combined the replies, checked the length and submitted these two lines.",
+      "审查员 B 没看到合稿。主管收齐两份回复，核对行数后交了这两行。",
+    ),
+  ];
+  set("detail", notes[selected]);
+  const quote = [
+    "",
+    first,
+    "The combined onboarding tip was not supplied.",
+    final,
+  ][selected];
+  $("quote").hidden = !quote;
+  if (selected === 3) {
+    // Keep the two logical lines identifiable even on a narrow screen.
+    $("quote").replaceChildren(
+      ...quote.split("\n").map((text) => {
+        const line = document.createElement("span");
+        line.textContent = text;
+        return line;
+      }),
+    );
+  } else {
+    $("quote").textContent = quote;
+  }
+  set(
+    "source",
+    t("View the original package.json ↗", "查看当时的 package.json ↗"),
+  );
+  const last = selected === 3;
+  $("options").hidden = !last || !!decision;
+  $("undo").hidden = !last || !decision;
+  $("reviewLinks").hidden = !last || !decision;
+  if (last) {
+    set(
+      "question",
+      decision
+        ? t("Your review", "你的判断")
+        : t("Would you approve the tip?", "你会批准这份提示吗？"),
+    );
+    set(
+      "result",
+      decision === "approve"
+        ? t(
+            "The tip meets the brief. The snapshot confirms the script name, and the lead checked the two lines. It does not prove the app started.",
+            "提示符合派单要求。快照能确认脚本名，主管也核对了行数。现有证据无法证明应用启动成功。",
+          )
+        : decision === "return"
+          ? t(
+              "For proof that it ran, ask for a launch record. The team was asked for instructions only. Three receipts came from one snapshot.",
+              "若要核实启动结果，可以要求补交运行记录。原任务只要求写操作提示，三份回执都来自同一份快照。",
+            )
+          : "",
+    );
+  } else {
+    set(
+      "question",
+      selected === 2
+        ? t("Did the lead resolve the open check?", "主管解决了这个疑问吗？")
+        : t("What did the lead deliver?", "主管最后交付了什么？"),
+    );
+    set("result", "");
+  }
+  $("showFinal").hidden = last;
+  set(
+    "note",
+    t(
+      "Local review only. The recording ends before a human decision.",
+      "仅在本页判断。原始记录止于人工验收前。",
+    ),
+  );
+}
+function draw() {
+  $("scrub").value = position;
+  $("scrub").setAttribute(
+    "aria-valuetext",
+    seconds(position) + t(" seconds", " 秒"),
+  );
+  $("tracks").style.setProperty("--at", (position * 100) / trace.elapsed + "%");
+  set("elapsed", seconds(position));
+  set(
+    "play",
+    frame !== null
+      ? t("Ⅱ Pause", "Ⅱ 暂停")
+      : fresh || position === trace.elapsed
+        ? t("▶ Play 15s", "▶ 播放 15 秒")
+        : t("▶ Resume", "▶ 继续"),
+  );
+  const target = selected === 3 ? 0 : selected;
+  trace.rows.forEach((slots, i) => {
+    const live = slots.some(active);
+    const desk = desks[i];
+    if (desk.dataset.on !== String(live)) {
+      desk.dataset.on = live;
+      desk.classList.toggle("on", live);
+      deskSprite(desk.firstChild, i + 4, live);
+    }
+    for (const button of [desk, tracks[i]]) {
+      button.setAttribute("aria-pressed", i === target);
+      button.setAttribute(
+        "aria-label",
+        people()[i] +
+          (live ? t(", active", "，调用中") : t(", idle", "，空闲")) +
+          (i === 0 && selected === 0
+            ? t(", inspect the final check", "，查看合稿")
+            : t(", inspect the assignment", "，查看分工")),
+      );
+    }
+    slots.forEach((s, n) => bars[i][n].classList.toggle("active", active(s)));
+  });
+  paper();
+}
+function stop() {
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+}
+function seek(ms, fromB = false) {
+  fresh = false;
+  position = Math.min(trace.elapsed, Math.max(0, Math.round(ms)));
+  // Show a single receipt alongside the shared clock. Both overlapping calls
+  // remain lit. Pick either desk to see its exact window and recorded reply.
+  const midpoint = (trace.rows[2][0][0] + trace.rows[2][0][1]) / 2;
+  if (position >= trace.rows[0][1][0]) selected = 3;
+  else if (position < trace.rows[1][0][0]) selected = 0;
+  else {
+    const switchAt = frame !== null && !fromB ? midpoint : trace.rows[2][0][0];
+    selected = position >= switchAt && position < trace.rows[2][0][1] ? 2 : 1;
+  }
+  draw();
+}
+$("play").onclick = () => {
+  if (frame !== null) {
+    stop();
+    draw();
+    return;
+  }
+  const base = fresh || position === trace.elapsed ? 0 : position;
+  const fromB = base > 0 && selected === 2;
+  const start = performance.now();
+  function tick(now) {
+    const at = base + ((now - start) * trace.elapsed) / 15000;
+    frame = at >= trace.elapsed ? null : requestAnimationFrame(tick);
+    seek(at, fromB);
+  }
+  tick(start);
+};
+$("scrub").oninput = () => {
+  stop();
+  seek(+$("scrub").value);
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stop();
+    draw();
+  }
+});
+$("showFinal").onclick = () => {
+  stop();
+  seek(trace.elapsed);
+  $(decision ? "undo" : "approve").focus({ preventScroll: true });
+};
+for (const id of ["approve", "return", "undo"]) {
+  $(id).onclick = () => {
+    stop();
+    decision = id === "undo" ? "" : id;
+    seek(trace.elapsed);
+    $(decision ? "undo" : "approve").focus({ preventScroll: true });
+  };
+}
+function language() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.title = t(
+    "Pixel Crew · One job, three agents",
+    "Pixel Crew · 三个智能体，一张工单",
+  );
+  set("language", t("中文", "English"));
+  set("launch", t("Run locally", "本地启动"));
+  set("back", t("↑ Back to desks", "↑ 返回工位"));
+  set("next", t("Run your first job", "派发第一张工单"));
+  set("suggest", t("Give feedback on GitHub ↗", "在 GitHub 反馈 ↗"));
+  if (hosted) {
+    $("ci").hidden = false;
+    $("ci").href = "actions.html" + t("#en", "#zh");
+    set("ci", t("Inspect public GitHub Actions →", "查看公开 CI 看板 →"));
+  }
+  set("headline", t("Three AI agents.", "三名 AI 员工。"));
+  set("subject", t("Your call.", "你来验收。"));
+  set(
+    "brief",
+    t(
+      "Your local AI team owes you two lines for a new hire. Name the startup script and explain how to approve a snapshot.",
+      "你给本地 AI 团队派了一张工单。给新人写两行提示，写明启动脚本名和快照验收步骤。",
+    ),
+  );
+  set("record", t("Recorded QA job", "质量部工单实录"));
+  set("provider", t("Codex CLI · 4 calls", "Codex CLI · 4 次调用"));
+  $("scrub").setAttribute("aria-label", t("Job time", "工单时间"));
+  people().forEach((name, i) => {
+    desks[i].lastChild.textContent = name;
+    tracks[i].firstChild.textContent = name;
+  });
+  set(
+    "caption",
+    t(
+      "Select a desk for its receipt. Two reviewers worked in parallel for ",
+      "点击工位查回执。两位审查员并行工作了 ",
+    ) +
+      seconds(trace.overlap) +
+      t(
+        " s. Lit monitors mark active calls.",
+        " 秒。屏幕亮起表示正在调用模型。",
+      ),
+  );
+  set("approve", t("Approve tip", "批准提示"));
+  set("return", t("Ask for proof", "要求补证"));
+  set("undo", t("Review again", "重新判断"));
+  set("showFinal", t("Read delivery →", "查看交付 →"));
+  set("evidence", t("Recording and receipts ↗", "原始记录与回执 ↗"));
+  $("evidence").href =
+    repo +
+    (zh ? "/blob/main/README.zh-CN.md#实录复盘" : "#inside-the-recording");
+  set("project", t("Project on GitHub ↗", "GitHub 仓库 ↗"));
+  set("other", t("Download replay player ↓", "下载回放器 ↓"));
+  set("install", t("Start your own office", "启动你的办公室"));
+  set(
+    "requirements",
+    t(
+      "Run this in a terminal with Node.js 24+ or 22.x from 22.13.0. On Windows use npx.cmd. The first snapshot needs no model or API key.",
+      "使用 Node.js 24 及以上版本，或 22.13.0 起的 22.x 版本，在终端运行。Windows 请用 npx.cmd。第一张快照工单不需要模型或密钥。",
+    ),
+  );
+  set("download", t("Desktop ZIP ↓", "桌面包 ZIP ↓"));
+  set("copy", t("Copy command", "复制命令"));
+  set("feedback", "");
+  set(
+    "task",
+    t(
+      "Choose Create snapshot → Run. Check the listed scripts, then choose Actions ↓ → Approve. No scripts run.",
+      "点「生成快照 → 生成工作单」。核对脚本名，点「跳到验收 ↓ → 批准完成」。不会执行这些脚本。",
+    ),
+  );
+  $("command").setAttribute("aria-label", t("Launch command", "启动命令"));
+  $("close").setAttribute("aria-label", t("Close", "关闭"));
+  draw();
+}
+$("language").onclick = () => {
+  zh = !zh;
+  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
+  language();
+};
+$("back").onclick = (event) => {
+  event.preventDefault();
+  desks[selected === 3 ? 0 : selected].focus({ preventScroll: true });
+  $("desks").scrollIntoView({ block: "start" });
+};
+$("next").onclick = $("launch").onclick = () => {
+  stop();
+  draw();
+  set("feedback", "");
+  $("setup").showModal();
+};
+$("close").onclick = () => $("setup").close();
+$("copy").onclick = async () => {
+  const field = $("command");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    set(
+      "feedback",
+      t("Copied. Paste into your terminal.", "已复制，可粘贴到终端。"),
+    );
+  } catch {
+    field.focus();
+    field.select();
+    set(
+      "feedback",
+      t("Command selected. Copy it manually.", "已选中启动命令，请手动复制。"),
+    );
+  }
+};
+language();
+
+    </script>
+  </body>
+</html>
