@@ -4,7 +4,7 @@
 
 **在本地像素办公室当总经理。** 组长拆单，Codex CLI 和 Claude Code 并行处理。点开工位看回执，由你批准或退回。
 
-**[▶ 免安装验收实录 · 15 秒](https://bingguanqi.github.io/pixel-crew/#zh)** · [查看回执](#实录复盘) · [工具回放](https://bingguanqi.github.io/pixel-crew/tools.html#zh) · [公开 CI](https://bingguanqi.github.io/pixel-crew/actions.html#zh)
+**[▶ 免安装验收实录 · 15 秒](https://bingguanqi.github.io/pixel-crew/#zh)** · [查看回执](#实录复盘) · [Issue 派单](https://bingguanqi.github.io/pixel-crew/issue.html#zh) · [工具回放](https://bingguanqi.github.io/pixel-crew/tools.html#zh) · [公开 CI](https://bingguanqi.github.io/pixel-crew/actions.html#zh)
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图打开交互实录。" width="720"></picture>](https://bingguanqi.github.io/pixel-crew/#zh)
 
@@ -111,7 +111,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-cre
 
 ## 从 GitHub Issue 派单
 
-在办公室选择 **派发任务 → GitHub Issue → 填入 Pixel Crew #1 → 预览**，试试这条[键盘导航需求](https://github.com/BingGuanqi/pixel-crew/issues/1)。也可粘贴任意公开 Issue 链接或 `owner/repo#123`。预览无需下载仓库或配置模型。
+**[免安装起草 Issue 工单](https://bingguanqi.github.io/pixel-crew/issue.html#zh)** · 粘贴公开 Issue 链接，或点「读取 Pixel Crew #1」。只勾选 Scope，补充一条验收要求，再复制草稿。分享链接只预填仓库和编号，对方点读取后才向 GitHub 请求最新原文。
+
+在本机办公室选 **派发任务 → GitHub Issue**，预览同一条 Issue，再用草稿替换任务目标。试用这条[键盘导航需求](https://github.com/BingGuanqi/pixel-crew/issues/1)时可直接点「填入 Pixel Crew #1 → 预览」。两处预览都不调用模型。
 
 **这次交付** · 团队提出了滑块快捷键方案，指出跳转后可能丢失焦点，并给出验收步骤。我们在本机验收了方案，原 Issue 依然开放。
 

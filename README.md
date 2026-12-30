@@ -4,7 +4,7 @@
 
 **Lead an AI team in a local pixel office.** Watch Codex CLI and Claude Code work in parallel. Check their receipts, then approve or return the work.
 
-**[▶ Try a 15s review in your browser](https://bingguanqi.github.io/pixel-crew/#en)** · [Read the receipts](#inside-the-recording) · [Tool replay](https://bingguanqi.github.io/pixel-crew/tools.html#en) · [Public CI](https://bingguanqi.github.io/pixel-crew/actions.html#en)
+**[▶ Try a 15s review in your browser](https://bingguanqi.github.io/pixel-crew/#en)** · [Read the receipts](#inside-the-recording) · [Issue brief](https://bingguanqi.github.io/pixel-crew/issue.html#en) · [Tool replay](https://bingguanqi.github.io/pixel-crew/tools.html#en) · [Public CI](https://bingguanqi.github.io/pixel-crew/actions.html#en)
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the interactive recording." width="720"></picture>](https://bingguanqi.github.io/pixel-crew/#en)
 
@@ -66,7 +66,7 @@ Check the package name and version, then choose **Create snapshot**. If another 
 
 ## Inside the recording
 
-**One reviewer never saw the final draft. Would you approve it?** The team had two lines to name the startup script and explain approval. Jump to any stage of the recording.
+**One reviewer never saw the final draft. Would you approve it?** The team had two lines to name the startup script and explain approval. Jump to a stage or open the receipts below.
 
 [Assignment](https://bingguanqi.github.io/pixel-crew/#en/assign) → [A and B in parallel](https://bingguanqi.github.io/pixel-crew/#en/parallel) → [Final check](https://bingguanqi.github.io/pixel-crew/#en/review) → [Your decision](https://bingguanqi.github.io/pixel-crew/#en/decide)
 
@@ -111,7 +111,9 @@ The recording stops before human approval. [What evidence would you want?](https
 
 ## Plan a GitHub issue
 
-**New job → GitHub Issue → Use Pixel Crew #1 → Preview** opens [a keyboard navigation request](https://github.com/BingGuanqi/pixel-crew/issues/1). You can also paste a public issue URL or `owner/repo#123`. No checkout or model required to preview.
+**[Prepare an issue brief in your browser](https://bingguanqi.github.io/pixel-crew/issue.html#en)** · Paste a public issue link or choose **Read Pixel Crew #1**. Keep just **Scope**, add an acceptance check and copy the draft. The share link only prefills the repository and issue number. The reader chooses when to fetch the latest text from GitHub.
+
+In the local office choose **New job → GitHub Issue** and preview the same issue. Replace the goal with your draft. For [the keyboard request](https://github.com/BingGuanqi/pixel-crew/issues/1), choose **Use Pixel Crew #1 → Preview**. Neither preview calls a model.
 
 **The team’s plan** · The reviewers proposed a keyboard shortcut, flagged a risk of losing focus and wrote acceptance checks. Approving the plan locally left the issue open.
 

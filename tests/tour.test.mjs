@@ -120,6 +120,7 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     "ci.svg",
     "handoff.html",
     "index.html",
+    "issue.html",
     "tools.html",
   ]);
   const root = "https://bingguanqi.github.io/pixel-crew/";

@@ -1,9 +1,10 @@
+import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { issueTarget, issueDraft, readIssue } from "../public/issue.js";
 
@@ -164,4 +165,144 @@ test("Office previews a public issue only on request, then schedules the edited 
     job.team.map((a) => a.id),
     ["staff-4", "staff-5", "review-b"],
   );
+});
+
+const deskURL = "https://bingguanqi.github.io/pixel-crew/issue.html";
+async function openDesk(t, onRead, location = "#en", width = 320) {
+  const folder = mkdtempSync(join(tmpdir(), "issue-desk-"));
+  const site = join(folder, "site");
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  execFileSync(process.execPath, ["tools/build-pages.mjs", site]);
+  const browser = await chromium.launch();
+  const unexpected = [];
+  t.after(async () => {
+    await browser.close();
+    assert.deepEqual(unexpected, []);
+  });
+  const page = await browser.newPage({
+    viewport: { width, height: 790 },
+    locale: "zh-CN",
+  });
+  page.on("pageerror", (e) => unexpected.push(e.message));
+  const requests = [];
+  await page.route("**/*", (route) => {
+    const req = route.request();
+    if (req.url() === deskURL)
+      return route.fulfill({ path: join(site, "issue.html") });
+    if (req.url() === api && req.method() === "GET") {
+      requests.push(req);
+      return onRead(route, requests.length);
+    }
+    unexpected.push(req.url());
+    return route.abort();
+  });
+  await page.goto(deskURL + location);
+  assert.deepEqual(requests, []);
+  return { page, requests };
+}
+test("Issue desk quotes selected sections and shares only a public locator", async (t) => {
+  const body =
+    "Intro\n\n## Scope\nKeep focus\n~~~\n## Example in code\n~~~\n\n## Notes\nLater";
+  const item = { ...issue, body };
+  const { page, requests } = await openDesk(
+    t,
+    (r) => r.fulfill({ json: item }),
+    "#en/example/plant/7",
+  );
+  for (const [file, lang] of [
+    ["README.md", "en"],
+    ["README.zh-CN.md", "zh"],
+  ]) {
+    assert.ok(
+      readFileSync(file, "utf8").includes("](" + deskURL + "#" + lang + ")"),
+    );
+  }
+  assert.equal(await page.inputValue("#target"), "example/plant#7");
+  await page.locator("#target").press("Enter");
+  await page.locator("#draft").waitFor();
+  assert.equal(
+    await page.inputValue("#goal"),
+    issueDraft({ ...item, url }, true).goal,
+  );
+  assert.equal(await page.locator("#sections input").count(), 3);
+  await page.click("#toggle");
+  await page.getByLabel("Scope", { exact: true }).check();
+  const note = "Check focus after every jump";
+  await page.fill("#focus", note);
+  const expected = await page.inputValue("#goal");
+  assert(expected.includes(note));
+  assert.match(expected, /> ## Scope\n> Keep focus/);
+  assert.match(expected, /> ## Example in code/);
+  assert.doesNotMatch(expected, /Intro|Later/);
+  await page.click("#language");
+  assert.equal(await page.inputValue("#focus"), note);
+  assert.match(await page.inputValue("#goal"), /验收要求/);
+  assert.equal(await page.locator("#sections input:checked").count(), 1);
+  await page.click("#language");
+  assert.equal(await page.inputValue("#goal"), expected);
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await page.click("#share");
+  assert.equal(
+    await page.inputValue("#fallback"),
+    deskURL + "#en/example/plant/7",
+  );
+  await page.click("#jump");
+  const ready = page.waitForEvent("download");
+  await page.click("#save");
+  const download = await ready;
+  assert.equal(download.suggestedFilename(), "pixel-crew-issue-7.txt");
+  assert.equal(readFileSync(await download.path(), "utf8"), expected);
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].headers().referer, undefined);
+  await page.click("#reset");
+  assert.equal(await page.inputValue("#goal"), "");
+  assert.equal(await page.inputValue("#focus"), "");
+  assert.equal(page.url(), deskURL + "#en");
+});
+
+test("Issue desk recovers from a PR and rate limit and makes the end of a long issue selectable", async (t) => {
+  const item = {
+    ...issue,
+    body: "Long " + "🌿".repeat(3000) + "\n\nFinal check",
+  };
+  const { page, requests } = await openDesk(
+    t,
+    (route, n) =>
+      route.fulfill(
+        n === 1
+          ? { json: { ...issue, pull_request: {} } }
+          : n === 2
+            ? { status: 429 }
+            : { json: item },
+      ),
+    "#zh",
+    1280,
+  );
+  await page.fill("#target", "not an issue");
+  await page.click("#load");
+  assert.match(await page.innerText("#notice"), /公开/);
+  assert.equal(requests.length, 0);
+  await page.fill("#target", url);
+  for (const reason of [/拉取请求/, /限制/]) {
+    await page.click("#load");
+    await page.waitForFunction(() => !document.getElementById("load").disabled);
+    assert.match(await page.innerText("#notice"), reason);
+    assert.ok(await page.isHidden("#draft"));
+  }
+  await page.click("#load");
+  await page.locator("#trim").waitFor();
+  await page.fill("#focus", "验".repeat(500));
+  const draft = await page.inputValue("#goal");
+  assert(draft.length <= 4000 && draft.isWellFormed());
+  assert.match(draft, /已截断/);
+  await page.locator("#sections input").first().uncheck();
+  assert.ok(await page.isHidden("#trim"));
+  assert.match(await page.inputValue("#goal"), /> Final check$/);
+  assert.equal(requests.length, 3);
 });

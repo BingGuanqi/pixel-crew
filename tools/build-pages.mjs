@@ -10,6 +10,7 @@ const dir = resolve(process.argv[2]);
 mkdirSync(dir);
 for (const [builder, file] of [
   ["./tour/build.mjs", "index.html"],
+  ["./issue/build.mjs", "issue.html"],
   ["./build-compare.mjs", "handoff.html"],
   ["./actions/build.mjs", "actions.html"],
   ["./trace/build.mjs", "tools.html"],

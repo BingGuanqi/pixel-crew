@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src https://api.github.com; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Pixel Crew · GitHub Issue</title>
+    <meta
+      name="description"
+      content="Turn a public GitHub issue into a scoped QA brief. Choose excerpts, add acceptance criteria and take the draft to your local AI team."
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #f9f7ff;
+        --muted: #cac7e5;
+        --line: #4c496d;
+        --mint: #80eec7;
+        --gold: #ffd78c;
+        --night: #18152c;
+        --mono: ui-monospace, Consolas, monospace;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 75% 34%, #322750, transparent 64%), #131125;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        min-height: 100vh;
+        overflow-wrap: anywhere;
+      }
+      main,
+      header,
+      footer {
+        width: min(1112px, 92%);
+        margin: auto;
+      }
+      header,
+      footer,
+      .row,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer,
+      .between {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #ffffff24;
+        padding: 18px 0;
+      }
+      .brand {
+        font-weight: 850;
+        font-size: 22px;
+        color: var(--ink);
+        text-decoration: none;
+        gap: 7px;
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+      }
+      #brand {
+        width: 39px;
+      }
+      a {
+        color: var(--mint);
+        text-underline-offset: 4px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(29px, 4vw, 46px);
+        line-height: 1.15;
+        letter-spacing: -0.04em;
+        margin: 32px 0 12px;
+        text-wrap: balance;
+      }
+      h1 span {
+        color: var(--mint);
+      }
+      #intro {
+        color: var(--muted);
+        margin-bottom: 24px;
+        text-wrap: pretty;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.3;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button {
+        font-weight: 700;
+        border-radius: 10px;
+        border: 1px solid #676187;
+        background: #373254;
+        padding: 9px 15px;
+        cursor: pointer;
+        min-height: 43px;
+        font-size: 14px;
+      }
+      button:hover {
+        filter: brightness(1.12);
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      :focus-visible {
+        outline: 3px solid #ee9738;
+        outline-offset: 3px;
+      }
+      .primary {
+        background: var(--mint);
+        color: #132923;
+        border-color: transparent;
+        box-shadow: 0 3px #408474;
+      }
+      input:not([type="checkbox"]),
+      textarea {
+        border-radius: 10px;
+        border: 1px solid #615a81;
+        background: #141126;
+        padding: 12px;
+        width: 100%;
+        font-size: 16px;
+      }
+      #target {
+        flex: 1 1 210px;
+      }
+      textarea {
+        display: block;
+        resize: vertical;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .card,
+      .paper {
+        background: #211e38;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .pad {
+        padding: 23px;
+      }
+      label,
+      .strong {
+        display: block;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      small,
+      .hint,
+      footer {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .stack > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 14px;
+      }
+      #notice:not(:empty),
+      #trim {
+        color: var(--gold);
+      }
+      #notice:empty,
+      #message:empty {
+        display: none;
+      }
+      #entry {
+        padding-bottom: 22px;
+        border-bottom: 1px dashed #62587d;
+      }
+      #scene {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        justify-content: space-evenly;
+        align-items: end;
+        background: #2b2546;
+        height: clamp(150px, 17vw, 197px);
+      }
+      #sky {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+      #scene canvas:not(#sky) {
+        width: min(29%, 133px);
+      }
+      ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      li:last-child {
+        border: 0;
+        padding-bottom: 0;
+      }
+      li b {
+        flex: none;
+        font: 700 13px var(--mono);
+        color: var(--gold);
+      }
+      li strong,
+      li small {
+        display: block;
+      }
+      #calls {
+        font-size: 13px;
+        font-weight: 750;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: #3b3050;
+        color: var(--gold);
+      }
+      #steps {
+        padding-top: 20px;
+      }
+      #recording {
+        display: inline-block;
+      }
+      #title {
+        font-size: 18px;
+        line-height: 1.42;
+      }
+      #sections {
+        max-height: 233px;
+        overflow: auto;
+        padding: 3px;
+      }
+      #sections label {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        cursor: pointer;
+        font-weight: 550;
+        min-height: 42px;
+        padding: 7px;
+        border-bottom: 1px solid var(--line);
+      }
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        accent-color: var(--mint);
+      }
+      #focus {
+        height: 90px;
+      }
+      .paper {
+        background: #fff6df;
+        color: #28203b;
+        padding: 22px;
+        color-scheme: light;
+      }
+      .paper button {
+        background: #352e54;
+        color: #fff;
+        border-color: transparent;
+      }
+      .paper .hint {
+        color: #66516e;
+      }
+      #goal {
+        color: #322747;
+        border: 1px dashed #a78973;
+        background: #f6ecd7;
+        min-height: 286px;
+        white-space: pre-wrap;
+        font: 14px/1.6 var(--mono);
+        overflow-wrap: anywhere;
+      }
+      #count {
+        font: 650 13px var(--mono);
+      }
+      #trim {
+        color: #91361e;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        padding: 7px 0;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      code {
+        display: block;
+        background: #302944;
+        color: #fff;
+        padding: 12px;
+        border-radius: 9px;
+        user-select: all;
+        font-size: 14px;
+      }
+      footer {
+        padding: 25px 0;
+      }
+      @media (max-width: 820px) {
+        .board {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 14px;
+        }
+        main,
+        header,
+        footer {
+          width: min(94%, 620px);
+        }
+        .pad,
+        .paper {
+          padding: 17px;
+        }
+        #scene {
+          height: 155px;
+        }
+        #scene canvas:not(#sky) {
+          max-width: 115px;
+        }
+        h1 {
+          margin-top: 22px;
+        }
+        #intro {
+          font-size: 15px;
+          margin-bottom: 16px;
+        }
+        header {
+          padding: 12px 0;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        #brand {
+          width: 30px;
+        }
+        #target {
+          flex: 1 0 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="https://github.com/BingGuanqi/pixel-crew" class="brand"
+        ><canvas aria-hidden="true" id="brand"></canvas>Pixel Crew</a
+      >
+      <button id="language"></button>
+    </header>
+    <main>
+      <h1><span>GitHub Issue</span> <b id="headline"></b></h1>
+      <p id="intro"></p>
+      <div class="board">
+        <div class="card pad">
+          <form id="entry" autocomplete="off" class="stack">
+            <label for="target" id="targetLabel"></label>
+            <div class="row">
+              <input
+                id="target"
+                autocomplete="off"
+                maxlength="240"
+                spellcheck="false"
+                autocapitalize="off"
+                placeholder="owner/repo#123"
+                required
+              /><button id="load" class="primary"></button>
+            </div>
+            <p class="hint" id="privacy"></p>
+            <div class="row">
+              <button type="button" id="example"></button
+              ><a
+                href="https://github.com/BingGuanqi/pixel-crew/issues/1"
+                id="original"
+              ></a>
+            </div>
+            <p id="notice" role="status"></p>
+          </form>
+          <section id="materials" class="stack" hidden>
+            <div class="row between">
+              <a id="source"></a>
+              <div class="row">
+                <button id="share"></button><button id="reset"></button>
+              </div>
+            </div>
+            <p class="hint" id="shareHint" role="status"></p>
+            <input id="fallback" readonly hidden />
+            <h2 id="title" tabindex="-1" dir="auto"></h2>
+            <div class="row between">
+              <h3 class="strong" id="choose"></h3>
+              <button id="toggle"></button>
+            </div>
+            <div id="sections" role="group" aria-labelledby="choose"></div>
+            <label for="focus" id="focusLabel"></label>
+            <textarea
+              id="focus"
+              maxlength="500"
+              autocomplete="off"
+              spellcheck="false"
+            ></textarea>
+            <button id="jump" class="primary"></button>
+          </section>
+          <div class="stack" id="steps">
+            <h2 id="how"></h2>
+            <p id="instructions" class="hint"></p>
+            <a id="recording"></a>
+          </div>
+        </div>
+        <div class="stack">
+          <section id="draft" class="paper stack" hidden>
+            <div class="row between">
+              <h2 id="goalLabel"></h2>
+              <span id="count"></span>
+            </div>
+            <p id="trim" role="status" hidden></p>
+            <textarea
+              readonly
+              id="goal"
+              aria-labelledby="goalLabel"
+              spellcheck="false"
+            ></textarea>
+            <div class="row">
+              <button id="copy"></button><button id="save"></button
+              ><a id="download" hidden></a>
+            </div>
+            <p id="message" role="status"></p>
+            <details>
+              <summary id="local"></summary>
+              <p id="run"></p>
+              <code
+                >npx
+                https://github.com/BingGuanqi/pixel-crew/releases/download/v{{version}}/pixel-crew.tgz
+                --open</code
+              >
+              <p id="next"></p>
+            </details>
+          </section>
+          <section class="card">
+            <div id="scene" aria-hidden="true">
+              <canvas width="256" height="84" id="sky"></canvas><canvas></canvas
+              ><canvas></canvas><canvas></canvas>
+            </div>
+            <div class="pad">
+              <div class="row between">
+                <h2 id="team"></h2>
+                <span id="calls"></span>
+              </div>
+              <ol>
+                <li>
+                  <b>01</b>
+                  <div>
+                    <strong id="assign"></strong><small id="brief"></small>
+                  </div>
+                </li>
+                <li>
+                  <b>02</b>
+                  <div>
+                    <strong id="pair"></strong><small id="parallel"></small>
+                  </div>
+                </li>
+                <li>
+                  <b>03</b>
+                  <div>
+                    <strong id="review"></strong><small id="deliver"></small>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <a href="https://github.com/BingGuanqi/pixel-crew" id="project"></a
+      ><a id="guide"></a><span>MIT · Pixel Crew</span>
+    </footer>
+    <script>
+      /* bundle */
+    </script>
+  </body>
+</html>
