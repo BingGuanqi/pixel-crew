@@ -665,7 +665,113 @@
           monospace;
         margin-bottom: 0;
       }
-    </style>
+    #makeKit {
+  color: var(--mint);
+  border-color: #4d8a82;
+  background: #193638;
+}
+#kit {
+  width: min(760px, 95%);
+  max-width: 95%;
+  max-height: 94dvh;
+  padding: clamp(14px, 2.6vw, 24px);
+  border-radius: 20px;
+  border: 1px solid #665b85;
+  background: var(--box);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+#kit::backdrop {
+  background: #0b091cd9;
+}
+#kitTitle {
+  font-size: clamp(18px, 3.5vw, 25px);
+}
+#kitClose {
+  font-size: 22px;
+  line-height: 1;
+  padding: 8px 12px;
+}
+#kitOrigin {
+  font-size: 14px;
+  color: var(--yellow);
+  font-weight: 650;
+}
+#kitSource {
+  margin: 10px 0;
+}
+#kitOpen,
+#kitView {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+#kitImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 39vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #171529;
+  margin-bottom: 10px;
+}
+#kitOptions {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 14px 0;
+  background: #1b182e;
+}
+#kitOptions label {
+  font-size: 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+#kitLink {
+  margin: 0;
+  accent-color: var(--mint);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+#kitNote,
+#kitHow {
+  margin-top: 7px;
+  font-size: 13px;
+}
+#kitInspect {
+  margin: 8px 0 0;
+  background: none;
+  border: none;
+  padding: 0;
+}
+#kitReview {
+  font-size: 14px;
+  color: var(--mint);
+}
+#kitRows {
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  max-height: 150px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+#kitMarkdown {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+#kitStatus {
+  font-size: 14px;
+  color: var(--mint);
+}
+
+</style>
   </head>
   <body>
     <main>
@@ -688,7 +794,7 @@
             </nav>
           </div>
           <div class="line" id="fileNote">
-       <small id="localHint"></small>
+       <button id="makeKit" hidden></button><small id="localHint"></small>
        <a id="offline" href="https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html"></a>
     </div>
           <input hidden id="pick" type="file" accept=".jsonl,.svg" />
@@ -822,6 +928,41 @@
       </details>
       <footer><p id="privacy"></p></footer>
     </main>
+<dialog id="kit" aria-labelledby="kitTitle">
+  <div class="split">
+    <h2 id="kitTitle"></h2>
+    <button id="kitClose" autofocus>×</button>
+  </div>
+  <div class="split" id="kitSource">
+    <span id="kitOrigin"></span>
+    <button id="kitOpen"></button
+    ><input id="kitFile" hidden type="file" accept=".jsonl,.svg" />
+  </div>
+  <img id="kitImage" width="1024" height="550" alt="" />
+  <div class="split">
+    <small id="kitCaption"></small>
+    <button id="kitView" aria-controls="kitImage"></button>
+  </div>
+  <div id="kitOptions">
+    <label
+      ><input type="checkbox" id="kitLink" /><span id="kitLabel"></span
+    ></label>
+    <p id="kitNote"></p>
+    <details id="kitInspect">
+      <summary id="kitReview"></summary>
+      <pre id="kitRows" tabindex="0"></pre>
+      <label for="kitMarkdown" id="kitCode"></label>
+      <textarea id="kitMarkdown" readonly spellcheck="false"></textarea>
+    </details>
+  </div>
+  <div class="line">
+    <button id="kitSave" class="primary"></button>
+    <button id="kitCopy"></button>
+    <span id="kitStatus" role="status"></span>
+  </div>
+  <p id="kitHow"></p>
+</dialog>
+
     <script>
       "use strict";
 const colors = [
@@ -1583,7 +1724,12 @@ function replayLinks() {
     set("linkRows", "");
     set("linkStatus", "");
   }
+  const kit = readmeKit((trace) => {
+    const url = base + lang() + "/v1/" + payload(trace);
+    return url.length <= maxLength ? url : "";
+  });
   function reset(next) {
+    kit.close();
     clearPreview();
     if (shared !== next) shared = null;
     invalid = false;
@@ -1674,7 +1820,12 @@ function replayLinks() {
     set("copyMD", t("复制 Markdown", "Copy Markdown"));
     el("linkText").setAttribute("aria-label", t("回放链接", "Replay link"));
     el("linkBox").hidden = !data || !!issue || !!loading;
-    if (el("linkBox").hidden) clearPreview();
+    el("makeKit").hidden = el("linkBox").hidden;
+    set("makeKit", t("制作 README 动画", "Make a README animation"));
+    if (el("linkBox").hidden) {
+      kit.close();
+      clearPreview();
+    }
     set("linkStatus", "");
     preview();
   }
@@ -1709,6 +1860,10 @@ function replayLinks() {
     const path = hash.slice(3);
     if (!hash || (locale && !path)) return replace(exampleData);
     if (locale && path === "/open") return render();
+    if (locale && path === "/readme") {
+      replace(exampleData);
+      return kit.show();
+    }
     if (locale && path.startsWith("/v1/")) {
       shared = decode(path.slice(4));
       if (shared) return replace(shared);
@@ -1725,6 +1880,257 @@ function replayLinks() {
     start();
   });
   return { start, reset, render: renderLinks };
+}
+
+
+// A small, uncompressed ZIP for three generated text files. Fixed paths
+// and a constant DOS date keep local paths and timestamps out of the archive.
+function deskZip({ animation, still, markdown }) {
+  return zipTextFiles([
+    ["pixel-crew.svg", animation],
+    ["pixel-crew-still.svg", still],
+    ["embed.md", markdown],
+  ]);
+}
+
+function zipTextFiles(files) {
+  const encoder = new TextEncoder();
+  const contents = [],
+    directory = [];
+  let offset = 0;
+  for (const [filename, text] of files) {
+    const name = encoder.encode(filename);
+    const body = encoder.encode(text);
+    let crc = 0xffffffff;
+    for (const byte of body) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++)
+        crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(12, 33, true);
+    local.setUint32(14, ~crc, true);
+    local.setUint32(18, body.length, true);
+    local.setUint32(22, body.length, true);
+    local.setUint16(26, name.length, true);
+    contents.push(local, name, body);
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    new Uint8Array(central.buffer, 6, 26).set(new Uint8Array(local.buffer, 4));
+    central.setUint32(42, offset, true);
+    directory.push(central, name);
+    offset += 30 + name.length + body.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(
+    12,
+    directory.reduce((n, bytes) => n + bytes.byteLength, 0),
+    true,
+  );
+  end.setUint32(16, offset, true);
+  return new Blob([...contents, ...directory, end], {
+    type: "application/zip",
+  });
+}
+
+
+// Pages only. Build every file from the same parsed timing rows, never from
+// imported SVG markup, filenames or the current desk filter.
+function readmeKit(replayURL) {
+  const dialog = el("kit");
+  const stillFile = "pixel-crew-motion-still.svg";
+  let kit = null,
+    previewURL = "",
+    revision = 0;
+  function close() {
+    revision++;
+    if (dialog.open) dialog.close();
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = "";
+    el("kitImage").removeAttribute("src");
+    el("kitImage").alt = "";
+    el("kitMarkdown").value = "";
+    el("kitInspect").open = false;
+    el("kitLink").checked = false;
+    set("kitRows", "");
+    set("kitOrigin", "");
+    set("kitStatus", "");
+    kit = null;
+  }
+
+  function draw() {
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    const still = kit.stillView;
+    const source = still ? kit.still : kit.svg;
+    previewURL = URL.createObjectURL(
+      new Blob([source], { type: "image/svg+xml" }),
+    );
+    el("kitImage").src = previewURL;
+    el("kitImage").alt = kit.alt;
+    set("kitCaption", still ? stillFile : motionFile);
+    set(
+      "kitView",
+      still ? t("预览动画", "Show animation") : t("预览静态图", "Show still"),
+    );
+  }
+
+  function markdown() {
+    revision++;
+    set("kitStatus", "");
+    const picture =
+      '<picture><source media="(prefers-reduced-motion: reduce)" srcset="' +
+      stillFile +
+      '"><img src="' +
+      motionFile +
+      '" alt="' +
+      kit.alt +
+      '"></picture>';
+    const link = el("kitLink").checked && kit.url;
+    const graphic = link ? "[" + picture + "](" + link + ")" : picture;
+    const caption = link
+      ? t("点图回放所有工具请求。", "Click to replay the tool requests.")
+      : t("把[原图](", "Open the [original SVG](") +
+        motionFile +
+        t(")载入[工具回放](", ") in [Tool Replay](") +
+        "https://bingguanqi.github.io/pixel-crew/tools.html#" +
+        (en ? "en" : "zh") +
+        "/open)" +
+        t("。", ".");
+    const info = t(
+      "时间包含等待和记录延迟。",
+      "Times include waiting and logging delays.",
+    );
+    kit.markdown =
+      graphic +
+      "\n\n" +
+      caption +
+      " " +
+      info +
+      " · [Pixel Crew](https://github.com/BingGuanqi/pixel-crew)\n";
+    el("kitMarkdown").value = kit.markdown;
+  }
+
+  function show() {
+    if (!data || issue || loading) return;
+    pause();
+    paint();
+    close();
+    const image = motionCard(data, deskArt(faces), en);
+    kit = {
+      ...image,
+      still: image.svg.replace(/<style>[^]*?<\/style>/, ""),
+      stillView: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      url: replayURL(data),
+    };
+    set("kitTitle", t("GitHub README 动画", "GitHub README animation"));
+    el("kitClose").setAttribute("aria-label", t("关闭", "Close"));
+    set(
+      "kitOrigin",
+      data === exampleData
+        ? t("公开测试实录 · 7 次调用", "Public test recording · 7 calls")
+        : el("title").textContent,
+    );
+    set("kitOpen", t("选择 JSONL 或 SVG", "Choose JSONL or SVG"));
+    const checkbox = el("kitLink");
+    checkbox.disabled = !kit.url;
+    checkbox.checked = !!kit.url && data === exampleData;
+    set(
+      "kitLabel",
+      kit.url
+        ? t(
+            "让读者点图打开同一段回放",
+            "Let readers click the image to replay this session",
+          )
+        : t(
+            "链接超过 1,800 字符，改用原图回放",
+            "Link over 1,800 characters. Replay from the original SVG instead.",
+          ),
+    );
+    set(
+      "kitNote",
+      t(
+        "两张图和可选链接都包含全部工位的工具分类、相对时间和排除数，含筛选隐藏的工位。链接可能留在浏览历史里。请先检查，再分享。",
+        "Both images and the optional link expose all groups, relative times and the excluded count, even for hidden desks. Links can stay in browser history. Review before sharing.",
+      ),
+    );
+    set(
+      "kitReview",
+      t("检查全部数据和 Markdown", "Inspect all data and Markdown"),
+    );
+    set("kitCode", t("嵌入代码", "Embed code"));
+    set(
+      "kitRows",
+      t("排除记录数 ", "Excluded records ") +
+        data.skipped +
+        "\n" +
+        data.spans
+          .map(({ g, a, b }) => names()[g] + "   " + a + " → " + b + " ms")
+          .join("\n"),
+    );
+    set("kitSave", t("下载 README ZIP", "Download README ZIP"));
+    set("kitCopy", t("复制 Markdown", "Copy Markdown"));
+    set(
+      "kitHow",
+      t(
+        "解压后，将两张 SVG 放到 README 旁，粘贴 embed.md 的内容。减少动态效果时显示静态图。不会自动发布。",
+        "Place both SVGs beside your README and paste the contents of embed.md. Readers who prefer reduced motion see the still. Nothing is posted.",
+      ),
+    );
+    draw();
+    markdown();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  el("kitView").onclick = () => {
+    kit.stillView = !kit.stillView;
+    draw();
+  };
+  el("kitLink").onchange = markdown;
+  el("kitSave").onclick = () => {
+    if (!kit) return;
+    const archive = zipTextFiles([
+      [motionFile, kit.svg],
+      [stillFile, kit.still],
+      ["embed.md", kit.markdown],
+    ]);
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(archive);
+    a.href = url;
+    a.download = "pixel-crew-motion.zip";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+  el("kitCopy").onclick = async () => {
+    const id = revision;
+    try {
+      await navigator.clipboard.writeText(kit.markdown);
+      if (id === revision) set("kitStatus", t("已复制", "Copied"));
+    } catch {
+      if (id !== revision) return;
+      el("kitInspect").open = true;
+      el("kitMarkdown").select();
+      set("kitStatus", t("已选中，请手动复制。", "Selected. Copy manually."));
+    }
+  };
+  el("makeKit").onclick = show;
+  el("kitClose").onclick = close;
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  el("kitOpen").onclick = () => el("kitFile").click();
+  el("kitFile").onchange = async () => {
+    const files = [...el("kitFile").files];
+    el("kitFile").value = "";
+    if (files.length && (await read(files))) show();
+  };
+  return { show, close };
 }
 
 const el = (id) => document.getElementById(id);
@@ -2440,7 +2846,10 @@ async function read(files) {
   if (next.error) {
     issue = next.error;
     render();
-  } else replace(next);
+  } else {
+    replace(next);
+    return next;
+  }
 }
 el("lang").onclick = () => {
   en = !en;
