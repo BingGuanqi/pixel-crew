@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap · [Replay your own Codex or Claude Code tools](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html)
+[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap · [Follow or replay Codex CLI and Claude Code tools](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
 
 ## Quick start
 
@@ -78,7 +78,13 @@ Open either downloaded HTML file offline. In the player, choose **Compare two jo
 <details>
 <summary><strong>Already using Codex CLI or Claude Code?</strong> See which tools waited for results together.</summary>
 
-[Download Tool Replay 1.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html) and open the HTML locally. Choose **Open the 7-call recording** to inspect this picture without installing Pixel Crew.
+[Download Tool Replay 1.2](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html) and open the HTML locally. Choose **Open the 7-call recording** to inspect this picture without installing Pixel Crew.
+
+**Watch a session as it changes.** In a supported desktop browser, choose **Follow JSONL** or drop a file on that box. The visible page checks it about every two seconds. A lit desk means the log has no result yet. The tool may have stopped. **Stop & replay** releases the file and replays timed pairs. No Follow button? Open a snapshot and reselect the file to refresh.
+
+![A file with three matched results and two unanswered requests, one at Shell and one at Read](docs/tool-follow-en.png)
+
+*From the public recording below, fed to the viewer in batches. Three results have arrived. Shell and Read each have a request without a result.*
 
 ![Seven tool calls over 106 ms. At 13 ms, one read and two searches were waiting. The line traces the number of outstanding requests.](docs/tool-replay.svg)
 

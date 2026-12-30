@@ -38,6 +38,14 @@ const desksUI = indexes.map((i) => {
 skyline(el("sky"));
 function message() {
   const messages = {
+    unavailable: t(
+      "已停止跟随。请重新选择可读取的 JSONL 文件。",
+      "Stopped following. Choose a readable JSONL file again.",
+    ),
+    shorter: t(
+      "文件变短，已停止跟随。请重新选择会话。",
+      "File shrank. Following stopped. Select the session again.",
+    ),
     card: t(
       "未读到回放数据。请用「可回放 SVG」导出的原图，普通图片和峰值图不能载入。",
       "No replay data found. Use an original Replay SVG. A still graphic or screenshot cannot be reopened.",
@@ -155,10 +163,11 @@ function render() {
   set(
     "privacy",
     t(
-      "本页不联网、不保存会话。仅配对工具请求与结果，不展示提示词、参数、路径或返回内容。限 32 MiB、2,000 次工具请求。",
-      "No network or saved sessions. Only request and result pairs are used. Prompts, arguments, paths and outputs stay out of the view. Up to 32 MiB and 2,000 tool requests.",
+      "本页不联网、不保存会话。仅统计工具请求与结果，不展示提示词、参数、路径或返回内容。限 32 MiB、2,000 次工具请求。",
+      "No network or saved sessions. Only tool requests and results are counted. Prompts, arguments, paths and outputs stay out of the view. Up to 32 MiB and 2,000 tool requests.",
     ),
   );
+  followView();
   message();
   for (const id of ["transport", "events", "share"]) el(id).hidden = !data;
   paint();
@@ -243,8 +252,8 @@ function shareInfo(portable) {
     set(
       "notice",
       t(
-        "图片包含整份记录的每一段等待时间，即使你筛选了工位。任何人都能在工具回放 1.1 中载入原图。分享前请确认这些时间可以公开。",
-        "Includes every interval, even for filtered-out desks. Anyone with the original SVG can replay it in Tool Replay 1.1. Review the timings before sharing.",
+        "图片包含整份记录的每一段等待时间，即使你筛选了工位。任何人都能在工具回放 1.2 中载入原图。分享前请确认这些时间可以公开。",
+        "Includes every interval, even for filtered-out desks. Anyone with the original SVG can replay it in Tool Replay 1.2. Review the timings before sharing.",
       ),
     );
     set(
@@ -321,14 +330,23 @@ function paint() {
   const pending = data ? hot(position) : [],
     live = counts(pending),
     total = data ? counts(data.spans) : [];
+  if (watch) {
+    const snapshot = watch.snapshot;
+    const paired = counts(snapshot?.replay?.spans || []);
+    for (const i of indexes) {
+      live[i] = snapshot?.waiting[i] || 0;
+      total[i] = live[i] + paired[i];
+    }
+  }
   desksUI.forEach((desk, i) => {
-    desk.disabled = !total[i];
+    desk.disabled = !!watch || !total[i];
     desk.setAttribute("aria-pressed", filter === i);
     desk.classList.toggle("live", live[i] > 0);
-    const label = names()[i] + (data ? " " + live[i] + "/" + total[i] : "");
+    const label =
+      names()[i] + (data || watch ? " " + live[i] + "/" + total[i] : "");
     if (desk.lastChild.textContent !== label) {
       desk.lastChild.textContent = names()[i];
-      if (data) {
+      if (data || watch) {
         const counter = document.createElement("b");
         counter.textContent = " " + live[i] + "/" + total[i];
         desk.lastChild.append(counter);
@@ -537,8 +555,8 @@ function card() {
       el("card").alt +
       "](pixel-crew-tool-replay.svg)\n\n" +
       t(
-        "下载[原图](pixel-crew-tool-replay.svg)，用 [Pixel Crew 工具回放](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.1.0) 打开 SVG。工位显示峰值时等待数 / 总数，时间包含排队与记录延迟。",
-        "Save the [original SVG](pixel-crew-tool-replay.svg) and open it in [Pixel Crew Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.1.0). Desks show pending at peak / total. Times include waiting and logging delays.",
+        "下载[原图](pixel-crew-tool-replay.svg)，用 [Pixel Crew 工具回放](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.2.0) 打开 SVG。工位显示峰值时等待数 / 总数，时间包含排队与记录延迟。",
+        "Save the [original SVG](pixel-crew-tool-replay.svg) and open it in [Pixel Crew Tool Replay](https://github.com/BingGuanqi/pixel-crew/releases/tag/tools-v1.2.0). Desks show pending at peak / total. Times include waiting and logging delays.",
       ) +
       "\n";
     return;
@@ -602,7 +620,13 @@ function replace(next) {
   el("clock").max = data?.elapsed ?? 0;
   render();
 }
+let watch = null;
 function stopRead() {
+  if (watch) {
+    clearTimeout(watch.timer);
+    watch.abort.abort();
+    watch = null;
+  }
   loading?.abort();
   loading = null;
 }
@@ -637,8 +661,7 @@ async function read(files) {
   loading = null;
   if (next.error) {
     issue = next.error;
-    message();
-    el("reset").hidden = !data;
+    render();
   } else replace(next);
 }
 el("lang").onclick = () => {
@@ -649,7 +672,10 @@ el("reset").onclick = () => {
   stopRead();
   replace(null);
 };
-el("open").onclick = () => el("pick").click();
+el("open").onclick = () => {
+  if (watch) finish();
+  el("pick").click();
+};
 el("pick").onchange = () => {
   const files = [...el("pick").files];
   el("pick").value = "";
@@ -665,6 +691,194 @@ document.ondrop = (e) => {
   el("intro").classList.remove("over");
   read(e.dataTransfer.files);
 };
+
+const canFollow = typeof window.showOpenFilePicker === "function";
+function followView() {
+  el("monitor").hidden = !watch;
+  el("followBox").hidden = !canFollow || !!watch || !!data || !!loading;
+  set("follow", t("跟随 JSONL", "Follow JSONL"));
+  set(
+    "followHint",
+    t(
+      "点此选择或拖入此框。仅在本页可见时，每 2 秒检查一次这个文件，直到你停止或关闭页面。",
+      "Choose a file or drop it here. Checks this file every 2 seconds while visible until you stop or close the page.",
+    ),
+  );
+  el("recent").replaceChildren();
+  if (!watch) {
+    for (const id of [
+      "waiting",
+      "paired",
+      "excluded",
+      "watchNote",
+      "following",
+    ])
+      set(id, "");
+    return;
+  }
+  el("reset").hidden = false;
+  el("example").hidden = el("guide").hidden = true;
+  const s = watch.snapshot;
+  const paired = s?.replay?.spans.length || 0;
+  const waiting = s?.waiting.reduce((a, b) => a + b, 0) || 0;
+  set(
+    "title",
+    ["JSONL", "Codex CLI", "Claude Code"][s?.source || 0] +
+      t(" · 工具动态", " · Tool activity"),
+  );
+  set(
+    "hint",
+    t(
+      "工位显示未见结果数 / 记录数。日志可能延迟或中断，亮灯不代表工具仍在运行。",
+      "Desks show unanswered / tracked requests. Logs can lag or stop. A lit desk does not prove a tool is still running.",
+    ),
+  );
+  set(
+    "following",
+    !s
+      ? t("正在读取…", "Reading…")
+      : document.hidden
+        ? t("切回页面后继续", "Paused while hidden")
+        : t("正在跟随 · 本机文件", "Following · local file"),
+  );
+  if (paired) {
+    const recent = [...s.replay.spans].sort((a, b) => b.b - a.b).slice(0, 3);
+    set("recent", t("最近配对", "Latest pairs"));
+    for (const item of recent) {
+      const chip = document.createElement("span");
+      chip.style.color = inks[item.g];
+      chip.textContent = names()[item.g] + " · " + secs(lengthOf(item));
+      el("recent").append(chip);
+    }
+  }
+  set("waitingLabel", t("未见结果", "Unanswered"));
+  set("pairedLabel", t("已配对", "Paired"));
+  set("excludedLabel", t("已排除", "Excluded"));
+  set("waiting", s ? waiting : "—");
+  set("paired", s ? paired : "—");
+  set("excluded", s ? s.skipped : "—");
+  set(
+    "watchNote",
+    s?.partial
+      ? t(
+          "末行尚未解析，等下一次写入。",
+          "Last line unreadable. Waiting for the next write.",
+        )
+      : !s || !s.source
+        ? t("等待支持的工具记录。", "Waiting for supported tool records.")
+        : t(
+            "停止后仅回放已配对且计时有效的调用。含失败结果。",
+            "Stop to replay timed pairs, including failed results.",
+          ),
+  );
+  set(
+    "finish",
+    paired ? t("停止并回放", "Stop & replay") : t("停止跟随", "Stop following"),
+  );
+}
+function finish(error = "") {
+  const replay = watch?.snapshot?.replay;
+  stopRead();
+  replace(error ? null : replay || null);
+  if (error) {
+    issue = error;
+    message();
+  }
+}
+// Each update is an independent snapshot. Never join two versions or let
+// an old read replace a different file. No handles survive a stop.
+async function poll(w) {
+  if (watch !== w || w.busy || document.hidden) return;
+  clearTimeout(w.timer);
+  w.busy = true;
+  try {
+    const file = await w.handle.getFile();
+    if (watch !== w) return;
+    if (file.size > maxBytes) return finish("size");
+    if (file.size < w.size) return finish("shorter");
+    if (file.size !== w.size || file.lastModified !== w.modified) {
+      const bytes = await file.arrayBuffer();
+      if (watch !== w) return;
+      // A writer may be in the middle of a multibyte character.
+      const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes, {
+        stream: true,
+      });
+      const s = await parseLog(raw, w.abort.signal, true);
+      if (watch !== w) return;
+      if (s.error) return finish(s.error);
+      w.snapshot = s;
+      w.size = file.size;
+      w.modified = file.lastModified;
+      followView();
+      paint();
+    }
+    w.retry = false;
+  } catch (err) {
+    if (watch !== w) return;
+    if (err.name !== "NotReadableError" || w.retry)
+      return finish("unavailable");
+    w.retry = true; // The file may have changed between getFile and arrayBuffer.
+  } finally {
+    w.busy = false;
+    if (watch === w && !document.hidden)
+      w.timer = setTimeout(() => poll(w), 2000);
+  }
+}
+async function follow(picked) {
+  stopRead();
+  const w = (watch = { abort: new AbortController(), size: -1 });
+  replace(null);
+  try {
+    const [handle] = await picked;
+    if (watch !== w) return;
+    if (handle?.kind !== "file" || !/\.jsonl$/i.test(handle.name))
+      return finish("unavailable");
+    w.handle = handle;
+    await poll(w);
+  } catch (err) {
+    if (watch === w) finish(err.name === "AbortError" ? "" : "unavailable");
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!watch) return;
+  clearTimeout(watch.timer);
+  followView();
+  if (!document.hidden && watch.handle) poll(watch);
+});
+window.addEventListener("pagehide", () => {
+  if (watch) finish();
+});
+el("follow").onclick = () =>
+  follow(
+    window.showOpenFilePicker({
+      multiple: false,
+      types: [
+        { description: "JSONL", accept: { "application/json": [".jsonl"] } },
+      ],
+    }),
+  );
+const zone = el("followBox");
+zone.ondragover = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  el("intro").classList.remove("over");
+  zone.classList.add("over");
+};
+zone.ondragleave = () => zone.classList.remove("over");
+zone.ondrop = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  zone.classList.remove("over");
+  el("intro").classList.remove("over");
+  const items = e.dataTransfer.items;
+  if (items.length !== 1 || !items[0].getAsFileSystemHandle) {
+    issue = items.length !== 1 ? "mixed" : "unavailable";
+    message();
+    return;
+  }
+  follow(Promise.all([items[0].getAsFileSystemHandle()]));
+};
+el("finish").onclick = () => finish();
 
 el("recording").onclick = () => {
   stopRead();

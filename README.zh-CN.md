@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [回放自己的 Codex 或 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html)
+[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [跟随或回放 Codex CLI 和 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
 
 ## 先跑一张真实工单
 
@@ -78,7 +78,13 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 <details>
 <summary><strong>手头有 Codex CLI 或 Claude Code 会话？</strong> 哪些工具在同时等结果？</summary>
 
-[下载工具回放 1.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.1.0/pixel-crew-tools.html)，用浏览器在本机打开。点「查看 7 次调用实录」就能复盘下图，无需安装 Pixel Crew。
+[下载工具回放 1.2](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)，用浏览器在本机打开。点「查看 7 次调用实录」就能复盘下图，无需安装 Pixel Crew。
+
+**跟随正在写入的日志。** 在支持本地文件访问的桌面浏览器中，点「跟随 JSONL」选择文件，或拖到该框内。页面可见时约每 2 秒检查一次。亮灯表示日志里还没看到结果，工具可能已经停止。点「停止并回放」释放文件，只回放已配对的调用。没有跟随按钮时，可用普通打开读取一次，更新后重新选择文件。
+
+![3 次已配对，终端和读取工位各有 1 次请求未见结果](docs/tool-follow-zh.png)
+
+*将下方公开实录分批写入文件。截图时已有 3 次调用配对，终端和读取工位各有 1 次请求未见结果。*
 
 ![106 毫秒里有 7 次调用。第 13 毫秒时，1 次读取和 2 次搜索正在等待结果。曲线表示等待中的请求数。](docs/tool-replay.svg)
 

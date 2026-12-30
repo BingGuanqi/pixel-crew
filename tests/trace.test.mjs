@@ -2,7 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  rmSync,
+  readFileSync,
+  writeFileSync,
+  appendFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -332,7 +338,7 @@ test("A shared SVG reopens all lanes offline without carrying over markup or the
   );
   const receipt = await p.inputValue("#md");
   assert(receipt.includes("pixel-crew-tool-replay.svg"));
-  assert.match(receipt, /tools-v1\.1\.0/);
+  assert.match(receipt, /tools-v1\.2\.0/);
   await p.click("#reset");
   async function open(text) {
     await p.setInputFiles("#pick", {
@@ -361,4 +367,136 @@ test("A shared SVG reopens all lanes offline without carrying over markup or the
   assert.equal(await p.textContent("#rows"), "");
   assert.equal(await p.locator("#inspect").isVisible(), false);
   assert.deepEqual(errors, []);
+});
+
+test("Following counts outstanding requests separately and never invents an end for a partial line", async () => {
+  const pending = text(codex(1, 1, "exec_command"), codex(2, 2, "read_file"));
+  const tail = JSON.stringify(codex(3, 2));
+  const follow = (raw) => parseLog(raw, undefined, true);
+  assert.deepEqual(await follow(pending + "\n" + tail.slice(0, -2)), {
+    source: 1,
+    waiting: [1, 1, 0, 0, 0],
+    skipped: 0,
+    partial: true,
+    replay: null,
+  });
+  const latest = await follow(pending + "\n" + tail);
+  assert.deepEqual(latest.waiting, [1, 0, 0, 0, 0]);
+  assert.deepEqual(latest.replay, await parseLog(pending + "\n" + tail));
+  assert.equal(latest.partial, false);
+  assert.equal(latest.replay.skipped, 1);
+  assert.doesNotMatch(JSON.stringify(latest), /excluded-marker/);
+  assert.equal((await follow(pending + "\n{\n")).error, "invalid");
+  assert.equal((await follow(pending + "\n" + second)).error, "mixed");
+  assert.equal((await follow(pending + "\n" + pending)).error, "duplicate");
+  assert.deepEqual((await follow(second)).replay, await parseLog(second));
+  assert.equal((await parseLog(pending + "\n{")).error, "invalid");
+});
+
+test("A local drop follows disk writes, stops at a frozen replay and releases a shortened log", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-follow-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const path = join(dir, "index.html"),
+    file = join(dir, secret + ".jsonl");
+  execFileSync(process.execPath, ["tools/trace/build.mjs", path]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({
+    locale: "en-US",
+    offline: true,
+    viewport: { width: 320, height: 844 },
+  });
+  p.setDefaultTimeout(12000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url());
+  });
+  await p.goto(pathToFileURL(path).href);
+  const c = await p.context().newCDPSession(p);
+  async function drop() {
+    const zone = p.locator("#followBox");
+    await zone.scrollIntoViewIfNeeded();
+    const { x, y } = await zone.boundingBox();
+    for (const type of ["dragEnter", "dragOver", "drop"])
+      await c.send("Input.dispatchDragEvent", {
+        type,
+        x: x + 15,
+        y: y + 15,
+        data: { items: [], files: [file], dragOperationsMask: 1 },
+      });
+  }
+  writeFileSync(file, text(codex(11, 1, "exec_command")) + "\n{");
+  await drop();
+  await p.waitForFunction(
+    () => document.querySelector("#waiting").textContent === "1",
+  );
+  assert.match(await p.innerText("#watchNote"), /Last line/);
+  assert.equal(await p.locator(".desk.live").count(), 1);
+  assert.ok(await p.isHidden("#share"));
+  appendFileSync(file, JSON.stringify(codex(31, 1)).slice(1) + "\n");
+  await p.waitForFunction(
+    () => document.querySelector("#paired").textContent === "1",
+  );
+  assert.equal(await p.innerText("#waiting"), "0");
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  await p.click("#finish");
+  assert.equal(await p.innerText("#longest b"), "0.020s");
+  assert.equal(await p.evaluate(() => watch), null);
+  await p.click("#reset");
+  await drop();
+  await p.waitForFunction(
+    () => document.querySelector("#paired").textContent === "1",
+  );
+  writeFileSync(file, "");
+  await p.getByText(/File shrank/).waitFor();
+  assert.equal(await p.evaluate(() => watch), null);
+  assert.ok(await p.isHidden("#monitor"));
+  assert.doesNotMatch(await p.content(), /excluded-marker/);
+  assert.deepEqual(errors, []);
+});
+
+test("Stopping a follow cancels stale reads, including a picker that returns after replacement", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-switch-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const path = join(dir, "index.html");
+  execFileSync(process.execPath, ["tools/trace/build.mjs", path]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({ locale: "en-US", offline: true });
+  await p.goto(pathToFileURL(path).href);
+  const result = await p.evaluate(async (raw) => {
+    let count = 0;
+    const h = {
+      kind: "file",
+      name: "local.jsonl",
+      getFile: () => {
+        count++;
+        return new File([raw], "local.jsonl");
+      },
+    };
+    const late = Promise.withResolvers();
+    const picking = follow(late.promise);
+    el("reset").click();
+    late.resolve([h]);
+    await picking;
+    const unopened = count === 0 && !watch;
+    const readLater = Promise.withResolvers();
+    const pending = follow(
+      Promise.resolve([{ ...h, getFile: () => readLater.promise }]),
+    );
+    await Promise.resolve();
+    await read([new File([raw], "log.jsonl")]);
+    readLater.resolve(h.getFile());
+    await pending;
+    const retained = !watch && data?.spans.length === 4;
+    await follow(
+      Promise.resolve([{ ...h, getFile: () => ({ size: maxBytes + 1 }) }]),
+    );
+    return [unopened, retained, !watch, issue];
+  }, log);
+  assert.deepEqual(result, [true, true, true, "size"]);
 });

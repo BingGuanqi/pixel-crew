@@ -29,7 +29,7 @@ function instant(value) {
   return Date.parse(value);
 }
 
-export async function parseLog(raw, signal) {
+export async function parseLog(raw, signal, follow = false) {
   if (raw.length > maxBytes) return { error: "size" };
   const pending = new Map(),
     seen = new Set(),
@@ -83,7 +83,8 @@ export async function parseLog(raw, signal) {
     spans.push({ g: start.g, a: start.time, b: time });
   }
   // Yield periodically even when the log has many tiny rows.
-  let tick = 0;
+  let tick = 0,
+    partial = false;
   for (let start = 0; start < raw.length;) {
     if (start >= tick) {
       if (start) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -99,6 +100,10 @@ export async function parseLog(raw, signal) {
     try {
       event = JSON.parse(row);
     } catch {
+      if (follow && split < 0) {
+        partial = true;
+        break;
+      }
       return { error: "invalid" };
     }
     if (!event || typeof event !== "object" || Array.isArray(event))
@@ -143,6 +148,20 @@ export async function parseLog(raw, signal) {
       }
     }
     if (error) return { error };
+  }
+  if (follow) {
+    // No request IDs, timestamps, source strings or guessed end times.
+    const waiting = [0, 0, 0, 0, 0];
+    for (const request of pending.values()) waiting[request.g]++;
+    return {
+      source,
+      waiting,
+      partial,
+      skipped,
+      replay: spans.length
+        ? summarize(spans, source, skipped + pending.size)
+        : null,
+    };
   }
   if (!spans.length) return { error: source ? "unpaired" : "empty" };
   return summarize(spans, source, skipped + pending.size);
