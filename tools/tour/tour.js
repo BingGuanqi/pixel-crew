@@ -322,7 +322,10 @@ function language() {
     repo +
     (zh ? "/blob/main/README.zh-CN.md#实录复盘" : "#inside-the-recording");
   set("project", t("Project on GitHub ↗", "GitHub 仓库 ↗"));
-  set("other", t("Download replay player ↓", "下载回放器 ↓"));
+  if (hosted) {
+    $("other").href = "tools.html" + t("#en", "#zh");
+    set("other", t("Replay tool calls →", "回放工具调用 →"));
+  } else set("other", t("Download replay player ↓", "下载回放器 ↓"));
   set("install", t("Start your own office", "启动你的办公室"));
   set(
     "requirements",

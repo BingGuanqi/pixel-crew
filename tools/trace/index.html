@@ -7,6 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     />
+    <meta name="referrer" content="no-referrer" />
     <title>Pixel Crew · Tool replay</title>
     <style>
       * {
@@ -624,6 +625,38 @@
         font-size: 14px;
         color: var(--yellow);
       }
+      #toolRepo,
+      #officeHome,
+      #offline {
+        color: var(--mint);
+        font-size: 14px;
+        text-underline-offset: 4px;
+      }
+      #fileNote {
+        margin-top: 12px;
+        color: var(--muted);
+      }
+      #linkBox {
+        background: linear-gradient(120deg, #20353e, #261f38);
+        border-color: #41736c;
+      }
+      #linkLabel {
+        color: var(--mint);
+      }
+      #linkNotice {
+        margin-top: 12px;
+      }
+      #linkText {
+        height: 68px;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      #linkRows {
+        background: #161524;
+        padding: 12px;
+        border-radius: 10px;
+      }
+      #linkRows,
       #rows {
         max-height: 220px;
         overflow: auto;
@@ -638,7 +671,9 @@
     <main>
       <header>
         <b>Pixel Crew</b>
-        <nav><small id="local"></small><button id="lang"></button></nav>
+        <nav>
+          <!-- office --><small id="local"></small><button id="lang"></button>
+        </nav>
       </header>
       <section id="intro">
         <div id="lead">
@@ -652,6 +687,7 @@
               ><button class="primary" id="open"></button>
             </nav>
           </div>
+          <!-- local files -->
           <input hidden id="pick" type="file" accept=".jsonl,.svg" />
           <div id="example">
             <button id="recording"></button>
@@ -712,6 +748,7 @@
           <p id="partial"></p>
         </div>
       </section>
+      <!-- link panel -->
       <section id="events" hidden>
         <div class="split">
           <h2 id="table"></h2>

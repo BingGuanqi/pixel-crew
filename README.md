@@ -4,7 +4,7 @@
 
 **Lead an AI team in a local pixel office.** Watch Codex CLI and Claude Code work in parallel. Check their receipts, then approve or return the work.
 
-**[▶ Try a 15s review in your browser](https://bingguanqi.github.io/pixel-crew/#en)** · [Read the receipts](#inside-the-recording) · [Public CI](https://bingguanqi.github.io/pixel-crew/actions.html#en)
+**[▶ Try a 15s review in your browser](https://bingguanqi.github.io/pixel-crew/#en)** · [Read the receipts](#inside-the-recording) · [Tool replay](https://bingguanqi.github.io/pixel-crew/tools.html#en) · [Public CI](https://bingguanqi.github.io/pixel-crew/actions.html#en)
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the interactive recording." width="720"></picture>](https://bingguanqi.github.io/pixel-crew/#en)
 
@@ -318,11 +318,15 @@ Specify one local Codex CLI or Claude Code JSONL file. Keep the log out of chat.
 
 Turn Codex CLI or Claude Code tool calls into a pixel animation for your GitHub README. A lit desk is waiting for a result. The labels count calls per group. The graph tracks pending requests.
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="Seven calls with three requests pending at the peak and 51 ms of overlap"></picture>
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="Seven calls with three requests pending at the peak and 51 ms of overlap"></picture>](https://bingguanqi.github.io/pixel-crew/tools.html#en)
 
 These 106 ms come from Claude Code reading public files with a fixed local test provider. At 13 ms, one read and two searches were waiting. Three requests light up just two desks. [Still at the first peak](docs/tool-replay.svg)
 
-**No install.** [Download Tool Replay 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html) and open the HTML in a browser. Choose **Open the 7-call recording** or select a local JSONL file. Open **Make a GitHub README graphic → Animated SVG → Inspect all embedded data**.
+**[Open your own session in the browser](https://bingguanqi.github.io/pixel-crew/tools.html#en/open)**. Choose a Codex CLI or Claude Code JSONL file, or a Replay SVG. The browser reads the file locally without uploading it. Select **Overlap** to jump to the first simultaneous requests, then pick a desk to inspect its waits.
+
+**Share with a teammate.** Expand **Review & share a replay link** and inspect the rows before copying a URL or Markdown. The link contains every desk’s tool groups, relative start and end times in milliseconds and the excluded count, even if you filtered the view. Anyone with the link can reconstruct the timeline. It may stay in browser history. For links longer than 1,800 characters, export a complete Replay SVG instead.
+
+**Work offline.** [Download Tool Replay 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html) and open the HTML in a browser. Choose **Open the 7-call recording** or select a local JSONL file. Open **Make a GitHub README graphic → Animated SVG → Inspect all embedded data**.
 
 <details>
 <summary>Terminal command and keyboard navigation</summary>

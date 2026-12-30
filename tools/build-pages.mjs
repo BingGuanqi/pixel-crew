@@ -11,12 +11,13 @@ mkdirSync(dir);
 for (const [tool, file] of [
   ["tour", "index.html"],
   ["actions", "actions.html"],
+  ["trace", "tools.html"],
 ]) {
   const output = join(dir, file);
   const build = fileURLToPath(
     new URL("./" + tool + "/build.mjs", import.meta.url),
   );
-  execFileSync(process.execPath, [build, output]);
+  execFileSync(process.execPath, [build, output, "--pages"]);
   const html = readFileSync(output, "utf8");
   const root = '<html lang="en">';
   if (!html.includes(root)) throw Error("Missing page root in " + file);

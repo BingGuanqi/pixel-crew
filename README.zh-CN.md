@@ -4,7 +4,7 @@
 
 **在本地像素办公室当总经理。** 组长拆单，Codex CLI 和 Claude Code 并行处理。点开工位看回执，由你批准或退回。
 
-**[▶ 免安装验收实录 · 15 秒](https://bingguanqi.github.io/pixel-crew/#zh)** · [查看回执](#实录复盘) · [公开 CI](https://bingguanqi.github.io/pixel-crew/actions.html#zh)
+**[▶ 免安装验收实录 · 15 秒](https://bingguanqi.github.io/pixel-crew/#zh)** · [查看回执](#实录复盘) · [工具回放](https://bingguanqi.github.io/pixel-crew/tools.html#zh) · [公开 CI](https://bingguanqi.github.io/pixel-crew/actions.html#zh)
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图打开交互实录。" width="720"></picture>](https://bingguanqi.github.io/pixel-crew/#zh)
 
@@ -319,11 +319,15 @@ node tools/trace/pixel-crew-replay/scripts/replay.mjs --card --zh --example
 
 把 Codex CLI 或 Claude Code 的工具调用变成一张可以放在 GitHub README 里的像素动图。亮屏表示工具还在等结果。工位下方是各组总次数，曲线是当前等待数。
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒"></picture>
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒"></picture>](https://bingguanqi.github.io/pixel-crew/tools.html#zh)
 
 这 106 毫秒来自 Claude Code 在本地固定响应下读取公开文件的记录。第 13 毫秒，1 次读取和 2 次搜索在等结果，所以 3 个请求只点亮 2 个工位。[静态峰值图](docs/tool-replay.svg)
 
-**免安装。** [下载工具回放 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html)，在浏览器中打开。点「查看 7 次调用实录」或选择一份本地 JSONL，再点「生成 GitHub README 配图 → 动画 SVG → 检查嵌入的全部数据」。
+**[在浏览器里打开自己的记录](https://bingguanqi.github.io/pixel-crew/tools.html#zh/open)**。选择 Codex CLI 或 Claude Code 的 JSONL 文件，或可回放的 SVG。页面在浏览器内解析文件，不上传日志。点「重叠时间」跳到首次并行，再点工位看各组等待了多久。
+
+**分享给同事。** 展开「检查并分享回放链接」，逐行检查再复制链接或 Markdown。链接包含所有工位的工具分类、相对起止毫秒数和排除记录数，筛选不会隐藏数据。知道链接的人都能还原这份时间表，链接也可能留在浏览历史里。链接超过 1,800 个字符时，请导出完整的可回放 SVG。
+
+**离线使用。** [下载工具回放 1.3.1](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html)，在浏览器中打开。点「查看 7 次调用实录」或选择一份本地 JSONL，再点「生成 GitHub README 配图 → 动画 SVG → 检查嵌入的全部数据」。
 
 <details>
 <summary>终端命令和键盘操作</summary>

@@ -20,6 +20,7 @@ ok(
 );
 // Bring only the reviewed relative data into the player, never the image markup.
 
+const hosted = process.argv[3] === "--pages";
 const script = [
   '"use strict";',
   part("../../public/art.js"),
@@ -28,10 +29,27 @@ const script = [
   part("pixel-crew-replay/scripts/parse.mjs"),
   part("pixel-crew-replay/scripts/motion.mjs").trimStart(),
   "const exampleData=" + JSON.stringify(example) + ";",
+  hosted ? "/*\n" + read("../../LICENSE") + "*/\n" + read("links.js") : "",
   read("viewer.js"),
 ].join("\n");
 ok(!/<\/script/i.test(script));
+let page = read("index.html");
+if (hosted) {
+  page = page
+    .replace("<!-- link panel -->", () => read("links.html"))
+    .replace(
+      "<!-- office -->",
+      '<a id="officeHome"></a><a id="toolRepo" href="https://github.com/BingGuanqi/pixel-crew">GitHub ↗</a>',
+    )
+    .replace(
+      "<!-- local files -->",
+      `<div class="line" id="fileNote">
+       <small id="localHint"></small>
+       <a id="offline" href="https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixel-crew-tools.html"></a>
+    </div>`,
+    );
+}
 writeFileSync(
   process.argv[2] || "pixel-crew-tools.html",
-  read("index.html").replace("/* bundle */", () => script),
+  page.replace("/* bundle */", () => script),
 );

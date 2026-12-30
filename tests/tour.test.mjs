@@ -118,6 +118,7 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     ".nojekyll",
     "actions.html",
     "index.html",
+    "tools.html",
   ]);
   const root = "https://bingguanqi.github.io/pixel-crew/";
   const browser = await chromium.launch();
@@ -131,6 +132,7 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     const board = root + "actions.html#" + lang;
     assert(md.includes("](" + start + ")"));
     assert(md.includes("](" + board + ")"));
+    assert(md.includes("](" + root + "tools.html#" + lang + ")"));
     const page = await browser.newPage({
       locale: lang === "zh" ? "en-US" : "zh-CN",
       viewport: { width, height: 720 },
@@ -156,6 +158,10 @@ test("Pages keeps review local and waits for an explicit public CI check", async
         ),
       );
     await page.goto(start);
+    assert.equal(
+      await page.getAttribute("#other", "href"),
+      "tools.html#" + lang,
+    );
     const expected = lang === "zh" ? "zh-CN" : "en";
     assert.equal(await page.getAttribute("html", "lang"), expected);
     await page.locator(".desk").nth(2).click();

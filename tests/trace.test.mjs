@@ -627,13 +627,17 @@ test("each README switches the embedded tool animation to a separate peak image"
     const line = readFileSync(name, "utf8")
       .split("\n")
       .find(
-        (s) => s.startsWith("<picture>") && s.includes("docs/tool-motion.svg"),
+        (s) => s.startsWith("[<picture>") && s.includes("docs/tool-motion.svg"),
       );
     assert(line);
+    const target = toolsURL + (name === "README.md" ? "#en" : "#zh");
+    const suffix = "](" + target + ")";
+    assert(line.endsWith("</picture>" + suffix));
+    const picture = line.slice(1, -suffix.length);
     const file = join(dir, name + ".html");
     writeFileSync(
       file,
-      '<base href="' + pathToFileURL(process.cwd()).href + '/">' + line,
+      '<base href="' + pathToFileURL(process.cwd()).href + '/">' + picture,
     );
     await page.goto(pathToFileURL(file).href);
     for (const [mode, src] of [
@@ -708,4 +712,136 @@ test("Tool Replay announces stops with units and pending counts without a live c
   await page.click("#reset");
   assert.equal(await cue.textContent(), "");
   assert.equal(await page.getAttribute("#clock", "aria-valuetext"), null);
+});
+
+const toolsURL = "https://bingguanqi.github.io/pixel-crew/tools.html";
+async function hostedPlayer(t, width = 390) {
+  const dir = mkdtempSync(join(tmpdir(), "crew-links-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const file = join(dir, "tools.html");
+  execFileSync(process.execPath, ["tools/trace/build.mjs", file, "--pages"]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    locale: "en-US",
+    viewport: { width, height: 850 },
+  });
+  page.setDefaultTimeout(7000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/*", (route) => {
+    const url = route.request().url();
+    if (url === toolsURL && route.request().isNavigationRequest())
+      return route.fulfill({ path: file, contentType: "text/html" });
+    errors.push(url);
+    return route.abort();
+  });
+  await page.addInitScript(() => {
+    window.writes = [];
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (value) => window.writes.push(value) },
+    });
+  });
+  t.after(() => assert.deepEqual(errors, []));
+  return page;
+}
+
+test("Pages replays both local formats and shares only reviewed relative timing rows", async (t) => {
+  const p = await hostedPlayer(t, 320);
+  await p.goto(toolsURL + "#zh");
+  assert.equal(await p.getAttribute("html", "lang"), "zh-CN");
+  assert.equal(await p.innerText("#parallel b"), "0.051s");
+  const load = async (raw) =>
+    p.setInputFiles("#pick", {
+      name: secret + ".jsonl",
+      mimeType: "text/plain",
+      buffer: Buffer.from(raw),
+    });
+  await load(log);
+  await p.waitForSelector("#title:text('Codex CLI')");
+  assert.equal(p.url(), toolsURL + "#zh/open");
+  await p.locator(".desk").first().click();
+  await p.click("#linkLabel");
+  await p.waitForSelector("#linkOutput");
+  const url = toolsURL + "#zh/v1/1.0-0-8.0-2-4.2-3-5.4-8-8.end";
+  assert.equal(await p.inputValue("#linkText"), url);
+  assert.equal((await p.innerText("#linkRows")).split("\n").length, 5);
+  assert(!(await p.content()).includes(secret));
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  assert.deepEqual(await p.evaluate(() => window.writes), []);
+  await p.click("#copyLink");
+  await p.click("#copyMD");
+  assert.deepEqual(await p.evaluate(() => window.writes), [
+    url,
+    "[回放工具调用](" + url + ")",
+  ]);
+  await p.goto(url);
+  await p.waitForSelector("#title:text('来自链接')");
+  assert.equal(await p.innerText("#peak b"), "3");
+  assert.equal(await p.innerText("#parallel b"), "0.003s");
+  assert.equal(await p.locator(".event").count(), 4);
+  assert.equal(await p.inputValue("#linkText"), "");
+  await p.click("#lang");
+  assert.equal(p.url(), url.replace("#zh", "#en"));
+  await p.reload();
+  assert.match(await p.innerText("#title"), /Shared replay/);
+  await load(second);
+  await p.waitForSelector("#title:text('Claude Code')");
+  assert.equal(p.url(), toolsURL + "#en/open");
+  await p.click("#linkLabel");
+  await p.waitForSelector("#linkOutput");
+  assert.equal(
+    await p.inputValue("#linkText"),
+    toolsURL + "#en/v1/0.3-0-1.1-0-4.end",
+  );
+  await p.click("#reset");
+  assert.equal(await p.inputValue("#linkText"), "");
+  assert.equal(await p.innerText("#linkRows"), "");
+  assert(await p.isHidden("#linkBox"));
+});
+
+test("Partial and invalid replay links show no sample and oversized sessions stay intact", async (t) => {
+  const p = await hostedPlayer(t);
+  for (const path of [
+    "0.1-0-8",
+    "0.1-1-2.end",
+    "0.1-0-5.2-3-2.end",
+    "0.5-0-3.end",
+    "0.1-0-3.2-0-1.end",
+    "0.2-0-8.end.more",
+    "0" + ".1-0-7".repeat(300) + ".end",
+  ]) {
+    await p.goto(toolsURL + "#en/v1/" + path);
+    await p.reload();
+    assert.match(await p.innerText("#status"), /Invalid or incomplete/);
+    assert(await p.isHidden("#transport"));
+    assert.equal(await p.locator(".event").count(), 0);
+  }
+  await p.click("#recording");
+  assert.equal(p.url(), toolsURL + "#en");
+  await p.click("#linkLabel");
+  await p.waitForSelector("#linkOutput");
+  const spans = Array.from({ length: 300 }, (_, i) => ({
+    g: i % 5,
+    a: i,
+    b: i + 1,
+  }));
+  const svg = "<svg >" + encodeReplay({ skipped: 0, spans }) + "</svg>";
+  await p.setInputFiles("#pick", {
+    name: "record.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(svg),
+  });
+  await p.waitForSelector("#title:text('300 tool calls')");
+  assert.equal(await p.inputValue("#linkText"), "");
+  await p.click("#linkLabel");
+  await p.waitForSelector("#linkNotice:text('1,800')");
+  assert(await p.isHidden("#copyLink"));
+  assert.equal(await p.locator(".event").count(), 300);
+  await p.click("#share summary");
+  await p.click("#portable");
+  assert.equal((await p.textContent("#rows")).split("\n").length, 300);
 });

@@ -171,6 +171,7 @@ function render() {
   );
   followView();
   message();
+  links?.render();
   for (const id of ["transport", "events", "share"]) el(id).hidden = !data;
   paint();
   if (!data) return;
@@ -642,6 +643,7 @@ el("snippet").onclick = async () => {
   }
 };
 function replace(next) {
+  links?.reset(next);
   pause();
   data = next;
   position = data?.at || 0;
@@ -932,4 +934,6 @@ el("recording").onclick = () => {
   stopRead();
   replace(exampleData);
 };
-render();
+const links = typeof replayLinks === "function" ? replayLinks() : null;
+if (links) links.start();
+else render();
