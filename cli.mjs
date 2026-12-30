@@ -7,7 +7,10 @@ import { publicRepo } from "./lib/github.mjs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { resolve, join } from "node:path";
-import { parseArgs } from "node:util";
+import { requireRuntime } from "./lib/runtime.mjs";
+
+requireRuntime();
+const { parseArgs } = await import("node:util");
 
 function usage(error) {
   if (error) console.error(error);
@@ -56,8 +59,6 @@ if (options.version) {
   console.log(createRequire(import.meta.url)("./package.json").version);
   process.exit(0);
 }
-if (Number(process.versions.node.split(".")[0]) < 24)
-  usage("Please install Node.js 24 or newer.");
 if (options["check-plans"] !== undefined) {
   if (Object.keys(options).length !== 1)
     usage("Use --check-plans FILE on its own.");

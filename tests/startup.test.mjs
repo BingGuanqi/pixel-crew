@@ -91,3 +91,48 @@ test("An occupied port leaves new and existing offices untouched", async (t) => 
     }
   }
 });
+
+test("Office runtime range agrees with the package and lockfile", async () => {
+  const { supportsNode } = await import("../lib/runtime.mjs");
+  const pkg = JSON.parse(readFileSync("package.json"));
+  const lock = JSON.parse(readFileSync("package-lock.json"));
+  assert.equal(pkg.engines.node, "^22.13.0 || >=24");
+  assert.equal(lock.packages[""].engines.node, pkg.engines.node);
+  for (const version of ["16.14.0", "20.19.0", "22.12.9", "23.11.1"])
+    assert.equal(supportsNode(version), false, version);
+  for (const version of ["22.13.0", "22.22.0", "24.0.0", "26.1.0"])
+    assert.equal(supportsNode(version), true, version);
+});
+
+test("An unsupported runtime explains the next step before opening an office", (t) => {
+  const home = mkdtempSync(join(tmpdir(), "crew old runtime "));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const setup =
+    'Object.defineProperty(process.versions, "node", {value:"22.12.0"});Object.defineProperty(process,"version",{value:"v22.12.0"});';
+  for (const entry of ["cli.mjs", "server.mjs"]) {
+    const result = spawnSync(
+      process.execPath,
+      ["--import", "data:text/javascript," + encodeURIComponent(setup), entry],
+      {
+        encoding: "utf8",
+        timeout: 10000,
+        env: {
+          HOME: home,
+          USERPROFILE: home,
+          CREW_DATA: home,
+          PORT: "0",
+          PATH: process.env.PATH,
+        },
+      },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /v22\.12\.0/);
+    assert.match(result.stderr, /22\.13\.0/);
+    assert.match(result.stderr, /node --version/);
+    assert.match(result.stderr, /重新启动/);
+    assert.doesNotMatch(result.stderr, /SyntaxError|http:|Error:/);
+    assert.equal(result.stdout, "");
+    assert.deepEqual(readdirSync(home), []);
+  }
+});

@@ -6,7 +6,7 @@
 
 | Symptom | Check first |
 | --- | --- |
-| The office won't open | Check `node --version` for Node.js 24. Leave the launch terminal running and paste its address directly into the browser. |
+| The office won't open | Check `node --version` for Node.js 24+ or 22.x from 22.13.0. If a launcher finds a different version, switch to a terminal with a supported version and run `node office/cli.mjs --open` (desktop ZIP) or `node cli.mjs --open --data .data` (source ZIP). Leave the launch terminal running and paste its address directly into the browser. |
 | Port is busy | If another office is already running, use its printed URL. Otherwise append `--port 4323` to your npx command. From an extracted ZIP, run `node office/cli.mjs --port 4323`. From source, run `node cli.mjs --data .data --port 4323`. Keep the original project and data options. |
 | npx reports ENOTCACHED in offline mode | Even after a successful launch, npm may need the release URL again. While connected, download the ZIP for the same version from [Releases](https://github.com/BingGuanqi/pixel-crew/releases). Extract it, stop the old process, then run `node office/cli.mjs` from the extracted folder. Keep the same user and any original flags, including `--github` or `--data`. Use an absolute path for a custom data folder or project. |
 | Data directory in use | Stop the previous instance before restarting. To run an independent office, use both a different port and a separate `--data` directory. |
@@ -35,7 +35,7 @@
 
 | 现象 | 优先检查 |
 | --- | --- |
-| 办公室打不开 | 用 `node --version` 核对 Node.js 24。保持启动终端运行，把终端地址直接粘贴到浏览器地址栏。 |
+| 办公室打不开 | 用 `node --version` 核对 Node.js 24 及以上版本，或 22.13.0 起的 22.x 版本。若双击启动时显示其他版本，请在版本正确的终端里运行 `node office/cli.mjs --open`（桌面包）或 `node cli.mjs --open --data .data`（源码包）。保持启动终端运行，把终端地址直接粘贴到浏览器地址栏。 |
 | 端口已占用 | 若已启动办公室，打开原终端打印的网址。否则在 npx 命令后加 `--port 4323`。ZIP 用户在解压目录运行 `node office/cli.mjs --port 4323`，源码用户在仓库运行 `node cli.mjs --data .data --port 4323`。保留原有项目和数据目录参数。 |
 | npx 离线启动报 ENOTCACHED | 即使之前启动过，npm 仍可能需要访问下载网址。联网时从[发布页](https://github.com/BingGuanqi/pixel-crew/releases)下载相同版本的 ZIP 并完整解压。停止旧进程，在解压目录运行 `node office/cli.mjs`。使用同一系统账号，保留原来的启动选项，例如 `--github` 或 `--data`。自定义数据目录或项目时请用原目录的绝对路径。 |
 | 数据目录已占用 | 先停止原服务。要同时开两间办公室，分别指定不同的端口和 `--data` 目录。 |

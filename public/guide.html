@@ -267,7 +267,7 @@
       <header><b>Pixel Crew</b><a href="#en" lang="en">English</a></header>
       <section class="hero">
         <div>
-          <b>离线指南 · NODE.JS 24</b>
+          <b>离线指南 · NODE.JS 22.13+ (22.x) / 24+</b>
           <h1>验收你的第一张工单</h1>
           <p>
             用自带项目生成快照，核对证据，再决定是否批准。无需账号、模型密钥或网络连接。
@@ -278,10 +278,10 @@
       <article>
         <h3><span>01</span>打开本地办公室</h3>
         <p>
-          已在办公室里？直接看第 2 步。请先安装 Node.js 24。请完整解压桌面或源码
-          ZIP。Windows 双击 <code>Start.cmd</code>，macOS 双击
-          <code>Start.command</code>，Linux 在解压目录运行
-          <code>sh Start.command</code>。
+          已在办公室里？直接看第 2 步。请先安装 Node.js 24 及以上版本，或
+          22.13.0 起的 22.x 版本。请完整解压桌面或源码 ZIP。Windows 双击
+          <code>Start.cmd</code>，macOS 双击 <code>Start.command</code>，Linux
+          在解压目录运行 <code>sh Start.command</code>。
         </p>
         <p>
           启动脚本会尝试打开浏览器。脚本未签名，请先检查文件。手动启动源码版可用
@@ -375,8 +375,9 @@
       <details>
         <summary>找不到 Node.js，或端口已被占用</summary>
         <p>
-          用 <code>node --version</code> 确认终端能找到 Node.js
-          24。若已有办公室在运行，使用原终端的网址。其他程序占用端口时，可换一个空闲端口。
+          用 <code>node --version</code> 确认终端能找到 Node.js 24
+          及以上版本，或 22.13.0 起的 22.x
+          版本。若已有办公室在运行，使用原终端的网址。其他程序占用端口时，可换一个空闲端口。
         </p>
         <code class="cmd">node office/cli.mjs --port 4323</code>
       </details>
@@ -418,7 +419,7 @@
       <header><b>Pixel Crew</b><a href="#zh" lang="zh-CN">中文</a></header>
       <section class="hero">
         <div>
-          <b>OFFLINE GUIDE · NODE.JS 24</b>
+          <b>OFFLINE GUIDE · NODE.JS 22.13+ (22.x) / 24+</b>
           <h1>Review your first job</h1>
           <p>
             Take a snapshot of the bundled project, check the evidence and
@@ -430,8 +431,8 @@
       <article>
         <h3><span>01</span>Open the local office</h3>
         <p>
-          Already in the office? Skip to step 2. Install Node.js 24. Extract the
-          entire desktop or source ZIP. Double-click
+          Already in the office? Skip to step 2. Install Node.js 24+ or 22.x
+          from 22.13.0. Extract the entire desktop or source ZIP. Double-click
           <code>Start.cmd</code> on Windows or <code>Start.command</code> on
           macOS. On Linux, run <code>sh Start.command</code> from the extracted
           folder.
@@ -556,9 +557,10 @@
       <details>
         <summary>Node is missing or the port is busy</summary>
         <p>
-          Run <code>node --version</code> to check that Node.js 24 is on your
-          path. If another office is running, use the address from its terminal.
-          If another app is using the port, choose an available one.
+          Run <code>node --version</code> to check that Node.js 24+ or 22.x from
+          22.13.0 is on your path. If another office is running, use the address
+          from its terminal. If another app is using the port, choose an
+          available one.
         </p>
         <code class="cmd">node office/cli.mjs --port 4323</code>
       </details>

@@ -1,6 +1,6 @@
 {
   "name": "pixel-crew",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "A pixel office for local AI agents. Delegate, watch, review and approve.",
   "scripts": {
     "start": "node server.mjs",
@@ -17,7 +17,7 @@
   },
   "private": true,
   "engines": {
-    "node": ">=24"
+    "node": "^22.13.0 || >=24"
   },
   "bin": {
     "pixel-crew": "cli.mjs"
@@ -33,6 +33,7 @@
     "lib/probes.mjs",
     "server.mjs",
     "lib/staff.mjs",
+    "lib/runtime.mjs",
     "verify.mjs",
     "skills/crew-audit",
     "public",

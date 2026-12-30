@@ -8,7 +8,7 @@ import {
   approvalConflict,
 } from "./lib/manifest.mjs";
 import { actionsOverview, githubFeed } from "./lib/github.mjs";
-import { DatabaseSync } from "node:sqlite";
+import { requireRuntime } from "./lib/runtime.mjs";
 import { probe, recordProbe } from "./lib/probes.mjs";
 import { dueOrder, reviewStamp } from "./public/planning.js";
 import { organize, repair, validRoute } from "./lib/departments.mjs";
@@ -54,6 +54,8 @@ import {
 import { fileURLToPath } from "node:url";
 import officePackage from "./package.json" with { type: "json" };
 import icons from "./lib/icons.json" with { type: "json" };
+requireRuntime();
+const { DatabaseSync } = await import("node:sqlite");
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const lookups = feed ?? githubFeed();
 const port = Number(process.env.PORT || 4321),
