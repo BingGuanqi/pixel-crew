@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap
+[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap · [Make a CI replay](docs/actions.md#save-a-replay-for-your-readme)
 
 **No install needed.** Open the [offline player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) and select **Compare two jobs**. [See both timelines](docs/handoff.md#compare-two-deliveries).
 
@@ -156,6 +156,12 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html) to search changes and export matching names. No Node.js required. |
+
+**What did your CI run look like?**
+
+[![Three jobs over 192 seconds. Steps covered 175 seconds and overlapped for 87 seconds.](docs/ci-replay-en.svg)](docs/actions.md#save-a-replay-for-your-readme)
+
+Gray shows job spans. Color shows recorded steps. [Copy the workflow](docs/actions.md#save-a-replay-for-your-readme) to make an SVG from one run.
 
 <details>
 <summary><strong>CI · Did all three jobs overlap for 89 seconds?</strong></summary>

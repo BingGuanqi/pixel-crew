@@ -76,10 +76,20 @@ jobs:
     permissions:
       actions: read
     steps:
-      - name: Summarize this attempt
-        uses: BingGuanqi/pixel-crew/timeline@16bb76a57c01169deb577744a549c77c984f8957
+      - id: timing
+        name: Summarize this attempt
+        uses: BingGuanqi/pixel-crew/timeline@cf789c7c11b11b845888962136e5463080ff8b2c
         with:
           links: 'true'
+          replay: 'true'
+      - name: Save replay
+        if: steps.timing.outputs.replay-path != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pixel-crew-${{ github.run_attempt }}
+          path: ${{ steps.timing.outputs.replay-path }}
+          if-no-files-found: error
+          retention-days: 7
 
   release-receipt:
     needs: test

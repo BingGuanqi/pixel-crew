@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒
+[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [制作 CI 回放](docs/actions.md#生成像素回放图)
 
 **免安装体验**　用浏览器打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html)，点「对比两次交付」。[看两组工位的时间差](docs/handoff.md#对比两次交付)。
 
@@ -156,6 +156,12 @@ C  .....+############+.....
 | 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.2.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
+
+**把自己的 CI 运行变成像素动画**
+
+[![三项任务跨度 192 秒，步骤覆盖 175 秒，跨任务步骤重叠 87 秒。](docs/ci-replay-zh.svg)](docs/actions.md#生成像素回放图)
+
+灰色是任务跨度，彩色是有记录的步骤。[复制工作流](docs/actions.md#生成像素回放图)，为一次运行生成 SVG。
 
 <details>
 <summary><strong>CI · 重叠 89 秒，三项测试就一起跑了 89 秒吗？</strong></summary>
