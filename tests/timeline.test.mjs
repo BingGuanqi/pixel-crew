@@ -132,6 +132,7 @@ test("Reject a different attempt, mixed runs, duplicate jobs and invalid action 
     { GITHUB_REPOSITORY: "crew/project/other" },
     { GITHUB_RUN_ID: "" },
     { INPUT_LINKS: "maybe" },
+    { INPUT_REPLAY: "1" },
     { INPUT_LANGUAGE: "other" },
   ]) {
     await assert.rejects(
@@ -422,10 +423,18 @@ test("The public README explains overlap using the three tests from run 159", as
     ["en", "README.md"],
     ["zh", "README.zh-CN.md"],
   ]) {
-    const { markdown } = await read(jobs, {
+    const { markdown, svg } = await read(jobs, {
       INPUT_LINKS: "true",
       INPUT_LANGUAGE: language,
+      INPUT_REPLAY: "true",
     });
+    assert.equal(
+      svg,
+      readFileSync("docs/ci-replay-" + language + ".svg", "utf8").replaceAll(
+        "\r\n",
+        "\n",
+      ),
+    );
     const example = publicExample(markdown, 52551454649);
     const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
     assert.ok(example.startsWith("**3/5 ") && text.includes(example), file);
@@ -539,4 +548,77 @@ test("Clip step timestamps to each job without filling gaps or moving the window
   assert.match(outputs, /window-ms=25\noverlap-ms=0\nsolo-ms=15\ngap-ms=10/);
   assert.match(outputs, /step-coverage-ms=11\nstep-overlap-ms=0/);
   assert.match(markdown, /outside their job timestamps/);
+});
+
+test("SVG replay is opt-in and carries only relative times and job ordinals", async () => {
+  const hidden = '<script>alert("private-data")</script>';
+  const jobs = [
+    job(12345678, 5, 105, {
+      name: hidden,
+      steps: [
+        step(0, 30, { name: hidden }),
+        step(20, 55),
+        step(55, 65),
+        step(70, 80, { conclusion: "skipped" }),
+        step(85, 120),
+      ],
+    }),
+    job(2, 15, 90, { conclusion: "cancelled", steps: [] }),
+    job(3, 1, 3, { created_at: timestamp(4), steps: [step(1, 3)] }),
+  ];
+  const plain = await read(jobs);
+  assert.equal(plain.svg, undefined);
+  const { svg, outputs } = await read(jobs, {
+    INPUT_REPLAY: "true",
+    INPUT_LINKS: "true",
+  });
+  assert.equal(outputs, plain.outputs);
+  assert.match(svg, /prefers-reduced-motion:no-preference/);
+  assert.match(svg, /Step coverage · 0.08 s/);
+  assert.match(svg, /Job 2/);
+  assert.doesNotMatch(
+    svg,
+    /Job 3|@keyframes led1|12345678|private-data|github|script|href|url\(|2026-|crew\/project|test-only/i,
+  );
+  assert.match(svg, /60\.0000000000%\{opacity:0\}80\.0000000000%\{opacity:1\}/);
+  assert.equal(
+    (await read([...jobs].reverse(), { INPUT_REPLAY: "true" })).svg,
+    svg,
+  );
+});
+
+test("A missing step list or partial attempt leaves a useful summary without a misleading SVG", async () => {
+  const input = { INPUT_REPLAY: "true", INPUT_LANGUAGE: "zh" };
+  for (const result of [
+    await read([], input),
+    await read([job(1, 1, 1, { steps: [] })], input),
+    await read([job(1, 0, 5)], input),
+    await read([job(1, 0, 5, { steps: [] })], input, 101),
+    await read(
+      [job(1, 0, 5, { steps: [step(1, 3, { completed_at: null })] })],
+      input,
+    ),
+  ]) {
+    assert.equal(result.svg, "");
+    assert.match(result.markdown, /未生成回放文件/);
+  }
+  const cancelled = await read(
+    [job(1, 0, 5000, { steps: [], conclusion: "cancelled" })],
+    input,
+  );
+  assert.match(cancelled.svg, /步骤覆盖 · 0 秒/);
+  assert.doesNotMatch(cancelled.svg, /@keyframes led/);
+});
+
+test("The replay size limit applies to merged intervals and leaves totals intact", async () => {
+  const input = { INPUT_REPLAY: "true" };
+  const parts = Array.from({ length: 2001 }, (_, i) => step(2 * i, 2 * i + 1));
+  const run = () => read([job(1, 0, 5000, { steps: parts })], input);
+  const big = await run();
+  assert.equal(big.svg, "");
+  assert.match(big.outputs, /step-coverage-ms=2001/);
+  parts.push(step(0, 4));
+  const merged = await run();
+  assert.match(merged.svg, /Step coverage · 2.003 s/);
+  assert.match(merged.outputs, /step-coverage-ms=2003/);
 });

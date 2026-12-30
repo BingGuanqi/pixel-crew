@@ -1,3 +1,4 @@
+import { replaySvg } from "./replay.mjs";
 import { jobSpans, earlierJob } from "../public/job-spans.js";
 import { validJobs } from "../public/run.js";
 
@@ -32,7 +33,9 @@ const noSteps = ({ job }) =>
 function stepCoverage(lanes) {
   const events = [];
   let clipped = false;
+  const intervals = [];
   for (const { job, start, end } of lanes) {
+    const parts = [];
     if (!Array.isArray(job.steps)) return null;
     for (const step of job.steps) {
       if (step?.conclusion === "skipped") continue;
@@ -49,7 +52,18 @@ function stepCoverage(lanes) {
       const left = Math.max(start, from),
         right = Math.min(end, to);
       if (from < start || to > end) clipped = true;
-      if (right > left) events.push([left, job.id, 1], [right, job.id, -1]);
+      if (right > left) parts.push([left, right]);
+    }
+    // The summary and the replay use the same per-job union.
+    const merged = [];
+    for (const [left, right] of parts.sort((a, b) => a[0] - b[0])) {
+      const prev = merged.at(-1);
+      if (prev && prev[1] >= left) prev[1] = Math.max(prev[1], right);
+      else merged.push([left, right]);
+    }
+    intervals.push(merged);
+    for (const [left, right] of merged) {
+      events.push([left, job.id, 1], [right, job.id, -1]);
     }
   }
 
@@ -65,10 +79,10 @@ function stepCoverage(lanes) {
     else active.delete(id);
     previous = time;
   }
-  return { covered, overlap, clipped };
+  return { covered, overlap, clipped, intervals };
 }
 
-function report(data, zh, link) {
+function report(data, zh, link, replay) {
   const tr = (en, cn) => (zh ? cn : en);
   const { jobs, total_count: total } = data;
   const spans = jobSpans(jobs);
@@ -307,7 +321,19 @@ function report(data, zh, link) {
     ),
     "",
   );
-  return { markdown: lines.join("\n"), outputs };
+  const result = { markdown: lines.join("\n"), outputs };
+  if (replay) {
+    result.svg = steps && spans.elapsed ? replaySvg(spans, steps, zh) : "";
+    if (!result.svg)
+      result.markdown +=
+        "\n" +
+        tr(
+          "No replay file. A complete step timeline with a positive window and at most 2,000 merged intervals is required.",
+          "未生成回放文件。需要完整的步骤记录、正数时间跨度和不超过 2,000 段合并后的步骤区间。",
+        ) +
+        "\n";
+  }
+  return result;
 }
 
 export async function timeline(env, request = fetch) {
@@ -317,6 +343,7 @@ export async function timeline(env, request = fetch) {
     GITHUB_RUN_ATTEMPT: attempt,
     INPUT_LANGUAGE: language = "en",
     INPUT_LINKS: links = "false",
+    INPUT_REPLAY: replay = "false",
     INPUT_TOKEN: token,
   } = env;
   if (
@@ -328,6 +355,7 @@ export async function timeline(env, request = fetch) {
       (n) => /^[1-9]\d*$/.test(n) && Number.isSafeInteger(+n),
     ) ||
     !["true", "false"].includes(links) ||
+    !["true", "false"].includes(replay) ||
     !["en", "zh"].includes(language)
   )
     throw Error("Invalid action inputs");
@@ -358,5 +386,6 @@ export async function timeline(env, request = fetch) {
     data,
     language === "zh",
     links === "true" ? "https://github.com/" + path + "/job/" : "",
+    replay === "true",
   );
 }
