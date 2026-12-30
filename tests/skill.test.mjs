@@ -1,4 +1,6 @@
 import test from "node:test";
+import { report } from "../tools/trace/pixel-crew-replay/scripts/waits.mjs";
+import { parseLog } from "../tools/trace/pixel-crew-replay/scripts/parse.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -46,14 +48,16 @@ test("The installed skill measures the published recording and regenerates the R
     excludedRecords: 0,
     windowMs: 106,
     pendingMs: 90,
+    aloneMs: 39,
+    gapMs: 16,
     overlapMs: 51,
     peakPending: 3,
     firstPeakMs: 13,
-    longestWait: { group: "Search", startMs: 5, durationMs: 36 },
+    longestWait: { group: "Search", startMs: 5, durationMs: 36, aloneMs: 0 },
     groups: {
-      Shell: { calls: 1, coveredMs: 31 },
-      Read: { calls: 3, coveredMs: 49 },
-      Search: { calls: 3, coveredMs: 54 },
+      Shell: { calls: 1, coveredMs: 31, aloneMs: 23 },
+      Read: { calls: 3, coveredMs: 49, aloneMs: 5 },
+      Search: { calls: 3, coveredMs: 54, aloneMs: 11 },
     },
   });
   assert.deepEqual(readdirSync(dir), ["pixel-crew-replay"]);
@@ -107,7 +111,11 @@ test("Summaries merge nested waits and exclude gaps and unmatched records withou
   assert.equal(result.pendingMs, 13);
   assert.equal(result.overlapMs, 3);
   assert.equal(result.longestWait.durationMs, 10);
-  assert.deepEqual(result.groups, { Shell: { calls: 3, coveredMs: 13 } });
+  assert.equal(result.longestWait.aloneMs, 7);
+  assert.equal(result.gapMs, 6);
+  assert.deepEqual(result.groups, {
+    Shell: { calls: 3, coveredMs: 13, aloneMs: 10 },
+  });
   const svg = readFileSync(join(dir, image), "utf8");
   assert.match(svg, /终端/);
   assert(!svg.includes(marker));
@@ -141,6 +149,7 @@ test("Instant Claude Code tool results keep zero elapsed time and no peak", (t) 
     group: "Other",
     startMs: 0,
     durationMs: 0,
+    aloneMs: 0,
   });
   assert.equal(run(file, file).error.startsWith("Expected"), true);
   writeFileSync(join(dir, file), marker);
@@ -185,4 +194,79 @@ test("The Claude Code catalog installs the same standalone replay skill", (t) =>
   const example = run("--example");
   assert.equal(example.overlapMs, 51);
   assert.equal(example.longestWait.durationMs, 36);
+});
+
+test("Wait cards omit replay data and preserve both published examples", (t) => {
+  const { dir, run } = install(t);
+  const file = "pixel-crew-waits.svg";
+  const target = join(dir, file);
+  assert.match(run("--animate", "--card", "--example").error, /^Expected/);
+  for (const lang of ["en", "zh"]) {
+    const args = lang === "zh" ? ["--zh"] : [];
+    const result = run("--card", ...args, "--example");
+    assert.equal(result.file, file);
+    assert.equal(run(file).error, "card");
+    assert.equal(run("--card", "--example").error, "exists");
+    const svg = readFileSync(target, "utf8");
+    assert.equal(
+      svg,
+      readFileSync("docs/waits-" + lang + ".svg", "utf8")
+        .trim()
+        .replaceAll("\r\n", "\n"),
+    );
+    assert.doesNotMatch(
+      svg,
+      /metadata|href|<script|<animate|@keyframes|startMs|data:/i,
+    );
+    rmSync(target);
+  }
+  const input = record(dir, [codex(2, 1), codex(2, 1, true), codex(40, 2)]);
+  run("--card", input);
+  const still = readFileSync(target, "utf8");
+  assert.match(still, /Excluded records · 1/);
+  assert.doesNotMatch(still, /NaN|Infinity|2023-11|private-input|exec_command/);
+});
+
+test("Single-request totals match a millisecond count across groups and ties", async () => {
+  // Permute request order, with simultaneous starts, adjacent boundaries,
+  // requests nested inside longer ones and multiple calls to the same desk.
+  for (let k = 0; k < 90; k++) {
+    const events = [];
+    for (let i = 0; i <= k % 14; i++) {
+      const start = (7 * i + 3 * k) % 17;
+      const name = ["Read", "exec_command", "Grep"][(i + k) % 3];
+      events.push(
+        { ...codex(start, i), payload: { ...codex(start, i).payload, name } },
+        codex(start + ((11 * i + k) % 10), i, true),
+      );
+    }
+    const data = await parseLog(
+      events.map((e) => JSON.stringify(e)).join("\n"),
+    );
+    const result = report(data);
+    const { spans } = data;
+    const longest = spans.slice().sort((x, y) => y.b - y.a - (x.b - x.a))[0];
+    const totals = { Shell: 0, Read: 0, Search: 0 };
+    let gaps = 0,
+      alone = 0,
+      overlap = 0,
+      onlyLongest = 0;
+    for (let ms = 0; ms < data.elapsed; ms++) {
+      const active = spans.filter((s) => s.a <= ms && ms < s.b);
+      if (active.length === 0) gaps++;
+      else if (active.length > 1) overlap++;
+      else {
+        alone++;
+        if (active[0] === longest) onlyLongest++;
+        totals[["Shell", "Read", null, "Search"][active[0].g]]++;
+      }
+    }
+    assert.equal(result.gapMs, gaps);
+    assert.equal(result.aloneMs, alone);
+    assert.equal(result.overlapMs, overlap);
+    assert.equal(result.pendingMs, alone + overlap);
+    assert.equal(result.longestWait.aloneMs, onlyLongest);
+    for (const [group, total] of Object.entries(totals))
+      assert.equal(result.groups[group]?.aloneMs ?? 0, total);
+  }
 });

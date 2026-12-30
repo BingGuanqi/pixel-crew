@@ -1,46 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { report } from "./waits.mjs";
+import { waitCard } from "./card.mjs";
 import { load } from "./input.mjs";
-import { motionCard, motionFile, motionGroups } from "./motion.mjs";
+import { motionCard, motionFile } from "./motion.mjs";
 import { parseReplay } from "./parse.mjs";
-
-// The parser returns calls ordered by start time. Merge them before
-// measuring coverage, both across all desks and within each group.
-function coverage(spans) {
-  let end = 0,
-    total = 0;
-  for (const { a, b } of spans) {
-    if (b <= end) continue;
-    total += b - Math.max(end, a);
-    end = b;
-  }
-  return total;
-}
-
-function report({ spans, elapsed, skipped, peak, at, overlap }) {
-  const labels = motionGroups(true);
-  const longest = spans.reduce((x, y) => (x.b - x.a >= y.b - y.a ? x : y));
-  const groups = {};
-  for (const [index, label] of labels.entries()) {
-    const calls = spans.filter((s) => s.g === index);
-    if (calls.length)
-      groups[label] = { calls: calls.length, coveredMs: coverage(calls) };
-  }
-  return {
-    calls: spans.length,
-    excludedRecords: skipped,
-    windowMs: elapsed,
-    pendingMs: coverage(spans),
-    overlapMs: overlap,
-    peakPending: peak,
-    firstPeakMs: peak ? at : null,
-    longestWait: {
-      group: labels[longest.g],
-      startMs: longest.a,
-      durationMs: longest.b - longest.a,
-    },
-    groups,
-  };
-}
 
 function fail(error) {
   process.exitCode = 1;
@@ -49,17 +12,23 @@ function fail(error) {
 
 async function run(args) {
   const animate = args.includes("--animate");
-  const inputs = args.filter((arg) => arg !== "--zh" && arg !== "--animate");
+  const card = args.includes("--card");
+  const inputs = args.filter(
+    (arg) => !["--zh", "--animate", "--card"].includes(arg),
+  );
   const [path] = inputs;
   const example = path === "--example";
   if (
+    (animate && card) ||
     inputs.length !== 1 ||
     (!example && (path.startsWith("-") || !/\.(svg|jsonl)$/i.test(path)))
   ) {
-    return fail("Expected [--animate] [--zh] FILE.jsonl|FILE.svg|--example");
+    return fail(
+      "Expected [--animate|--card] [--zh] FILE.jsonl|FILE.svg|--example",
+    );
   }
   let art;
-  if (animate || example) {
+  if (animate || card || example) {
     art = JSON.parse(
       await readFile(new URL("../assets/office.json", import.meta.url), "utf8"),
     );
@@ -74,14 +43,18 @@ async function run(args) {
   if (data.error) return fail(data.error);
   const result = report(data);
   if (example) result.example = true;
-  if (animate) {
-    const image = motionCard(data, art, !args.includes("--zh"));
+  if (animate || card) {
+    const en = !args.includes("--zh");
+    const file = card ? "pixel-crew-waits.svg" : motionFile;
+    const svg = card
+      ? waitCard(result, art, en)
+      : motionCard(data, art, en).svg;
     try {
-      await writeFile(motionFile, image.svg, { flag: "wx", mode: 0o600 });
+      await writeFile(file, svg, { flag: "wx", mode: 0o600 });
     } catch (error) {
       return fail(error.code === "EEXIST" ? "exists" : "write");
     }
-    result.file = motionFile;
+    result.file = file;
   }
   console.log(JSON.stringify(result));
 }

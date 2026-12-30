@@ -232,7 +232,7 @@ C  .....+############+.....
 
 **哪次工具调用等得最久？** 在 Codex 或 Claude Code 里用[同一个技能](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay)分析会话。需要 Node.js 24，无需启动办公室。
 
-先用[公开实录](docs/tool-replay.svg)核对结果。7 次调用中，搜索等得最久，单次 36 毫秒。106 毫秒的记录里，有 90 毫秒在等结果，其中 51 毫秒有多条请求同时等待。
+[公开实录](docs/tool-replay.svg)中最长的一次搜索等了 36 毫秒，全程都有其他请求在等。那[哪类工具单独等得最久？](#生成等待时间卡片)
 
 ### 在 Claude Code 中回放
 
@@ -275,6 +275,20 @@ $skill-installer 请从 https://github.com/BingGuanqi/pixel-crew/tree/main/tools
 ```text
 $pixel-crew-replay 用内置公开实录找出等待最久的一次调用。多条请求同时等待了多久？
 ```
+
+### 生成等待时间卡片
+
+[![106 毫秒内，单条请求等了 39 毫秒，多条同时等待 51 毫秒，没有配对请求在等的时间为 16 毫秒。单独等待最长的是终端，23 毫秒。](docs/waits-zh.svg)](docs/waits-zh.svg)
+
+**终端单独等了 23 毫秒。** 搜索合计 11 毫秒，读取合计 5 毫秒。一共 39 毫秒只有一条配对请求在等。即使是两次搜索一起等，也算多条。单独等待不代表整个任务被阻塞。
+
+使用回放技能时，可以直接要求「用内置公开实录生成中文静态卡片」。也可以在[源码 ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip)解压后的根目录运行
+
+```sh
+node tools/trace/pixel-crew-replay/scripts/replay.mjs --card --zh --example
+```
+
+将 `--example` 换成带引号的本地 JSONL 路径即可分析自己的记录。静态图只含分类和汇总数字，无法还原逐次调用时间线。分享前请先检查生成的 `pixel-crew-waits.svg`，再把图片插入 README。已有同名文件时不会覆盖。
 
 ### 使用自己的会话
 

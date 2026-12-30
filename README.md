@@ -231,7 +231,7 @@ Select **Review B** in the offline player to see both desks light up at 14.147 s
 
 **Which tool waited longest?** Use the [same skill](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay) in Claude Code or Codex. It needs Node.js 24 and runs independently of the office.
 
-Check your answer against the [public recording](docs/tool-replay.svg). Of seven calls, one **Search** waited longest at **36 ms**. At least one tool was pending for 90 of 106 ms. Multiple calls overlapped for 51 of those 90 ms.
+In the [public recording](docs/tool-replay.svg), one search took 36 ms to return. Another call was pending the whole time. [Which group spent the most time waiting alone?](#make-a-wait-time-card)
 
 ### Replay with Claude Code
 
@@ -274,6 +274,20 @@ On the next turn, try
 ```text
 $pixel-crew-replay Which tool waited longest in the bundled public example? How much time had multiple requests pending?
 ```
+
+### Make a wait time card
+
+[![Of 106 ms, 39 had one pending call, 51 had multiple and 16 had none. Shell spent the most time alone at 23 ms.](docs/waits-en.svg)](docs/waits-en.svg)
+
+**Shell spent 23 ms waiting alone.** Search accounted for 11 ms and Read for 5 ms. That adds up to all 39 ms with exactly one matched call pending. Two simultaneous searches count as overlap too. Time alone does not prove the whole task was blocked.
+
+Ask the replay skill to “Make a static card from the bundled public example.” Or run this in an extracted [source ZIP](https://github.com/BingGuanqi/pixel-crew/archive/refs/heads/main.zip).
+
+```sh
+node tools/trace/pixel-crew-replay/scripts/replay.mjs --card --example
+```
+
+Replace `--example` with a quoted local JSONL path for your own session. The card includes fixed groups and aggregate numbers only. It cannot replay individual calls. Review `pixel-crew-waits.svg` before embedding it in your README. Existing files are never overwritten.
 
 ### Use your own session
 
