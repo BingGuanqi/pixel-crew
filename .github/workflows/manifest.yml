@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/manifest.yml'
+      - '.github/workflows/pixel-crew.yml'
       - 'action.yml'
       - 'tools/manifest-action.mjs'
       - 'public/manifest-diff.js'
@@ -47,3 +48,11 @@ jobs:
         run: |
           test "$ADDED $CHANGED $REMOVED $TOTAL $MANIFESTS" = "0 1 0 1 1"
           echo "One changed manifest and one updated dependency declaration expected. Counts match."
+
+  # Exercise the summary-only default on changes to this integration.
+  timeline:
+    if: ${{ github.event_name == 'push' && !cancelled() }}
+    needs: review
+    permissions:
+      actions: read
+    uses: ./.github/workflows/pixel-crew.yml

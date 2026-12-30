@@ -1,0 +1,68 @@
+name: Pixel Crew timeline
+on:
+  workflow_call:
+    inputs:
+      language:
+        description: Use en or zh for the summary and replay.
+        type: string
+        default: en
+      replay:
+        description: Upload the animated SVG, still and README snippet for seven days.
+        type: boolean
+        default: false
+    outputs:
+      timed:
+        description: Number of completed jobs with usable timestamps.
+        value: ${{ jobs.chart.outputs.timed }}
+      overlap-ms:
+        description: Milliseconds with two or more timed jobs. Empty if unavailable.
+        value: ${{ jobs.chart.outputs.overlap-ms }}
+      peak-jobs:
+        description: Maximum simultaneous timed jobs. Empty if unavailable.
+        value: ${{ jobs.chart.outputs.peak-jobs }}
+      artifact-url:
+        description: Signed-in GitHub download link. Empty without a replay.
+        value: ${{ jobs.chart.outputs.artifact-url }}
+permissions:
+  actions: read
+jobs:
+  chart:
+    name: Job timeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      timed: ${{ steps.timing.outputs.timed }}
+      overlap-ms: ${{ steps.timing.outputs.overlap-ms }}
+      peak-jobs: ${{ steps.timing.outputs.peak-jobs }}
+      artifact-url: ${{ steps.save.outputs.artifact-url }}
+    steps:
+      - name: Summarize this attempt
+        id: timing
+        uses: BingGuanqi/pixel-crew/timeline@bb582545c5317054a5085b9f9dd2908abe6cf42f
+        with:
+          language: ${{ inputs.language }}
+          links: 'true'
+          replay: ${{ inputs.replay }}
+      - name: Save replay
+        id: save
+        if: inputs.replay && steps.timing.outputs.replay-path != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pixel-crew-${{ github.run_attempt }}
+          path: ${{ steps.timing.outputs.replay-path }}
+          if-no-files-found: error
+          retention-days: 7
+      - name: Link replay in summary
+        if: steps.save.outputs.artifact-url != ''
+        env:
+          URL: ${{ steps.save.outputs.artifact-url }}
+          LANGUAGE: ${{ inputs.language }}
+        run: |
+          if [ "$LANGUAGE" = zh ]; then
+            label='下载像素回放、静态图和 README 片段'
+            note='需登录 GitHub，保留 7 天。分享前请检查时间信息。'
+          else
+            label='Download replay, still and README snippet'
+            note='Sign in to GitHub. Kept for 7 days. Review the timings before sharing.'
+          fi
+          printf '\n[%s](%s) · %s\n' "$label" "$URL" "$note" >> "$GITHUB_STEP_SUMMARY"
