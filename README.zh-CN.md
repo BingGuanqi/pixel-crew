@@ -1,30 +1,57 @@
 # Pixel Crew
 
-[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [离线回放](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [查 CI](#让质量主管跟进-github-actions) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
+[English](README.md) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [查 CI](#让质量主管跟进-github-actions) · [反馈](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)
 
-**在本地像素办公室当总经理。** 让 Codex CLI、Claude Code 或 HTTP 模型分工协作，点开工位看回执，决定验收还是退回。
+**在本地像素办公室当总经理。** 给 Codex CLI、Claude Code 或 HTTP 模型派单，点开工位看回执，决定验收还是退回。
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [制作 CI 回放](docs/actions.md#生成像素回放图)
-
-**免安装体验**　用浏览器打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html)，点「对比两次交付」。[看两组工位的时间差](docs/handoff.md#对比两次交付)。
-
-**手边有 package.json？** [下载离线交接工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html)，用浏览器打开 HTML，任选一侧拖入文件，即可生成包含启动、检查和构建事项的 Markdown 交接单。无需 Node.js，不上传文件，不调用模型。
+[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒
 
 ## 先跑一张真实工单
 
-**Node.js 24** · 快照无需模型或密钥。Windows 请把 `npx` 换成 `npx.cmd`。
+**Node.js 24** · 首单无需模型或密钥。Windows 用 `npx.cmd`。
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --open
 ```
 
-点 **生成快照 → 生成工作单**，核对自带项目的脚本名 `start` 和 `test`，再点 **批准完成**。快照只列出脚本，不执行。
+点 **生成快照 → 生成工作单**，核对 `start` 和 `test`，再点「跳到验收 ↓」和「批准完成」。只读清单，不执行脚本。
 
-**下一单交给谁？** 验收后，在「任务记录」点「编辑草稿」让[一名员工交接](docs/setup.md#从快照派一张单)，或点「预览分工」让[两名审查员并行工作](#复现首页协作流程)。发出前点「核对模型与输入」。如果这里显示「未找到 codex」，点提示即可[为本单换模型](docs/setup.md#第一张模型工单)。打开草稿不调用模型，实测或派单可能产生费用。
+免安装　[回放工单](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [用 package.json 生成交接单](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html)
 
-![个人交接使用已验收的脚本名，三人协作在执行时读取项目清单。](docs/first-team-zh.png)
+<details>
+<summary><strong>① 打开办公室</strong> · 第一张工单在哪？</summary>
+
+在总经理室上方点「生成快照」。第一次用自带项目即可。确认是 `pixel-crew`，启动时间留空，点「生成工作单」。
+
+![首次启动的总经理室。生成快照在四个部门上方，派发任务在页面右上角。](docs/first-office-zh.png)
+
+</details>
+
+<details>
+<summary><strong>② 核对交付</strong> · 找不到批准按钮？</summary>
+
+先核对[自带项目的清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json)。脚本名是 `start` 和 `test`，列出 `test` 只说明项目声明了这个脚本。点右上方「跳到验收 ↓」会定位到操作区，点「批准完成」后才会建立对比基准。
+
+![任务详情里的脚本名和三个开发依赖，批准完成在交付内容下方。](docs/first-check-zh.png)
+
+</details>
+
+<details>
+<summary><strong>③ 预览分工</strong> · 哪一步开始调用模型？</summary>
+
+验收后打开「任务记录」，选「编辑草稿」让[一名员工写交接说明](docs/setup.md#从快照派一张单)，或点「预览分工」查看[组长和两名审查员的任务](#复现首页协作流程)。打开草稿和预览都不调用模型。
+
+点「核对模型与输入 ↓」查看发送内容。看到「未找到 codex」时可[为本单换模型](docs/setup.md#第一张模型工单)。测试模型或确认派发可能产生费用。只看流程就点「取消」。
+
+![质量主管带两名审查员，预计调用四次，返工另加三次。底部可核对输入、取消或确认派发。](docs/first-plan-zh.png)
+
+</details>
+
+**下一单交给谁？** 个人交接沿用已验收的脚本名。团队审查在执行时读取最新清单。
+
+<picture><source media="(max-width: 600px)" srcset="docs/first-mobile-zh.png"><img src="docs/first-team-zh.png" alt="编辑草稿预计调用模型一次。预览分工可查看三人协作计划，预计四次，返工另加三次。"></picture>
 
 [配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [安装、停止与升级](#安装与升级)
 
@@ -39,7 +66,12 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 核对项目名和版本，再点「生成快照」。如果首页有其他工单，进入「派发任务 → 项目快照」。清单读取失败时点「查看原因」，修复后点「重新检查」，不会自动派单。首次验收后可对比同一目录、同一包名的变更。原项目的历史工单仍在，交接草稿只使用当前项目已验收的脚本名。
 
-交付内容较长时，点「跳到验收 ↓」直达操作区，仍需单独批准。
+</details>
+
+<details>
+<summary>免安装工具怎么用？</summary>
+
+打开下载的 HTML 即可离线使用。回放器里点「对比两次交付」[查看并行耗时](docs/handoff.md#对比两次交付)。交接工具里拖入一份清单即可生成 Markdown，不上传文件。
 
 </details>
 
@@ -91,7 +123,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 </details>
 
-[先跑一张本地工单](#先跑一张真实工单) · [复现这次协作](#复现首页协作流程)
+[先跑一张本地工单](#先跑一张真实工单) · [复现这次协作](#复现首页协作流程) · [制作 CI 回放](docs/actions.md#生成像素回放图)
 
 **把你的工位动画放进 README。** 打开[离线回放器](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html)，点 **README ↓**。可直接试用上面的实录，也可以载入自己的匿名回执。[下载动画、静态图和嵌入代码](docs/handoff.md#制作工位动画)
 

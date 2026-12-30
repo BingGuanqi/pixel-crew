@@ -1,30 +1,57 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [Offline replay](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [Inspect CI](#put-the-qa-lead-on-github-actions-duty) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
+[中文](README.zh-CN.md) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-desktop.zip) · [Inspect CI](#put-the-qa-lead-on-github-actions-duty) · [Feedback](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report.yml)
 
-**Run an AI team in a local pixel office.** Mix Codex CLI, Claude Code and HTTP models. Check the work and approve or send it back.
+**Run an AI team in a local pixel office.** Mix Codex CLI, Claude Code and HTTP models. Inspect each desk, then approve the work or send it back.
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap · [Make a CI replay](docs/actions.md#save-a-replay-for-your-readme)
-
-**No install needed.** Open the [offline player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) and select **Compare two jobs**. [See both timelines](docs/handoff.md#compare-two-deliveries).
-
-**Have a package.json?** [Download the offline handoff tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html). Open the HTML and drop one file on either side. Get a Markdown checklist for launch, checks and build. No Node.js, uploads or model calls.
+[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap
 
 ## Quick start
 
-**Node.js 24** · On Windows use `npx.cmd`. No model or API key needed for a snapshot.
+**Node.js 24** · No model or key needed for the first job. On Windows use `npx.cmd`.
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew.tgz --open
 ```
 
-Choose **Create snapshot → Run**. Verify that the snapshot lists `start` and `test`, then **Approve**. It never runs the scripts.
+Choose **Create snapshot → Run**. Check for `start` and `test`, then choose **Actions ↓** and **Approve**. The snapshot never runs scripts.
 
-**Who should take the next job?** After approval, choose **Edit draft** for [one agent](docs/setup.md#delegate-from-a-snapshot) or **Preview team** for [two reviewers and a lead](#try-the-handoff-from-the-replay). Check **Models & inputs** before you send. If you see **codex not found**, select it and [change the model for this job](docs/setup.md#check-before-dispatch). Opening a draft makes no model calls. Testing or calling a model may cost money.
+No install · [Replay a job](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) · [Get a checklist from package.json](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.3.0/pixel-crew-compare.html)
 
-![One agent uses approved script names. The QA team reads the manifest at run time.](docs/first-team-en.png)
+<details>
+<summary><strong>① Open the office</strong> · Where do I start?</summary>
+
+Choose **Create snapshot** above the desks. Use the bundled project for your first run. Check that the package is `pixel-crew`, leave the start time blank and choose **Run**.
+
+![First launch with Create snapshot above the four departments and New job in the top right.](docs/first-office-en.png)
+
+</details>
+
+<details>
+<summary><strong>② Check the delivery</strong> · Where is Approve?</summary>
+
+Compare the report with the [bundled manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.22.0/package.json). It lists `start` and `test`. Seeing `test` only means the script is declared. **Actions ↓** takes you to the controls. **Approve** saves a baseline for the next comparison.
+
+![The delivery lists two scripts and three dev dependencies. Approve is just below the report.](docs/first-check-en.png)
+
+</details>
+
+<details>
+<summary><strong>③ Preview the team</strong> · When does a model get called?</summary>
+
+After approval, open **Jobs**. Choose **Edit draft** for a [one-agent handoff](docs/setup.md#delegate-from-a-snapshot) or **Preview team** for a [lead and two reviewers](#try-the-handoff-from-the-replay). Both previews work without calling a model.
+
+Select **Models & inputs ↓** to see what will be sent. If you see **codex not found**, [change the model for this job](docs/setup.md#check-before-dispatch). Testing a model or dispatching work may incur charges. Choose **Cancel** to leave the preview.
+
+![The QA lead and two reviewers plan four calls, plus three for a revision. Check inputs, cancel or dispatch at the bottom.](docs/first-plan-en.png)
+
+</details>
+
+**Who takes the next job?** A solo handoff uses the approved script names. The QA team reads the current manifest when you dispatch.
+
+<picture><source media="(max-width: 600px)" srcset="docs/first-mobile-en.png"><img src="docs/first-team-en.png" alt="Edit draft for one model call or preview a team plan with four calls and three more for a revision."></picture>
 
 [Set up one agent](docs/setup.md#start-with-a-single-agent) · [Run a team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Install, stop or upgrade](#installation-and-upgrades)
 
@@ -39,7 +66,12 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 Check the package name and version, then choose **Create snapshot**. If another job is in focus, use **New job → Project snapshot**. If the file cannot be read, open **How to fix**, save your changes and choose **Check again**. This step creates no job. The first approval establishes a baseline for that folder and package name. Previous jobs stay in the office. The handoff draft only uses script names approved for the current project.
 
-For a long delivery, **Actions ↓** jumps to the review controls without approving anything.
+</details>
+
+<details>
+<summary>How do the offline tools work?</summary>
+
+Open either downloaded HTML file offline. In the player, choose **Compare two jobs** to [see both timelines](docs/handoff.md#compare-two-deliveries). In the checklist tool, drop one manifest to get a Markdown handoff without uploading it.
 
 </details>
 
@@ -91,7 +123,7 @@ The recording stops before human approval.
 
 </details>
 
-[Run a local job](#quick-start) · [Try this handoff](#try-the-handoff-from-the-replay)
+[Run a local job](#quick-start) · [Try this handoff](#try-the-handoff-from-the-replay) · [Make a CI replay](docs/actions.md#save-a-replay-for-your-readme)
 
 **Put your desks in a README.** Open the [offline player](https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html) and choose **README ↓**. Try this recording or load your anonymous report. [Get the animation, still and embed code](docs/handoff.md#make-a-desk-animation)
 
