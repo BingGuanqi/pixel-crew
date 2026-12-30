@@ -214,7 +214,7 @@ C  .....+############+.....
 | 回放交付过程 | [跳到最长一次调用，或导出动态 SVG](docs/handoff.md#回放一次交接)，不额外请求模型 |
 | 接入本机模型 | [在员工配置中填端口并实测](docs/setup.md#本机模型)，无需编辑配置文件 |
 | 让两名员工并行审查 | [复现上面的分工](#复现首页协作流程) · 需要模型，可选 Codex CLI、Claude Code 或 HTTP 通道 |
-| 给 CI 加一张时间线 | [复制工作流片段](docs/actions.md#在运行摘要里看并行耗时) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
+| 给 CI 加一张时间线 | [复制五行摘要配置](docs/actions.md#生成像素回放图) · [这次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788)中，Windows 结束和 Mac 启动之间有 211 秒空档。 |
 | 看 GitHub Actions 并行耗时 | [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) · 粘贴公开运行链接。[定位最长空档](docs/actions.md#看一次运行的耗时) · [29 秒交接录像](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-zh-CN.mp4) |
 | 在 PR 里检查脚本和依赖 | [一次检查多个子项目](docs/actions.md#在-pr-里看清单变化)，按文件查看脚本和依赖的变化。[查看真实运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164)，无需安装办公室或配置模型。 |
 | 检查两份 package.json 的差异 | [下载离线对比工具](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) · 按名称搜索变更，导出匹配的条目，无需 Node.js |
@@ -223,7 +223,22 @@ C  .....+############+.....
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-replay-zh-still.svg"><img src="docs/ci-replay-zh.svg" alt="三项任务跨度 192 秒，步骤覆盖 175 秒，跨任务步骤重叠 87 秒。"></picture>](docs/actions.md#生成像素回放图)
 
-灰色是任务跨度，彩色是有记录的步骤。[复制工作流](docs/actions.md#生成像素回放图)，为一次运行生成 SVG。
+灰色是任务跨度，彩色是有记录的步骤。把下面的任务加在已有工作流的 `jobs:` 下，与 `test` 同级。把 `needs: test` 换成你的任务 ID，矩阵测试只填一次。
+
+```yaml
+  timeline:
+    needs: test
+    if: ${{ !cancelled() }}
+    permissions: { actions: read }
+    uses: BingGuanqi/pixel-crew/.github/workflows/pixel-crew.yml@fce19e827e26687b7f741ac53391a18d87180123
+    with:
+      replay: true
+      language: zh
+```
+
+登录 GitHub，打开 **Actions → 这次运行 → Summary**，点「下载像素回放、静态图和 README 片段」。附件保留 7 天。解压后将两张 SVG 放到 README 同级目录，再粘贴 `embed.md` 的内容。公开前先检查时间信息。
+
+单独运行一次 Ubuntu 任务，可能消耗 Actions 分钟数。[只生成摘要](docs/actions.md#生成像素回放图) · [查看工作流](https://github.com/BingGuanqi/pixel-crew/blob/fce19e827e26687b7f741ac53391a18d87180123/.github/workflows/pixel-crew.yml)
 
 <details>
 <summary><strong>CI · 重叠 89 秒，三项测试就一起跑了 89 秒吗？</strong></summary>

@@ -83,9 +83,33 @@ This attempt only. Open jobs (including this report), skipped jobs and missing t
 
 #### Save a replay for your README
 
-This recipe also saves a **seven-day workflow artifact**. For a summary alone, omit `replay: 'true'` and the entire **Save replay** step. Existing workflows only generate a file if you opt in.
+**Start with the summary.** In an existing GitHub.com workflow, paste this job under `jobs:` at the same level as your tests. Change `needs: test` to a job ID or a list such as `needs: [build, test]`. A matrix needs just one ID. The extra Ubuntu job may use Actions minutes.
 
-Paste this job under `jobs:` alongside your existing `test` job. Change `needs: test` to your job ID or a list such as `needs: [build, test]`. A matrix uses just its job ID. The new job uses a separate runner and can consume Actions minutes.
+```yaml
+  timeline:
+    needs: test
+    if: ${{ !cancelled() }}
+    permissions: { actions: read }
+    uses: BingGuanqi/pixel-crew/.github/workflows/pixel-crew.yml@fce19e827e26687b7f741ac53391a18d87180123
+```
+
+[See a summary-only run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52681479979) · [Inspect the pinned workflow](https://github.com/BingGuanqi/pixel-crew/blob/fce19e827e26687b7f741ac53391a18d87180123/.github/workflows/pixel-crew.yml). Sign in to view the detailed summary, or [preview a chart here](#add-a-job-timeline-to-github-actions). The default is an English summary with no upload. It reads Actions records using the built-in token. No checkout, model or extra secrets are required.
+
+**Want the images too?** Add these lines immediately below `uses:`. To get a Chinese summary, set `language: zh` under `with:`.
+
+```yaml
+    with:
+      replay: true
+```
+
+Call this workflow once per run. Sign in and open **Summary → Download replay, still and README snippet** after a successful upload. You need repository access to download the artifact within seven days. Your README stays unchanged.
+
+Downstream jobs can read `needs.timeline.outputs.timed` and the other outputs `overlap-ms`, `peak-jobs` and `artifact-url`. Handle unavailable measurements as empty values. The link is empty if nothing was uploaded.
+
+<details>
+<summary>Customize the upload step or retention period</summary>
+
+Use the expanded job below in place of the reusable workflow. Running both would produce duplicate artifact names.
 
 ```yaml
   timeline:
@@ -111,6 +135,8 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
           if-no-files-found: error
           retention-days: 7
 ```
+
+</details>
 
 **Get the SVG.** Sign in to GitHub, open the run and download **Artifacts → pixel-crew-1** (the suffix is the attempt number). Unzip it and review both SVGs. Put them next to your README and paste the contents of `embed.md` there. Replace both images to show a different run.
 
@@ -375,9 +401,34 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
 
 #### 生成像素回放图
 
-下面的示例会额外上传一份**保留七天的工作流附件**。如果只需要运行摘要，删掉 `replay: 'true'` 和整个 **Save replay** 步骤即可。已有工作流默认不生成图片。
+**先看摘要。** 在 GitHub.com 上打开已有的工作流文件，把下面的任务粘贴到 `jobs:` 下，与测试任务同级。把 `needs: test` 改为实际任务 ID 或列表，例如 `needs: [build, test]`。矩阵任务只写 ID。单独的 Ubuntu 任务可能消耗 Actions 分钟数。
 
-把下面的任务加到已有工作流的 `jobs:` 下，与测试任务同级。将 `needs: test` 替换成实际任务 ID 或列表，例如 `needs: [build, test]`。矩阵任务只需填它的 ID。报告会单独占用运行器，可能消耗 Actions 分钟数。
+```yaml
+  timeline:
+    needs: test
+    if: ${{ !cancelled() }}
+    permissions: { actions: read }
+    uses: BingGuanqi/pixel-crew/.github/workflows/pixel-crew.yml@fce19e827e26687b7f741ac53391a18d87180123
+```
+
+[查看实际运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52681479979) · [检查固定版本](https://github.com/BingGuanqi/pixel-crew/blob/fce19e827e26687b7f741ac53391a18d87180123/.github/workflows/pixel-crew.yml)。登录可看详细摘要，也可以[直接预览一张图表](#在运行摘要里看并行耗时)。默认生成英文摘要，不上传文件。运行时只读 Actions 记录，无需检出仓库、配置模型或传入密钥。
+
+**需要中文和配图时**，把下面三行加在 `uses:` 之后。只要中文摘要可删掉 `replay: true`。
+
+```yaml
+    with:
+      replay: true
+      language: zh
+```
+
+每个工作流调用一次。下一次运行后打开 **Summary**，找到时间线，点「下载像素回放、静态图和 README 片段」。只有成功上传才显示下载链接。附件保留 7 天，下载需要登录并有权访问仓库。上传后不会改动 README。
+
+后续任务可通过 `needs.timeline.outputs.timed`、`overlap-ms`、`peak-jobs` 和 `artifact-url` 取值。统计量缺失时不要把空值当成零。没有上传时链接为空。
+
+<details>
+<summary>自己控制上传步骤或保留天数</summary>
+
+以下完整写法与上方二选一，避免重复上传。默认展示英文，需中文可在第一个步骤的 `with:` 下设置 `language: zh`。
 
 ```yaml
   timeline:
@@ -404,6 +455,8 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
           if-no-files-found: error
           retention-days: 7
 ```
+
+</details>
 
 **下载图片。** 登录 GitHub，打开这次运行，在 **Artifacts** 中下载 **pixel-crew-1**，后缀为尝试次数。解压后核对两张 SVG，放到 README 同级目录，再把 `embed.md` 里的内容粘贴到 README。换一次运行时替换两张图。
 

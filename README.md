@@ -214,7 +214,7 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 | Connect a local model | [Choose a port and test in the editor](docs/setup.md#local-chat) without editing a configuration file. |
 | Replay a delivery | [Jump to the longest call or export an animated SVG](docs/handoff.md#replay-a-handoff). No new model requests. |
 | Send two reviewers to work in parallel | [Run the handoff above](#try-the-handoff-from-the-replay) with your models. |
-| Add a chart to CI | [Copy the job summary workflow](docs/actions.md#add-a-job-timeline-to-github-actions) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788), a 211 s gap separated the Windows finish from the Mac start. |
+| Add a chart to CI | [Copy a five-line summary job](docs/actions.md#save-a-replay-for-your-readme) · In [this run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788), a 211 s gap separated the Windows finish from the Mac start. |
 | Time a GitHub Actions run | [Download the HTML board](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-crew-actions.html) and paste a public run URL. [Find the longest gap](docs/actions.md#time-one-run) · [29-second handoff](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.6.0/pixel-crew-qa-en-US.mp4). |
 | Review package changes on a PR | [Check every changed package.json](docs/actions.md#review-a-package-in-a-pull-request) in a monorepo. See script and dependency counts by file. [Actual run](https://github.com/BingGuanqi/pixel-crew/actions/runs/52504552164) · No model or installation. |
 | Compare two package.json files | [Download the offline comparison tool](https://github.com/BingGuanqi/pixel-crew/releases/download/compare-v1.4.0/pixel-crew-compare.html) to search changes and export matching names. No Node.js required. |
@@ -223,7 +223,21 @@ After two rounds of changes, [compare V3 with the first draft](docs/handoff.md#r
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/ci-replay-en-still.svg"><img src="docs/ci-replay-en.svg" alt="Three jobs over 192 seconds. Steps covered 175 seconds and overlapped for 87 seconds."></picture>](docs/actions.md#save-a-replay-for-your-readme)
 
-Gray shows job spans. Color shows recorded steps. [Copy the workflow](docs/actions.md#save-a-replay-for-your-readme) to make an SVG from one run.
+Gray shows job spans. Color shows recorded steps. Add this job under `jobs:` in your workflow, alongside `test`. Replace `test` with your job ID. A matrix needs just one ID.
+
+```yaml
+  timeline:
+    needs: test
+    if: ${{ !cancelled() }}
+    permissions: { actions: read }
+    uses: BingGuanqi/pixel-crew/.github/workflows/pixel-crew.yml@fce19e827e26687b7f741ac53391a18d87180123
+    with:
+      replay: true
+```
+
+Sign in to GitHub and open **Actions → your run → Summary → Download replay, still and README snippet**. The artifact lasts seven days. Unzip it, place both SVGs next to your README and paste the contents of `embed.md`. Review the timings before sharing.
+
+This adds one Ubuntu job and may use Actions minutes. [Summary only](docs/actions.md#save-a-replay-for-your-readme) · [Inspect the workflow](https://github.com/BingGuanqi/pixel-crew/blob/fce19e827e26687b7f741ac53391a18d87180123/.github/workflows/pixel-crew.yml)
 
 <details>
 <summary><strong>CI · Did all three jobs overlap for 89 seconds?</strong></summary>

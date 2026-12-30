@@ -657,3 +657,29 @@ test("The replay kit pairs the animated chart with a style-free still for embedd
   );
   assert.match(files["embed.md"], /img src="pixel-crew.svg"/);
 });
+
+test("Both README recipes call the workflow exercised by CI and the guide can omit uploads", () => {
+  const load = (path) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+  const ci = load(".github/workflows/test.yml");
+  const call = ci.match(/^  timeline:\n(?:    .+\n)+/m)?.[0].trimEnd();
+  assert.match(
+    call,
+    /uses: BingGuanqi\/pixel-crew\/\.github\/workflows\/pixel-crew\.yml@[a-f0-9]{40}$/m,
+  );
+  // CI skips release events. A project copying the snippet chooses its own triggers.
+  const example = call.replace(" && github.event_name != 'release'", "");
+  const [summary, replay] = example.split("\n    with:\n");
+  assert.equal(replay, "      replay: true");
+  assert.match(summary, /permissions: \{ actions: read \}/);
+  const guide = load("docs/actions.md");
+  const block = (s) => "```yaml\n" + s + "\n```";
+  assert.equal(guide.split(block(summary)).length - 1, 2);
+  for (const [file, language] of [
+    ["README.md", ""],
+    ["README.zh-CN.md", "\n      language: zh"],
+  ]) {
+    const options = "    with:\n" + replay + language;
+    assert.ok(guide.includes(block(options)), file);
+    assert.ok(load(file).includes(block(summary + "\n" + options)), file);
+  }
+});
