@@ -212,3 +212,108 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     await page.close();
   }
 });
+
+test("stage jumps and scrubbing distinguish active calls, recorded replies and a pending decision", async (t) => {
+  const page = await open(t, 320, "en-US");
+  const steps = page.locator("#phases button");
+  for (const [idx, at, live] of [
+    [0, "0.002", 1],
+    [1, "14.147", 2],
+    [2, "47.826", 1],
+    [3, "62.567", 0],
+  ]) {
+    await steps.nth(idx).press("Enter");
+    assert.equal(await page.innerText("#elapsed"), at);
+    assert.equal(await steps.nth(idx).getAttribute("aria-current"), "step");
+    assert.equal(await page.locator(".desk.on").count(), live);
+    assert.equal(await page.isVisible("#approve"), idx === 3);
+    if (idx === 1)
+      assert.match(
+        await page.innerText("#receipt"),
+        /Recorded reply at 47.824/,
+      );
+    if (idx === 2) assert.ok(await page.isHidden("#quote"));
+  }
+  await page.click("#return");
+  for (const [ms, live] of [
+    [14141, 0],
+    [14144, 1],
+    [14147, 2],
+    [47824, 1],
+    [47825, 0],
+    [47826, 1],
+    [62565, 0],
+    [62566, 0],
+    [62567, 0],
+  ]) {
+    await page.locator("#scrub").evaluate((el, time) => {
+      el.value = time;
+      el.dispatchEvent(new Event("input"));
+    }, ms);
+    assert.equal(await page.locator(".desk.on").count(), live);
+    assert.equal(await page.isVisible("#undo"), ms === 62567);
+  }
+  assert.match(await page.innerText("#result"), /launch record/);
+  assert.equal(new URL(page.url()).hash, "");
+});
+
+test("README links land on the intended stage without sharing a decision", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-stages-"));
+  const browser = await chromium.launch();
+  t.after(async () => {
+    await browser.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const out = join(dir, "site");
+  execFileSync(process.execPath, ["tools/build-pages.mjs", out]);
+  const root = "https://bingguanqi.github.io/pixel-crew/";
+  const { readFileSync } = await import("node:fs");
+  const errors = [];
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/*", (route) => {
+    if (route.request().url() === root)
+      return route.fulfill({ path: join(out, "index.html") });
+    errors.push(route.request().url());
+    return route.abort();
+  });
+  for (const lang of ["zh", "en"]) {
+    const md = readFileSync(
+      lang === "zh" ? "README.zh-CN.md" : "README.md",
+      "utf8",
+    );
+    for (const stage of ["assign", "parallel", "review", "decide"]) {
+      const url = root + "#" + lang + "/" + stage;
+      assert.ok(md.includes("](" + url + ")"));
+      await page.goto(url);
+      await page
+        .locator(
+          '#phases [aria-current="step"][href="#' + lang + "/" + stage + '"]',
+        )
+        .waitFor();
+      assert.equal(
+        await page.getAttribute("html", "lang"),
+        lang === "zh" ? "zh-CN" : "en",
+      );
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await page.click("#approve");
+    assert.equal(page.url(), root + "#" + lang + "/decide");
+    await page.reload();
+    assert.ok(await page.isVisible("#approve"));
+    await page.locator("#phases a").nth(2).press("Enter");
+    assert.equal(page.url(), root + "#" + lang + "/review");
+    await page.click("#language");
+    assert.equal(
+      page.url(),
+      root + (lang === "zh" ? "#en" : "#zh") + "/review",
+    );
+    await page.click("#showFinal");
+    assert.equal(await page.innerText("#elapsed"), "62.567");
+  }
+  assert.deepEqual(errors, []);
+});

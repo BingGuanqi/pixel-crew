@@ -66,7 +66,9 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-cre
 
 ## 实录复盘
 
-**一名审查员没看到合稿，你会批准吗？** 任务是用两行写出启动脚本名和验收步骤。点开工位核对证据。
+**一名审查员没看到合稿，你会批准吗？** 任务是用两行写出启动脚本名和验收步骤。点下面任一阶段，直接看当时的工位。
+
+[主管派单](https://bingguanqi.github.io/pixel-crew/#zh/assign) → [A 和 B 并行审查](https://bingguanqi.github.io/pixel-crew/#zh/parallel) → [主管复核](https://bingguanqi.github.io/pixel-crew/#zh/review) → [我来验收](https://bingguanqi.github.io/pixel-crew/#zh/decide)
 
 > The startup script is `start`.<br>
 > Click Create snapshot → Run → Approve.

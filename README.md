@@ -66,7 +66,9 @@ Check the package name and version, then choose **Create snapshot**. If another 
 
 ## Inside the recording
 
-**One reviewer never saw the final draft. Would you approve it?** The team had two lines to name the startup script and explain approval. Open each desk to check.
+**One reviewer never saw the final draft. Would you approve it?** The team had two lines to name the startup script and explain approval. Jump to any stage of the recording.
+
+[Assignment](https://bingguanqi.github.io/pixel-crew/#en/assign) → [A and B in parallel](https://bingguanqi.github.io/pixel-crew/#en/parallel) → [Final check](https://bingguanqi.github.io/pixel-crew/#en/review) → [Your decision](https://bingguanqi.github.io/pixel-crew/#en/decide)
 
 > The startup script is `start`.<br>
 > Click Create snapshot → Run → Approve.
