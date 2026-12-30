@@ -94,7 +94,7 @@ Paste this job under `jobs:` alongside your existing `test` job. Change `needs: 
       actions: read
     steps:
       - id: timing
-        uses: BingGuanqi/pixel-crew/timeline@0dbb0775f56109aac2faf29aeaaa102f707dabd0
+        uses: BingGuanqi/pixel-crew/timeline@16bb76a57c01169deb577744a549c77c984f8957
         with:
           links: 'true'
 ```
@@ -360,7 +360,7 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
       actions: read
     steps:
       - id: timing
-        uses: BingGuanqi/pixel-crew/timeline@0dbb0775f56109aac2faf29aeaaa102f707dabd0
+        uses: BingGuanqi/pixel-crew/timeline@16bb76a57c01169deb577744a549c77c984f8957
         with:
           links: 'true'
           language: zh
