@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Pixel Crew · One job, three agents</title>
+    <meta
+      name="description"
+      content="Watch three AI agents split, check and deliver a real Codex CLI assignment. Inspect the evidence and make a local review decision."
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #131122;
+        --ink: #f8f7ff;
+        --muted: #c6bfdc;
+        --panel: #211e36;
+        --line: #474160;
+        --mint: #7fedc5;
+        --peach: #ffd385;
+        --sky: #9ecbff;
+        --violet: #cfadff;
+        --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse 880px 560px at 29% 30%, #29244b, transparent),
+          var(--bg);
+        font:
+          16px/1.54 system-ui,
+          sans-serif;
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      header,
+      main,
+      footer {
+        width: min(1152px, 92%);
+        margin: auto;
+      }
+      header,
+      nav,
+      .row,
+      footer,
+      .controls,
+      .links,
+      .line,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      header,
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid #ffffff20;
+      }
+      .brand {
+        font-size: 22px;
+        letter-spacing: -0.7px;
+        font-weight: 840;
+        gap: 9px;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+      #mark {
+        width: 42px;
+      }
+      nav {
+        gap: 12px;
+      }
+      button,
+      a {
+        font: inherit;
+        font-weight: 680;
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button,
+      .btn {
+        background: #322d4c;
+        border: 1px solid #595272;
+        border-radius: 9px;
+        padding: 10px 16px;
+        line-height: 1.4;
+        font-size: 14px;
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .primary {
+        background: var(--mint);
+        color: #132c29;
+        border-color: transparent;
+        box-shadow: 0 3px #358268;
+      }
+      button:hover,
+      .btn:hover {
+        filter: brightness(1.16);
+      }
+      a:not(.btn):hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #f7b343;
+        outline-offset: 4px;
+      }
+      #language,
+      nav a {
+        background: none;
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .intro {
+        padding: 34px 0 27px;
+      }
+      h1 {
+        font-size: clamp(28px, 3.5vw, 46px);
+        line-height: 1.17;
+        letter-spacing: -0.042em;
+        font-weight: 780;
+        text-wrap: balance;
+      }
+      h1 span {
+        color: var(--mint);
+      }
+      .intro p {
+        color: var(--muted);
+        margin-top: 12px;
+        font-size: 17px;
+        text-wrap: pretty;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: minmax(0, 1.82fr) minmax(320px, 1fr);
+        gap: 22px;
+      }
+      .scene,
+      .paper,
+      dialog {
+        border-radius: 19px;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        background: var(--panel);
+      }
+      .top {
+        padding: 15px 20px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .tag {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .tag:before {
+        content: "";
+        background: var(--peach);
+        width: 9px;
+        height: 9px;
+        box-shadow: 0 0 0 3px #ffd38523;
+      }
+      .mono {
+        font: 600 13px/1.5 var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .top .mono {
+        color: var(--muted);
+      }
+      #room {
+        width: 100%;
+        min-width: 0;
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+        padding: 0 4% 9px;
+        height: clamp(190px, 20.4vw, 258px);
+        background: #27213e;
+      }
+      #view {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+      .desk {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: end;
+        padding: 0;
+        border: none;
+        background: none;
+        gap: 6px;
+        min-width: 0;
+        height: 100%;
+        font-size: 14px;
+      }
+      .desk canvas {
+        width: min(78%, 174px);
+        min-width: 72px;
+      }
+      .desk span {
+        border-radius: 6px;
+        padding: 5px 11px;
+        background: #1b1832;
+        color: #efeaff;
+        border: 1px solid #585273;
+      }
+      .desk.on span {
+        background: var(--mint);
+        border-color: var(--mint);
+        color: #17382f;
+      }
+      .desk[aria-pressed="true"] span {
+        outline: 2px solid var(--peach);
+        outline-offset: 3px;
+      }
+      .desk[aria-pressed="true"]:before {
+        content: "";
+        width: 16px;
+        height: 9px;
+        background: var(--peach);
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 33%,
+          75% 33%,
+          75% 66%,
+          62% 66%,
+          62% 100%,
+          38% 100%,
+          38% 66%,
+          25% 66%,
+          25% 33%,
+          0 33%
+        );
+        position: absolute;
+        bottom: 84%;
+      }
+      .desk:hover {
+        filter: brightness(1.14);
+      }
+      .player {
+        padding: 19px 22px 21px;
+      }
+      .controls {
+        gap: 14px;
+      }
+      #play {
+        min-width: 104px;
+      }
+      input[type="range"] {
+        flex: 1;
+        min-width: 0;
+        accent-color: var(--mint);
+        height: 32px;
+        cursor: pointer;
+        margin: 0;
+      }
+      #clock {
+        font-weight: 550;
+        color: var(--muted);
+      }
+      #clock b {
+        color: var(--ink);
+      }
+      #tracks {
+        margin: 20px 0 0;
+      }
+      .lane {
+        display: grid;
+        width: 100%;
+        grid-template-columns: 98px auto;
+        gap: 8px;
+        padding: 0 0 0 4px;
+        background: none;
+        border: 0;
+        text-align: left;
+        min-height: 34px;
+        justify-content: stretch;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .lane[aria-pressed="true"] {
+        color: var(--peach);
+      }
+      .rail {
+        background: #151329;
+        height: 17px;
+        border-radius: 5px;
+        position: relative;
+        display: block;
+      }
+      .rail i {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        border-radius: 4px;
+        opacity: 0.63;
+      }
+      .rail i.active {
+        opacity: 1;
+      }
+      .rail:after {
+        content: "";
+        background: #fff;
+        position: absolute;
+        left: var(--at);
+        height: 35px;
+        width: 2px;
+        top: -9px;
+      }
+      #caption {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.52;
+      }
+      .paper {
+        position: relative;
+        background: #fff6df;
+        color: #282039;
+        padding: 23px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        box-shadow: inset 0 0 0 4px #fffdf355;
+      }
+      .paper .row {
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #938497;
+        gap: 8px;
+      }
+      .paper .mono {
+        color: #69546a;
+        letter-spacing: 0.035em;
+      }
+      #face {
+        width: 52px;
+      }
+      #person {
+        font-size: 21px;
+        line-height: 1.3;
+        letter-spacing: -0.025em;
+      }
+      #stage {
+        font: 600 13px/1.4 var(--mono);
+        color: #70577b;
+        margin-top: 3px;
+      }
+      .copy {
+        padding: 19px 0 21px;
+        flex: 1;
+      }
+      #detail {
+        font-size: 16px;
+        line-height: 1.52;
+        margin-bottom: 14px;
+      }
+      blockquote {
+        white-space: pre-line;
+        font: 550 14px/1.65 var(--mono);
+        border-left: 3px solid #8267c5;
+        background: #ede3d2;
+        padding: 12px 14px;
+        margin: 14px 0;
+        color: #332941;
+        overflow-wrap: anywhere;
+      }
+      blockquote span {
+        display: block;
+        position: relative;
+        padding-left: 22px;
+        font:
+          500 15px/1.45 system-ui,
+          sans-serif;
+      }
+      blockquote span::before {
+        content: "1";
+        font: 600 13px/1.65 var(--mono);
+        color: #725e88;
+        position: absolute;
+        left: 0;
+      }
+      blockquote span + span {
+        margin-top: 6px;
+      }
+      blockquote span + span::before {
+        content: "2";
+      }
+      #source {
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        color: #594676;
+      }
+      #review {
+        font-size: 14px;
+        border-top: 1px dashed #938497;
+        padding-top: 16px;
+      }
+      #question {
+        font-weight: 760;
+        font-size: 17px;
+        line-height: 1.4;
+        margin-bottom: 12px;
+      }
+      .choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .paper #showFinal {
+        width: 100%;
+      }
+      .paper button {
+        color: var(--ink);
+        background: #373057;
+        border: 1px solid #373057;
+        flex: 1;
+        padding: 10px 12px;
+      }
+      .paper #return {
+        background: transparent;
+        color: #3e3154;
+      }
+      .paper #undo {
+        background: none;
+        border: 0;
+        color: #57436c;
+        font-size: 13px;
+        text-decoration: underline;
+        padding: 0;
+      }
+      #note {
+        font-size: 13px;
+        color: #725e70;
+        margin-top: 11px;
+      }
+      #result {
+        font-size: 15px;
+        line-height: 1.48;
+      }
+      footer {
+        margin-top: 22px;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 15px 0 28px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--mint);
+      }
+      .links {
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      dialog {
+        margin: auto;
+        width: min(94%, 540px);
+        color: var(--ink);
+        padding: 26px;
+        overflow: auto;
+        box-shadow: 0 26px 66px #0c0a1dcc;
+      }
+      dialog::backdrop {
+        background: #0e0b20bc;
+        backdrop-filter: blur(5px);
+      }
+      dialog .row {
+        margin-bottom: 20px;
+      }
+      dialog h2 {
+        font-size: 22px;
+      }
+      dialog p {
+        color: var(--muted);
+      }
+      dialog .links {
+        margin-top: 20px;
+        gap: 12px;
+      }
+      textarea {
+        margin: 18px 0 4px;
+        display: block;
+        width: 100%;
+        height: 92px;
+        font: 14px/1.55 var(--mono);
+        padding: 12px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: #121024;
+        color: var(--mint);
+        resize: vertical;
+        overflow-wrap: anywhere;
+      }
+      #close {
+        padding: 6px 12px;
+        font-size: 19px;
+      }
+      #feedback {
+        font-size: 14px;
+        color: var(--mint);
+        margin-top: 10px;
+      }
+      @media (max-width: 945px) {
+        .board {
+          grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+          gap: 14px;
+        }
+        .desk {
+          font-size: 13px;
+        }
+        .desk span {
+          padding: 5px 8px;
+        }
+        .player,
+        .paper {
+          padding: 16px;
+        }
+        .controls {
+          flex-wrap: wrap;
+          gap: 9px;
+        }
+        #clock {
+          font-size: 12px;
+        }
+        .line {
+          gap: 8px;
+        }
+        #person {
+          font-size: 19px;
+        }
+        #detail {
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 780px) {
+        .board {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        main,
+        header,
+        footer {
+          width: min(94%, 600px);
+        }
+        header {
+          padding: 12px 0;
+        }
+        .brand {
+          font-size: 18px;
+          gap: 5px;
+        }
+        #mark {
+          width: 30px;
+        }
+        nav {
+          gap: 7px;
+        }
+        #language,
+        nav a,
+        #launch {
+          font-size: 13px;
+          padding: 8px 10px;
+        }
+        .intro {
+          padding: 22px 3px 18px;
+        }
+        .intro p {
+          font-size: 15px;
+          margin-top: 10px;
+        }
+        .paper {
+          padding: 18px;
+        }
+        .top {
+          font-size: 12px;
+          padding: 11px 15px;
+        }
+        .top .mono {
+          font-size: 12px;
+        }
+        .player {
+          padding: 15px;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          gap: 8px;
+        }
+        input[type="range"] {
+          grid-area: 2/1/3/3;
+          width: 100%;
+          height: 25px;
+        }
+        #clock {
+          text-align: right;
+        }
+        #tracks {
+          margin-top: 8px;
+        }
+        .lane {
+          grid-template-columns: 80px auto;
+          min-height: 29px;
+          font-size: 12px;
+        }
+        .rail {
+          height: 14px;
+        }
+        .rail:after {
+          height: 29px;
+          top: -8px;
+        }
+        footer {
+          margin-top: 6px;
+        }
+        blockquote {
+          font-size: 13px;
+        }
+        #room {
+          height: clamp(161px, 42vw, 221px);
+          padding-inline: 1%;
+        }
+        .desk canvas {
+          width: min(84%, 132px);
+        }
+        #caption {
+          font-size: 13px;
+        }
+        .desk {
+          font-size: 12px;
+        }
+        .desk span {
+          padding: 4px 7px;
+        }
+      }
+      @media (max-width: 520px) {
+        nav a {
+          display: none;
+        }
+        .links {
+          gap: 12px;
+        }
+        #play {
+          min-width: 82px;
+        }
+        .top {
+          gap: 6px;
+        }
+        .top .mono {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 360px) {
+        .brand {
+          font-size: 16px;
+        }
+        #launch,
+        #language {
+          padding: 7px;
+        }
+        .desk span {
+          padding: 4px;
+        }
+        .top {
+          font-size: 11px;
+        }
+        #mark {
+          width: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="https://github.com/BingGuanqi/pixel-crew"
+        ><canvas id="mark" aria-hidden="true"></canvas>Pixel Crew</a
+      >
+      <nav>
+        <a href="https://github.com/BingGuanqi/pixel-crew">GitHub ↗</a
+        ><button id="language"></button
+        ><button id="launch" class="primary"></button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <h1><span id="headline"></span> <b id="subject"></b></h1>
+        <p id="brief"></p>
+      </section>
+      <div class="board">
+        <section class="scene">
+          <div class="top row">
+            <span class="tag" id="record"></span
+            ><span class="mono" id="provider"></span>
+          </div>
+          <div id="room">
+            <canvas
+              id="view"
+              width="256"
+              height="84"
+              aria-hidden="true"
+            ></canvas>
+          </div>
+          <div class="player">
+            <div class="controls">
+              <button class="primary" id="play"></button
+              ><input id="scrub" type="range" min="0" step="1" /><span
+                class="mono"
+                id="clock"
+                ><b id="elapsed"></b> / 62.567 s</span
+              >
+            </div>
+            <div id="tracks"></div>
+            <p id="caption"></p>
+          </div>
+        </section>
+        <section class="paper" id="report" tabindex="-1">
+          <div class="row">
+            <div class="line">
+              <canvas id="face" aria-hidden="true"></canvas>
+              <div>
+                <h2 id="person"></h2>
+                <div id="stage"></div>
+              </div>
+            </div>
+            <span id="ref" class="mono"></span>
+          </div>
+          <div class="copy">
+            <p id="detail"></p>
+            <blockquote id="quote"></blockquote>
+            <a
+              id="source"
+              href="https://github.com/BingGuanqi/pixel-crew/blob/v0.3.0/package.json#L5-L8"
+            ></a>
+          </div>
+          <section id="review">
+            <p id="question"></p>
+            <button id="showFinal" hidden></button>
+            <div id="options" class="choices">
+              <button id="approve"></button><button id="return"></button>
+            </div>
+            <p id="result" role="status"></p>
+            <button id="undo" hidden></button>
+            <p id="note"></p>
+          </section>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="links">
+        <a id="evidence"></a
+        ><a id="project" href="https://github.com/BingGuanqi/pixel-crew"></a
+        ><a
+          id="other"
+          href="https://github.com/BingGuanqi/pixel-crew/releases/download/replay-v1.3.0/pixel-crew-replay.html"
+        ></a>
+      </div>
+      <span>MIT · Pixel Crew</span>
+    </footer>
+    <dialog id="setup" aria-labelledby="install">
+      <div class="row">
+        <h2 id="install"></h2>
+        <button id="close">×</button>
+      </div>
+      <p id="requirements"></p>
+      <textarea readonly spellcheck="false" id="command">{{command}}</textarea>
+      <div class="links">
+        <button class="primary" id="copy"></button
+        ><a
+          class="btn"
+          id="download"
+          href="https://github.com/BingGuanqi/pixel-crew/releases/download/v{{version}}/pixel-crew-desktop.zip"
+        ></a>
+      </div>
+      <div id="feedback" role="status"></div>
+      <p id="task"></p>
+    </dialog>
+    <noscript
+      >Enable JavaScript to play the recording.
+      <a href="https://github.com/BingGuanqi/pixel-crew#inside-the-recording"
+        >Read it on GitHub.</a
+      ></noscript
+    >
+    <script>
+      /* scripts */
+    </script>
+  </body>
+</html>

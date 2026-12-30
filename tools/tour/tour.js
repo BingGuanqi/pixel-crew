@@ -1,0 +1,358 @@
+const $ = (id) => document.getElementById(id);
+function set(id, value) {
+  if ($(id).textContent !== value) $(id).textContent = value;
+}
+let zh = /^zh/i.test(navigator.language),
+  decision = "",
+  selected = 2,
+  position = trace.rows[2][0][0],
+  frame = null,
+  fresh = true;
+const t = (en, ch) => (zh ? ch : en);
+const seconds = (ms) => (ms / 1000).toFixed(3);
+const repo = "https://github.com/BingGuanqi/pixel-crew";
+const people = () => [
+  t("QA lead", "质量主管"),
+  t("Review A", "审查员 A"),
+  t("Review B", "审查员 B"),
+];
+const desks = [],
+  bars = [],
+  tracks = [];
+const first = "The startup script is start.";
+const final = first + "\nClick Create snapshot → Run → Approve.";
+const colorsByRole = ["#91c5ff", "#d6a1ff", "#ffdb90"];
+const active = ([start, end]) => start <= position && position < end;
+function pick(i) {
+  stop();
+  fresh = false;
+  selected = i === 0 && selected === 0 ? 3 : i;
+  position = selected === 3 ? trace.rows[0][1][0] : trace.rows[i][0][0];
+  draw();
+}
+skyline($("view"));
+avatar($("mark"), 8);
+$("scrub").max = trace.elapsed;
+trace.rows.forEach((slots, i) => {
+  const desk = document.createElement("button");
+  desk.className = "desk";
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  canvas.setAttribute("aria-hidden", "true");
+  desk.append(canvas, document.createElement("span"));
+  $("room").append(desk);
+  desks.push(desk);
+  const lane = document.createElement("button");
+  lane.className = "lane";
+  const rail = document.createElement("span");
+  rail.className = "rail";
+  lane.append(document.createElement("span"), rail);
+  $("tracks").append(lane);
+  tracks.push(lane);
+  bars.push(
+    slots.map(([a, b]) => {
+      const part = document.createElement("i");
+      rail.append(part);
+      part.style.left = (a * 100) / trace.elapsed + "%";
+      part.style.width = ((b - a) * 100) / trace.elapsed + "%";
+      part.style.background = colorsByRole[i];
+      return part;
+    }),
+  );
+  for (const button of [lane, desk]) {
+    button.setAttribute("aria-controls", "report");
+    button.onclick = () => pick(i);
+  }
+});
+let previousPaper = "";
+function paper() {
+  const key = [zh, selected, decision].join("/");
+  if (key === previousPaper) return;
+  previousPaper = key;
+  const lane = selected === 3 ? 0 : selected;
+  const [a, b] = trace.rows[lane][selected === 3 ? 1 : 0];
+  avatar($("face"), lane + 4);
+  set(
+    "person",
+    selected === 3 ? t("The delivery", "交付原文") : people()[lane],
+  );
+  set("ref", ["01", "02", "03", "04"][selected] + " / 04");
+  set("stage", seconds(a) + " – " + seconds(b) + " s");
+  const notes = [
+    t(
+      "The lead gave Review A the startup check and Review B the approval instructions. Both received the same package snapshot.",
+      "主管把启动脚本交给 A，把验收步骤交给 B。两人拿到同一份项目快照。",
+    ),
+    t(
+      "A found start and test in package.json and confirmed the script name. The tool only read the manifest.",
+      "A 在 package.json 里找到了 start 和 test，确认了启动脚本名。工具只读取了清单。",
+    ),
+    t(
+      "B checked the steps against the brief. The lead had yet to combine the two lines, so B left the length check open.",
+      "B 按派单要求核对了操作顺序。当时还没有合稿，B 无法核对全文是否只有两行。",
+    ),
+    t(
+      "Review B never saw the final wording. The lead combined the replies, checked the length and submitted these two lines.",
+      "审查员 B 没看到合稿。主管收齐两份回复，核对行数后交了这两行。",
+    ),
+  ];
+  set("detail", notes[selected]);
+  const quote = [
+    "",
+    first,
+    "The combined onboarding tip was not supplied.",
+    final,
+  ][selected];
+  $("quote").hidden = !quote;
+  if (selected === 3) {
+    // Keep the two logical lines identifiable even on a narrow screen.
+    $("quote").replaceChildren(
+      ...quote.split("\n").map((text) => {
+        const line = document.createElement("span");
+        line.textContent = text;
+        return line;
+      }),
+    );
+  } else {
+    $("quote").textContent = quote;
+  }
+  set(
+    "source",
+    t("View the original package.json ↗", "查看当时的 package.json ↗"),
+  );
+  const last = selected === 3;
+  $("options").hidden = !last || !!decision;
+  $("undo").hidden = !last || !decision;
+  if (last) {
+    set(
+      "question",
+      decision
+        ? t("Your review", "你的判断")
+        : t("Would you approve the tip?", "你会批准这份提示吗？"),
+    );
+    set(
+      "result",
+      decision === "approve"
+        ? t(
+            "The tip meets the brief. The snapshot confirms the script name, and the lead checked the two lines. It does not prove the app started.",
+            "提示符合派单要求。快照能确认脚本名，主管也核对了行数。现有证据无法证明应用启动成功。",
+          )
+        : decision === "return"
+          ? t(
+              "For proof that it ran, ask for a launch record. The team was asked for instructions only. Three receipts came from one snapshot.",
+              "若要核实启动结果，可以要求补交运行记录。原任务只要求写操作提示，三份回执都来自同一份快照。",
+            )
+          : "",
+    );
+  } else {
+    set(
+      "question",
+      selected === 2
+        ? t("Did the lead resolve the open check?", "主管解决了这个疑问吗？")
+        : t("What did the lead deliver?", "主管最后交付了什么？"),
+    );
+    set("result", "");
+  }
+  $("showFinal").hidden = last;
+  set(
+    "note",
+    t(
+      "Local review only. The recording ends before a human decision.",
+      "仅在本页判断。原始记录止于人工验收前。",
+    ),
+  );
+}
+function draw() {
+  $("scrub").value = position;
+  $("scrub").setAttribute(
+    "aria-valuetext",
+    seconds(position) + t(" seconds", " 秒"),
+  );
+  $("tracks").style.setProperty("--at", (position * 100) / trace.elapsed + "%");
+  set("elapsed", seconds(position));
+  set(
+    "play",
+    frame !== null
+      ? t("Ⅱ Pause", "Ⅱ 暂停")
+      : fresh || position === trace.elapsed
+        ? t("▶ Play 15s", "▶ 播放 15 秒")
+        : t("▶ Resume", "▶ 继续"),
+  );
+  const target = selected === 3 ? 0 : selected;
+  trace.rows.forEach((slots, i) => {
+    const live = slots.some(active);
+    const desk = desks[i];
+    if (desk.dataset.on !== String(live)) {
+      desk.dataset.on = live;
+      desk.classList.toggle("on", live);
+      deskSprite(desk.firstChild, i + 4, live);
+    }
+    for (const button of [desk, tracks[i]]) {
+      button.setAttribute("aria-pressed", i === target);
+      button.setAttribute(
+        "aria-label",
+        people()[i] +
+          (live ? t(", active", "，调用中") : t(", idle", "，空闲")) +
+          (i === 0 && selected === 0
+            ? t(", inspect the final check", "，查看合稿")
+            : t(", inspect the assignment", "，查看分工")),
+      );
+    }
+    slots.forEach((s, n) => bars[i][n].classList.toggle("active", active(s)));
+  });
+  paper();
+}
+function stop() {
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+}
+function seek(ms, fromB = false) {
+  fresh = false;
+  position = Math.min(trace.elapsed, Math.max(0, Math.round(ms)));
+  // Show a single receipt alongside the shared clock. Both overlapping calls
+  // remain lit. Pick either desk to see its exact window and recorded reply.
+  const midpoint = (trace.rows[2][0][0] + trace.rows[2][0][1]) / 2;
+  if (position >= trace.rows[0][1][0]) selected = 3;
+  else if (position < trace.rows[1][0][0]) selected = 0;
+  else {
+    const switchAt = frame !== null && !fromB ? midpoint : trace.rows[2][0][0];
+    selected = position >= switchAt && position < trace.rows[2][0][1] ? 2 : 1;
+  }
+  draw();
+}
+$("play").onclick = () => {
+  if (frame !== null) {
+    stop();
+    draw();
+    return;
+  }
+  const base = fresh || position === trace.elapsed ? 0 : position;
+  const fromB = base > 0 && selected === 2;
+  const start = performance.now();
+  function tick(now) {
+    const at = base + ((now - start) * trace.elapsed) / 15000;
+    frame = at >= trace.elapsed ? null : requestAnimationFrame(tick);
+    seek(at, fromB);
+  }
+  tick(start);
+};
+$("scrub").oninput = () => {
+  stop();
+  seek(+$("scrub").value);
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stop();
+    draw();
+  }
+});
+$("showFinal").onclick = () => {
+  stop();
+  seek(trace.elapsed);
+  $(decision ? "undo" : "approve").focus({ preventScroll: true });
+};
+for (const id of ["approve", "return", "undo"]) {
+  $(id).onclick = () => {
+    stop();
+    decision = id === "undo" ? "" : id;
+    seek(trace.elapsed);
+    $(decision ? "undo" : "approve").focus({ preventScroll: true });
+  };
+}
+function language() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.title = t(
+    "Pixel Crew · One job, three agents",
+    "Pixel Crew · 三个智能体，一张工单",
+  );
+  set("language", t("中文", "English"));
+  set("launch", t("Run locally", "本地启动"));
+  set("headline", t("Three AI agents.", "三名 AI 员工。"));
+  set("subject", t("Your call.", "你来验收。"));
+  set(
+    "brief",
+    t(
+      "Your local AI team owes you two lines for a new hire. Name the startup script and explain how to approve a snapshot.",
+      "你给本地 AI 团队派了一张工单。给新人写两行提示，写明启动脚本名和快照验收步骤。",
+    ),
+  );
+  set("record", t("Recorded QA job", "质量部工单实录"));
+  set("provider", t("Codex CLI · 4 calls", "Codex CLI · 4 次调用"));
+  $("scrub").setAttribute("aria-label", t("Job time", "工单时间"));
+  people().forEach((name, i) => {
+    desks[i].lastChild.textContent = name;
+    tracks[i].firstChild.textContent = name;
+  });
+  set(
+    "caption",
+    t(
+      "Select a desk for its receipt. Two reviewers worked in parallel for ",
+      "点击工位查回执。两位审查员并行工作了 ",
+    ) +
+      seconds(trace.overlap) +
+      t(
+        " s. Lit monitors mark active calls.",
+        " 秒。屏幕亮起表示正在调用模型。",
+      ),
+  );
+  set("approve", t("Approve tip", "批准提示"));
+  set("return", t("Ask for proof", "要求补证"));
+  set("undo", t("Review again", "重新判断"));
+  set("showFinal", t("Read delivery →", "查看交付 →"));
+  set("evidence", t("Recording and receipts ↗", "原始记录与回执 ↗"));
+  $("evidence").href =
+    repo +
+    (zh ? "/blob/main/README.zh-CN.md#实录复盘" : "#inside-the-recording");
+  set("project", t("Project on GitHub ↗", "GitHub 仓库 ↗"));
+  set("other", t("Download replay player ↓", "下载回放器 ↓"));
+  set("install", t("Start your own office", "启动你的办公室"));
+  set(
+    "requirements",
+    t(
+      "With Node.js 24, run this in a terminal. On Windows use npx.cmd. The first snapshot needs no model or API key.",
+      "安装 Node.js 24 后在终端运行。Windows 请用 npx.cmd。第一张快照工单不需要模型或密钥。",
+    ),
+  );
+  set("download", t("Desktop ZIP ↓", "桌面包 ZIP ↓"));
+  set("copy", t("Copy command", "复制命令"));
+  set("feedback", "");
+  set(
+    "task",
+    t(
+      "Choose Create snapshot → Run. Check the listed scripts, then choose Actions ↓ → Approve. No scripts run.",
+      "点「生成快照 → 生成工作单」。核对脚本名，点「跳到验收 ↓ → 批准完成」。不会执行这些脚本。",
+    ),
+  );
+  $("command").setAttribute("aria-label", t("Launch command", "启动命令"));
+  $("close").setAttribute("aria-label", t("Close", "关闭"));
+  draw();
+}
+$("language").onclick = () => {
+  zh = !zh;
+  language();
+};
+$("launch").onclick = () => {
+  stop();
+  draw();
+  set("feedback", "");
+  $("setup").showModal();
+};
+$("close").onclick = () => $("setup").close();
+$("copy").onclick = async () => {
+  const field = $("command");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    set(
+      "feedback",
+      t("Copied. Paste into your terminal.", "已复制，可粘贴到终端。"),
+    );
+  } catch {
+    field.focus();
+    field.select();
+    set(
+      "feedback",
+      t("Command selected. Copy it manually.", "已选中启动命令，请手动复制。"),
+    );
+  }
+};
+language();

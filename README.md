@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review the job**](#inside-the-recording) · 4 calls · 33.677 s overlap · [Follow or replay Codex CLI and Claude Code tools](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
+[**Review in 15s · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Read on GitHub](#inside-the-recording) · [Follow or replay Codex CLI and Claude Code tools](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
 
 ## Quick start
 
@@ -104,6 +104,8 @@ Only those record types are supported. Maximum 32 MiB and 2,000 tool requests. P
 </details>
 
 ## Inside the recording
+
+[Download the interactive recording](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) and open the HTML in a browser. Pick a desk, inspect its receipt and decide whether to ask for more evidence. Your choice stays on the page.
 
 **Review B was still waiting. Would you approve the delivery?**
 

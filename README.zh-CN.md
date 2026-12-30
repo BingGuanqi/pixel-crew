@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**查看交付**](#实录复盘) · 4 次调用 · 并行 33.677 秒 · [跟随或回放 Codex CLI 和 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
+[**15 秒体验验收 · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [在 GitHub 阅读](#实录复盘) · [跟随或回放 Codex CLI 和 Claude Code 工具调用](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.2.0/pixel-crew-tools.html)
 
 ## 先跑一张真实工单
 
@@ -104,6 +104,8 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 </details>
 
 ## 实录复盘
+
+[下载交互实录](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html)，用浏览器打开 HTML。点工位核对回执，决定批准还是要求补证。你的选择只在当前页面生效。
 
 **审查员 B 还在等，主管却交单了。你会批准吗？**
 
