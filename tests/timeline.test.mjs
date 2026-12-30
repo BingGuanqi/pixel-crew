@@ -1,6 +1,7 @@
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { replayFiles } from "../timeline/replay.mjs";
 import { timeline } from "../timeline/summary.mjs";
 
 const env = {
@@ -435,6 +436,17 @@ test("The public README explains overlap using the three tests from run 159", as
         "\n",
       ),
     );
+    const files = replayFiles(svg, language === "zh");
+    const still = readFileSync(
+      "docs/ci-replay-" + language + "-still.svg",
+      "utf8",
+    ).replaceAll("\r\n", "\n");
+    assert.equal(files["pixel-crew-still.svg"], still);
+    assert.ok(
+      readFileSync("docs/actions.md", "utf8")
+        .replaceAll("\r\n", "\n")
+        .includes(files["embed.md"]),
+    );
     const example = publicExample(markdown, 52551454649);
     const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
     assert.ok(example.startsWith("**3/5 ") && text.includes(example), file);
@@ -621,4 +633,27 @@ test("The replay size limit applies to merged intervals and leaves totals intact
   const merged = await run();
   assert.match(merged.svg, /Step coverage · 2.003 s/);
   assert.match(merged.outputs, /step-coverage-ms=2003/);
+});
+
+test("The replay kit pairs the animated chart with a style-free still for embedded use", async () => {
+  const { svg } = await read([job(1, 0, 1000, recorded([0, 1]))], {
+    INPUT_REPLAY: "true",
+  });
+  const files = replayFiles(svg, false);
+  assert.deepEqual(Object.keys(files), [
+    "pixel-crew.svg",
+    "pixel-crew-still.svg",
+    "embed.md",
+  ]);
+  assert.equal(files["pixel-crew.svg"], svg);
+  assert.doesNotMatch(
+    files["pixel-crew-still.svg"],
+    /<style|animation:|@keyframes/i,
+  );
+  assert.match(files["pixel-crew-still.svg"], /Step coverage · 1 s/);
+  assert.match(
+    files["embed.md"],
+    /prefers-reduced-motion: reduce\)" srcset="pixel-crew-still.svg"/,
+  );
+  assert.match(files["embed.md"], /img src="pixel-crew.svg"/);
 });

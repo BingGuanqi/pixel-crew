@@ -11,11 +11,11 @@ inputs:
     description: Link job numbers to their logs in this run. Job names are always omitted.
     default: 'false'
   replay:
-    description: Write a numbered step replay SVG in the runner temp directory. Does not upload it.
+    description: Write a numbered step replay SVG, still and README snippet in the runner temp directory. Does not upload it.
     default: 'false'
 outputs:
   replay-path:
-    description: Absolute path to the SVG. Empty when disabled or the replay cannot be generated.
+    description: Absolute path to the directory containing both SVGs and embed.md. Empty when disabled or the replay cannot be generated.
   timed:
     description: Number of completed jobs with usable timestamps.
   window-ms:

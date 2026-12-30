@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { appendFileSync, mkdtempSync, writeFileSync } from "node:fs";
+import { replayFiles } from "./replay.mjs";
 import { timeline } from "./summary.mjs";
 
 try {
@@ -10,8 +11,10 @@ try {
     const tmp = process.env.RUNNER_TEMP;
     if (!tmp || /[\r\n]/.test(tmp))
       throw Error("Missing runner temp directory");
-    path = join(mkdtempSync(join(tmp, "pixel-crew-")), "pixel-crew.svg");
-    writeFileSync(path, svg, { flag: "wx", mode: 0o600 });
+    path = mkdtempSync(join(tmp, "pixel-crew-"));
+    const files = replayFiles(svg, process.env.INPUT_LANGUAGE === "zh");
+    for (const [name, data] of Object.entries(files))
+      writeFileSync(join(path, name), data, { flag: "wx", mode: 0o600 });
   }
   appendFileSync(
     process.env.GITHUB_OUTPUT,

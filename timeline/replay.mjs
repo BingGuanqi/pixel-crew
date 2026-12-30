@@ -85,3 +85,17 @@ ${rows}
 <text x="1040" y="${height - 30}" text-anchor="end" fill="#6eeac6">${tr("Step overlap", "跨任务重叠")} · ${sec(steps.overlap)}</text>
 </g></g></svg>\n`;
 }
+
+// Embedded SVGs may ignore the host's media preference. Let the host
+// choose a style-free image before loading the animated one.
+export function replayFiles(svg, zh) {
+  return {
+    "pixel-crew.svg": svg,
+    "pixel-crew-still.svg": svg.replace(/<style>[^]*?<\/style>/, ""),
+    "embed.md": `<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-still.svg">
+  <img src="pixel-crew.svg" alt="${zh ? "CI 步骤回放" : "CI step replay"}">
+</picture>
+`,
+  };
+}
