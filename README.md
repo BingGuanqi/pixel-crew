@@ -10,7 +10,9 @@
 
 ## Quick start
 
-**Node.js 24+ or 22.x from 22.13** · No key needed. On Windows use `npx.cmd`.
+**[Review a package.json in your browser](https://bingguanqi.github.io/pixel-crew/handoff.html#en)** · Choose **Review Pixel Crew** or drop in your own file. Try **Build → Follow up → Draft follow-up**, or check all three items and download your approval. No uploads, script execution or model calls.
+
+**Run the local office** · **Node.js 24+ or 22.x from 22.13** · No key needed. On Windows use `npx.cmd`.
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew.tgz --open

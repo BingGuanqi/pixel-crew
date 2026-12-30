@@ -118,6 +118,7 @@ test("Pages keeps review local and waits for an explicit public CI check", async
     ".nojekyll",
     "actions.html",
     "ci.svg",
+    "handoff.html",
     "index.html",
     "tools.html",
   ]);

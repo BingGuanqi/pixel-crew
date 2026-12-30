@@ -281,6 +281,13 @@ function language() {
   set("next", t("Run your first job", "派发第一张工单"));
   set("suggest", t("Give feedback on GitHub ↗", "在 GitHub 反馈 ↗"));
   if (hosted) {
+    $("handoff").hidden = false;
+    $("handoff").href = "handoff.html" + t("#en", "#zh");
+    set(
+      "handoff",
+      t("Review your own package.json →", "验收自己的 package.json →"),
+    );
+    set("next", t("Start a local office", "启动本地办公室"));
     $("ci").hidden = false;
     $("ci").href = "actions.html" + t("#en", "#zh");
     set("ci", t("Inspect public GitHub Actions →", "查看公开 CI 看板 →"));

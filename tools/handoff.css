@@ -1,0 +1,92 @@
+header a {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.hero {
+  padding: 24px;
+  gap: 24px;
+}
+.hero #boss {
+  display: block;
+  width: 43%;
+  border-radius: 10px;
+}
+h1 {
+  font-size: clamp(23px, 3.4vw, 32px);
+}
+#example {
+  background: #ede9ff;
+  border: 2px solid #d5cafa;
+  border-radius: 16px;
+  padding: 22px;
+}
+#example h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+#example p {
+  color: #49416c;
+  margin-bottom: 16px;
+}
+#example a {
+  font-size: 14px;
+}
+.next {
+  margin-top: 20px;
+  padding: 16px;
+  background: #f4f2ff;
+  border-radius: 12px;
+}
+#briefOrigin {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .hero {
+    flex-direction: column;
+    padding: 17px;
+    gap: 10px;
+  }
+  .hero #boss {
+    width: min(100%, 380px);
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  #example {
+    padding: 14px;
+  }
+  #example h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  #example canvas {
+    width: 40px;
+  }
+  #example p {
+    margin: 6px 0 12px;
+  }
+  header {
+    gap: 7px;
+    font-size: 17px;
+  }
+  header a {
+    font-size: 12px;
+  }
+  header canvas {
+    width: 30px;
+  }
+}
+@media (min-width: 721px) {
+  #example:not([hidden]),
+  .slot:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  #example .bar,
+  .slot .bar {
+    margin-top: auto;
+  }
+}

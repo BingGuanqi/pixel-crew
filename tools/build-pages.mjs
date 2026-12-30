@@ -8,15 +8,14 @@ import { fileURLToPath } from "node:url";
 if (process.argv.length !== 3) throw new Error("Supply a new output directory");
 const dir = resolve(process.argv[2]);
 mkdirSync(dir);
-for (const [tool, file] of [
-  ["tour", "index.html"],
-  ["actions", "actions.html"],
-  ["trace", "tools.html"],
+for (const [builder, file] of [
+  ["./tour/build.mjs", "index.html"],
+  ["./build-compare.mjs", "handoff.html"],
+  ["./actions/build.mjs", "actions.html"],
+  ["./trace/build.mjs", "tools.html"],
 ]) {
   const output = join(dir, file);
-  const build = fileURLToPath(
-    new URL("./" + tool + "/build.mjs", import.meta.url),
-  );
+  const build = fileURLToPath(new URL(builder, import.meta.url));
   execFileSync(process.execPath, [build, output, "--pages"]);
   const html = readFileSync(output, "utf8");
   const root = '<html lang="en">';

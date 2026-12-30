@@ -10,7 +10,9 @@
 
 ## 先跑一张真实工单
 
-**Node.js 24+ 或 22.x（从 22.13 起）** · 首单无需密钥。Windows 用 `npx.cmd`。
+**[免安装验收交接单](https://bingguanqi.github.io/pixel-crew/handoff.html#zh)** · 点「核对 Pixel Crew」或拖入自己的 `package.json`。试试「构建 → 需跟进 → 生成跟进任务」，也可核对三项后批准并下载。文件留在浏览器里，不执行脚本，不调用模型。
+
+**启动本地办公室** · **Node.js 24+ 或 22.x（从 22.13 起）** · 首单无需密钥。Windows 用 `npx.cmd`。
 
 ```sh
 npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew.tgz --open

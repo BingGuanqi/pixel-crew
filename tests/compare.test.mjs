@@ -704,3 +704,162 @@ test("An old clipboard response cannot announce a copy of a different task", asy
   assert.equal(await page.inputValue("#taskText"), "");
   assert.equal(await page.textContent("#briefText"), "");
 });
+
+async function openHandoff(t, lang, width) {
+  const dir = mkdtempSync(join(tmpdir(), "handoff-site-"));
+  const out = join(dir, "site");
+  const page = await browser.newPage({
+    locale: lang === "zh" ? "en-US" : "zh-CN",
+    viewport: { width, height: 800 },
+  });
+  const unexpected = [];
+  t.after(async () => {
+    await page.close();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    assert.deepEqual(unexpected, []);
+  });
+  execFileSync(process.execPath, ["tools/build-pages.mjs", out]);
+  const root = "https://bingguanqi.github.io/pixel-crew/";
+  const url = root + "handoff.html";
+  page.on("pageerror", (e) => unexpected.push(e.message));
+  await page.route("**/*", (route) => {
+    const req = route.request();
+    if (req.isNavigationRequest() && [root, url].includes(req.url()))
+      return route.fulfill({
+        path: join(out, req.url() === root ? "index.html" : "handoff.html"),
+        contentType: "text/html",
+      });
+    unexpected.push(req.url());
+    return route.abort();
+  });
+  const doc = readFileSync(
+    lang === "zh" ? "README.zh-CN.md" : "README.md",
+    "utf8",
+  );
+  assert(doc.includes("](" + url + "#" + lang + ")"));
+  await page.goto(url + "#" + lang);
+  assert.equal(
+    await page.getAttribute("html", "lang"),
+    lang === "zh" ? "zh-CN" : "en",
+  );
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    width,
+  );
+  assert(await page.isHidden("#handoff"));
+  assert(await page.isHidden("#after"));
+  return { page, root, url };
+}
+
+test("The recorded job leads to a separate handoff from the published project declarations", async (t) => {
+  const { page, root, url } = await openHandoff(t, "zh", 320);
+  const project = JSON.parse(readFileSync("package.json", "utf8"));
+  const fields = await page.evaluate(() => JSON.parse(bundledProject));
+  for (const key of [
+    "name",
+    "version",
+    "scripts",
+    "dependencies",
+    "devDependencies",
+  ])
+    assert.deepEqual(fields[key], project[key]);
+  await page.click("#tour");
+  await page.waitForURL(root + "#zh");
+  await page.click("#showFinal");
+  await page.click("#approve");
+  await page.click("#handoff");
+  await page.waitForURL(url + "#zh");
+  await page.click("#useProject");
+  assert.equal(
+    await page.evaluate(() => document.activeElement.id),
+    "briefTitle",
+  );
+  assert.equal(
+    await page.getAttribute("#briefOrigin a", "href"),
+    "https://github.com/BingGuanqi/pixel-crew/blob/v" +
+      project.version +
+      "/package.json",
+  );
+  assert.deepEqual(await page.locator(".role code").allTextContents(), [
+    "start",
+    "test",
+  ]);
+  assert(await page.isDisabled("#managerAction"));
+  await page.locator(".follow").last().click();
+  await page.click("#managerAction");
+  assert.match(await page.inputValue("#taskText"), /## 构建/);
+  assert.doesNotMatch(await page.inputValue("#taskText"), /## 启动|## 检查/);
+  await page.click("#lang");
+  assert.equal(page.url(), url + "#en");
+  assert.match(await page.inputValue("#taskText"), /## Build/);
+  for (const check of await page.locator(".checked").all()) await check.click();
+  assert(await page.isHidden("#followUp"));
+  await page.click("#managerAction");
+  await page.click("#briefLabel");
+  assert.match(await page.innerText("#briefText"), /Handoff approved/);
+  await page.click("#clear");
+  assert(await page.isHidden("#handoff"));
+  await page.click("#useProject");
+  assert(await page.isDisabled("#managerAction"));
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+});
+
+test("Hand off a local file without requests and keep approval tied to the selected version", async (t) => {
+  const { page, url } = await openHandoff(t, "en", 1100);
+  const manifest = {
+    name: "not-for-export",
+    scripts: {
+      dev: "local-command",
+      predev: "local-setup",
+      special: "custom",
+      build: "compile",
+    },
+    dependencies: { "other-private": "1" },
+  };
+  const file = (pkg) => ({
+    name: "project-local.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(pkg)),
+  });
+  await page.setInputFiles("#before", file({ lockfileVersion: 3 }));
+  await page.waitForSelector(".slot.error");
+  assert(await page.isHidden("#handoff"));
+  await page.setInputFiles("#before", file(manifest));
+  await page.waitForSelector("#handoff");
+  assert.deepEqual(await page.locator(".role code").allTextContents(), [
+    "dev",
+    "build",
+  ]);
+  assert.match(await page.innerText("#briefOrigin"), /not-for-export/);
+  assert.equal(await page.locator("#briefOrigin a").count(), 0);
+  for (const btn of await page.locator(".checked").all()) await btn.click();
+  await page.click("#managerAction");
+  const pending = page.waitForEvent("download");
+  await page.click("#saveApproval");
+  const receipt = readFileSync(await (await pending).path(), "utf8");
+  assert.match(receipt, /Handoff approved/);
+  assert.match(receipt, /predev/);
+  assert.doesNotMatch(
+    receipt,
+    /not-for-export|local-command|project-local|local-setup|special|other-private/,
+  );
+  await page.locator(".paste").last().click();
+  await page.fill(
+    "#draft",
+    JSON.stringify({ ...manifest, scripts: { test: "other" } }),
+  );
+  await page.click("#apply");
+  assert(await page.isVisible("#report"));
+  assert.deepEqual(await page.locator(".role code").allTextContents(), [
+    "test",
+  ]);
+  assert(await page.isDisabled("#managerAction"));
+  assert(await page.isHidden("#saveApproval"));
+  assert.equal(page.url(), url + "#en");
+  await page.reload();
+  assert(await page.isHidden("#handoff"));
+  assert.equal(await page.inputValue("#draft"), "");
+});

@@ -1,12 +1,40 @@
 import { readFileSync, writeFileSync } from "node:fs";
-const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const files = ["../public/art.js", "../public/manifest-diff.js", "compare.js"];
-const script = files
-  .map((path) => source(path).replace(/^export function /gm, "function "))
-  .join("\n");
-if (/<\/script/i.test(script)) throw Error("Unexpected closing tag");
-const html = source("compare.html").replace(
-  "/* offline bundle */",
-  () => script,
+const source = (path) =>
+  readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const scripts = ["../public/art.js", "../public/manifest-diff.js"].map((path) =>
+  source(path).replace(/^export function /gm, "function "),
 );
-writeFileSync(process.argv[2] || "pixel-crew-compare.html", html);
+let html = source("compare.html");
+if (process.argv[3] === "--pages") {
+  // Bundle only the fields used in this review. No fetch or URL input.
+  const {
+    name,
+    version,
+    scripts: commands,
+    dependencies,
+    devDependencies,
+  } = JSON.parse(source("../package.json"));
+  const project = JSON.stringify({
+    name,
+    version,
+    scripts: commands,
+    dependencies,
+    devDependencies,
+  });
+  scripts.push(
+    "/*\n" + source("../LICENSE") + "*/",
+    source("replay/desks.js").split("function portrait(")[0],
+    "const bundledProject = " +
+      JSON.stringify(project).replaceAll("<", "\\u003c") +
+      ";",
+    source("handoff.js"),
+  );
+  html = html.replace("</style>", () => source("handoff.css") + "\n</style>");
+}
+scripts.push(source("compare.js"));
+const script = scripts.join("\n");
+if (/<\/script/i.test(script)) throw Error("Unexpected closing tag");
+writeFileSync(
+  process.argv[2] || "pixel-crew-compare.html",
+  html.replace("/* offline bundle */", () => script),
+);
