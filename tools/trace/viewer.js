@@ -3,7 +3,10 @@ function set(id, text) {
   const node = el(id);
   if (node.textContent !== String(text)) node.textContent = text;
 }
-let en = !/^zh/i.test(navigator.language),
+let en = !(
+    location.hash === "#zh" ||
+    (location.hash !== "#en" && /^zh/i.test(navigator.language))
+  ),
   data = null,
   loading = null,
   issue = "",

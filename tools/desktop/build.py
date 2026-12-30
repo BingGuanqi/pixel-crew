@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import tarfile
+import subprocess
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from compact import compact_archive, compact_text
 
@@ -58,7 +60,18 @@ def build(source, output, digest, cli=None):
         compact_archive(entries, modes, cli)
     entries = {'office/' + name: data for name, data in entries.items()}
     if 'office/public/guide.html' in entries:
-        entries['START-HERE.html'] = entries['office/public/guide.html']
+        guide = entries['office/public/guide.html']
+        if b'data-kit-hero' in guide:
+            # Build from reviewed sources. Keep generated tools out of the CLI
+            # and include only the five named pages, even in a dirty checkout.
+            with TemporaryDirectory() as tmp:
+                subprocess.run(['node', str(HERE / 'kit.mjs'), tmp], input=guide, check=True)
+                entries['START-HERE.html'] = (Path(tmp) / 'START-HERE.html').read_bytes()
+                for name in ['review', 'trace', 'replay', 'compare', 'actions']:
+                    file = 'tools/' + name + '.html'
+                    entries[file] = (Path(tmp) / file).read_bytes()
+        else:
+            entries['START-HERE.html'] = guide
     entries['START-HERE.txt'] = (HERE / 'START-HERE.txt').read_text(encoding='utf8').encode()
     # Source launches use the checkout's .data/. Installed offices use the CLI default.
     launch = 'office/cli.mjs' + (' --open' if b'--open' in entries['office/cli.mjs'] else '')

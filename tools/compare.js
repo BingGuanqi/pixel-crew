@@ -1,7 +1,9 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const slots = Array.from(document.querySelectorAll(".slot"));
-let zh = navigator.language.toLowerCase().startsWith("zh");
+let zh =
+  location.hash === "#zh" ||
+  (location.hash !== "#en" && /^zh/i.test(navigator.language));
 const text = (en, cn) => (zh ? cn : en);
 const versions = [0, 0];
 // Keep one accepted manifest per side until a replacement succeeds.

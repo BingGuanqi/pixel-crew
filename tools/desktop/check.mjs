@@ -17,6 +17,61 @@ import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
+async function checkToolkit(browser, dir) {
+  const start = pathToFileURL(join(dir, "START-HERE.html")).href;
+  for (const lang of ["zh", "en"]) {
+    const page = await browser.newPage({
+      offline: true,
+      locale: lang === "zh" ? "en-US" : "zh-CN",
+      viewport: { width: lang === "zh" ? 320 : 1120, height: 820 },
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("request", (r) => {
+      if (!r.url().startsWith("file:")) errors.push(r.url());
+    });
+    await page.goto(start + "#" + lang);
+    assert(
+      await page.evaluate(() =>
+        [...document.images].every((img) => img.naturalWidth > 0),
+      ),
+    );
+    for (const [name, control] of Object.entries({
+      review: "#launch",
+      trace: "#open",
+      replay: "#compare",
+      compare: "#swap",
+      actions: "#go",
+    })) {
+      await page.click("main:visible [data-tool=" + name + "]");
+      await page.waitForSelector(control);
+      assert.equal(
+        await page.getAttribute("html", "lang"),
+        lang === "zh" ? "zh-CN" : "en",
+      );
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        name,
+      );
+      if (name === "review") {
+        await page.click("#showFinal");
+        await page.click("#launch");
+        assert.equal(
+          await page.inputValue("#command"),
+          "node office/cli.mjs --open",
+        );
+        await page.click("#close");
+      }
+      await page.click(".kit-back a:visible");
+      await page.waitForURL(start + "#" + lang);
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+}
+
 // Keep simulated model traffic in this test process. A packaged office has
 // to perform discovery, a fresh challenge and persistence through the real UI.
 async function checkLocalRoute(page, previousPort) {
@@ -299,6 +354,7 @@ try {
       await guide.locator("header a:visible").click();
     }
     await guide.close();
+    await checkToolkit(browser, dir);
     assert.deepEqual(requests, []);
   }
   const runs = [

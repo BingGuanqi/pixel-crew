@@ -1,7 +1,10 @@
 const byId = (id) => document.getElementById(id);
 const player = document.querySelector(".callReplay");
 const screenPanel = document.querySelector(".screen");
-let english = !navigator.language.toLowerCase().startsWith("zh");
+let english = !(
+  location.hash === "#zh" ||
+  (location.hash !== "#en" && /^zh/i.test(navigator.language))
+);
 let current = recording,
   stop,
   revision = 0,

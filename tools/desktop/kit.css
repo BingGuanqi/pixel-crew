@@ -1,0 +1,116 @@
+.kit-feature,
+.kit-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+}
+.kit-feature {
+  background: linear-gradient(118deg, #262044, #342b64);
+  padding: 26px;
+  color: white;
+  border-radius: 18px;
+  grid-template-columns: 4fr 5fr;
+  gap: 20px;
+}
+.kit-feature b {
+  font:
+    700 12px ui-monospace,
+    monospace;
+  color: #86f5ce;
+  letter-spacing: 1.3px;
+}
+.kit-feature h1 {
+  font-size: clamp(23px, 3.4vw, 30px);
+}
+.kit-feature p {
+  font-size: 15px;
+  color: #e0ddff;
+}
+.kit-feature img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+}
+.kit-feature a {
+  display: inline-block;
+  margin-top: 16px;
+  border-radius: 10px;
+  background: #98f5d3;
+  color: #201b41;
+  font-weight: 750;
+  padding: 10px 18px;
+  text-decoration: none;
+}
+.kit-feature a:hover {
+  background: white;
+}
+.kit a:focus-visible {
+  outline: 3px solid #ef8725;
+  outline-offset: 3px;
+}
+.kit h2 small {
+  font-size: 13px;
+  font-weight: 500;
+  color: #605879;
+  display: inline-block;
+  margin-left: 6px;
+}
+.kit-cards {
+  align-items: stretch;
+}
+.kit-cards a {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #ded9ee;
+  background: white;
+  color: #2e2650;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.kit-cards a:hover {
+  border-color: #7762ca;
+  box-shadow: 0 3px 12px #32218812;
+}
+.kit-cards img {
+  image-rendering: pixelated;
+}
+.kit-cards small {
+  display: block;
+  color: #5f5b77;
+  margin-top: 3px;
+  font-size: 14px;
+}
+.kit-cards em {
+  display: inline-block;
+  font:
+    600 12px/1.7 system-ui,
+    sans-serif;
+  background: #ede8ff;
+  border-radius: 6px;
+  padding: 0 6px;
+  color: #53329e;
+}
+@media (max-width: 700px) {
+  .kit-feature,
+  .kit-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kit-feature {
+    padding: 20px;
+  }
+  .kit-feature img {
+    max-width: 420px;
+    margin: auto;
+  }
+  .kit h2 small {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .kit-cards a {
+    padding: 12px;
+  }
+}

@@ -1,18 +1,18 @@
 # A pixel office for GitHub Actions
 
-[Open in browser](https://bingguanqi.github.io/pixel-crew/actions.html#en) · [Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
+[Open in browser](https://bingguanqi.github.io/pixel-crew/actions.html#en) · [Download the HTML file](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew-actions.html) · [中文](#用像素办公室查看-github-actions) · [Job summary](#add-a-job-timeline-to-github-actions) · [Package review](#review-a-package-in-a-pull-request) · [Full local office](../README.md#quick-start)
 
-The board runs in your browser. Its optional handoff command opens Pixel Crew v0.24.0 with the selected attempt. If you already have an office running, copy the attempt URL instead.
+The board runs in your browser. Its optional handoff command opens Pixel Crew v0.25.0 with the selected attempt. If you already have an office running, copy the attempt URL instead.
 
 Open the board online or from the downloaded file. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
 ## Make a README animation
 
-Use the online board for a run that has already finished. You can keep your existing workflow. The v0.24.0 HTML download predates this feature.
+Use the online board, the standalone HTML or **GitHub Actions** in the desktop ZIP. All three read a finished public run on demand without changing the workflow. Only the online board offers a link back to the selected result.
 
 1. Open [run #133](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1) or paste a public run or job URL. Choose **Check → Make a README animation**. A job link selects the attempt. The graphic covers all timed jobs in it.
 2. Download **Animated SVG** and **Still SVG**. Save both files beside your README with their original names. **Copy snippet** and paste it into the README. GitHub can now show a still to readers who prefer reduced motion.
-3. By default the snippet points only to the two local files. To let readers open the public board, tick **Link the image** and review the repository and IDs in the snippet. Nothing is posted automatically. The images keep only numbers and relative timing. These patterns may still be identifiable.
+3. By default the snippet points only to the two local files. On the online board, tick **Link the image** and review the repository and IDs in the snippet. Nothing is posted automatically. The images keep only numbers and relative timing. These patterns may still be identifiable.
 
 Look for 197 seconds with one or more steps and 58 seconds with steps in multiple jobs. Those 58 seconds are part of the 197. The remaining 243 seconds in this 440-second window have no recorded steps, even during parts of some gray job bars. Missing records alone cannot explain a wait.
 
@@ -38,7 +38,7 @@ A link ending in <code>/job/ID</code> costs one extra public API request to iden
 
 ## Compare two attempts
 
-[Download the board bundled with v0.24.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) and open the HTML in a browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. This uses public GitHub records. No token, Node.js or model is needed.
+[Download the board bundled with v0.25.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew-actions.html) and open the HTML in a browser. Choose **Explore a real retry → Compare with attempt 1 → Check runner**. This uses public GitHub records. No token, Node.js or model is needed.
 
 ![The Mac job changed from cancelled with no recorded steps to a passing 63-second retry.](attempt-pair-en.png)
 
@@ -54,7 +54,7 @@ Try [a Windows retry](https://github.com/BingGuanqi/pixel-crew/actions/runs/5250
 
 ## Time one run
 
-Open [the board bundled with v0.24.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
+Open [the board bundled with v0.25.0](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew-actions.html) and choose **Inspect a real run**. It loads [run #133](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). You can also paste a public run URL, even for an older attempt.
 
 ![The first gap starts when Windows ends and closes when the Mac starts.](actions-timeline-en.png)
 
@@ -273,14 +273,14 @@ Select a branch, then **Needs review → Inspect jobs**. Click the job name to s
 **Review one attempt.** A run can drop out of the last 50 results. Open **Review this attempt in Pixel Crew** on the board and run the command in a Node.js 24 terminal. Try [the second attempt of #137](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2) directly with
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --review https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2 --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew.tgz --review https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2 --open
 ```
 
 1. Already in the office? Choose **New job → GitHub Actions** and paste a public run URL or choose **Use a real retry** for #137. Both paths prefill the form without starting repository polling.
 2. Click **Inspect jobs**. The office checks the public run and up to 100 jobs for that attempt, without credentials or logs. A run URL without an attempt resolves to the latest attempt at lookup time. Check the attempt link before continuing. In #137, two earlier results are excluded from the 90-second span.
 3. Choose **Draft review**. Check the assignee, job names, links and timings in the editable brief. Tools start off. Dispatching sends the brief to the configured model and may incur charges. Opening the link or drafting alone never dispatches work.
 
-**Watch a repository.** In repository mode, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
+**Watch a repository.** In repository mode, open **Assign this repository to the QA lead**. Review the command, then run it in a Node.js 24 terminal. With the [desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew-desktop.zip) already extracted, run `node office/cli.mjs --github OWNER/REPO` instead. The board passes only the public repository name. The local office fetches its own snapshot.
 
 1. Open the printed address (normally `http://127.0.0.1:4322`). Choose **Create report → Run → Approve** for a local status report. Press Ctrl+C to stop polling.
 2. Under **Plans**, inspect an entry, open the original attempt, mark it checked or transfer ownership. The QA lead receives the public run metadata by default. A receipt confirms collection, not a passing build.
@@ -341,19 +341,19 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ## 用像素办公室查看 GitHub Actions
 
-[在线打开](https://bingguanqi.github.io/pixel-crew/actions.html#zh) · [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
+[在线打开](https://bingguanqi.github.io/pixel-crew/actions.html#zh) · [下载单文件看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew-actions.html) · [运行摘要](#在运行摘要里看并行耗时) · [PR 清单对比](#在-pr-里看清单变化) · [启动完整办公室](../README.zh-CN.md#先跑一张真实工单)
 
-看板在浏览器里运行。需要交给质量主管时，可用看板生成的命令打开 v0.24.0 办公室并带上所选运行记录。办公室已启动时，直接复制这次运行的链接即可。
+看板在浏览器里运行。需要交给质量主管时，可用看板生成的命令打开 v0.25.0 办公室并带上所选运行记录。办公室已启动时，直接复制这次运行的链接即可。
 
 在线打开看板或用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
 
 ### 生成 README 动画
 
-已结束的公开构建可以直接在在线看板中制作动图，无需改动工作流。v0.24.0 随附的 HTML 早于这项功能。
+在线看板、单文件 HTML 和桌面包内的「GitHub Actions」均可按需查询已结束的公开构建并制作动图，无需改动工作流。只有在线看板提供回到原结果的分享链接。
 
 1. 打开[第 133 次构建](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)，或粘贴公开运行、作业链接。点「查询 → 生成 README 动画」。作业链接用于选定批次，图片展示这一批次内所有有时间记录的任务。
 2. 分别下载「动画 SVG」和「静态 SVG」，按原文件名放在 README 旁边。点「复制嵌入代码」，粘贴到 README。偏好减少动态效果的读者会看到静态图。
-3. 默认代码只引用这两个本地文件。想让读者点图打开看板，可勾选「点图打开本次公开看板」，检查代码里的仓库名和编号再复制。页面不会自动发布。图片只保留序号和相对时间，时间分布仍可能具有辨识度。
+3. 默认代码只引用这两个本地文件。在在线看板可勾选「点图打开本次公开看板」，检查代码里的仓库名和编号再复制。页面不会自动发布。图片只保留序号和相对时间，时间分布仍可能具有辨识度。
 
 这次构建中，197 秒有步骤记录，其中 58 秒有多个任务的步骤重叠。总跨度 440 秒里还有 243 秒没有步骤记录，部分落在灰色的任务条内。仅凭记录空白无法判断等待原因。
 
@@ -379,7 +379,7 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 
 ### 对比两次运行
 
-[下载 v0.24.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html)，用浏览器打开 HTML，依次点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。数据来自 GitHub 公开记录，无需登录、安装 Node.js 或配置模型。
+[下载 v0.25.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew-actions.html)，用浏览器打开 HTML，依次点「看看一次真实重跑 → 对比上次 · 第 1 次 → 核对执行机」。数据来自 GitHub 公开记录，无需登录、安装 Node.js 或配置模型。
 
 ![Mac 任务第一次取消且没有步骤记录，重跑后 63 秒通过。](attempt-pair-zh.png)
 
@@ -395,7 +395,7 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
 
 ### 看一次运行的耗时
 
-用浏览器打开 [v0.24.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-actions.html)，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
+用浏览器打开 [v0.25.0 随附的看板](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew-actions.html)，点「查看一次真实构建」，读取[第 133 次运行](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)。也可以粘贴其他公开运行链接查询。
 
 ![最长空档从 Windows 结束到 Mac 开始，条纹标出了两段空档。](actions-timeline-zh.png)
 
@@ -659,7 +659,7 @@ node office/cli.mjs --github BingGuanqi/pixel-crew --open
 **只核验一次运行。** 即使目标已经不在最近 50 条记录里，也能从看板展开「把这次运行交给本地办公室」，在 Node.js 24 终端运行其中的命令。想试试[第 137 次构建的第二次尝试](https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2)，可以直接运行
 
 ```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --review https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2 --open
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.25.0/pixel-crew.tgz --review https://github.com/BingGuanqi/pixel-crew/actions/runs/52509436610/attempts/2 --open
 ```
 
 1. 已打开办公室时，进入「派发任务 → GitHub Actions」，粘贴公开运行链接，或点「填入真实重跑链接」选择第 137 次构建。两种入口都只预填链接，不启动仓库轮询。

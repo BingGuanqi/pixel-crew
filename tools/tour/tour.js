@@ -3,7 +3,8 @@ function set(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 const hosted = document.documentElement.hasAttribute("data-hosted");
-const languageHint = hosted ? location.hash : "";
+const desktop = document.documentElement.hasAttribute("data-desktop");
+const languageHint = hosted || desktop ? location.hash : "";
 let zh =
     languageHint === "#zh" ||
     (languageHint !== "#en" && /^zh/i.test(navigator.language)),
@@ -330,7 +331,20 @@ function language() {
       "使用 Node.js 24 及以上版本，或 22.13.0 起的 22.x 版本，在终端运行。Windows 请用 npx.cmd。第一张快照工单不需要模型或密钥。",
     ),
   );
-  set("download", t("Desktop ZIP ↓", "桌面包 ZIP ↓"));
+  if (desktop) {
+    $("command").value = "node office/cli.mjs --open";
+    set(
+      "requirements",
+      t(
+        "In the extracted Pixel Crew folder, run this command with Node.js 24+ or 22.x from 22.13.0. The first snapshot works offline.",
+        "请在解压后的 Pixel Crew 文件夹中运行下面的命令，需要 Node.js 24 及以上或 22.13.0 起的 22.x。第一张快照可离线生成。",
+      ),
+    );
+    $("download").href = "../START-HERE.html" + t("#en", "#zh");
+    set("download", t("Setup guide", "启动指南"));
+    $("other").href = "replay.html" + t("#en", "#zh");
+    set("other", t("Open delivery replay", "打开交付回放"));
+  } else set("download", t("Desktop ZIP ↓", "桌面包 ZIP ↓"));
   set("copy", t("Copy command", "复制命令"));
   set("feedback", "");
   set(
