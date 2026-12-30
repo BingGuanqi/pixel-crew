@@ -613,3 +613,47 @@ test("animated desks light for the union of requests and revert to the first pea
   assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
   assert.deepEqual(unexpected, []);
 });
+
+test("each README switches the embedded tool animation to a separate peak image", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "picture-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    offline: true,
+    reducedMotion: "reduce",
+  });
+  for (const name of ["README.md", "README.zh-CN.md"]) {
+    const line = readFileSync(name, "utf8")
+      .split("\n")
+      .find(
+        (s) => s.startsWith("<picture>") && s.includes("docs/tool-motion.svg"),
+      );
+    assert(line);
+    const file = join(dir, name + ".html");
+    writeFileSync(
+      file,
+      '<base href="' + pathToFileURL(process.cwd()).href + '/">' + line,
+    );
+    await page.goto(pathToFileURL(file).href);
+    for (const [mode, src] of [
+      ["reduce", "tool-replay.svg"],
+      ["no-preference", "tool-motion.svg"],
+      ["reduce", "tool-replay.svg"],
+    ]) {
+      await page.emulateMedia({ reducedMotion: mode });
+      await page.waitForFunction(
+        (fileName) => {
+          const img = document.querySelector("img");
+          return (
+            img.currentSrc.endsWith(fileName) &&
+            img.complete &&
+            img.naturalWidth === 1024
+          );
+        },
+        src,
+        { timeout: 5000 },
+      );
+    }
+  }
+});

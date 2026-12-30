@@ -79,7 +79,7 @@ Open either downloaded HTML file offline. In the player, choose **Compare two jo
 
 Turn Codex CLI or Claude Code tool calls into a pixel animation for your GitHub README. A lit desk is waiting for a result. The labels count calls per group. The graph tracks pending requests.
 
-![Seven calls with three requests pending at the peak and 51 ms of overlap](docs/tool-motion.svg)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="Seven calls with three requests pending at the peak and 51 ms of overlap"></picture>
 
 These 106 ms come from Claude Code reading public files with a fixed local test provider. At 13 ms, one read and two searches were waiting. Three requests light up just two desks. [Still at the first peak](docs/tool-replay.svg)
 
@@ -93,7 +93,21 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixe
 
 The command creates `pixel-crew-motion.svg` and prints Markdown. It will never replace an existing file. For offline use, [download the standalone script](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.mjs) and run `node pixel-crew-motion.mjs ./session.jsonl`. Add `--inspect` before the path to list groups, relative intervals and exclusions without writing anything.
 
-**Keep the original log private.** The animation loops in 12 seconds or holds at the first peak with reduced motion. It carries every matched category and relative interval, even for filtered-out desks. Times include queue and logging delays and failed requests. Review the data before putting the SVG beside your README and pasting the Markdown. Nothing is posted automatically.
+**Keep the original log private.** The 12-second animation in this README has a separate still for reduced motion. It carries every matched category and relative interval, even for filtered-out desks. Times include queue and logging delays and failed requests. Review the data before putting the SVG beside your README and pasting the Markdown. Nothing is posted automatically.
+
+<details>
+<summary><strong>How can I offer a still for reduced motion?</strong></summary>
+
+Some browsers keep animating an embedded SVG when reduced motion is on. In Tool Replay save both **Still image** and **Animated SVG** from the same session. Check both files, place them beside your README and use this snippet.
+
+```html
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-tools.svg">
+  <img src="pixel-crew-motion.svg" alt="Tool requests waiting for results">
+</picture>
+```
+
+</details>
 
 <details>
 <summary><strong>Where are my logs? Can I follow a running session?</strong></summary>

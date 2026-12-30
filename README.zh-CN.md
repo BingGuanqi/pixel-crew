@@ -79,7 +79,7 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.22.0/pixel-cre
 
 把 Codex CLI 或 Claude Code 的工具调用变成一张可以放在 GitHub README 里的像素动图。亮屏表示工具还在等结果。工位下方是各组总次数，曲线是当前等待数。
 
-![7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒](docs/tool-motion.svg)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tool-replay.svg"><img src="docs/tool-motion.svg" alt="7 次调用，峰值 3 个请求等待结果，重叠 51 毫秒"></picture>
 
 这 106 毫秒来自 Claude Code 在本地固定响应下读取公开文件的记录。第 13 毫秒，1 次读取和 2 次搜索在等结果，所以 3 个请求只点亮 2 个工位。[静态峰值图](docs/tool-replay.svg)
 
@@ -93,7 +93,21 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixe
 
 命令在当前目录创建 `pixel-crew-motion.svg` 并打印 Markdown，不覆盖已有文件。也可以[下载独立脚本](https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.0/pixel-crew-motion.mjs)，断网运行 `node pixel-crew-motion.mjs --zh ./session.jsonl`。在路径前加 `--inspect` 可只查看分组、起止毫秒数和排除数量。
 
-**请勿分享原始日志。** 动画按 12 秒循环，系统开启减少动态效果时显示首次峰值。图片包含所有配对请求的分类和相对时间，即使筛选过工位。时间含排队、记录延迟和失败请求。核对后再把 SVG 放在 README 旁，粘贴配套 Markdown。工具不会自动发布。
+**请勿分享原始日志。** 本页的动画按 12 秒循环，开启减少动态效果时改用单独的峰值图。图片包含所有配对请求的分类和相对时间，即使筛选过工位。时间含排队、记录延迟和失败请求。核对后再把 SVG 放在 README 旁，粘贴配套 Markdown。工具不会自动发布。
+
+<details>
+<summary><strong>怎样给开启减少动态效果的读者显示静态图？</strong></summary>
+
+有些浏览器嵌入 SVG 后仍会播放动画。在工具回放中给同一份会话分别导出「峰值图」和「动画 SVG」。核对内容后，把两张图放到 README 旁并粘贴这段代码。
+
+```html
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="pixel-crew-tools.svg">
+  <img src="pixel-crew-motion.svg" alt="等待结果的工具请求">
+</picture>
+```
+
+</details>
 
 <details>
 <summary><strong>在哪里找日志？如何跟随正在写入的会话？</strong></summary>
