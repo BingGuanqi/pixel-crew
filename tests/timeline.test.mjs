@@ -45,7 +45,7 @@ test("A job summary times one attempt and keeps names, logs, links and absolute 
   const { markdown, outputs } = await read(data);
   assert.equal(
     outputs,
-    "timed=3\nwindow-ms=100000\noverlap-ms=64000\nsolo-ms=36000\ngap-ms=0\npeak-jobs=3\npeak-at-ms=5000\n",
+    "timed=3\nwindow-ms=100000\noverlap-ms=64000\nsolo-ms=36000\ngap-ms=0\npeak-jobs=3\npeak-at-ms=5000\nstep-coverage-ms=\nstep-overlap-ms=\n",
   );
   assert.match(markdown, /3\/6 jobs timed/);
   const rows = markdown.split("\n").filter((line) => line.startsWith("| "));
@@ -93,7 +93,10 @@ test("Exclude idle gaps, tied finishes and missing pages from last-job claims", 
     subset.markdown,
     /ran alone|Longest gap|No timed job|Peak/,
   );
-  assert.match(subset.outputs, /solo-ms=\ngap-ms=\npeak-jobs=\npeak-at-ms=\n$/);
+  assert.match(
+    subset.outputs,
+    /solo-ms=\ngap-ms=\npeak-jobs=\npeak-at-ms=\nstep-coverage-ms=\nstep-overlap-ms=\n$/,
+  );
 });
 
 test("Distinguish no data from a genuine zero-length job", async () => {
@@ -103,7 +106,7 @@ test("Distinguish no data from a genuine zero-length job", async () => {
   ]);
   assert.equal(
     missing.outputs,
-    "timed=0\nwindow-ms=\noverlap-ms=\nsolo-ms=\ngap-ms=\npeak-jobs=\npeak-at-ms=\n",
+    "timed=0\nwindow-ms=\noverlap-ms=\nsolo-ms=\ngap-ms=\npeak-jobs=\npeak-at-ms=\nstep-coverage-ms=\nstep-overlap-ms=\n",
   );
   assert.match(missing.markdown, /No completed job/);
   const instant = await read([
@@ -111,7 +114,7 @@ test("Distinguish no data from a genuine zero-length job", async () => {
   ]);
   assert.equal(
     instant.outputs,
-    "timed=1\nwindow-ms=0\noverlap-ms=0\nsolo-ms=0\ngap-ms=0\npeak-jobs=0\npeak-at-ms=\n",
+    "timed=1\nwindow-ms=0\noverlap-ms=0\nsolo-ms=0\ngap-ms=0\npeak-jobs=0\npeak-at-ms=\nstep-coverage-ms=\nstep-overlap-ms=\n",
   );
   assert.doesNotMatch(instant.markdown, /█|unexpected/);
 });
@@ -181,7 +184,7 @@ test("Failed-only reruns exclude carried results even with new job IDs and attem
   const now = await read([old, other, current]);
   assert.equal(
     now.outputs,
-    "timed=1\nwindow-ms=78000\noverlap-ms=0\nsolo-ms=78000\ngap-ms=0\npeak-jobs=1\npeak-at-ms=0\n",
+    "timed=1\nwindow-ms=78000\noverlap-ms=0\nsolo-ms=78000\ngap-ms=0\npeak-jobs=1\npeak-at-ms=0\nstep-coverage-ms=\nstep-overlap-ms=\n",
   );
   assert.match(now.markdown, /Earlier results excluded from timing · \*\*2/);
   assert.doesNotMatch(now.markdown, /Longest gap/);
@@ -256,6 +259,19 @@ test("Large peaks keep the summary short and adjacent jobs stay sequential", asy
   assert.match(chain.markdown, /Job 3 ran alone for the final \*\*0.002 s/);
 });
 
+const step = (start, end, fields = {}) => ({
+  status: "completed",
+  conclusion: "success",
+  started_at: timestamp(start),
+  completed_at: timestamp(end),
+  ...fields,
+});
+
+// Offsets in seconds from the first timed job, without step names.
+function recorded(...intervals) {
+  return { steps: intervals.map(([from, to]) => step(1000 * from, 1000 * to)) };
+}
+
 function publicExample(markdown, runId) {
   return markdown
     .replace(/^## [^\n]+\n/, "")
@@ -270,9 +286,58 @@ test("Both Actions guides reproduce run 133 and its output values", async () => 
   const docs = readFileSync("docs/actions.md", "utf8").replaceAll("\r\n", "\n");
   // The summary job was still open when it read the three completed tests.
   const jobs = [
-    job(162437967612, 0, 89000),
-    job(162437967844, 4000, 65000),
-    job(162437967929, 300000, 412000),
+    job(
+      162437967612,
+      0,
+      89000,
+      recorded(
+        [1, 2],
+        [2, 10],
+        [10, 14],
+        [14, 25],
+        [25, 35],
+        [35, 71],
+        [71, 85],
+        [85, 85],
+        [85, 87],
+        [87, 87],
+      ),
+    ),
+    job(
+      162437967844,
+      4000,
+      65000,
+      recorded(
+        [5, 6],
+        [6, 7],
+        [7, 7],
+        [7, 10],
+        [10, 27],
+        [27, 31],
+        [31, 55],
+        [55, 62],
+        [62, 62],
+        [62, 63],
+        [63, 63],
+      ),
+    ),
+    job(
+      162437967929,
+      300000,
+      412000,
+      recorded(
+        [301, 303],
+        [303, 306],
+        [306, 308],
+        [308, 318],
+        [318, 327],
+        [327, 390],
+        [390, 406],
+        [406, 406],
+        [406, 408],
+        [408, 410],
+      ),
+    ),
     job(4, 434000, 440000, { status: "in_progress" }),
   ];
   for (const language of ["en", "zh"]) {
@@ -298,9 +363,58 @@ test("Both Actions guides reproduce run 133 and its output values", async () => 
 
 test("The public README explains overlap using the three tests from run 159", async () => {
   const jobs = [
-    job(162594601745, 0, 91000),
-    job(162594600929, 2000, 192000),
-    job(162594601673, 5000, 69000),
+    job(
+      162594601745,
+      0,
+      91000,
+      recorded(
+        [1, 2],
+        [2, 10],
+        [10, 14],
+        [14, 26],
+        [26, 36],
+        [36, 74],
+        [74, 87],
+        [88, 88],
+        [88, 90],
+        [90, 90],
+      ),
+    ),
+    job(
+      162594600929,
+      2000,
+      192000,
+      recorded(
+        [-9, -6],
+        [-6, -2],
+        [-2, 0],
+        [0, 24],
+        [25, 52],
+        [52, 151],
+        [151, 172],
+        [172, 173],
+        [173, 175],
+        [175, 176],
+      ),
+    ),
+    job(
+      162594601673,
+      5000,
+      69000,
+      recorded(
+        [5, 6],
+        [6, 7],
+        [7, 8],
+        [8, 11],
+        [11, 22],
+        [22, 29],
+        [29, 58],
+        [58, 68],
+        [68, 68],
+        [68, 68],
+        [68, 68],
+      ),
+    ),
     job(162596720251, 197000, 201000, { status: "in_progress" }),
     job(162596723029, 192000, 192000, { conclusion: "skipped" }),
   ];
@@ -357,4 +471,72 @@ test("A cancelled job can cover the tail of a timeline without any step ever run
     jobs[1],
   ]);
   assert.doesNotMatch(prior.markdown, /no steps reported|run annotations/);
+});
+
+test("Step overlap counts distinct jobs and ignores touching or skipped steps", async () => {
+  const first = job(1, 0, 12, {
+    steps: [
+      step(4, 8),
+      step(0, 5),
+      step(6, 7),
+      step(2, 2),
+      step(8, 12, { conclusion: "skipped" }),
+    ],
+  });
+  const second = job(2, 1, 12, {
+    steps: [step(8, 11, { name: "private step" })],
+  });
+  const { markdown, outputs } = await read([first, second]);
+  assert.match(outputs, /step-coverage-ms=11\nstep-overlap-ms=0\n/);
+  assert.match(
+    markdown,
+    /Step coverage \*\*0.011 s\*\*.*No step recorded for 0.001 s/,
+  );
+  assert.doesNotMatch(markdown, /private step|local name|2026/);
+  const third = job(3, 0, 12, { steps: [step(3, 10), step(7, 9)] });
+  assert.match(
+    (await read([third, second, first])).outputs,
+    /step-coverage-ms=11\nstep-overlap-ms=7\n/,
+  );
+});
+
+test("Step coverage distinguishes a cancelled job with no steps from unknown timing", async () => {
+  const empty = job(1, 0, 901000, { conclusion: "cancelled", steps: [] });
+  const zero = await read([empty]);
+  assert.match(zero.outputs, /step-coverage-ms=0\nstep-overlap-ms=0\n/);
+  assert.match(zero.markdown, /No step recorded for 901 s/);
+  const missing = /step-coverage-ms=\nstep-overlap-ms=\n/;
+  for (const steps of [
+    undefined,
+    null,
+    [null],
+    [step(0, 1, { completed_at: null })],
+    [step(1, 0)],
+    [step(0, 1, { status: "in_progress" })],
+  ]) {
+    const { outputs, markdown } = await read([
+      empty,
+      job(2, 0, 1000, { steps }),
+    ]);
+    assert.match(outputs, missing);
+    assert.match(markdown, /Step coverage unavailable/);
+    assert.match(outputs, /overlap-ms=1000\n/);
+  }
+  assert.match((await read([empty], {}, 101)).outputs, missing);
+  const old = job(3, 0, 4000, { created_at: timestamp(10000) });
+  const current = job(2, 915000, 921000, recorded([916, 917]));
+  const zh = await read([old, empty, current], { INPUT_LANGUAGE: "zh" });
+  assert.match(zh.outputs, /step-coverage-ms=1000\nstep-overlap-ms=0/);
+  assert.match(zh.markdown, /无步骤覆盖 920 秒/);
+});
+
+test("Clip step timestamps to each job without filling gaps or moving the window", async () => {
+  const data = [
+    job(1, 10, 20, { steps: [step(0, 9), step(8, 14), step(18, 27)] }),
+    job(2, 30, 35, { steps: [step(5, 40)] }),
+  ];
+  const { markdown, outputs } = await read(data);
+  assert.match(outputs, /window-ms=25\noverlap-ms=0\nsolo-ms=15\ngap-ms=10/);
+  assert.match(outputs, /step-coverage-ms=11\nstep-overlap-ms=0/);
+  assert.match(markdown, /outside their job timestamps/);
 });

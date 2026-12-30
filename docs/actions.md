@@ -65,6 +65,8 @@ Which jobs ran together at the busiest point? Which one finished last? Pixel Cre
 | [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)<br>Pass | `██·······`<br>4 → 65 s | 61 s |
 | [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929)<br>Pass | `······███`<br>300 → 412 s | 112 s |
 
+Step coverage **195 s** · Step overlap across jobs 58 s · No step recorded for 217 s
+
 One job 140 s · No timed job 211 s
 
 Peak · **2 jobs** at +4 s · [Job 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612), [Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)
@@ -116,10 +118,16 @@ The example gives the action step the ID `timing`. Read the peak in a later step
 | `gap-ms` | 211000 | Time with no timed job |
 | `peak-jobs` | 2 | Most jobs active at once |
 | `peak-at-ms` | 4000 | First time that count was reached, relative to the first start |
+| `step-coverage-ms` | 195000 | Time covered by one or more recorded steps |
+| `step-overlap-ms` | 58000 | Time covered by steps from at least two jobs |
 
 **Cancelled · no steps reported.** [This macOS job](https://github.com/BingGuanqi/pixel-crew/actions/runs/52559878457/job/162623980193) has a 901-second span. The run annotation says GitHub could not assign a hosted runner. Its timestamps still count in the totals. If you see this label, check the run annotations before investigating a slow test.
 
-A list truncated at 100 jobs leaves the last four outputs empty. With no timed jobs, only `timed` has a value. If all timed jobs took zero time, `peak-jobs` is 0 and `peak-at-ms` is empty.
+**Why 61 s of overlap but only 58 s of overlapping steps?** Job 2 spans +4 to +65 s. Its steps span +5 to +63 s, entirely within Job 1’s steps. Pixel Crew counts each instant once, even when steps overlap within one job. The 217 s without step records includes the 211 s gap between jobs. Uncovered time alone cannot identify a cause or measure billing.
+
+Step timing uses the same API response. Skipped steps are ignored. Steps outside their job’s timestamps are clipped to the job. An empty list records zero coverage. A missing list or invalid step times leave both step outputs empty.
+
+A list truncated at 100 jobs leaves the last six outputs empty. With no timed jobs, only `timed` has a value. If all timed jobs took zero time, `peak-jobs` is 0 and `peak-at-ms` is empty.
 
 ## Review a package in a pull request
 
@@ -325,6 +333,8 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
 | [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)<br>成功 | `██·······`<br>4 → 65 秒 | 61 秒 |
 | [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967929)<br>成功 | `······███`<br>300 → 412 秒 | 112 秒 |
 
+步骤覆盖 **195 秒** · 跨任务步骤重叠 58 秒 · 无步骤覆盖 217 秒
+
 单项运行 140 秒 · 计时空档 211 秒
 
 并行峰值 · **2 项** · +4 秒 · [任务 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967612)、[任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52505506788/job/162437967844)
@@ -375,10 +385,16 @@ Mac 真的跑了 15 分钟测试吗？[第一次](https://github.com/BingGuanqi/
 | `gap-ms` | 211000 | 没有计时任务运行的毫秒数 |
 | `peak-jobs` | 2 | 同时运行的最多任务数 |
 | `peak-at-ms` | 4000 | 从首项开始到首次达到峰值的毫秒数 |
+| `step-coverage-ms` | 195000 | 至少有一个步骤覆盖的毫秒数 |
+| `step-overlap-ms` | 58000 | 至少两项不同任务的步骤同时覆盖的毫秒数 |
 
 **取消 · 无步骤记录。** [这项 macOS 任务](https://github.com/BingGuanqi/pixel-crew/actions/runs/52559878457/job/162623980193)的时间跨度是 901 秒。运行注释显示，GitHub 未能分配托管运行器。统计时仍计入这段时间。遇到这个标记，先看运行注释，再判断是否需要排查测试耗时。
 
-最多读取 100 项。列表被截断时，表中最后四项留空。没有计时任务时，只有 `timed` 有值。所有计时任务均为零时长时，`peak-jobs` 为 0，`peak-at-ms` 留空。
+**任务重叠 61 秒，为什么步骤只重叠 58 秒？** 任务 2 的起止时间是第 4 至 65 秒，步骤记录覆盖第 5 至 63 秒，全程与任务 1 的步骤重叠。同一任务的多个步骤即使重叠，也只算一项任务。没有步骤记录的 217 秒中，包含任务之间的 211 秒空档。仅凭这段时间无法判断原因或计费时长。
+
+步骤统计沿用同一次查询结果。已跳过的步骤不计，超出所属任务的时间只计范围内部分。步骤列表为空时，覆盖时间为零。列表缺失或步骤时间无效时，两项步骤指标留空。
+
+最多读取 100 项。列表被截断时，表中最后六项留空。没有计时任务时，只有 `timed` 有值。所有计时任务均为零时长时，`peak-jobs` 为 0，`peak-at-ms` 留空。
 
 ### 在 PR 里看清单变化
 

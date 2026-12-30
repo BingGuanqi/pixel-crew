@@ -170,6 +170,10 @@ C  .....+############+.....
 | [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929)<br>成功 | `█████████`<br>2 → 192 秒 | 190 秒 |
 | [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)<br>成功 | `████·····`<br>5 → 69 秒 | 64 秒 |
 
+步骤覆盖 **175 秒** · 跨任务步骤重叠 87 秒 · 无步骤覆盖 17 秒
+
+部分步骤的时间超出所属任务的起止范围，仅统计范围内的部分。
+
 单项运行 103 秒 · 计时空档 0 秒
 
 并行峰值 · **3 项** · +5 秒 · [任务 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601745)、[任务 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929)、[任务 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)

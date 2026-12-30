@@ -27,12 +27,54 @@ const conclusions = new Map([
 const noSteps = ({ job }) =>
   job.conclusion === "cancelled" && !job.steps?.length;
 
+// Count each job at most once, even when its reported steps overlap.
+// Keep measurements inside the job's span. Runner and job clocks can differ.
+function stepCoverage(lanes) {
+  const events = [];
+  let clipped = false;
+  for (const { job, start, end } of lanes) {
+    if (!Array.isArray(job.steps)) return null;
+    for (const step of job.steps) {
+      if (step?.conclusion === "skipped") continue;
+      if (
+        step?.status !== "completed" ||
+        typeof step.started_at !== "string" ||
+        typeof step.completed_at !== "string"
+      )
+        return null;
+      const from = Date.parse(step.started_at);
+      const to = Date.parse(step.completed_at);
+      if (!Number.isFinite(from) || !Number.isFinite(to) || to < from)
+        return null;
+      const left = Math.max(start, from),
+        right = Math.min(end, to);
+      if (from < start || to > end) clipped = true;
+      if (right > left) events.push([left, job.id, 1], [right, job.id, -1]);
+    }
+  }
+
+  const active = new Map();
+  let covered = 0,
+    overlap = 0,
+    previous = 0;
+  for (const [time, id, change] of events.sort((a, b) => a[0] - b[0])) {
+    if (active.size) covered += time - previous;
+    if (active.size > 1) overlap += time - previous;
+    const count = (active.get(id) ?? 0) + change;
+    if (count) active.set(id, count);
+    else active.delete(id);
+    previous = time;
+  }
+  return { covered, overlap, clipped };
+}
+
 function report(data, zh, link) {
   const tr = (en, cn) => (zh ? cn : en);
   const { jobs, total_count: total } = data;
   const spans = jobSpans(jobs);
   const timed = spans?.lanes.length ?? 0;
   const complete = jobs.length === total;
+  const steps = complete && spans ? stepCoverage(spans.lanes) : null;
   const outputs = [
     "timed=" + timed,
     "window-ms=" + (spans?.elapsed ?? ""),
@@ -41,6 +83,8 @@ function report(data, zh, link) {
     "gap-ms=" + (complete && spans ? spans.gap : ""),
     "peak-jobs=" + (complete ? (spans?.peak ?? "") : ""),
     "peak-at-ms=" + (complete ? (spans?.peakAt ?? "") : ""),
+    "step-coverage-ms=" + (steps?.covered ?? ""),
+    "step-overlap-ms=" + (steps?.overlap ?? ""),
     "",
   ].join("\n");
   const lines = ["## Pixel Crew · " + tr("Job timeline", "任务时间线"), ""];
@@ -125,6 +169,39 @@ function report(data, zh, link) {
           " |",
       );
     });
+    if (steps) {
+      lines.push(
+        "",
+        tr("Step coverage ", "步骤覆盖 ") +
+          "**" +
+          sec(steps.covered) +
+          "** · " +
+          tr("Step overlap across jobs ", "跨任务步骤重叠 ") +
+          sec(steps.overlap) +
+          " · " +
+          tr("No step recorded for ", "无步骤覆盖 ") +
+          sec(elapsed - steps.covered),
+      );
+      if (steps.clipped)
+        lines.push(
+          "",
+          tr(
+            "Some steps extend outside their job timestamps. Only the part inside each job counts.",
+            "部分步骤的时间超出所属任务的起止范围，仅统计范围内的部分。",
+          ),
+        );
+    } else if (
+      complete &&
+      lanes.some((lane) => Array.isArray(lane.job.steps))
+    ) {
+      lines.push(
+        "",
+        tr(
+          "Step coverage unavailable. Some step records are missing or have incomplete times.",
+          "步骤记录或起止时间不完整，无法统计步骤覆盖时间。",
+        ),
+      );
+    }
     if (uncertain)
       lines.push(
         "",

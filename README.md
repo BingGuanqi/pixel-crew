@@ -170,6 +170,10 @@ This summary uses the public timestamps from [run #159](https://github.com/BingG
 | [2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929)<br>Pass | `█████████`<br>2 → 192 s | 190 s |
 | [3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)<br>Pass | `████·····`<br>5 → 69 s | 64 s |
 
+Step coverage **175 s** · Step overlap across jobs 87 s · No step recorded for 17 s
+
+Some steps extend outside their job timestamps. Only the part inside each job counts.
+
 One job 103 s · No timed job 0 s
 
 Peak · **3 jobs** at +5 s · [Job 1](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601745), [Job 2](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594600929), [Job 3](https://github.com/BingGuanqi/pixel-crew/actions/runs/52551454649/job/162594601673)
