@@ -1,16 +1,68 @@
 # Pixel Crew
 
-[English](README.md) · [快速启动](#先跑一张真实工单) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-desktop.zip) · [回放技能](#回放技能)
+[English](README.md) · [快速启动](#先跑一张真实工单) · [桌面包](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-desktop.zip) · [技能](#回放技能)
 
-**在本地像素办公室当总经理。** 组长拆单，员工并行交付，你来验收。每人可选 Codex CLI、Claude Code 或 HTTP 模型。
+**在本地像素办公室当总经理。** 组长拆单，Codex CLI 和 Claude Code 并行处理。点开工位看回执，由你批准或退回。
 
-**[用 15 秒验收一张真实工单 →](https://bingguanqi.github.io/pixel-crew/#zh)** · [查看公开 CI 看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh) · 免安装，无需登录
+**[▶ 免安装验收实录 · 15 秒](https://bingguanqi.github.io/pixel-crew/#zh)** · [查看回执](#实录复盘) · [公开 CI](https://bingguanqi.github.io/pixel-crew/actions.html#zh)
 
-[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。" width="720"></picture>](#实录复盘)
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图打开交互实录。" width="720"></picture>](https://bingguanqi.github.io/pixel-crew/#zh)
+
+## 先跑一张真实工单
+
+**Node.js 24+ 或 22.x（从 22.13 起）** · 首单无需密钥。Windows 用 `npx.cmd`。
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --open
+```
+
+点 **生成快照 → 生成工作单**。核对 `start` 和 `test`，再点「跳到验收 ↓」和「批准完成」。只读自带项目的清单，不执行脚本，也不调用模型。
+
+![首次启动的总经理室。生成快照在四个部门上方，派发任务在页面右上角。](docs/first-office-zh.png)
+
+**先看看三个人怎么分工。** 批准后打开「任务记录 → 预览分工」，核对主管和两名审查员的输入。每人可选 Codex CLI、Claude Code 或 HTTP 模型。预览不调用模型，测试或派发可能收费。
+
+<details>
+<summary>首单图解 · 核对快照、验收、预览分工</summary>
+
+在总经理室上方点「生成快照」。第一次用自带项目即可。确认是 `pixel-crew`，启动时间留空，点「生成工作单」。
+
+先核对[自带项目的清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.24.0/package.json)。脚本名是 `start` 和 `test`，列出 `test` 只说明项目声明了这个脚本。点右上方「跳到验收 ↓」会定位到操作区，点「批准完成」后才会建立对比基准。
+
+![任务详情里的脚本名和三个开发依赖，批准完成在交付内容下方。](docs/first-check-zh.png)
+
+验收后打开「任务记录」，选「编辑草稿」让[一名员工写交接说明](docs/setup.md#从快照派一张单)，或点「预览分工」查看[组长和两名审查员的任务](#复现首页协作流程)。打开草稿和预览都不调用模型。
+
+点「核对模型与输入 ↓」查看发送内容。看到「未找到 codex」时可[为本单换模型](docs/setup.md#第一张模型工单)。只看流程就点「取消」。
+
+![质量主管带两名审查员，预计调用四次，返工另加三次。底部可核对输入、取消或确认派发。](docs/first-plan-zh.png)
+
+**下一单交给谁？** 个人交接沿用已验收的脚本名。团队审查在执行时读取最新清单。
+
+<picture><source media="(max-width: 600px)" srcset="docs/first-mobile-zh.png"><img src="docs/first-team-zh.png" alt="编辑草稿预计调用模型一次。预览分工可查看三人协作计划，预计四次，返工另加三次。"></picture>
+
+</details>
+
+<details>
+<summary><strong>换成自己的 Node.js 项目</strong> · 沿用原办公室</summary>
+
+按 Ctrl+C 停止原服务，在含有 `package.json` 的目录运行
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --project . --open
+```
+
+核对项目名和版本，再点「生成快照」。如果首页有其他工单，进入「派发任务 → 项目快照」。清单读取失败时点「查看原因」，修复后点「重新检查」，不会自动派单。首次验收后可对比同一目录、同一包名的变更。原项目的历史工单仍在，交接草稿只使用当前项目已验收的脚本名。
+
+</details>
+
+[配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [安装、停止与升级](#安装与升级)
+
+**下一单** · [接入本机模型](docs/setup.md#本机模型) · [从 Issue 派单](#从-github-issue-派单) · [查 CI](#让质量主管跟进-github-actions) · [把会话做成动画](#给会话做一张动图)
 
 ## 实录复盘
 
-**这份交付能过吗？** 任务是用两行写出启动脚本名和验收步骤。点开工位核对证据。
+**一名审查员没看到合稿，你会批准吗？** 任务是用两行写出启动脚本名和验收步骤。点开工位核对证据。
 
 > The startup script is `start`.<br>
 > Click Create snapshot → Run → Approve.
@@ -50,56 +102,6 @@
 </details>
 
 [下载离线实录 · 内含 v0.22.0 启动命令 ↓](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [自己派这张单](#复现首页协作流程)
-
-## 先跑一张真实工单
-
-**Node.js 24+ 或 22.x（从 22.13.0 起）** · 首单无需模型或密钥。Windows 用 `npx.cmd`。
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --open
-```
-
-点 **生成快照 → 生成工作单**，核对 `start` 和 `test`，再点「跳到验收 ↓」和「批准完成」。只读清单，不执行脚本。
-
-**下一单** · [接入本机模型](docs/setup.md#本机模型) · [从 Issue 派单](#从-github-issue-派单) · [查 CI](#让质量主管跟进-github-actions) · [把会话做成动画](#给会话做一张动图)
-
-<details>
-<summary>首单图解 · 打开办公室、验收、预览分工</summary>
-
-在总经理室上方点「生成快照」。第一次用自带项目即可。确认是 `pixel-crew`，启动时间留空，点「生成工作单」。
-
-![首次启动的总经理室。生成快照在四个部门上方，派发任务在页面右上角。](docs/first-office-zh.png)
-
-先核对[自带项目的清单](https://github.com/BingGuanqi/pixel-crew/blob/v0.24.0/package.json)。脚本名是 `start` 和 `test`，列出 `test` 只说明项目声明了这个脚本。点右上方「跳到验收 ↓」会定位到操作区，点「批准完成」后才会建立对比基准。
-
-![任务详情里的脚本名和三个开发依赖，批准完成在交付内容下方。](docs/first-check-zh.png)
-
-验收后打开「任务记录」，选「编辑草稿」让[一名员工写交接说明](docs/setup.md#从快照派一张单)，或点「预览分工」查看[组长和两名审查员的任务](#复现首页协作流程)。打开草稿和预览都不调用模型。
-
-点「核对模型与输入 ↓」查看发送内容。看到「未找到 codex」时可[为本单换模型](docs/setup.md#第一张模型工单)。测试模型或确认派发可能产生费用。只看流程就点「取消」。
-
-![质量主管带两名审查员，预计调用四次，返工另加三次。底部可核对输入、取消或确认派发。](docs/first-plan-zh.png)
-
-**下一单交给谁？** 个人交接沿用已验收的脚本名。团队审查在执行时读取最新清单。
-
-<picture><source media="(max-width: 600px)" srcset="docs/first-mobile-zh.png"><img src="docs/first-team-zh.png" alt="编辑草稿预计调用模型一次。预览分工可查看三人协作计划，预计四次，返工另加三次。"></picture>
-
-</details>
-
-<details>
-<summary><strong>换成自己的 Node.js 项目</strong> · 沿用原办公室</summary>
-
-按 Ctrl+C 停止原服务，在含有 `package.json` 的目录运行
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --project . --open
-```
-
-核对项目名和版本，再点「生成快照」。如果首页有其他工单，进入「派发任务 → 项目快照」。清单读取失败时点「查看原因」，修复后点「重新检查」，不会自动派单。首次验收后可对比同一目录、同一包名的变更。原项目的历史工单仍在，交接草稿只使用当前项目已验收的脚本名。
-
-</details>
-
-[配置一名员工](docs/setup.md#第一张模型工单) · [多人协作](#复现首页协作流程) · [排查指南](docs/help.md#中文排查指南) · [安装、停止与升级](#安装与升级)
 
 ## 从 GitHub Issue 派单
 
@@ -238,6 +240,9 @@ C  .....+############+.....
 
 ### 在 Claude Code 中回放
 
+<details>
+<summary>安装插件、回放七次调用或卸载</summary>
+
 在终端运行以下命令，将本仓库添加为插件来源，安装 Claude Code 插件。仅含一个技能，不注册钩子或 MCP 服务。
 
 ```sh
@@ -264,7 +269,12 @@ claude plugin marketplace remove pixel-crew
 
 </details>
 
+</details>
+
 ### 用 Codex 分析工具等待
+
+<details>
+<summary>安装技能，用同一段实录试跑</summary>
 
 在 Codex 中粘贴安装指令。
 
@@ -278,7 +288,12 @@ $skill-installer 请从 https://github.com/BingGuanqi/pixel-crew/tree/main/tools
 $pixel-crew-replay 用内置公开实录找出等待最久的一次调用。多条请求同时等待了多久？
 ```
 
+</details>
+
 ### 生成等待时间卡片
+
+<details>
+<summary>查看每类工具单独等了多久，导出 SVG</summary>
 
 [![106 毫秒内，单条请求等了 39 毫秒，多条同时等待 51 毫秒，没有配对请求在等的时间为 16 毫秒。单独等待最长的是终端，23 毫秒。](docs/waits-zh.svg)](docs/waits-zh.svg)
 
@@ -291,6 +306,8 @@ node tools/trace/pixel-crew-replay/scripts/replay.mjs --card --zh --example
 ```
 
 将 `--example` 换成带引号的本地 JSONL 路径即可分析自己的记录。静态图只含分类和汇总数字，无法还原逐次调用时间线。分享前请先检查生成的 `pixel-crew-waits.svg`，再把图片插入 README。已有同名文件时不会覆盖。
+
+</details>
 
 ### 使用自己的会话
 

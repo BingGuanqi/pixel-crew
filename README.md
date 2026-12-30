@@ -1,16 +1,68 @@
 # Pixel Crew
 
-[中文](README.zh-CN.md) · [Quick start](#quick-start) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-desktop.zip) · [Replay skills](#replay-skills)
+[中文](README.zh-CN.md) · [Quick start](#quick-start) · [Desktop ZIP](https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew-desktop.zip) · [Skills](#replay-skills)
 
-**Run an AI team in a local pixel office.** Watch agents work in parallel and review the result. Mix Codex CLI, Claude Code and HTTP models.
+**Lead an AI team in a local pixel office.** Watch Codex CLI and Claude Code work in parallel. Check their receipts, then approve or return the work.
 
-**[Review a real handoff in 15s →](https://bingguanqi.github.io/pixel-crew/#en)** · [Check public GitHub Actions](https://bingguanqi.github.io/pixel-crew/actions.html#en) · No install or sign-in
+**[▶ Try a 15s review in your browser](https://bingguanqi.github.io/pixel-crew/#en)** · [Read the receipts](#inside-the-recording) · [Public CI](https://bingguanqi.github.io/pixel-crew/actions.html#en)
 
-[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff." width="720"></picture>](#inside-the-recording)
+[<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the interactive recording." width="720"></picture>](https://bingguanqi.github.io/pixel-crew/#en)
+
+## Quick start
+
+**Node.js 24+ or 22.x from 22.13** · No key needed. On Windows use `npx.cmd`.
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --open
+```
+
+Choose **Create snapshot → Run**. Look for `start` and `test`, then **Actions ↓** and **Approve**. This reads the bundled manifest without running scripts or calling a model.
+
+![First launch with Create snapshot above the four departments and New job in the top right.](docs/first-office-en.png)
+
+**Preview your team.** After approval, open **Jobs → Preview team** to check what the lead and two reviewers will receive. The preview makes no model calls. You can assign Codex CLI, Claude Code or an HTTP model to each agent. Testing or dispatching can cost money.
+
+<details>
+<summary>First job in pictures · Check the snapshot and preview the team</summary>
+
+Choose **Create snapshot** above the desks. Use the bundled project for your first run. Check that the package is `pixel-crew`, leave the start time blank and choose **Run**.
+
+Compare the report with the [bundled manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.24.0/package.json). It lists `start` and `test`. Seeing `test` only means the script is declared. **Actions ↓** takes you to the controls. **Approve** saves a baseline for the next comparison.
+
+![The delivery lists two scripts and three dev dependencies. Approve is just below the report.](docs/first-check-en.png)
+
+After approval, open **Jobs**. Choose **Edit draft** for a [one-agent handoff](docs/setup.md#delegate-from-a-snapshot) or **Preview team** for a [lead and two reviewers](#try-the-handoff-from-the-replay). Both previews work without calling a model.
+
+Select **Models & inputs ↓** to see what will be sent. If you see **codex not found**, [change the model for this job](docs/setup.md#check-before-dispatch). Choose **Cancel** to leave the preview.
+
+![The QA lead and two reviewers plan four calls, plus three for a revision. Check inputs, cancel or dispatch at the bottom.](docs/first-plan-en.png)
+
+**Who takes the next job?** A solo handoff uses the approved script names. The QA team reads the current manifest when you dispatch.
+
+<picture><source media="(max-width: 600px)" srcset="docs/first-mobile-en.png"><img src="docs/first-team-en.png" alt="Edit draft for one model call or preview a team plan with four calls and three more for a revision."></picture>
+
+</details>
+
+<details>
+<summary><strong>Use your own Node.js project</strong> · Keep the same office</summary>
+
+Press Ctrl+C to stop the previous office. In the folder containing `package.json`, run
+
+```sh
+npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --project . --open
+```
+
+Check the package name and version, then choose **Create snapshot**. If another job is in focus, use **New job → Project snapshot**. If the file cannot be read, open **How to fix**, save your changes and choose **Check again**. This step creates no job. The first approval establishes a baseline for that folder and package name. Previous jobs stay in the office. The handoff draft only uses script names approved for the current project.
+
+</details>
+
+[Set up one agent](docs/setup.md#start-with-a-single-agent) · [Run a team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Install, stop or upgrade](#installation-and-upgrades)
+
+**Pick your next job** · [Plan an issue](#plan-a-github-issue) · [Check CI](#put-the-qa-lead-on-github-actions-duty) · [Animate a session](#animate-a-session)
 
 ## Inside the recording
 
-**Would you approve?** The team had two lines to name the startup script and explain approval. Open each desk to check.
+**One reviewer never saw the final draft. Would you approve it?** The team had two lines to name the startup script and explain approval. Open each desk to check.
 
 > The startup script is `start`.<br>
 > Click Create snapshot → Run → Approve.
@@ -50,56 +102,6 @@ The recording stops before human approval. [What evidence would you want?](https
 </details>
 
 [Offline review · includes the v0.22.0 command ↓](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Try this handoff](#try-the-handoff-from-the-replay)
-
-## Quick start
-
-**Node.js 24+ or 22.x from 22.13.0** · No model or key needed for the first job. On Windows use `npx.cmd`.
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --open
-```
-
-Choose **Create snapshot → Run**. Check for `start` and `test`, then choose **Actions ↓** and **Approve**. The snapshot never runs scripts.
-
-**Pick your next job** · [Plan an issue](#plan-a-github-issue) · [Check CI](#put-the-qa-lead-on-github-actions-duty) · [Animate a session](#animate-a-session)
-
-<details>
-<summary>First job in pictures · Launch, approve and preview the team</summary>
-
-Choose **Create snapshot** above the desks. Use the bundled project for your first run. Check that the package is `pixel-crew`, leave the start time blank and choose **Run**.
-
-![First launch with Create snapshot above the four departments and New job in the top right.](docs/first-office-en.png)
-
-Compare the report with the [bundled manifest](https://github.com/BingGuanqi/pixel-crew/blob/v0.24.0/package.json). It lists `start` and `test`. Seeing `test` only means the script is declared. **Actions ↓** takes you to the controls. **Approve** saves a baseline for the next comparison.
-
-![The delivery lists two scripts and three dev dependencies. Approve is just below the report.](docs/first-check-en.png)
-
-After approval, open **Jobs**. Choose **Edit draft** for a [one-agent handoff](docs/setup.md#delegate-from-a-snapshot) or **Preview team** for a [lead and two reviewers](#try-the-handoff-from-the-replay). Both previews work without calling a model.
-
-Select **Models & inputs ↓** to see what will be sent. If you see **codex not found**, [change the model for this job](docs/setup.md#check-before-dispatch). Testing a model or dispatching work may incur charges. Choose **Cancel** to leave the preview.
-
-![The QA lead and two reviewers plan four calls, plus three for a revision. Check inputs, cancel or dispatch at the bottom.](docs/first-plan-en.png)
-
-**Who takes the next job?** A solo handoff uses the approved script names. The QA team reads the current manifest when you dispatch.
-
-<picture><source media="(max-width: 600px)" srcset="docs/first-mobile-en.png"><img src="docs/first-team-en.png" alt="Edit draft for one model call or preview a team plan with four calls and three more for a revision."></picture>
-
-</details>
-
-<details>
-<summary><strong>Use your own Node.js project</strong> · Keep the same office</summary>
-
-Press Ctrl+C to stop the previous office. In the folder containing `package.json`, run
-
-```sh
-npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.24.0/pixel-crew.tgz --project . --open
-```
-
-Check the package name and version, then choose **Create snapshot**. If another job is in focus, use **New job → Project snapshot**. If the file cannot be read, open **How to fix**, save your changes and choose **Check again**. This step creates no job. The first approval establishes a baseline for that folder and package name. Previous jobs stay in the office. The handoff draft only uses script names approved for the current project.
-
-</details>
-
-[Set up one agent](docs/setup.md#start-with-a-single-agent) · [Run a team](#try-the-handoff-from-the-replay) · [Troubleshooting](docs/help.md) · [Install, stop or upgrade](#installation-and-upgrades)
 
 ## Plan a GitHub issue
 
@@ -237,6 +239,9 @@ In the [public recording](docs/tool-replay.svg), one search took 36 ms to return
 
 ### Replay with Claude Code
 
+<details>
+<summary>Install the plugin, try the seven calls or uninstall</summary>
+
 Run this in a terminal to add this GitHub repository as a plugin source and install the Claude Code plugin. It contains one skill, no hooks or MCP servers.
 
 ```sh
@@ -263,7 +268,12 @@ claude plugin marketplace remove pixel-crew
 
 </details>
 
+</details>
+
 ### Ask Codex about tool waits
+
+<details>
+<summary>Install the skill and try it on the same recording</summary>
 
 Paste this into Codex to install the standalone Codex skill.
 
@@ -277,7 +287,12 @@ On the next turn, try
 $pixel-crew-replay Which tool waited longest in the bundled public example? How much time had multiple requests pending?
 ```
 
+</details>
+
 ### Make a wait time card
+
+<details>
+<summary>See how long each tool waited alone and export an SVG</summary>
 
 [![Of 106 ms, 39 had one pending call, 51 had multiple and 16 had none. Shell spent the most time alone at 23 ms.](docs/waits-en.svg)](docs/waits-en.svg)
 
@@ -290,6 +305,8 @@ node tools/trace/pixel-crew-replay/scripts/replay.mjs --card --example
 ```
 
 Replace `--example` with a quoted local JSONL path for your own session. The card includes fixed groups and aggregate numbers only. It cannot replay individual calls. Review `pixel-crew-waits.svg` before embedding it in your README. Existing files are never overwritten.
+
+</details>
 
 ### Use your own session
 

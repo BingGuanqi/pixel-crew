@@ -294,7 +294,10 @@ test("The two GitHub covers follow the recorded calls and offer a still frame", 
           '"',
       ),
     );
-    assert(md.includes("</picture>](#" + section + ")"));
+    const hero = md.split("## ")[0];
+    const review = "https://bingguanqi.github.io/pixel-crew/#" + lang;
+    assert(hero.includes("</picture>](" + review + ")"));
+    assert(hero.includes("](#" + section + ")"));
     assert.equal(
       readFileSync(still, "utf8").replaceAll("\r\n", "\n"),
       readFileSync(path, "utf8")
