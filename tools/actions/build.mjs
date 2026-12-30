@@ -23,6 +23,7 @@ const bundle = [
   read("lanes.js"),
   read("runner.js"),
   read("attempts.js"),
+  read("links.js"),
   read("board.js"),
   read("card.js"),
 ].join("\n");

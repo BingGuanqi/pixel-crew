@@ -6,6 +6,16 @@ The board runs in your browser. Its optional handoff command opens Pixel Crew v0
 
 Open the board online or from the downloaded file. Enter a public GitHub repository as `owner/repo`, paste its GitHub URL or click **Check Pixel Crew**. No installation, token or model required.
 
+## Share a specific attempt
+
+Try [run #133, attempt 1](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1). Click **Check** and look for the 211-second gap between Windows finishing and the Mac starting.
+
+1. In the online board, open a run or choose **Inspect jobs** in a repository list. Expand **Share attempt 1**. Even if you started from a run URL without an attempt number, the link keeps the attempt you inspected.
+2. Choose **Copy link**, or **Preview Markdown** to check what will appear in a README or review. If you started from a [job](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652), use **Share this job** to keep it selected. The [retry](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613) has its own job ID.
+3. The recipient sees the repository and identifiers before clicking **Check**. GitHub returns the data available at that moment. A running job can change and old records may expire.
+
+These links reveal the repository and IDs. They omit pasted query strings, step fragments, job names and logs. For a table without identifiers, use **Preview anonymous Markdown** in the timeline instead. Pixel Crew never posts either format.
+
 ## Inspect a job link
 
 Copy the URL from a public GitHub Actions job page. Paste it into the board and choose **Check**, or use **New job → GitHub Actions → Inspect jobs** in the office. You can also pass it to <code>--review</code>. The office waits for your click.
@@ -324,6 +334,16 @@ Choose **Hide repository name** to omit the project name. Branch names, commit t
 看板在浏览器里运行。需要交给质量主管时，可用看板生成的命令打开 v0.24.0 办公室并带上所选运行记录。办公室已启动时，直接复制这次运行的链接即可。
 
 在线打开看板或用浏览器打开下载的 HTML，输入公开仓库名或 GitHub 仓库网址。也可以直接点「查看 Pixel Crew」。无需安装 Node.js、登录或配置模型。
+
+### 分享指定批次
+
+打开[第 133 次运行的第 1 次尝试](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52505506788/attempts/1)，点「查询」。Windows 结束到 Mac 启动之间有 211 秒空档，试着把这次运行交给同事核对。
+
+1. 在线看板中打开单次运行，或从仓库列表点「查看任务明细」。展开「分享第 1 次运行」。即使原始链接没有指定批次，分享链接也会保留本次查看的批次。
+2. 点「复制链接」，或点「预览 Markdown」核对准备放到 README 或评审里的内容。若打开的是[具体作业](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652)，点「分享此作业」可保留选择。[重跑的作业](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613)有另一个编号。
+3. 接收方先看到仓库和编号，点「查询」才会向 GitHub 读取当时的结果。进行中的作业可能变化，历史记录也可能过期。
+
+链接包含仓库名和编号，省略原网址的查询参数、步骤锚点、作业名和日志。只想分享不带编号的耗时表，可在时间线里选择「预览匿名 Markdown」。两种格式都不会自动发布。
 
 ### 用作业链接定位批次
 

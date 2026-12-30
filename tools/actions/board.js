@@ -6,7 +6,9 @@ const make = (tag, cls = "", str = "") => {
   return e;
 };
 const hosted = document.documentElement.hasAttribute("data-hosted");
-const languageHint = hosted ? location.hash : "";
+let incoming = hosted && sharedTarget(location.hash);
+const languageHint = hosted ? location.hash.split("/")[0] : "";
+if (incoming) $("repo").value = "https://github.com/" + incoming.path;
 let zh =
   languageHint === "#zh" ||
   (languageHint !== "#en" && /^zh/i.test(navigator.language));
@@ -91,6 +93,11 @@ const buttons = [0, 1, 2].map((i) => {
   return btn;
 });
 avatar($("logo"), 8);
+if (incoming) {
+  room($("sky"), 1);
+  desk($("lead"), 8, false, 0, true);
+  desk($("reviewer"), 4, false, 0);
+}
 
 // No automatic API retries. The timer only re-enables controls. Both
 // manual endpoints use the same anonymous GitHub API allowance.
@@ -111,6 +118,12 @@ function hold(response) {
   }
   return limited;
 }
+// The office handoff and the public board must refer to the same result.
+function resultPath(view, run) {
+  return view.target.job
+    ? view.target.path
+    : view.repo + "/actions/runs/" + run.id + "/attempts/" + run.run_attempt;
+}
 function paint() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("lang").textContent = zh ? "English" : "中文";
@@ -120,16 +133,27 @@ function paint() {
     $("tour").textContent = tr("← Team replay", "← 工单回放");
   }
   const direct = !!data?.target.run;
-  $("headline").textContent = direct
-    ? tr("Where did the time go?", "构建时间花在哪？")
-    : tr("Which builds need you?", "哪些构建需要你过目？");
+  const preview = incoming && !data && !busy && !problem;
+  showSharedTarget(preview ? incoming : null);
+  document.querySelector("main").classList.toggle("receiving", !!preview);
+  $("repo").hidden = !!preview;
+  $("editTarget").hidden = !preview;
+  $("editTarget").textContent = tr("Change link", "更换链接");
+  $("headline").textContent = preview
+    ? tr("Review a shared run", "查看分享的构建")
+    : direct
+      ? tr("Where did the time go?", "构建时间花在哪？")
+      : tr("Which builds need you?", "哪些构建需要你过目？");
   $("list").classList.toggle("single", direct);
   const office = $("office");
   if (direct && office.previousElementSibling !== $("list"))
     $("list").after(office);
   if (!direct && office.nextElementSibling !== document.querySelector(".bar"))
     document.querySelector(".bar").before(office);
-  $("rooms").hidden = direct;
+  $("rooms").hidden = direct || !!preview;
+  $("privacy").hidden = !!preview;
+  $("state").parentElement.hidden = !!preview && !waiting();
+  $("example").hidden = $("sample").hidden = !!preview;
   $("branch").hidden = direct;
   $("preview").hidden = direct;
   $("example").disabled = busy || waiting();
@@ -165,16 +189,9 @@ function paint() {
   );
   $("office").hidden = !data;
   if (!data) $("office").open = false;
-  const pinned = data?.target.job
-    ? "https://github.com/" + data.target.path
-    : direct
-      ? "https://github.com/" +
-        data.repo +
-        "/actions/runs/" +
-        data.rows[0].id +
-        "/attempts/" +
-        data.rows[0].run_attempt
-      : "";
+  const pinned = direct
+    ? "https://github.com/" + resultPath(data, data.rows[0])
+    : "";
   $("officeTitle").textContent = direct
     ? tr("Review this attempt in Pixel Crew", "把这次运行交给本地办公室")
     : tr("Assign this repository to the QA lead", "交给本地办公室的质量主管");
@@ -494,6 +511,13 @@ function addDetails(run) {
           ),
         );
     }
+    if (hosted && !problem && !busy) {
+      const job = view.target.job;
+      if (!job || jobs.some((j) => j.id === job)) {
+        const share = sharePanel(resultPath(view, run));
+        if (share) box.append(share);
+      }
+    }
     const passed = jobs.filter((j) => j.conclusion === "success");
     const failed = jobs.filter((j) => indexOfRun(j) === 1);
     const cancelled = jobs.filter((j) => j.conclusion === "cancelled");
@@ -630,6 +654,7 @@ async function loadJobs(view, run, destination = view.details) {
 async function check() {
   if (busy || waiting()) return;
   const target = runTarget($("repo").value);
+  if (incoming && target?.path !== incoming.path) forgetLink();
   const same =
     !!target && data?.target.path.toLowerCase() === target.path.toLowerCase();
   const branch = same ? $("branch").value : "";
@@ -745,9 +770,37 @@ $("copyCommand").onclick = async () => {
     );
   }
 };
+function updateFragment() {
+  history.replaceState(
+    null,
+    "",
+    (zh ? "#zh" : "#en") + (incoming ? "/" + incoming.path : ""),
+  );
+}
+function forgetLink() {
+  incoming = null;
+  updateFragment();
+}
+if (hosted) {
+  $("editTarget").onclick = () => {
+    forgetLink();
+    paint();
+    $("repo").select();
+  };
+  $("repo").oninput = () => {
+    if (!incoming) return;
+    forgetLink();
+    paint();
+  };
+  // Opening another shared link in the same tab is a fragment navigation.
+  // Replace any previous results without submitting a second query.
+  window.addEventListener("hashchange", () => {
+    if (sharedTarget(location.hash) || incoming) location.reload();
+  });
+}
 $("lang").onclick = () => {
   zh = !zh;
-  if (hosted) history.replaceState(null, "", zh ? "#zh" : "#en");
+  if (hosted) updateFragment();
   paint();
 };
 $("all").onclick = () => {

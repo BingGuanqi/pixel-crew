@@ -1064,3 +1064,173 @@ test("A copied job opens its original attempt and keeps the job in the office co
   assert.deepEqual(urls.slice(3), ["jobs/12", "jobs/12"]);
   assert.equal(await p.inputValue("#command"), "");
 });
+
+test("Hosted board shares a verified attempt or job and waits for the recipient to check it", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "crew-link-"));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const site = join(root, "site");
+  execFileSync(process.execPath, ["tools/build-pages.mjs", site]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 780 },
+  });
+  p.setDefaultTimeout(8000);
+  const url = "https://bingguanqi.github.io/pixel-crew/actions.html";
+  const api = "https://api.github.com/repos/Org/Repo/actions/";
+  const shared = url + "#en/Org/Repo/actions/runs/100/attempts/2";
+  const jobUrl = runURL + "/job/12";
+  const specific = url + "#zh/Org/Repo/actions/runs/100/job/12";
+  const job = timed(12, 0, 4, { html_url: jobUrl });
+  let mode = "ok";
+  const requests = [],
+    errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value) => {
+          window.copied = value;
+        },
+      },
+    });
+  });
+  await p.route("**/*", (r) => {
+    const dest = r.request().url();
+    if (dest === url || dest === url + "?discard=1")
+      return r.fulfill({
+        path: join(site, "actions.html"),
+        contentType: "text/html",
+      });
+    requests.push(dest);
+    if (dest === api + "jobs/12") return r.fulfill({ json: job });
+    if (dest === api + "runs?per_page=50")
+      return r.fulfill({ json: { workflow_runs: [sampleRun] } });
+    if (dest === api + "runs/100" || dest === api + "runs/100/attempts/2")
+      return mode === "failed" ? r.abort() : r.fulfill({ json: sampleRun });
+    if (dest === api + "runs/100/attempts/2/jobs?per_page=100")
+      return r.fulfill({ json: { jobs: mode === "missing" ? [] : [job] } });
+    return r.abort();
+  });
+  await p.goto(url + "?discard=1#en");
+  await p.fill("#repo", runURL + "?extra=1#step:1:2");
+  await p.click("#go");
+  await p.click(".sharePanel summary");
+  const field = p.locator(".sharePanel textarea");
+  assert.equal(await field.inputValue(), shared);
+  await p.click(".sharePanel button:last-of-type");
+  const md = await field.inputValue();
+  assert.equal(
+    md,
+    "[Inspect on Pixel Crew · Run 100 · Attempt 2](" + shared + ")",
+  );
+  await p.click(".sharePanel button:first-of-type");
+  assert.equal(await p.evaluate(() => window.copied), md);
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  assert.deepEqual(requests, [
+    api + "runs/100",
+    api + "runs/100/attempts/2/jobs?per_page=100",
+  ]);
+  requests.length = 0;
+  await p.goto(shared);
+  await p.waitForSelector("#destination");
+  assert.equal(
+    await p.getAttribute("#destination", "href"),
+    runURL + "/attempts/2",
+  );
+  await p.click("#lang");
+  assert.equal(p.url(), shared.replace("#en", "#zh"));
+  await p.click("#editTarget");
+  assert.equal(p.url(), url + "#zh");
+  assert(await p.isVisible("#repo"));
+  assert.deepEqual(requests, []);
+  await p.fill("#repo", jobUrl + "#step:1:2");
+  await p.click("#go");
+  await p.click(".sharePanel summary");
+  assert.equal(await field.inputValue(), specific);
+  await p.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw Error();
+    };
+  });
+  await p.click(".sharePanel button:first-of-type");
+  await p
+    .getByText(/已选中，请手动复制/)
+    .first()
+    .waitFor();
+  assert.equal(
+    await field.evaluate((f) =>
+      f.value.slice(f.selectionStart, f.selectionEnd),
+    ),
+    specific,
+  );
+  requests.length = 0;
+  // An in-tab fragment navigation must not leave a stale result or auto-submit.
+  await p.goto(specific);
+  await p.waitForSelector("#sharedTarget");
+  assert.equal(await p.locator(".sharePanel").count(), 0);
+  assert.equal(await p.inputValue("#repo"), jobUrl);
+  assert.equal(await p.getAttribute("html", "lang"), "zh-CN");
+  assert.deepEqual(requests, []);
+  await p.click("#go");
+  await p.waitForSelector(".linkedJob");
+  assert.deepEqual(requests, [
+    api + "jobs/12",
+    api + "runs/100/attempts/2",
+    api + "runs/100/attempts/2/jobs?per_page=100",
+  ]);
+  assert.equal(await field.inputValue(), specific);
+  mode = "failed";
+  await p.click("#go");
+  await p.waitForSelector("#state.warning");
+  assert.equal(await p.locator(".sharePanel").count(), 0);
+  mode = "missing";
+  await p.click("#go");
+  await p.getByText(/列表中未找到指定作业/).waitFor();
+  assert.equal(await p.locator(".sharePanel").count(), 0);
+  mode = "ok";
+  await p.click("#all");
+  await p.click(".inspect");
+  await p.click(".sharePanel summary");
+  assert.equal(await field.inputValue(), shared.replace("#en", "#zh"));
+  assert.deepEqual(errors, []);
+});
+
+test("Unpinned or malformed fragments cannot prefill a public check", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "crew-link-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const site = join(root, "site");
+  execFileSync(process.execPath, ["tools/build-pages.mjs", site]);
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage();
+  const requests = [];
+  await p.route("**/*", (r) => {
+    if (r.request().isNavigationRequest())
+      return r.fulfill({
+        path: join(site, "actions.html"),
+        contentType: "text/html",
+      });
+    requests.push(r.request().url());
+    return r.abort();
+  });
+  const valid = "en/Org/Repo/actions/runs/100";
+  for (const [index, hash] of [
+    valid,
+    valid + "/attempts/0",
+    valid + "/job/2?extra=1",
+    valid + "/attempts/2#step",
+    valid + "/job/9007199254740992",
+    "zh/Org/Repo",
+    "en/https://github.com/Org/Repo/actions/runs/100/attempts/1",
+  ].entries()) {
+    await p.goto("https://example.org/" + index + "#" + hash);
+    assert.equal(await p.inputValue("#repo"), "");
+    assert(await p.isHidden("#sharedTarget"));
+  }
+  assert.deepEqual(requests, []);
+});

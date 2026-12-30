@@ -83,6 +83,100 @@
         letter-spacing: -1.3px;
         margin: 26px 0 18px;
       }
+      main.receiving {
+        max-width: 760px;
+      }
+      #sharedTarget {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        align-items: center;
+        border: 1px solid #d8d0fa;
+        overflow: hidden;
+        border-radius: 16px;
+        background: white;
+        margin-bottom: 18px;
+        box-shadow: 0 3px 0 #e5e2f5;
+      }
+      #sharedTarget .invite {
+        padding: 20px;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      #destination {
+        font-weight: 760;
+        font-size: 19px;
+      }
+      #identity {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 9px;
+        margin: 10px 0;
+      }
+      #identity span {
+        font-size: 13px;
+        font-weight: 650;
+        color: #413864;
+        background: #f0eefa;
+        border-radius: 6px;
+        padding: 4px 7px;
+      }
+      #explanation {
+        margin: 0;
+        font-size: 14px;
+        color: #57516f;
+      }
+      .receiving form {
+        gap: 10px;
+      }
+      .receiving #go {
+        flex: 1;
+      }
+      @media (max-width: 720px) {
+        main.receiving {
+          max-width: 440px;
+        }
+        #sharedTarget {
+          grid-template-columns: 1fr;
+        }
+        #sharedTarget .invite {
+          padding: 15px;
+        }
+      }
+      .sharePanel {
+        clear: both;
+        color: #403670;
+        border-radius: 10px;
+        background: #eeeaff;
+        padding: 9px 12px;
+      }
+      .sharePanel p {
+        margin: 8px 0;
+        font-size: 13px;
+      }
+      .sharePanel textarea {
+        display: block;
+        width: 100%;
+        font: 13px/1.4 monospace;
+        min-height: 5em;
+        padding: 8px;
+        border: 1px solid #cfc9eb;
+        border-radius: 8px;
+        resize: vertical;
+        overflow-wrap: anywhere;
+      }
+      .sharePanel button {
+        margin: 8px 8px 0 0;
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .sharePanel button:first-of-type {
+        color: white;
+        background: #5939ca;
+      }
+      .sharePanel span {
+        display: inline-block;
+        font-size: 13px;
+      }
       #repo {
         flex: 1;
         min-width: min(250px, 100%);
@@ -850,6 +944,18 @@
         ><button id="lang"></button>
       </header>
       <h1 id="headline"></h1>
+      <section hidden id="sharedTarget">
+        <div class="scene" aria-hidden="true">
+          <canvas id="sky"></canvas>
+          <canvas class="person" id="lead"></canvas>
+          <canvas class="person" id="reviewer"></canvas>
+        </div>
+        <div class="invite">
+          <a id="destination" target="_blank" rel="noopener noreferrer"></a>
+          <span id="identity"></span>
+          <p id="explanation"></p>
+        </div>
+      </section>
       <form>
         <input
           id="repo"
@@ -859,7 +965,8 @@
           maxlength="256"
           required
         />
-        <button id="go"></button>
+        <button id="go"></button
+        ><button id="editTarget" type="button" hidden></button>
         <button type="button" id="example"></button>
         <button type="button" id="sample">Pixel Crew ↗</button>
       </form>

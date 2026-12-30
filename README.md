@@ -360,6 +360,8 @@ Only those record types are supported. Maximum 32 MiB and 2,000 tool requests. P
 
 ## Put the QA lead on GitHub Actions duty
 
+**Which Mac job failed to finish?** Open the [cancelled job](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652) or the [successful retry](https://bingguanqi.github.io/pixel-crew/actions.html#en/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613) and click **Check**. **Share this job** gives you a [board link or Markdown](docs/actions.md#share-a-specific-attempt) that keeps the original job selected.
+
 [Open the Actions board](https://bingguanqi.github.io/pixel-crew/actions.html#en) and paste a public run or job URL. Select the exact attempt you want reviewed. [Hand it to the QA lead](docs/actions.md#hand-off-to-the-qa-lead).
 
 <details>

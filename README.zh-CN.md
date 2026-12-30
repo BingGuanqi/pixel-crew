@@ -361,6 +361,8 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/tools-v1.3.1/pixe
 
 ## 让质量主管跟进 GitHub Actions
 
+**重跑通过后，怎样让同事看到之前取消的 Mac 作业？** 打开[取消的作业](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162874110652)或[通过的重跑](https://bingguanqi.github.io/pixel-crew/actions.html#zh/BingGuanqi/pixel-crew/actions/runs/52632484283/job/162882484613)，点「查询」。展开「分享此作业」可[复制看板链接或 Markdown](docs/actions.md#分享指定批次)，保留原来选中的作业。
+
 打开 [Actions 看板](https://bingguanqi.github.io/pixel-crew/actions.html#zh)，粘贴公开运行或作业链接，选定要核对的那次重跑。[查看中文操作步骤](docs/actions.md#用像素办公室查看-github-actions)。
 
 <details>
