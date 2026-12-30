@@ -83,16 +83,16 @@ function render() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("lang").textContent = zh ? "English" : "中文";
   $("heading").textContent = text(
-    "What changed in your project?",
-    "项目清单改了什么？",
+    "Hand off a project or compare changes",
+    "生成项目交接单或对比变更",
   );
   $("intro").textContent = text(
-    "Choose or paste two package.json files. See which scripts and direct dependencies were added, changed or removed.",
-    "选择或粘贴两份 package.json，查看脚本、运行依赖和开发依赖的新增、修改和移除情况。",
+    "Choose or paste one package.json on either side for a handoff. Add a second file to compare scripts and direct dependencies.",
+    "任选一侧放入或粘贴一份 package.json 生成交接单。再加一份，对比脚本和直接依赖的变化。",
   );
   $("privacy").textContent = text(
-    "Local only · No uploads, saved inputs or project script execution",
-    "仅本机对比 · 不上传、不保存输入文件、不执行项目脚本",
+    "Offline · No uploads, saved inputs or project script execution",
+    "本机离线处理 · 不上传、不保存输入文件、不执行项目脚本",
   );
   $("swap").textContent = text("Swap files ⇄", "交换文件 ⇄");
   $("clear").textContent = text("Clear", "清空");
@@ -132,6 +132,7 @@ function render() {
     restore.setAttribute("aria-label", restore.textContent + " · " + title(i));
   });
   renderReport();
+  renderBrief();
 }
 // Reuse the diff while typing in the search field.
 // The export uses the same matches as the pager, including later pages.
@@ -444,12 +445,139 @@ $("save").onclick = () => {
     for (const [field, name] of matches[k])
       lines.push(field + " · " + JSON.stringify(name));
   }
+  saveText(
+    active ? "pixel-crew-filtered.txt" : "pixel-crew-changes.txt",
+    lines.join("\n"),
+  );
+};
+function saveText(filename, content) {
   const link = document.createElement("a");
-  link.download = active ? "pixel-crew-filtered.txt" : "pixel-crew-changes.txt";
+  link.download = filename;
   link.href = URL.createObjectURL(
-    new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }),
+    new Blob([content], { type: "text/plain;charset=utf-8" }),
   );
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// Never interpolate manifest text into the brief. Even a script name can be
+// private. Match an exact, bounded vocabulary and count everything else.
+function renderBrief() {
+  const side = inputs[1] ? 1 : 0;
+  const file = inputs[side];
+  const available = file && !issues.some(Boolean);
+  $("briefJump").hidden = $("handoff").hidden = !available;
+  $("roles").replaceChildren();
+  for (const id of ["briefText", "inventory", "briefOrigin", "briefNote"])
+    $(id).textContent = "";
+  if (!available) {
+    $("briefPreview").open = false;
+    return;
+  }
+  const { scripts, dependencies, devDependencies } = file.fields;
+  const keys = new Set(scripts.map(([name]) => name));
+  const profiles = [
+    [
+      1,
+      text("Launch", "启动"),
+      ["dev", "start", "serve", "preview"],
+      text(
+        "Confirm the local entry point and required settings.",
+        "确认本地启动入口和所需配置。",
+      ),
+      text("Find out how to start this project locally.", "核对本地启动方式。"),
+    ],
+    [
+      5,
+      text("Check", "检查"),
+      ["test", "lint", "check", "typecheck"],
+      text(
+        "Confirm which checks are required and record their results.",
+        "确认必做的检查并记录结果。",
+      ),
+      text(
+        "Ask which checks apply before handoff.",
+        "询问交接前需要做哪些检查。",
+      ),
+    ],
+    [
+      8,
+      text("Build", "构建"),
+      ["build", "compile", "bundle"],
+      text(
+        "Confirm the build target and output folder.",
+        "确认构建目标和输出目录。",
+      ),
+      text("Check whether a build is needed.", "核对是否需要构建。"),
+    ],
+  ];
+  const heading = text("Project handoff", "项目交接单");
+  $("briefTitle").textContent = heading;
+  $("briefOrigin").textContent = title(side) + " · package.json";
+  $("briefJump").textContent =
+    (changes ? text("New version handoff", "新版交接单") : heading) + " ↓";
+  $("briefSave").textContent = text("Download .md", "下载交接单 .md");
+  $("briefLabel").textContent = text("Preview Markdown", "预览 Markdown");
+  const inventory = [
+    text("Scripts ", "脚本 ") + scripts.length,
+    text("Dependencies ", "运行依赖 ") + dependencies.length,
+    text("Dev dependencies ", "开发依赖 ") + devDependencies.length,
+  ].join(" · ");
+  $("inventory").textContent = inventory;
+  const disclaimer = text(
+    "Only declarations were read. No scripts ran.",
+    "仅核对了清单声明，未执行任何脚本。",
+  );
+  const lines = ["# " + heading, "", inventory, "", disclaimer];
+  let shown = 0;
+  for (const [face, label, names, present, absent] of profiles) {
+    const card = add($("roles"), "section", "", "role");
+    const head = add(card, "h3", "");
+    const icon = add(head, "canvas", "");
+    icon.setAttribute("aria-hidden", "true");
+    avatar(icon, face);
+    head.append(label);
+    const found = names.filter((name) => keys.has(name));
+    const hooks = found
+      .flatMap((name) => ["pre" + name, "post" + name])
+      .filter((name) => keys.has(name));
+    shown += found.length + hooks.length;
+    lines.push("", "## " + label, "");
+    if (found.length) {
+      for (const name of found) add(card, "code", name);
+      lines.push(found.map((name) => "`" + name + "`").join(" · "));
+    } else {
+      const missing = text("No common name found", "未匹配常用名称");
+      add(card, "p", missing);
+      lines.push(missing);
+    }
+    if (hooks.length) {
+      const hint = text("Related names · ", "相关名称 · ") + hooks.join(" · ");
+      add(card, "p", hint);
+      lines.push("", hint);
+    }
+    const check = found.length ? present : absent;
+    add(card, "p", check);
+    lines.push("", "- [ ] " + check);
+  }
+  const hidden =
+    text("Other script names omitted · ", "其余未列出的脚本名 · ") +
+    (scripts.length - shown);
+  const note = text(
+    "Groups are based on common names. Review the definitions before use.",
+    "分组只按常用名称匹配，使用前请核对定义。",
+  );
+  $("briefNote").textContent =
+    hidden + text(". ", "。") + note + " " + disclaimer;
+  lines.push("", hidden, "", note, "");
+  $("briefText").textContent = lines.join("\n");
+}
+$("briefJump").onclick = () => {
+  $("briefTitle").focus({ preventScroll: true });
+  $("handoff").scrollIntoView({ block: "start" });
+};
+$("briefSave").onclick = () => {
+  if (!$("handoff").hidden && $("briefText").textContent)
+    saveText("pixel-crew-handoff.md", $("briefText").textContent);
 };
 render();

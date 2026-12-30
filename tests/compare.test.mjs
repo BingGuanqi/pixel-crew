@@ -393,3 +393,109 @@ test("Tab to Restore after invalid JSON and recover the same report with Enter o
     assert.equal(await download(), original);
   }
 });
+
+test("One file on either side produces a bounded, names-only Markdown handoff", async (t) => {
+  const { page, load } = await openTool(t);
+  const pkg = {
+    name: "private-project",
+    version: "private-version",
+    scripts: {
+      start: "private command",
+      prestart: "private-before",
+      poststart: "private-after",
+      "test:private": "custom",
+      test: "value",
+      postbuild: "orphan",
+      "dev\n# Private": "text",
+      TEST: "other",
+    },
+    dependencies: { "private-module": "private url" },
+    devDependencies: { alpha: "1", beta: "2" },
+  };
+  await load("after", JSON.stringify(pkg));
+  await page.waitForSelector("#handoff:not([hidden])");
+  assert.equal(await page.isVisible("#report"), false);
+  await page.locator("#briefJump").press("Enter");
+  assert.equal(
+    await page.evaluate(() => document.activeElement.id),
+    "briefTitle",
+  );
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement.id),
+    "briefSave",
+  );
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.keyboard.press("Enter"),
+  ]);
+  assert.equal(file.suggestedFilename(), "pixel-crew-handoff.md");
+  const md = readFileSync(await file.path(), "utf8");
+  assert.equal(md, await page.textContent("#briefText"));
+  assert.match(md, /Scripts 8 · Dependencies 1 · Dev dependencies 2/);
+  assert.match(md, /Related names · prestart · poststart/);
+  assert.match(md, /Other script names omitted · 4/);
+  assert.match(md, /Check whether a build is needed/);
+  assert.equal(md.match(/- \[ \]/g).length, 3);
+  assert.doesNotMatch(md, /private|postbuild|orphan|command|alpha|beta/i);
+  assert.doesNotMatch(md, /TEST/);
+  await page.click("#swap");
+  assert.equal(await page.textContent("#briefText"), md);
+  assert.match(await page.textContent("#briefOrigin"), /Baseline/);
+  await page.click("#lang");
+  assert.match(
+    await page.textContent("#briefText"),
+    /脚本 8 · 运行依赖 1 · 开发依赖 2/,
+  );
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+    0,
+  );
+});
+
+test("A pair follows the new version even when filtered, restored or swapped", async (t) => {
+  const { page, load } = await openTool(t);
+  await load("before", JSON.stringify({ scripts: { dev: "secret" } }));
+  await page.waitForSelector("#briefSave");
+  const first = await page.textContent("#briefText");
+  await load(
+    "after",
+    JSON.stringify({ scripts: { build: "hidden", prebuild: "hidden" } }),
+  );
+  await page.waitForSelector("#save");
+  await page.fill("#query", "dev");
+  assert.match(await page.textContent("#briefJump"), /New version/);
+  const second = await page.textContent("#briefText");
+  assert.match(second, /prebuild/);
+  assert.doesNotMatch(second, /`dev`/);
+  await page.click("#swap");
+  assert.equal(await page.textContent("#briefText"), first);
+  await load("before", "{");
+  await page.waitForSelector(".slot.error");
+  assert.equal(await page.textContent("#briefText"), "");
+  assert.equal(await page.isVisible("#briefSave"), false);
+  await page.click(".restore:visible");
+  assert.equal(await page.textContent("#briefText"), first);
+  await page.click("#clear");
+  assert.equal(await page.textContent("#briefText"), "");
+  assert.equal(await page.locator(".role").count(), 0);
+});
+
+test("Clearing a pending replacement cannot revive an older handoff", async (t) => {
+  const { page, load } = await openTool(t);
+  await load("before", JSON.stringify({ scripts: { test: "ignored" } }));
+  await page.waitForSelector("#briefSave");
+  await page.evaluate(() => {
+    File.prototype.text = () =>
+      new Promise((resolve) => (window.finish = resolve));
+  });
+  await load("before", "late");
+  await page.waitForFunction(() => !!window.finish);
+  assert.equal(await page.textContent("#briefText"), "");
+  await page.click("#clear");
+  await page.evaluate(() => window.finish('{"scripts":{"start":"late"}}'));
+  assert.equal(await page.isVisible("#briefSave"), false);
+  assert.equal(await page.textContent("#briefText"), "");
+});

@@ -118,6 +118,7 @@
         margin: 18px 0;
       }
       .slot,
+      #handoff,
       #report {
         background: white;
         border-radius: 16px;
@@ -332,6 +333,132 @@
         margin-left: auto;
         color: #666880;
       }
+      #handoff {
+        margin-top: 16px;
+        scroll-margin-top: 12px;
+      }
+      #handoff h2 {
+        font-size: 21px;
+        margin: 0;
+      }
+      #handoff h2:focus-visible,
+      #handoff summary:focus-visible {
+        outline: 3px solid #987af7;
+        outline-offset: 3px;
+      }
+      #briefOrigin {
+        color: #5941d4;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 0 2px;
+      }
+      #briefSave {
+        margin-left: auto;
+      }
+      #roles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .role {
+        background: var(--tint);
+        border: 1px solid var(--edge);
+        padding: 14px;
+        border-radius: 12px;
+      }
+      .role:nth-child(1) {
+        --tint: #eefbf5;
+        --edge: #bbebd7;
+        --accent: #17674c;
+      }
+      .role:nth-child(2) {
+        --tint: #f3f1fe;
+        --edge: #dbd4ff;
+        --accent: #5941a8;
+      }
+      .role:nth-child(3) {
+        --tint: #fff6e8;
+        --edge: #f9dfb7;
+        --accent: #84481c;
+      }
+      .role h3 {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        font-size: 16px;
+        margin: 0 0 10px;
+        color: var(--accent);
+      }
+      .role canvas {
+        width: 42px;
+      }
+      .role p {
+        color: #454662;
+        font-size: 13px;
+        margin: 8px 0 0;
+      }
+      .role code {
+        display: inline-block;
+        margin: 2px 4px 2px 0;
+        font-weight: 700;
+        background: white;
+        border-radius: 6px;
+        font-size: 13px;
+        padding: 2px 7px;
+        color: var(--accent);
+        border: 1px solid var(--edge);
+      }
+      #inventory {
+        margin: 12px 0;
+        color: #393952;
+        font-weight: 600;
+      }
+      #handoff summary {
+        cursor: pointer;
+        color: #4b39aa;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      #briefText {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          14px/1.55 ui-monospace,
+          monospace;
+        background: #f3f4fa;
+        padding: 14px;
+        border-radius: 10px;
+      }
+      #handoff details {
+        margin-top: 12px;
+        border-top: 1px solid #e3e4ed;
+        padding-top: 12px;
+      }
+      @media (max-width: 720px) {
+        #roles {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .role {
+          padding: 12px 12px 12px 58px;
+          position: relative;
+        }
+        .role h3 {
+          margin-bottom: 2px;
+        }
+        .role canvas {
+          position: absolute;
+          left: 9px;
+          top: 10px;
+        }
+        #handoff {
+          padding: 14px;
+        }
+        #briefSave {
+          margin-left: 0;
+        }
+      }
       footer {
         font-size: 13px;
         color: #656980;
@@ -437,6 +564,7 @@
       </div>
       <div class="bar">
         <button id="review" hidden></button>
+        <button id="briefJump" class="secondary" hidden></button>
         <button id="swap" class="secondary"></button>
         <button id="clear" class="secondary"></button>
       </div>
@@ -465,6 +593,22 @@
         </div>
         <div id="rows"></div>
         <button id="back" class="secondary" hidden></button>
+      </section>
+      <section id="handoff" hidden aria-labelledby="briefTitle">
+        <div class="bar">
+          <div>
+            <p id="briefOrigin"></p>
+            <h2 id="briefTitle" tabindex="-1" aria-describedby="inventory"></h2>
+          </div>
+          <button id="briefSave" aria-describedby="briefNote"></button>
+        </div>
+        <p id="inventory" role="status"></p>
+        <div id="roles"></div>
+        <p id="briefNote"></p>
+        <details id="briefPreview">
+          <summary id="briefLabel"></summary>
+          <pre id="briefText"></pre>
+        </details>
       </section>
       <dialog id="pasteDialog" aria-labelledby="pasteTitle">
         <h2 id="pasteTitle"></h2>
