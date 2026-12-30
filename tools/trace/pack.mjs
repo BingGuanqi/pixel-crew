@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseReplay } from "./pixel-crew-replay/scripts/parse.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -31,14 +32,31 @@ try {
 } finally {
   await browser.close();
 }
+if (process.argv[3] === "--refresh-skill") {
+  const { skipped, spans } = parseReplay(
+    read("../../docs/tool-replay.svg").trim(),
+  );
+  const example = [skipped, ...spans.map(({ g, a, b }) => [g, a, b])];
+  writeFileSync(
+    join(here, "pixel-crew-replay/assets/office.json"),
+    JSON.stringify({ example, ...art }, null, 2) + "\n",
+  );
+}
+// The agent skill runs these modules directly. Inline the same sources
+// in the single-file CLI so it can still be downloaded on its own.
+function inline(name) {
+  return read("pixel-crew-replay/scripts/" + name + ".mjs")
+    .replace(/^import [^;]+;\n\n?/gm, "")
+    .replace(/^export /gm, "");
+}
 const cmd = "pixel-crew-motion.mjs";
 const script = [
   "#!/usr/bin/env node",
   "// Pixel Crew · MIT · https://github.com/BingGuanqi/pixel-crew",
-  read("parse.js").replace(/^export /gm, ""),
-  read("motion.js"),
+  inline("parse"),
+  inline("motion"),
   "const artwork=" + JSON.stringify(art) + ";",
-  read("cli.mjs"),
+  read("cli.mjs").replace("/* file reader */", () => inline("input").trimEnd()),
 ].join("\n");
 writeFileSync(join(out, cmd), script, { mode: 0o755 });
 const dir = mkdtempSync(join(tmpdir(), "pixel-crew-motion-"));

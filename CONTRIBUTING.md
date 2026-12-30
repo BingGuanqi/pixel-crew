@@ -47,7 +47,7 @@ Choose **Create snapshot → Run → Approve**, stop the server with Ctrl+C and 
 These tests run from the source tree before installing packages. They use local files and loopback fixtures. Pick one file or run the group.
 
 ```sh
-node --test tests/startup.test.mjs tests/manifest.test.mjs tests/dispatch.test.mjs tests/timing.test.mjs tests/revision.test.mjs
+node --test tests/startup.test.mjs tests/manifest.test.mjs tests/dispatch.test.mjs tests/timing.test.mjs tests/revision.test.mjs tests/skill.test.mjs
 ```
 
 | What you changed | Source to inspect | Focused test |
@@ -56,6 +56,7 @@ node --test tests/startup.test.mjs tests/manifest.test.mjs tests/dispatch.test.m
 | Snapshot comparisons | `lib/manifest.mjs` | `tests/manifest.test.mjs` |
 | Who receives which tool results | `public/dispatch.js`, `lib/inference.mjs` | `tests/dispatch.test.mjs` |
 | Overlapping model calls | `public/timing.js` | `tests/timing.test.mjs` |
+| Installed replay skill | `tools/trace/pixel-crew-replay/` | `tests/skill.test.mjs` |
 | Revisions and blank lines | `public/revision.js` | `tests/revision.test.mjs` |
 
 For example, change a test fixture to make three calls overlap. The timeline should count that interval once. Check with `node --test tests/timing.test.mjs`.
@@ -67,6 +68,12 @@ For example, change a test fixture to make three calls overlap. The timeline sho
 点「生成快照 → 生成工作单 → 批准完成」，按 Ctrl+C 停止，再用同一命令打开。在「任务记录」中查找刚才批准的快照。[反馈使用问题](https://github.com/BingGuanqi/pixel-crew/issues/new?template=report-zh.yml)时写清操作、预期、实际结果、系统、浏览器和 Node 版本。有同类问题时可在原帖补充复现条件。也可以[提出使用建议](https://github.com/BingGuanqi/pixel-crew/issues/new?template=feedback.md)。公开文字和截图中请移除私人数据、提示词、员工名、凭据、模型地址、路径和原始日志。
 
 [上方五组测试](#test-a-change-with-node-alone)无需安装依赖，依次检查端口占用、快照对比、工具回执分发、并行计时和返工差异。例如同时有三次模型调用时，重叠的时段只应计一次，可用 `node --test tests/timing.test.mjs` 验证。修改界面请按下文安装依赖，使用全新办公室和公开输入，在桌面端及 390 像素宽度检查截图。提交 PR 时说明对历史工单和模型输入的影响。
+
+## Replay skill
+
+Run `node tools/trace/pixel-crew-replay/scripts/replay.mjs --example` from a checkout. This uses the timing data from the public seven-call recording. The parser and motion renderer are shared with the HTML player and the portable CLI. Copy only the `pixel-crew-replay` folder to test an isolated installation.
+
+After changing the desk artwork or the public recording, rebuild the skill asset with `node tools/trace/pack.mjs .data/replay --refresh-skill` after setting up Chromium below. Inspect the generated change and run `node --test tests/skill.test.mjs tests/trace.test.mjs`. Keep session files and local exports outside the commit.
 
 ## Browser tests
 

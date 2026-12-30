@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-en-still.svg"><img src="docs/shift-en.svg" alt="The QA lead splits a job, two reviewers work together and the lead checks their replies. Open the handoff."></picture>](#inside-the-recording)
 
-[**Review in 15s · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Read on GitHub](#inside-the-recording) · [Animate a Codex or Claude Code session](#animate-a-session)
+[**Review in 15s · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [Read on GitHub](#inside-the-recording) · [Animate a Codex or Claude Code session](#animate-a-session) · [Codex skill](#ask-codex-about-tool-waits)
 
 ## Quick start
 
@@ -89,6 +89,24 @@ Open either downloaded HTML file offline. In the player, choose **Compare two jo
 1. Edit the quoted text. Preview reads the title and body anonymously from GitHub. It skips comments and pull requests and marks long excerpts.
 2. Check **Models & inputs**. The default QA lead divides the work, two reviewers work in parallel and the lead reviews their plan and acceptance checks. That takes four calls, plus three if revised. If the QA team is too small, the draft starts with one agent.
 3. **Dispatch** sends the job to the selected providers. Tools start disabled. Check any attached skills and remove sensitive details first. **Approve** records your decision locally. Pixel Crew never comments on or closes the issue.
+
+## Ask Codex about tool waits
+
+**Which tool took the longest to answer?** Paste this into Codex to install the [standalone skill](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay). It needs Node.js 24 and runs independently of the office.
+
+```text
+$skill-installer Install https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay
+```
+
+On the next turn, try the [public recording](docs/tool-replay.svg).
+
+```text
+$pixel-crew-replay Which tool waited longest in the bundled public example? How much time had multiple requests pending?
+```
+
+A **Search** call waited longest at **36 ms**. Across all seven calls, 90 of 106 ms had something pending. Multiple calls overlapped for 51 of those 90 ms.
+
+For your own session, specify one local Codex CLI or Claude Code JSONL file. Keep the log out of chat. The script reads it locally and the assistant sees group names and timing statistics. Ask for an animation to write an SVG. Check its embedded groups and relative intervals before sharing.
 
 ## Animate a session
 

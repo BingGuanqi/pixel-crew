@@ -1,14 +1,16 @@
+import { encodeReplay } from "./parse.mjs";
+
 // Only numeric measurements and fixed labels enter the picture.
 // An imported SVG is never used as artwork.
-const motionFile = "pixel-crew-motion.svg";
+export const motionFile = "pixel-crew-motion.svg";
 const motionFaces = [1, 2, 3, 5, 4];
-const motionGroups = (en) =>
+export const motionGroups = (en) =>
   en
     ? ["Shell", "Read", "Edit", "Search", "Other"]
     : ["终端", "读取", "编辑", "搜索", "其他"];
 const motionColors = ["#80ebc5", "#ffce8b", "#ee97d4", "#acbaff", "#81d9ff"];
 
-function motionCard(data, art, en) {
+export function motionCard(data, art, en) {
   const { spans, elapsed, peak, at, overlap, skipped } = data;
   const tr = (eng, cn) => (en ? eng : cn);
   const time = (ms) => (ms < 1000 ? ms + " ms" : ms / 1000 + " s");

@@ -6,7 +6,7 @@
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/shift-zh-still.svg"><img src="docs/shift-zh.svg" alt="质量主管拆单，两名审查员并行工作，主管复核。点图查看工单。"></picture>](#实录复盘)
 
-[**15 秒体验验收 · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [在 GitHub 阅读](#实录复盘) · [把 Codex 或 Claude Code 会话做成动画](#给会话做一张动图)
+[**15 秒体验验收 · HTML ↓**](https://github.com/BingGuanqi/pixel-crew/releases/download/tour-v1.0.0/pixel-crew-tour.html) · [在 GitHub 阅读](#实录复盘) · [把 Codex 或 Claude Code 会话做成动画](#给会话做一张动图) · [Codex 技能](#用-codex-分析工具等待)
 
 ## 先跑一张真实工单
 
@@ -89,6 +89,24 @@ npx https://github.com/BingGuanqi/pixel-crew/releases/download/v0.23.0/pixel-cre
 1. 核对和编辑引文。预览时从 GitHub 匿名读取标题和正文，不读评论，不导入 PR。长文会标明截断。
 2. 打开 **核对模型与输入**。默认由质量主管拆单，两位审查员并行工作，主管复核方案和验收步骤。预计调用 4 次，返工再加 3 次。质量保障部人数不足时，草稿默认改为单人交付。
 3. 工具默认关闭。先检查已挂载的技能并删去敏感信息，点 **确认派发** 后才会把任务发给选定模型。**批准完成** 只记录本地验收结果，不会在 GitHub 回帖或关闭 Issue。
+
+## 用 Codex 分析工具等待
+
+**哪次工具调用等得最久？** 在 Codex 中粘贴下面这句，安装[独立技能](https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay)。需要 Node.js 24，无需启动办公室。
+
+```text
+$skill-installer 请从 https://github.com/BingGuanqi/pixel-crew/tree/main/tools/trace/pixel-crew-replay 安装技能
+```
+
+下一轮直接用[公开实录](docs/tool-replay.svg)试一次。
+
+```text
+$pixel-crew-replay 用内置公开实录找出等待最久的一次调用。多条请求同时等待了多久？
+```
+
+7 次调用中，单次最长的是搜索，等了 36 毫秒。106 毫秒的记录里，有 90 毫秒在等结果，其中 51 毫秒有多条请求同时等待。
+
+换自己的会话时，指定一份本地 Codex CLI 或 Claude Code 的 JSONL 文件。脚本在本机计算，助手会看到汇总数字和工具分组。不要把日志粘贴进对话。明确要求生成动画时才会写入 SVG，图中含全部配对请求的分组和相对时间，分享前请先检查。
 
 ## 给会话做一张动图
 

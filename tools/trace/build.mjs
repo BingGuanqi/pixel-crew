@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { parseReplay } from "./parse.js";
+import { parseReplay } from "./pixel-crew-replay/scripts/parse.mjs";
 import { ok } from "node:assert";
 const read = (p) =>
   readFileSync(new URL(p, import.meta.url), "utf8").replaceAll("\r\n", "\n");
@@ -25,8 +25,8 @@ const script = [
   part("../../public/art.js"),
   part("../replay/desks.js", "function portrait("),
   part("../replay/card.js", "function deskCover("),
-  part("parse.js"),
-  part("motion.js"),
+  part("pixel-crew-replay/scripts/parse.mjs"),
+  part("pixel-crew-replay/scripts/motion.mjs").trimStart(),
   "const exampleData=" + JSON.stringify(example) + ";",
   read("viewer.js"),
 ].join("\n");

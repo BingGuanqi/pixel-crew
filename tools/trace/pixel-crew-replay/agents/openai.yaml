@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pixel Crew Replay"
+  short_description: "Measure tool waits and animate local agent sessions"
+  default_prompt: "Use $pixel-crew-replay to find the longest tool wait and measure overlap in my selected session."
