@@ -1550,7 +1550,7 @@ function desk(canvas, index, active, phase, boss = false) {
   }
 }
 ;return {room,desk}})();
-const officeVersion="0.24.0";
+const officeVersion="0.25.0";
 // Only wait for a quota reset when the response actually exhausted it.
 // A reset on a bucket with remaining requests is not a retry instruction.
 function githubWait(response, now) {
@@ -2955,7 +2955,8 @@ const make = (tag, cls = "", str = "") => {
 };
 const hosted = document.documentElement.hasAttribute("data-hosted");
 let incoming = hosted && sharedTarget(location.hash);
-const languageHint = hosted ? location.hash.split("/")[0] : "";
+const desktop = document.documentElement.hasAttribute("data-desktop");
+const languageHint = hosted || desktop ? location.hash.split("/")[0] : "";
 if (incoming) $("repo").value = "https://github.com/" + incoming.path;
 let zh =
   languageHint === "#zh" ||
@@ -3145,12 +3146,12 @@ function paint() {
     : tr("Assign this repository to the QA lead", "交给本地办公室的质量主管");
   $("officeNote").textContent = direct
     ? tr(
-        "Use Node.js 24 to open this attempt, then click Inspect jobs. Already running? Paste this exact link under New job → GitHub Actions. You decide whether to dispatch a review.",
-        "用 Node.js 24 运行下方命令，打开后点「查看作业」。办公室已启动时，可在「派发任务 → GitHub Actions」粘贴这条链接。查看后再决定是否派单。",
+        "Use Node.js 24+ or 22.x from 22.13.0 to open this attempt, then click Inspect jobs. Already running? Paste this exact link under New job → GitHub Actions. You decide whether to dispatch a review.",
+        "用 Node.js 24 及以上或 22.13.0 起的 22.x 运行下方命令，打开后点「查看作业」。办公室已启动时，可在「派发任务 → GitHub Actions」粘贴这条链接。查看后再决定是否派单。",
       )
     : tr(
-        "Run in a Node.js 24 terminal. A separate local office checks public runs every three minutes. Open its printed URL, then select Create report. No model required. Stop with Ctrl+C.",
-        "在装有 Node.js 24 的终端运行下方命令。独立办公室每三分钟查询公开运行记录。打开终端打印的网址，点「生成简报」。无需模型，按 Ctrl+C 停止。",
+        "Use Node.js 24+ or 22.x from 22.13.0. A separate local office checks public runs every three minutes. Open its printed URL, then select Create report. No model required. Stop with Ctrl+C.",
+        "使用 Node.js 24 及以上或 22.13.0 起的 22.x。独立办公室每三分钟查询公开运行记录。打开终端打印的网址，点「生成简报」。无需模型，按 Ctrl+C 停止。",
       );
   $("attemptURL").hidden = !direct;
   $("attemptURL").textContent = pinned;
@@ -3158,10 +3159,20 @@ function paint() {
     "aria-label",
     tr("Local launch command", "本地启动命令"),
   );
-  $("command").value = data
-    ? "npx https://github.com/BingGuanqi/pixel-crew/releases/download/v" +
+  const launch = desktop
+    ? "node office/cli.mjs "
+    : "npx https://github.com/BingGuanqi/pixel-crew/releases/download/v" +
       officeVersion +
-      "/pixel-crew.tgz " +
+      "/pixel-crew.tgz ";
+  if (desktop)
+    $("officeNote").prepend(
+      tr(
+        "From the extracted Pixel Crew folder. ",
+        "请在解压后的 Pixel Crew 文件夹里操作。",
+      ),
+    );
+  $("command").value = data
+    ? launch +
       (direct ? "--review " + pinned + " --open" : "--github " + data.repo)
     : "";
   $("copyCommand").textContent = tr("Copy command", "复制命令");
