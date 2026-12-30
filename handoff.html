@@ -1186,7 +1186,7 @@ function deskSprite(canvas, i, active) {
 
 // Use the README portraits for the recorded QA handoff only.
 
-const bundledProject = "{\"name\":\"pixel-crew\",\"version\":\"0.26.0\",\"scripts\":{\"start\":\"node server.mjs\",\"test\":\"node tools/build-icons.mjs --check && node --test \\\"tests/*.test.mjs\\\"\"},\"devDependencies\":{\"playwright\":\"^1.66.1\",\"prettier\":\"^3.10.3\",\"lucide-static\":\"1.96.0\"}}";
+const bundledProject = "{\"name\":\"pixel-crew\",\"version\":\"0.26.0\",\"scripts\":{\"start\":\"node server.mjs\",\"test\":\"node tools/build-icons.mjs --check && node --test --test-concurrency=3 \\\"tests/*.test.mjs\\\"\"},\"devDependencies\":{\"playwright\":\"^1.66.1\",\"prettier\":\"^3.10.3\",\"lucide-static\":\"1.96.0\"}}";
 // The public project takes the same path as a pasted manifest.
 function handoffPage() {
   const release = parseManifest(bundledProject, "package.json");
